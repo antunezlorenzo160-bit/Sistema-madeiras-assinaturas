@@ -1,0 +1,64 @@
+const status=document.querySelector('#status');
+let requestVersion=0;
+const append=(parent,tag,value,className)=>{
+  const node=document.createElement(tag);
+  if(value)node.textContent=value;
+  if(className)node.className=className;
+  parent.append(node);
+  return node;
+};
+function show(data){
+  const title={resumo:'Resumo dos lançamentos',orcamento:'Orçamento','orcamento-salvo':'Orçamento',pedido:'Pedido'}[data.tipo];
+  document.querySelector('#title').textContent=document.title=title;
+  const info=document.querySelector('#info');
+  if(data.nome)append(info,'p',data.nome);
+  if(data.cliente)append(info,'p','Cliente: '+data.cliente);
+  if(data.entrega)append(info,'p','Entrega: '+data.entrega);
+  const content=document.querySelector('#content');
+  if(data.totais.length){
+    const totals=append(append(content,'section',null,'totals'),'dl');
+    for(const row of data.totais){append(totals,'dt',row.rotulo);append(totals,'dd',row.valor);}
+  }
+  const section=append(content,'section',null,'items');
+  append(section,'h2','Itens');
+  const table=append(section,'table');
+  const head=append(append(table,'thead'),'tr');
+  const priced=data.tipo!=='resumo';
+  for(const title of ['Produto e medidas','Qtd.','Volume/área',...(priced?['Valor']:[])])append(head,'th',title).scope='col';
+  const body=append(table,'tbody');
+  for(const item of data.itens){
+    const row=append(body,'tr'),product=append(row,'td');
+    append(product,'div',item.produto,'product');
+    if(item.medidas)append(product,'div',item.medidas);
+    if(item.servicos)append(product,'small',item.servicos,'services');
+    append(row,'td',item.quantidade);
+    append(row,'td',item.volume);
+    if(priced)append(row,'td',item.valor);
+  }
+}
+
+async function load(){
+  const version=++requestVersion,token=location.hash.slice(1);
+  document.querySelector('#title').textContent=document.title='Documento compartilhado';
+  document.querySelector('#info').replaceChildren();
+  document.querySelector('#content').replaceChildren();
+  status.hidden=false;
+  status.textContent='Carregando documento…';
+  try{
+    if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw new Error('Peça à empresa o link do documento.');
+    const response=await fetch('/.netlify/functions/compartilhar-documento',{
+      method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(20000),
+      body:JSON.stringify({action:'view',token})
+    });
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Não foi possível abrir o documento.');
+    if(version!==requestVersion)return;
+    show(result.document);
+    status.hidden=true;
+  }catch(error){
+    if(version===requestVersion)status.textContent=error.message;
+  }
+}
+
+window.addEventListener('hashchange',load);
+load();

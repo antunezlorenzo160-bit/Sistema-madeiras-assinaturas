@@ -1,0 +1,32 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {prepareSharedDocument} from './lib/document-share.mjs';
+import {authenticate,failure,json,PlatformError,serverDb} from './lib/platform-auth.mjs';
+import {FINANCE_PREVIEW} from './lib/finance-context.mjs';
+
+const collection='documentosCompartilhadosPrevia';
+const duration=30*24*60*60*1000;
+const refFor=(db,token)=>db.doc(collection+'/'+createHash('sha256').update(token).digest('hex'));
+
+export default async function handler(req){
+  if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
+  if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
+  try{
+    const raw=await req.text();
+    if(raw.length>150000)throw new PlatformError(413,'Este documento é grande demais para compartilhar.');
+    let input;
+    try{input=JSON.parse(raw);}catch{throw new PlatformError(400,'Documento inválido.');}
+    if(input?.action==='view'){
+      if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(input.token))throw new PlatformError(404,'Link inválido.');
+      const saved=(await refFor(serverDb(),input.token).get()).data();
+      if(!saved||saved.expiresAt<=Date.now())throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');
+      return json(200,{document:saved.document});
+    }
+    if(input?.action!=='create')throw new PlatformError(400,'Documento inválido.');
+    const identity=await authenticate(req,false,{requireMembership:false});
+    const {db}=identity;
+    const {empresaId,document}=await prepareSharedDocument(db,identity,input.document);
+    const token=randomBytes(32).toString('base64url'),expiresAt=Date.now()+duration;
+    await refFor(db,token).create({empresaId,createdBy:identity.uid,expiresAt,document});
+    return json(200,{empresaId,token,expiresAt});
+  }catch(error){return failure(error);}
+}

@@ -1,0 +1,110 @@
+function documentoCompartilhadoItem(item,priced){
+  const tipo=item.tipoMedida||'m3';
+  const produto=tipo==='granel'?nomeGranelV385(item):pcItemNome(item);
+  const dimensions=[];
+  if(tipo==='m3'&&Number(item.espessura)>0)dimensions.push(numCm(item.espessura));
+  if((tipo==='m3'||tipo==='m2')&&Number(item.largura)>0)dimensions.push(numCm(item.largura));
+  const comprimento=Number(item.comprimento)>0?numCompOrc(item.comprimento)+' m':'';
+  const medidas=tipo==='granel'?'A granel':[
+    dimensions.length?dimensions.join(' × ')+' cm':'',
+    tipo==='linear'?String(item.produto||item.tipoLinear||''):'',
+    isLinearTotalV744(item)?'Metragem total':comprimento
+  ].filter(Boolean).join(' · ');
+  const quantidade=tipo==='granel'||isLinearTotalV744(item)?'—':item.vendaFechadaM3?'Volume fechado':isLastroM3V825(item)?lastroLabelV826(item):Number(item.quantidade||0)+' pç';
+  const volume=tipo==='linear'?num2(item.volume)+' m':tipo==='m2'?num2(item.volume)+' m²':num4(item.volume)+' m³';
+  const servicos=priced?[item.endireitamento?'Endireitamento':'',item.aplainamento?'Aplainamento':'',item.encaixeAtivo?'Encaixe':'',item.frisoAtivo?'Friso':''].filter(Boolean).join(' · '):'';
+  return {produto,quantidade,medidas,volume,servicos,valor:priced?moeda(item.valorMaterial??item.valor):''};
+}
+
+function documentoCompartilhadoDados(button){
+  const nome=String(lerEmpresaDocumentoV421().nome||'');
+  const metricas=rows=>{
+    const v={m3:0,m2:0,linear:0};
+    for(const item of rows){
+      const tipo=item.tipoMedida||'m3';
+      v[tipo==='granel'?'m3':tipo]+=Number(item.volume||0);
+    }
+    return [v.m3>0?num4(v.m3)+' m³':'',v.m2>0?num2(v.m2)+' m²':'',v.linear>0?num2(v.linear)+' m':''].filter(Boolean).join(' · ');
+  };
+  if(button.dataset.shareDocument==='resumo'){
+    const destino=destinoSelecionado(),rows=fonteResumoAtual();
+    const items=organizarBlocosResumoV598(agruparItensResumoCalculadora(rows));
+    if(!items.length)throw Error('Nenhum lançamento para compartilhar.');
+    const unidades=rows.some(row=>['linear','granel'].includes(row.tipoMedida)||row.vendaFechadaM3);
+    const quantidade=unidades?rows.length:rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0);
+    return {tipo:'resumo',destino,nome,itens:items.map(item=>documentoCompartilhadoItem(item,false)),totais:[
+      {rotulo:unidades?'Lançamentos / unidades':'Peças lançadas',valor:String(quantidade)},
+      {rotulo:'Volume total',valor:metricas(rows)},
+      {rotulo:'Tipos de lançamento',valor:String(items.length)}
+    ]};
+  }
+  const saved=button.dataset.shareDocument==='pedido';
+  const id=button.closest('[id^="orcGuardado_"]')?.id.slice('orcGuardado_'.length);
+  const order=saved?orcamentosGuardados.find(row=>String(row.id)===id):null;
+  if(saved&&!order)throw Error('Orçamento ou pedido não encontrado.');
+  const rows=(saved?order.itens||[]:orcamento).map(aplicarCobrancaOrcamento);
+  if(!rows.length)throw Error('Nenhum item para compartilhar.');
+  const desconto=saved?order.desconto:$('orcDesconto').value;
+  const total=totaisOrcItens(rows,desconto);
+  const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
+  return {tipo,nome,cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
+    itens:ordenarGruposPorEspecie(agruparItensMedida(rows)).map(item=>documentoCompartilhadoItem(item,true)),
+    totais:[{rotulo:'Volume total',valor:metricas(rows)},{rotulo:'Subtotal',valor:moeda(total.subtotal)},
+      ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
+      ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),
+      {rotulo:'Total',valor:moeda(total.total)}]
+  };
+}
+
+async function abrirCompartilhamentoDocumento(button){
+  if(document.querySelector('.share-document-dialog'))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='share-document-dialog';
+  dialog.style.cssText='width:min(440px,90vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:10px';
+  dialog.setAttribute('aria-label','Compartilhar link');
+  dialog.innerHTML=`<h3>Compartilhar link</h3><p role="status">Criando link…</p>
+    <div data-share-ready hidden>
+      <p>O link mostra uma cópia deste documento e vale por 30 dias. Quem tiver o link pode abrir.</p>
+      <label style="color:#16231b">Link do documento<input type="url" readonly></label>
+      <div class="row-actions"><a class="btn btn-primary" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+      <button type="button" class="btn btn-secondary" data-link-copy>Copiar link</button></div>
+    </div><button type="button" class="btn btn-secondary" data-link-close>Fechar</button>`;
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('[data-link-close]').onclick=()=>dialog.close();
+  dialog.showModal();
+  const status=dialog.querySelector('[role="status"]');
+  try{
+    if(lotePacotesEmCurso)throw Error('Aguarde a gravação dos lançamentos para compartilhar.');
+    if(!navigator.onLine)throw Error('Conecte-se à internet para criar o link.');
+    const user=authV456.currentUser,company=empresaV456;
+    if(!user)throw Error('Entre no sistema para compartilhar.');
+    flushLaunchPaintV831();
+    const snapshot=documentoCompartilhadoDados(button);
+    const response=await fetch('/.netlify/functions/compartilhar-documento',{
+      method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await user.getIdToken()},
+      signal:AbortSignal.timeout(20000),body:JSON.stringify({action:'create',document:snapshot})
+    });
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Não foi possível criar o link.');
+    if(!dialog.open)return;
+    if(company!==empresaV456||authV456.currentUser?.uid!==user.uid||result.empresaId!==company)throw Error('A sessão mudou. Abra o documento novamente.');
+    const url=new URL('/documento-compartilhado/',document.baseURI);
+    url.hash=result.token;
+    const title=snapshot.tipo==='resumo'?'Resumo dos lançamentos':snapshot.tipo==='pedido'?'Pedido':'Orçamento';
+    dialog.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(title+' · '+url.href);
+    const input=dialog.querySelector('input');
+    input.value=url.href;
+    dialog.querySelector('[data-link-copy]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(url.href);status.textContent='Link copiado.';}
+      catch{input.focus();input.select();status.textContent='Copie o endereço selecionado.';}
+    };
+    dialog.querySelector('[data-share-ready]').hidden=false;
+    status.textContent='';
+  }catch(error){status.textContent=error.message;}
+}
+
+document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-share-document]');
+  if(button)abrirCompartilhamentoDocumento(button);
+});

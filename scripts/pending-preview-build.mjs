@@ -113,6 +113,20 @@ export function applyPendingPreview(html){
  // V765: signed orders share the existing recipient link, without downloading a PDF.
  replace('<div class="row-actions no-print" style="margin:0"><button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">', '<div class="row-actions no-print" style="margin:0">${status===\'entregue\'&&o.assinaturaStatus===\'assinado\'?`<button type="button" class="btn btn-primary" data-delivery-receipt-v765="${esc(o.id)}">Compartilhar comprovante</button>`:\'\'}<button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">');
  replace(" if(control.dataset?.employeeContinueLoad)", " if(control.dataset?.deliveryReceiptV765)return parent.__smEmployeeCan('orders');\n if(control.dataset?.employeeContinueLoad)");
+ replace(`onclick="copiarBloco('resumoCalculadoraExport')">Copiar resumo</button>`,'data-share-document="resumo">Compartilhar link</button>');
+ replace('id="btnCopiarResumoOrc">Copiar resumo</button>','data-share-document="orcamento">Compartilhar link</button>');
+ const budgetCopy='async function copiarResumoOrcamento(){';
+ const budgetCopyBinding="$('btnCopiarResumoOrc').addEventListener('click',copiarResumoOrcamento);";
+ const copyStart=app.indexOf(budgetCopy),copyEnd=app.indexOf(budgetCopyBinding,copyStart);
+ if(copyStart<0||copyEnd<0)throw Error('Trecho de cópia do orçamento não encontrado.');
+ replace(app.slice(copyStart,copyEnd+budgetCopyBinding.length),'');
+ replace(`onclick="copiarBloco('orcGuardado_\${o.id}')">Copiar</button>`,'data-share-document="pedido">Compartilhar link</button>');
+ replace('function resolverBloco(alvo){',read('ui/document-share.js')+'\nfunction resolverBloco(alvo){');
+ replace(" if(control.dataset?.deliveryReceiptV765)",` if(control.dataset?.shareDocument){
+  if(control.dataset.shareDocument==='resumo')return employeeSelectedDestination()!=='carga'&&employeeDestinationAllowed();
+  return parent.__smEmployeeCan(control.dataset.shareDocument==='pedido'?'orders':'budgets');
+ }
+ if(control.dataset?.deliveryReceiptV765)`);
  // V752: remove the optional identification helper requested by the user.
  replace('<small id="ajudaIdentificacaoMovimento" class="muted">Opcional. Se não preencher, o histórico mostrará —.</small>', '');
  // V751: short labels for the calculator load actions; handlers stay untouched.
