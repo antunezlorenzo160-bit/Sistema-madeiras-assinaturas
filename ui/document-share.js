@@ -52,11 +52,18 @@ function documentoCompartilhadoDados(button){
   if(!rows.length)throw Error('Nenhum item para compartilhar.');
   const desconto=saved?order.desconto:$('orcDesconto').value;
   const total=totaisOrcItens(rows,desconto);
-  // O agrupamento soma valor. Para a tabela, acumule apenas o valor da madeira.
-  const materiais=rows.map(item=>({...item,valor:item.valorMaterial??item.valor}));
+  const servicosPorGrupo=new Map();
+  const materiais=rows.map(item=>{
+    const chave=chaveAgrupamentoItem(item);
+    servicosPorGrupo.set(chave,(servicosPorGrupo.get(chave)||0)+Number(item.valorServicos||0));
+    return {...item,valor:item.valorMaterial??item.valor};
+  });
   const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
   return {tipo,nome,cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
-    itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>documentoCompartilhadoItem(item,true)),
+    itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>{
+      const servicos=servicosPorGrupo.get(chaveAgrupamentoItem(item));
+      return {...documentoCompartilhadoItem(item,true),valorComServicos:servicos?moeda(item.valor+servicos):''};
+    }),
     totais:[{rotulo:'Volume total',valor:metricas(rows)},{rotulo:'Subtotal',valor:moeda(total.subtotal)},
       ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
       ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),

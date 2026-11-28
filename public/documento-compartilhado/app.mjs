@@ -33,7 +33,14 @@ function show(data){
     if(priced&&item.servicos)append(product,'small',item.servicos,'services');
     append(row,'td',item.quantidade);
     append(row,'td',item.volume);
-    if(priced)append(row,'td',item.valor,'material-value');
+    if(priced){
+      const price=append(row,'td',null,'material-value');
+      append(price,'div',item.valor);
+      if(item.valorComServicos){
+        append(price,'small','Com serviços','services');
+        append(price,'strong',item.valorComServicos);
+      }
+    }
   }
 }
 
