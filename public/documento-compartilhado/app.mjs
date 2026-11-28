@@ -30,7 +30,7 @@ function show(data){
     const row=append(body,'tr'),product=append(row,'td');
     append(product,'div',item.produto,'product');
     if(item.medidas)append(product,'div',item.medidas);
-    if(item.servicos)append(product,'small',item.servicos,'services');
+    if(priced&&item.servicos)append(product,'small',item.servicos,'services');
     append(row,'td',item.quantidade);
     append(row,'td',item.volume);
     if(priced)append(row,'td',item.valor,'material-value');
