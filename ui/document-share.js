@@ -12,8 +12,14 @@ function documentoCompartilhadoItem(item,priced){
   ].filter(Boolean).join(' · ');
   const quantidade=tipo==='granel'||isLinearTotalV744(item)?'—':item.vendaFechadaM3?'Volume fechado':isLastroM3V825(item)?lastroLabelV826(item):Number(item.quantidade||0)+' pç';
   const volume=tipo==='linear'?num2(item.volume)+' m':tipo==='m2'?num2(item.volume)+' m²':num4(item.volume)+' m³';
-  const servicos=priced?[item.endireitamento?'Endireitamento':'',item.aplainamento?'Aplainamento':'',item.encaixeAtivo?'Encaixe':'',item.frisoAtivo?'Friso':''].filter(Boolean).join(' · '):'';
-  return {produto,quantidade,medidas,volume,servicos,valor:priced?moeda(item.valorMaterial??item.valor):''};
+  const taxas=tipo==='linear'?
+    [['Encaixe',item.encaixe,item.encaixePercentual],['Friso',item.friso,item.frisoPercentual]]:
+    [['Endireitamento',item.endireitamento,item.precoEndireitamento],['Aplainamento',item.aplainamento,item.precoAplainamento]];
+  const servicos=priced?taxas.filter(([,ativo])=>ativo).map(([nome,,taxa])=>{
+    const percentual=Number(taxa);
+    return Number.isFinite(percentual)?nome+' +'+percentual.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':nome;
+  }).join('\n'):'';
+  return {produto,quantidade,medidas,volume,servicos,valor:priced?moeda(item.valor):''};
 }
 
 function documentoCompartilhadoDados(button){
@@ -46,9 +52,11 @@ function documentoCompartilhadoDados(button){
   if(!rows.length)throw Error('Nenhum item para compartilhar.');
   const desconto=saved?order.desconto:$('orcDesconto').value;
   const total=totaisOrcItens(rows,desconto);
+  // O agrupamento soma valor. Para a tabela, acumule apenas o valor da madeira.
+  const materiais=rows.map(item=>({...item,valor:item.valorMaterial??item.valor}));
   const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
   return {tipo,nome,cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
-    itens:ordenarGruposPorEspecie(agruparItensMedida(rows)).map(item=>documentoCompartilhadoItem(item,true)),
+    itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>documentoCompartilhadoItem(item,true)),
     totais:[{rotulo:'Volume total',valor:metricas(rows)},{rotulo:'Subtotal',valor:moeda(total.subtotal)},
       ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
       ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),
