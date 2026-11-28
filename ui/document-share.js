@@ -15,10 +15,10 @@ function documentoCompartilhadoItem(item,priced){
   const taxas=tipo==='linear'?
     [['Encaixe',item.encaixe,item.encaixePercentual],['Friso',item.friso,item.frisoPercentual]]:
     [['Endireitamento',item.endireitamento,item.precoEndireitamento],['Aplainamento',item.aplainamento,item.precoAplainamento]];
-  const servicos=priced?taxas.filter(([,ativo])=>ativo).map(([nome,,taxa])=>{
+  const servicos=taxas.filter(([,ativo])=>ativo).map(([nome,,taxa])=>{
     const percentual=Number(taxa);
     return Number.isFinite(percentual)?nome+' +'+percentual.toLocaleString('pt-BR',{maximumFractionDigits:2})+'%':nome;
-  }).join('\n'):'';
+  }).join('\n');
   return {produto,quantidade,medidas,volume,servicos,valor:priced?moeda(item.valor):''};
 }
 

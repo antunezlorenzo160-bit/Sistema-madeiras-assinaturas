@@ -15,7 +15,7 @@ export function normalizeSharedDocument(input){
     const produto=text(row?.produto,180),quantidade=text(row?.quantidade,40),medidas=text(row?.medidas,100);
     const volume=text(row?.volume,60),valor=input.tipo==='resumo'?'':text(row?.valor,60);
     if(!produto||!volume)throw new PlatformError(400,'Há um item sem produto ou medida.');
-    return {produto,quantidade,medidas,volume,valor,servicos:input.tipo==='resumo'?'':text(row?.servicos,100)};
+    return {produto,quantidade,medidas,volume,valor,servicos:text(row?.servicos,100)};
   });
   const totais=input.totais.map(row=>({rotulo:text(row?.rotulo,70),valor:text(row?.valor,100)})).filter(row=>row.rotulo&&row.valor);
   return {tipo:input.tipo,nome,cliente,entrega,itens,totais};
