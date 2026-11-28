@@ -1,5 +1,6 @@
 import {readPromissoriaPayment,readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment} from './lib/sale-receipts.mjs';
 import {calcularParcelasPromissoria} from '../../public/promissoria-parcelas.mjs';
+import {orderCommercialV767,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
 import {createHash,createHmac} from 'node:crypto';
 import {authenticate,failure,json,PlatformError,serverDb} from './lib/platform-auth.mjs';
 import {financeOwnerContext} from './lib/finance-access.mjs';
@@ -10,10 +11,11 @@ const collection='promissoriasAssinaturaPrevia';
 const validToken=/^[A-Za-z0-9_-]{43}$/;
 const days=30*24*60*60*1000;
 
-function invitationToken(empresaId,loadId){
+function invitationToken(empresaId,{loadId,orderId}){
   const secret=process.env.DELIVERY_SIGNATURE_SECRET;
   if(!secret||secret.length<32)throw new PlatformError(503,'O servidor da prévia ainda precisa da configuração de assinatura.');
-  return createHmac('sha256',secret).update(JSON.stringify([collection,empresaId,loadId])).digest('base64url');
+  const source=orderId?[collection,empresaId,'pedido',orderId]:[collection,empresaId,loadId];
+  return createHmac('sha256',secret).update(JSON.stringify(source)).digest('base64url');
 }
 
 function invitationRef(db,token){
@@ -55,7 +57,7 @@ function documentFrom(input){
     catch(error){throw new PlatformError(400,error.message);}
     parcelas=input.parcelas.map((row,index)=>({numero:index+1,percentual:Number(String(row.percentual).replace(',','.')),vencimento:row.vencimento,centavos:centavos[index]}));
   }
-  return {numeroPedido,vencimento,local:local.trim(),emissao,...(parcelas?{parcelas}:{}),snapshot:{cliente,empresa,calc,total,totalPedidos,produtos,transporte:text(snapshot.transporte)}};
+  return {numeroPedido,vencimento,local:local.trim(),emissao,...(parcelas?{parcelas}:{}),snapshot:{...(input.orderId?{origem:'pedido'}:{}),cliente,empresa,calc,total,totalPedidos,produtos,transporte:text(snapshot.transporte)}};
 }
 
 function parcelaSelecionada(record,numero){
@@ -91,13 +93,15 @@ export default async function handler(req){
     if(!input||typeof input!=='object')throw new PlatformError(400,'Pedido inválido.');
     const now=Date.now();
     if(['owner-read','create','confirm-payment','link-payment'].includes(input.action)){
-      if(typeof input.loadId!=='string'||!/^[-\w]{1,180}$/.test(input.loadId))throw new PlatformError(400,'Carregamento inválido.');
+      const orderId=input.orderId,loadId=input.loadId,id=orderId??loadId;
+      if((orderId!==undefined)===(loadId!==undefined)||typeof id!=='string'||!/^[-\w]{1,180}$/.test(id))throw new PlatformError(400,'Pedido ou carregamento inválido.');
       const identity=await authenticate(req,false,{requireMembership:false});
       const {db}=identity;
       if(input.action==='confirm-payment'||input.action==='link-payment'){
         if(input.action==='confirm-payment'&&input.acknowledged!==true)throw new PlatformError(400,'Confirme que o valor foi recebido e ainda não foi lançado no caixa.');
         const {empresaId}=await financeOwnerContext(db,identity,undefined,true,now);
-        const saved=await invitationRef(db,invitationToken(empresaId,input.loadId)).get();
+        if(orderId)throw new PlatformError(409,'O recebimento pelo caixa está disponível na promissória do carregamento.');
+        const saved=await invitationRef(db,invitationToken(empresaId,{loadId})).get();
         if(!saved.exists)throw new PlatformError(404,'Promissória não encontrada.');
         const record=saved.data();
         if(record.document.parcelas&&input.parcela===undefined)throw new PlatformError(400,'Selecione a parcela recebida.');
@@ -112,12 +116,12 @@ export default async function handler(req){
       }
       const result=await db.runTransaction(async tx=>{
         const {empresaId}=await financeOwnerContext(db,identity,ref=>tx.get(ref),input.action==='create',now);
-        const token=invitationToken(empresaId,input.loadId),ref=invitationRef(db,token);
+        const token=invitationToken(empresaId,{loadId,orderId}),ref=invitationRef(db,token);
         const saved=await tx.get(ref);
         if(saved.exists){
           const record=saved.data();
           const view=await readParcela(db,ref,record,input.parcela,child=>tx.get(child));
-          const paymentOptions=await readPromissoriaPaymentOptions(db,empresaId,input.loadId,view.parcela?.numero??0,view.parcela?.centavos??record.document.snapshot.total,child=>tx.get(child));
+          const paymentOptions=loadId?await readPromissoriaPaymentOptions(db,empresaId,loadId,view.parcela?.numero??0,view.parcela?.centavos??record.document.snapshot.total,child=>tx.get(child)):{};
           if(input.action==='create'&&record.expiresAt<=now){
             record.expiresAt=now+days;
             tx.update(ref,{expiresAt:record.expiresAt});
@@ -126,9 +130,19 @@ export default async function handler(req){
         }
         if(input.action==='owner-read')return {document:null,empresaId};
         const document=documentFrom(input);
-        const record={empresaId,loadId:input.loadId,document,createdAt:now,createdBy:identity.uid,expiresAt:now+days};
+        if(orderId){
+          const order=(await tx.get(db.doc(`empresas/${empresaId}/dados/sm2_orcamentos_guardados/registros/${orderId}`))).data();
+          if(!order||order.excluido||!['confirmado','entregue'].includes(order.status))throw new PlatformError(404,'Pedido confirmado ou entregue não encontrado.');
+          const name=orderCustomerLabelV768(order);
+          let total;
+          try{total=orderCommercialV767({...order,status:'confirmado'}).totalCents;}
+          catch(error){throw new PlatformError(409,error.message);}
+          if(!orderCustomerIdentifiedV768(name)||orderCustomerNameV767(name)!==orderCustomerNameV767(document.snapshot.cliente.nome)||document.snapshot.total!==total)
+            throw new PlatformError(409,'Os dados do pedido mudaram. Abra o pedido novamente antes de gerar a promissória.');
+        }
+        const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:now+days};
         const parcela=parcelaSelecionada(record,input.parcela);
-        const paymentOptions=await readPromissoriaPaymentOptions(db,empresaId,input.loadId,parcela?.numero??0,parcela?.centavos??document.snapshot.total,child=>tx.get(child));
+        const paymentOptions=loadId?await readPromissoriaPaymentOptions(db,empresaId,loadId,parcela?.numero??0,parcela?.centavos??document.snapshot.total,child=>tx.get(child)):{};
         tx.create(ref,record);
         return {...recordView(record,parcela,null),token,empresaId,...paymentOptions};
       });
@@ -143,7 +157,7 @@ export default async function handler(req){
     if(input.action!=='sign'){
       const record=read(await ref.get());
       const parcela=parcelaSelecionada(record,input.parcela);
-      const receipt=await readPromissoriaPayment(db,record.empresaId,record.loadId,parcela?.numero??0);
+      const receipt=record.loadId?await readPromissoriaPayment(db,record.empresaId,record.loadId,parcela?.numero??0):null;
       const payment=receipt&&!receipt.voided?{date:receipt.date}:null;
       if(input.action==='payment-status')return json(200,{payment});
       return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment});

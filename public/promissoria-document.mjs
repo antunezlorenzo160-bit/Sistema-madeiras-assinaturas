@@ -42,7 +42,7 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
     `<tr><td>${escapePromissoria(titulo)}</td><td class="promissoria-money">${volume>0?volume.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³':'—'}</td><td class="promissoria-money">${valorPromissoria(centavos)}</td></tr>`
   ).join('');
   const resumo=[
-    ['Subtotal do carregamento',Math.round(calc.subtotal*100)],
+    [snapshot.origem==='pedido'?'Subtotal do pedido':'Subtotal do carregamento',Math.round(calc.subtotal*100)],
     ['Desconto',-Math.round(calc.desconto*100)],
     ['Frete',Math.round(calc.frete*100)],
     ['Outras despesas',Math.round(calc.outras*100)],
