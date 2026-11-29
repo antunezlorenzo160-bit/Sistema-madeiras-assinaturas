@@ -105,18 +105,19 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       saved=result.document?result:null;
       showPayment(saved);
       await onRecord(saved,result);
-      if(saved?.signedAt&&!saved.document.parcelas)return result;
       link.value='';
       whatsapp.removeAttribute('href');
       if(saved){
         const url=new URL('/assinar-promissoria/',document.baseURI);
         url.hash=saved.token+(saved.parcela?'/'+saved.parcela.numero:'');
         link.value=url.href;
-        whatsapp.href='https://wa.me/?text='+encodeURIComponent('Olá! Confira e assine a promissória do pedido nº '+saved.document.numeroPedido+(saved.parcela?' (parcela '+saved.parcela.numero+'/'+saved.document.parcelas.length+')':'')+': '+url.href);
+        const message=saved.signedAt?'Olá! Consulte a promissória assinada do pedido nº ':'Olá! Confira e assine a promissória do pedido nº ';
+        whatsapp.href='https://wa.me/?text='+encodeURIComponent(message+saved.document.numeroPedido+(saved.parcela?' (parcela '+saved.parcela.numero+'/'+saved.document.parcelas.length+')':'')+': '+url.href);
       }
       const expired=saved&&Date.now()>=saved.expiresAt;
       const vencimento=saved?vencimentoDaPromissoria(saved.parcela?.vencimento??saved.document.vencimento):'';
-      status.textContent=saved?.signedAt?'Parcela assinada.':expired?'Link expirado. Renove para enviar novamente.':saved?'Aguardando assinatura para '+valorPromissoria(saved.parcela?.centavos??saved.document.snapshot.total)+' com vencimento em '+vencimento+'.':'Gere o link depois de conferir o valor e o vencimento.';
+      const validade=saved&&!expired?' Link válido até '+new Date(saved.expiresAt).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})+'.':'';
+      status.textContent=(expired?'Link expirado. Renove para enviar novamente.':saved?.signedAt?'Promissória assinada.':saved?'Aguardando assinatura para '+valorPromissoria(saved.parcela?.centavos??saved.document.snapshot.total)+' com vencimento em '+vencimento+'.':'Gere o link depois de conferir o valor e o vencimento.')+validade;
       return result;
     }catch(error){
       if(saved?.parcela)selector.value=String(saved.parcela.numero);
@@ -128,7 +129,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       busy=false;
       chargeForm.querySelector('fieldset').disabled=false;
       const active=saved&&Date.now()<saved.expiresAt;
-      const shareable=active&&!!link.value&&!saved?.signedAt;
+      const shareable=active&&!!link.value;
       link.parentElement.hidden=!shareable;
       copy.hidden=!shareable;
       whatsapp.hidden=!shareable;
@@ -136,7 +137,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       view.hidden=!(source.orderId&&saved)&&!saved?.signedAt&&!saved?.document.parcelas&&!saved?.payment;
       selector.disabled=false;
       confirmPayment.disabled=linkPayment.disabled=false;
-      create.hidden=!!active||!!saved?.signedAt;
+      create.hidden=!!active;
       create.textContent=saved?'Renovar link':'Gerar link de assinatura';
       for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=false;
     }
@@ -188,7 +189,6 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   panel.addEventListener('toggle',()=>{if(panel.open)load('owner-read');});
   panel.querySelector('[data-refresh-link]').onclick=()=>load('owner-read');
   create.onclick=()=>{
-    if(saved?.signedAt)return;
     const payload=saved?{}:prepare();
     if(payload)load('create',payload);
   };
@@ -336,7 +336,6 @@ async function promissoriaOpen(gid, orderId){
   fields.local.value=[empresa.cidade,empresa.uf].filter(Boolean).join(' / ');
   const recordStatus=dialog.querySelector('[data-record-status]');
   const signedPdf=dialog.querySelector('[data-view-signed]');
-  const sharePanel=dialog.querySelector('[data-share-panel]');
   const govPanel=dialog.querySelector('[data-promissoria-gov]');
   const orderPayment=dialog.querySelector('[data-order-payment]');
   const selector=dialog.querySelector('[data-parcela-select]');
@@ -395,7 +394,6 @@ async function promissoriaOpen(gid, orderId){
     if(record&&(orderId||record.signedAt||record.document.parcelas||record.payment)){
       recordAtual=record;
       form.hidden=true;
-      sharePanel.hidden=!!record.signedAt&&!record.document.parcelas;
       dialog.querySelector('h3').textContent=record.signedAt?'Promissória assinada':record.document.parcelas?'Promissórias parceladas':'Promissória';
       recordStatus.textContent=record.signedAt?'Assinatura recebida em '+new Date(record.signedAt).toLocaleString('pt-BR')+'.':record.document.parcelas?'Aguardando assinatura desta parcela.':'Aguardando assinatura.';
       signedPdf.textContent=record.signedAt?'Salvar PDF assinado':record.document.parcelas?'Salvar PDF da parcela':'Salvar PDF';

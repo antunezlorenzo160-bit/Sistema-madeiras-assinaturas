@@ -12,7 +12,8 @@ import {validateSignatureImage} from './assinatura-imagem.mjs';
 
 const collection='promissoriasAssinaturaPrevia';
 const validToken=/^[A-Za-z0-9_-]{43}$/;
-const days=30*24*60*60*1000;
+const day=24*60*60*1000;
+const linkDays=30;
 
 function invitationToken(empresaId,{loadId,orderId}){
   const secret=process.env.DELIVERY_SIGNATURE_SECRET;
@@ -29,6 +30,13 @@ function validDate(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
   const date=new Date(value+'T00:00:00Z');
   return Number.isFinite(+date)&&date.toISOString().slice(0,10)===value;
+}
+
+function invitationExpiry(document,minimum){
+  const dueDates=document.parcelas?.length?document.parcelas.map(row=>row.vencimento):[document.vencimento];
+  const lastDue=dueDates.filter(validDate).sort().at(-1);
+  // Include the full last due date and the following 30 calendar days in Brazil.
+  return lastDue?Math.max(minimum,Date.parse(lastDue+'T00:00:00-03:00')+(linkDays+1)*day):minimum;
 }
 
 function documentFrom(input){
@@ -253,8 +261,9 @@ export default async function handler(req){
             }
             updates.paymentLinks=links;
           }
+          record.expiresAt=invitationExpiry(record.document,record.expiresAt);
           if(input.action==='create'&&record.expiresAt<=now){
-            record.expiresAt=now+days;
+            record.expiresAt=invitationExpiry(record.document,now+linkDays*day);
             updates.expiresAt=record.expiresAt;
           }
           if(Object.keys(updates).length)tx.update(ref,updates);
@@ -272,7 +281,7 @@ export default async function handler(req){
           const {order,pricing}=await readOrderPricing(db,tx,empresaId,orderId,document);
           document.snapshot.produtos=orderPromissoriaItems(order,pricing);
         }
-        const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:now+days};
+        const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:invitationExpiry(document,now+linkDays*day)};
         if(loadId&&document.snapshot.totalPedidos)record.orders=(await loadDocumentOrders(db,empresaId,loadId,child=>tx.get(child))).orders.map(({orderId,totalCents})=>({orderId,totalCents}));
         const parcela=parcelaSelecionada(record,input.parcela);
         const paymentOptions=await notePaymentOptions(db,record,parcela,child=>tx.get(child));
@@ -284,8 +293,10 @@ export default async function handler(req){
     if(!['view','sign','payment-status','confirm-delivery'].includes(input.action)||typeof input.token!=='string'||!validToken.test(input.token))throw new PlatformError(404,'Link inválido.');
     const db=serverDb(),ref=invitationRef(db,input.token);
     const read=saved=>{
-      if(!saved.exists||saved.data().expiresAt<=now)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
-      return saved.data();
+      if(!saved.exists)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
+      const record=saved.data(),expiresAt=invitationExpiry(record.document,record.expiresAt);
+      if(expiresAt<=now)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
+      return {...record,expiresAt};
     };
     if(input.action==='confirm-delivery'){
       if(input.accepted!==true)throw new PlatformError(400,'Confirme o recebimento da madeira e o uso da sua assinatura no comprovante.');
