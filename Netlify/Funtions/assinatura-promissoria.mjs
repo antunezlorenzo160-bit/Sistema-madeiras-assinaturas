@@ -129,8 +129,7 @@ async function loadDocumentOrders(db,empresaId,loadId,read){
 
 async function settledOrderCredit(db,empresaId,orders,read){
   const receipts=await Promise.all(orders.map(row=>readOrderReceipt(db,empresaId,row.orderId,read)));
-  const paid=receipts.filter((receipt,index)=>receipt?.amountCents>0&&
-    receipt.amountCents===receipt.totalCents&&receipt.totalCents===orders[index].totalCents);
+  const paid=receipts.filter((receipt,index)=>receipt?.amountCents>0&&receipt.totalCents===orders[index].totalCents);
   return {amountCents:paid.reduce((sum,row)=>sum+row.amountCents,0),totalCents:orders.reduce((sum,row)=>sum+row.totalCents,0),date:paid.reduce((last,row)=>row.date>last?row.date:last,'')};
 }
 
@@ -139,11 +138,12 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
   const amountCents=parcela?.centavos??document.snapshot.total;
   const numero=parcela?.numero??0;
   if(orderId){
-    const receipt=await readOrderReceipt(db,empresaId,orderId,read);
-    const paid=receipt?.totalCents===document.snapshot.total&&receipt.amountCents===receipt.totalCents;
-    const earlier=document.parcelas?.slice(0,numero-1).reduce((sum,row)=>sum+row.centavos,0)??0;
-    const remainingCents=receipt&&receipt.totalCents!==document.snapshot.total?0:Math.max(0,amountCents-Math.max(0,(receipt?.amountCents??0)-earlier));
-    return {payment:paid?{date:receipt.date,amountCents}:null,remainingCents};
+    const receipt=await readOrderReceipt(db,empresaId,orderId,read,document.parcelas,numero);
+    const selected=receipt?.installment??receipt;
+    const matches=!receipt||receipt.totalCents===document.snapshot.total;
+    const remainingCents=matches?Math.max(0,amountCents-(selected?.amountCents??0)):0;
+    const paid=matches&&selected?.amountCents===amountCents;
+    return {payment:paid?{date:selected.date,amountCents}:null,remainingCents};
   }
   let orders=record.orders;
   if(!orders&&document.snapshot.totalPedidos){
@@ -198,7 +198,11 @@ export default async function handler(req){
     if(['order-payment-read','order-paid'].includes(input.action)){
       if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
       const identity=await authenticate(req,false,{requireMembership:false});
-      return json(200,await orderReceiptAction(identity.db,identity,input,now));
+      const db=identity.db;
+      return json(200,await orderReceiptAction(db,identity,input,now,async(tx,empresaId,orderId)=>{
+        const saved=await tx.get(invitationRef(db,invitationToken(empresaId,{orderId})));
+        return saved.data()?.document??null;
+      }));
     }
     if(['owner-read','create','confirm-payment','link-payment','save-payment-link'].includes(input.action)){
       const orderId=input.orderId,loadId=input.loadId,id=orderId??loadId;

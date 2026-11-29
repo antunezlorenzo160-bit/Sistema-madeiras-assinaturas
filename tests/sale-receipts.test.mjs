@@ -29,6 +29,30 @@ test('a confirmed order paid at the counter creates one sale and one cash receip
  await saveSaleReceipt(s.db,s.identity,request(sale,{action:'void',paymentId:sale.settlement.payments[0].id}),now);
  assert.equal((await cash(s)).inCents,0);assert.equal((await readOrderReceipt(s.db,'tenant',orderId)).amountCents,0);
 });
+test('paying an order installment out of sequence never settles another installment or double credits cash',async()=>{
+ const orderId='order-installments',order={status:'confirmado',cliente:'Cliente Teste',itens:[{quantidade:1,volume:0.1,valor:100}]};
+ const s=financeDbV804([['empresas/tenant/dados/sm2_orcamentos_guardados/registros/'+orderId,order]]);
+ const installments=[{numero:1,centavos:6000,vencimento:'2026-11-25'},{numero:2,centavos:4000,vencimento:'2026-11-30'}];
+ const readNote=async()=>({parcelas:installments,snapshot:{total:10000}});
+ const confirm=(extra={})=>orderReceiptAction(s.db,s.identity,{action:'order-paid',orderId,date:'2026-11-20',acknowledged:true,...extra},now,readNote);
+ await assert.rejects(()=>confirm({amountCents:10000}),/Selecione uma parcela/);
+ await assert.rejects(()=>confirm({parcela:2,amountCents:10000}),/saldo mudou/);
+ await Promise.all([confirm({parcela:2,amountCents:4000}),confirm({parcela:2,amountCents:4000})]);
+ const installment=async number=>(await readOrderReceipt(s.db,'tenant',orderId,undefined,installments,number)).installment;
+ assert.equal((await installment(2)).amountCents,4000);
+ assert.equal((await installment(1)).amountCents,0);
+ assert.equal((await cash(s)).inCents,4000);
+ assert.equal((await cash(s)).rows.length,1);
+ await confirm({parcela:1,amountCents:6000});
+ assert.equal((await cash(s)).inCents,10000);
+ assert.equal((await cash(s)).rows.length,2);
+ const sale=await row(s);
+ const second=sale.settlement.payments.find(row=>row.source.parcela===2);
+ await saveSaleReceipt(s.db,s.identity,request(sale,{action:'void',paymentId:second.id}),now);
+ assert.equal((await installment(1)).amountCents,6000);
+ assert.equal((await installment(2)).amountCents,0);
+ assert.equal((await cash(s)).inCents,6000);
+});
 test('unconfirmed wood sales are unknown; credit stays receivable and receipts enter cash once without a second sale',async()=>{
  const s=setup(),before=JSON.stringify(s.records.get(financeCollectionPath('tenant')+'/'+id));let r=await row(s);assert(r.paymentUnknown);assert.equal(s.writes.length,0);assert.equal((await cash(s)).balanceCents,0);
  const init=request(r);await saveSaleReceipt(s.db,s.identity,init,now);assert.equal((await cash(s)).balanceCents,0);r=await row(s);assert.equal(r.receivableCents,100000);

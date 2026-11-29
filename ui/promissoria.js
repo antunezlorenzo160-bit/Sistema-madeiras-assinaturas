@@ -449,18 +449,25 @@ async function promissoriaOpen(gid, orderId){
     if(!form.reportValidity()||!fields.local.value.trim()){status.textContent='Confira o vencimento e o local de emissão e pagamento.';return;}
     promissoriaPrint(dialog,preview.firstElementChild,numeroPedido,status);
   };
-  if(orderPayment)orderPayment.onclick=()=>openOrderReceipt(orderId,()=>{
-    if(dialog.open&&company===empresaV456)return refresh();
-  });
+  if(orderPayment)orderPayment.onclick=()=>{
+    if(selector.disabled)return;
+    if(!recordAtual&&fields.parcelado.checked){
+      status.textContent='Salve o PDF ou gere o link para salvar as parcelas antes de confirmar o pagamento.';
+      return;
+    }
+    openOrderReceipt(orderId,recordAtual?.parcela?.numero,()=>{
+      if(dialog.open&&company===empresaV456)return refresh();
+    });
+  };
   await refresh();
 }
 
-async function openOrderReceipt(orderId,onPaid){
+async function openOrderReceipt(orderId,parcela,onPaid){
   if(!finOwnerV722()||document.querySelector('.order-receipt-dialog'))return;
   const dialog=document.createElement('dialog');
   dialog.className='order-receipt-dialog';
   dialog.style.cssText='width:min(480px,92vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:8px';
-  dialog.innerHTML=`<h3>Recebimento do pedido</h3>
+  dialog.innerHTML=`<h3>${parcela?'Recebimento da parcela '+parcela:'Recebimento do pedido'}</h3>
     <p role="status">Consultando o saldo…</p>
     <form hidden>
       <label>Data do recebimento <input name="date" type="date" required></label>
@@ -477,7 +484,7 @@ async function openOrderReceipt(orderId,onPaid){
   let remaining=0;
   const display=result=>{
     remaining=result.amountCents-result.paidCents;
-    status.textContent=remaining?'Saldo a receber '+valorPromissoria(remaining)+'.':'Pedido pago. Recebimento registrado no caixa.';
+    status.textContent=remaining?'Saldo a receber '+valorPromissoria(remaining)+'.':(parcela?'Parcela paga.':'Pedido pago.')+' Recebimento registrado no caixa.';
     form.hidden=!remaining;
   };
   form.onsubmit=async event=>{
@@ -485,7 +492,7 @@ async function openOrderReceipt(orderId,onPaid){
     if(submit.disabled||!remaining)return;
     submit.disabled=true;
     try{
-      const result=await financeRequestV722({action:'order-paid',orderId,amountCents:remaining,date:form.elements.date.value,acknowledged:form.elements.acknowledged.checked},null,'assinatura-promissoria');
+      const result=await financeRequestV722({action:'order-paid',orderId,parcela,amountCents:remaining,date:form.elements.date.value,acknowledged:form.elements.acknowledged.checked},null,'assinatura-promissoria');
       if(dialog.open)display(result);
       if(result.paidCents===result.amountCents)await onPaid();
     }catch(error){status.textContent=error.message;}
@@ -493,7 +500,7 @@ async function openOrderReceipt(orderId,onPaid){
   };
   try{
     if(offlineOps().some(op=>op.nome===COL.orcamentosGuardados))throw Error('Aguarde a sincronização dos pedidos.');
-    const result=await financeRequestV722({action:'order-payment-read',orderId},null,'assinatura-promissoria');
+    const result=await financeRequestV722({action:'order-payment-read',orderId,parcela},null,'assinatura-promissoria');
     if(dialog.open)display(result);
   }catch(error){status.textContent=error.message;}
 }
