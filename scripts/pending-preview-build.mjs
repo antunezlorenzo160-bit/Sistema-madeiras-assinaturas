@@ -113,7 +113,7 @@ export function applyPendingPreview(html){
  // V765: signed orders share the existing recipient link, without downloading a PDF.
  if(financePreviewContext(process.env.CONTEXT)){
   replace('display:block;width:300px;max-width:100%;height:auto;background:#fff;border:1px solid #bbb',
-    'display:block;width:auto;height:auto;max-width:min(100%,220px);max-height:96px;background:#fff;border:1px solid #bbb');
+    'display:block;width:min(100%,220px);height:auto;aspect-ratio:3/1;object-fit:contain;box-sizing:border-box;padding:3px;background:#fff;border:1px solid #bbb');
   replace('Será criado um link de confirmação para o cliente. O pedido ficará entregue e aguardará a assinatura.','O cliente pode confirmar o recebimento pelo link da promissória.');
   replace('Conecte à internet para gerar o link e registrar a entrega com segurança.','Conecte à internet para registrar a entrega.');
   replace('convite=await parent.__v456CreateDeliverySignature(id);\n  }catch(e)',"convite=await parent.__v456CreateDeliverySignature(id,'mark-delivered');\n  }catch(e)");
