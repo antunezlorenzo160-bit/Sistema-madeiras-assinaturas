@@ -55,6 +55,10 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   const link=panel.querySelector('input'), whatsapp=panel.querySelector('[data-promissoria-whatsapp]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const paymentForm=dialog.querySelector('[data-payment-form]');
+  const chargePanel=dialog.querySelector('[data-charge-panel]');
+  const chargeForm=chargePanel.querySelector('form'),chargeUrl=chargeForm.elements.url;
+  const chargeStatus=chargePanel.querySelector('[role="status"]');
+  const removeCharge=chargeForm.querySelector('[data-remove-charge]');
   const linkPaymentForm=dialog.querySelector('[data-link-payment-form]');
   const existingPayment=linkPaymentForm.elements.receipt;
   const linkPayment=linkPaymentForm.querySelector('button');
@@ -77,12 +81,19 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
     paymentStatus.textContent=payment?(payment.voided?'Recebimento anulado':'Pago em '+vencimentoDaPromissoria(payment.date))+' · '+valorPromissoria(payment.amountCents):'';
     if(record?.orderCreditCents&&!payment)paymentStatus.textContent='Já recebido nos pedidos incluídos '+valorPromissoria(record.orderCreditCents)+'.';
     if(record)paymentForm.querySelector('strong').textContent=valorPromissoria(record.remainingCents??record.parcela?.centavos??record.document.snapshot.total);
+    chargePanel.hidden=!record?.chargeAmountCents;
+    chargePanel.querySelector('strong').textContent=record?.chargeAmountCents?valorPromissoria(record.chargeAmountCents):'';
+    chargeUrl.value=record?.paymentLink?.url||'';
+    removeCharge.hidden=!record?.paymentLinkConfigured;
+    chargeStatus.textContent=record?.paymentLink?'Link disponível para o cliente.':
+      record?.paymentLinkConfigured&&record.chargeAmountCents?'O saldo mudou. Gere um link com o valor atualizado.':'';
   };
   let saved=null,busy=false;
   const company=empresaV456;
   const load=async(action,payload={})=>{
     if(busy||paying||company!==empresaV456||!finOwnerV722())return;
     busy=true;
+    chargeForm.querySelector('fieldset').disabled=true;
     whatsapp.inert=true;
     for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=true;
     selector.disabled=true;
@@ -110,10 +121,12 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
     }catch(error){
       if(saved?.parcela)selector.value=String(saved.parcela.numero);
       status.textContent=error.message;
+      if(action==='save-payment-link')chargeStatus.textContent=error.message;
       dialog.querySelector('[data-record-status]').textContent=error.message;
     }
     finally{
       busy=false;
+      chargeForm.querySelector('fieldset').disabled=false;
       const active=saved&&Date.now()<saved.expiresAt;
       const shareable=active&&!!link.value&&!saved?.signedAt;
       link.parentElement.hidden=!shareable;
@@ -127,6 +140,13 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       create.textContent=saved?'Renovar link':'Gerar link de assinatura';
       for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=false;
     }
+  };
+  chargeForm.onsubmit=event=>{
+    event.preventDefault();
+    if(saved?.chargeAmountCents)load('save-payment-link',{paymentUrl:chargeUrl.value.trim(),amountCents:saved.chargeAmountCents});
+  };
+  removeCharge.onclick=async()=>{
+    if(await load('save-payment-link',{paymentUrl:null}))chargeStatus.textContent='Link removido.';
   };
   const savePayment=async(action,payload,message)=>{
     if(!saved||saved.payment||busy||paying||company!==empresaV456||!finOwnerV722()||!window.confirm(message))return;
@@ -271,6 +291,19 @@ async function promissoriaOpen(gid, orderId){
         <button class="btn btn-secondary" type="button" data-refresh-link>Consultar assinatura</button>
       </div>
       <label hidden>Link para o cliente <input type="url" readonly></label>
+      <p role="status"></p>
+    </details>
+    <details data-charge-panel hidden>
+      <summary>Link de pagamento</summary>
+      <p>Valor da cobrança <strong></strong></p>
+      <p>Gere o link no seu banco ou serviço de pagamentos com esse valor e cole abaixo.</p>
+      <form>
+        <fieldset>
+          <label>Link de cobrança <input name="url" type="url" maxlength="2048" placeholder="https://" required></label>
+          <button type="submit" class="btn btn-primary">Salvar link de pagamento</button>
+          <button type="button" class="btn btn-secondary" data-remove-charge hidden>Remover link</button>
+        </fieldset>
+      </form>
       <p role="status"></p>
     </details>
     <form data-payment-form hidden>

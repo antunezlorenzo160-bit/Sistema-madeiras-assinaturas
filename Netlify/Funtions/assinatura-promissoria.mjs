@@ -132,7 +132,9 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
   if(orderId){
     const receipt=await readOrderReceipt(db,empresaId,orderId,read);
     const paid=receipt?.totalCents===document.snapshot.total&&receipt.amountCents===receipt.totalCents;
-    return {payment:paid?{date:receipt.date,amountCents}:null};
+    const earlier=document.parcelas?.slice(0,numero-1).reduce((sum,row)=>sum+row.centavos,0)??0;
+    const remainingCents=receipt&&receipt.totalCents!==document.snapshot.total?0:Math.max(0,amountCents-Math.max(0,(receipt?.amountCents??0)-earlier));
+    return {payment:paid?{date:receipt.date,amountCents}:null,remainingCents};
   }
   let orders=record.orders;
   if(!orders&&document.snapshot.totalPedidos){
@@ -158,6 +160,22 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
   return options;
 }
 
+function paymentLinkView(record,parcela,options,links=record.paymentLinks){
+  const chargeAmountCents=options.payment?0:(options.remainingCents??parcela?.centavos??record.document.snapshot.total);
+  const saved=links?.[String(parcela?.numero??0)];
+  return {chargeAmountCents,paymentLinkConfigured:!!saved,paymentLink:chargeAmountCents>0&&saved?.amountCents===chargeAmountCents?saved:null};
+}
+
+function paymentLinkUrl(value){
+  if(typeof value==='string'&&value.length<=2048){
+    try{
+      const url=new URL(value.trim());
+      if(url.protocol==='https:'&&!url.username&&!url.password&&url.hostname.includes('.'))return url.href;
+    }catch{}
+  }
+  throw new PlatformError(400,'Cole um link de cobrança que comece com https://.');
+}
+
 export default async function handler(req){
   if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
   if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
@@ -173,7 +191,7 @@ export default async function handler(req){
       const identity=await authenticate(req,false,{requireMembership:false});
       return json(200,await orderReceiptAction(identity.db,identity,input,now));
     }
-    if(['owner-read','create','confirm-payment','link-payment'].includes(input.action)){
+    if(['owner-read','create','confirm-payment','link-payment','save-payment-link'].includes(input.action)){
       const orderId=input.orderId,loadId=input.loadId,id=orderId??loadId;
       if((orderId!==undefined)===(loadId!==undefined)||typeof id!=='string'||!/^[-\w]{1,180}$/.test(id))throw new PlatformError(400,'Pedido ou carregamento inválido.');
       const identity=await authenticate(req,false,{requireMembership:false});
@@ -188,7 +206,7 @@ export default async function handler(req){
         if(record.document.parcelas&&input.parcela===undefined)throw new PlatformError(400,'Selecione a parcela recebida.');
         const parcela=parcelaSelecionada(record,input.parcela);
         const view=await notePaymentOptions(db,record,parcela);
-        if(view.payment&&!view.payment.voided)return json(200,{empresaId,...view});
+        if(view.payment&&!view.payment.voided)return json(200,{empresaId,...view,...paymentLinkView(record,parcela,view)});
         const details={empresaId,loadId:input.loadId,numero:parcela?.numero??0,amountCents:view.remainingCents??parcela?.centavos??record.document.snapshot.total};
         if(input.amountCents!==undefined&&input.amountCents!==details.amountCents)throw new PlatformError(409,'O saldo mudou. Consulte a promissória antes de confirmar.');
         const payment=input.action==='link-payment'
@@ -196,10 +214,12 @@ export default async function handler(req){
           :await confirmPromissoriaPayment(db,identity,{
             ...details,date:input.date,dueDate:record.document.parcelas?.reduce((last,row)=>row.vencimento>last?row.vencimento:last,record.document.vencimento)??record.document.vencimento
           },now);
-        return json(200,{empresaId,payment,...await notePaymentOptions(db,record,parcela)});
+        const options=await notePaymentOptions(db,record,parcela);
+        return json(200,{empresaId,payment,...options,...paymentLinkView(record,parcela,options)});
       }
       const result=await db.runTransaction(async tx=>{
-        const {empresaId,canWrite}=await financeOwnerContext(db,identity,ref=>tx.get(ref),input.action==='create',now);
+        const editingLink=input.action==='save-payment-link';
+        const {empresaId,canWrite}=await financeOwnerContext(db,identity,ref=>tx.get(ref),editingLink||input.action==='create',now);
         const token=invitationToken(empresaId,{loadId,orderId}),ref=invitationRef(db,token);
         const saved=await tx.get(ref);
         if(saved.exists){
@@ -220,13 +240,26 @@ export default async function handler(req){
           }
           const view=await readParcela(db,ref,record,input.parcela,child=>tx.get(child));
           const paymentOptions=await notePaymentOptions(db,record,view.parcela,child=>tx.get(child));
+          if(editingLink){
+            if(record.document.parcelas&&input.parcela===undefined)throw new PlatformError(400,'Selecione a parcela da cobrança.');
+            const key=String(view.parcela?.numero??0);
+            const links={...record.paymentLinks};
+            if(input.paymentUrl===null)delete links[key];
+            else{
+              const {chargeAmountCents}=paymentLinkView(record,view.parcela,paymentOptions);
+              if(chargeAmountCents<=0||input.amountCents!==chargeAmountCents)throw new PlatformError(409,'O saldo da cobrança mudou. Atualize a promissória e confira o valor.');
+              links[key]={url:paymentLinkUrl(input.paymentUrl),amountCents:chargeAmountCents};
+            }
+            updates.paymentLinks=links;
+          }
           if(input.action==='create'&&record.expiresAt<=now){
             record.expiresAt=now+days;
             updates.expiresAt=record.expiresAt;
           }
           if(Object.keys(updates).length)tx.update(ref,updates);
-          return {...view,expiresAt:record.expiresAt,token,empresaId,...paymentOptions};
+          return {...view,expiresAt:record.expiresAt,token,empresaId,...paymentOptions,...paymentLinkView(record,view.parcela,paymentOptions,updates.paymentLinks)};
         }
+        if(editingLink)throw new PlatformError(404,'Gere o link da promissória antes de informar a cobrança.');
         if(input.action==='owner-read'){
           const read=child=>tx.get(child);
           if(orderId)return {document:null,empresaId,orderReceipt:await readOrderReceipt(db,empresaId,orderId,read)};
@@ -243,7 +276,7 @@ export default async function handler(req){
         const parcela=parcelaSelecionada(record,input.parcela);
         const paymentOptions=await notePaymentOptions(db,record,parcela,child=>tx.get(child));
         tx.create(ref,record);
-        return {...recordView(record,parcela,null),token,empresaId,...paymentOptions};
+        return {...recordView(record,parcela,null),token,empresaId,...paymentOptions,...paymentLinkView(record,parcela,paymentOptions)};
       });
       return json(200,result);
     }
@@ -256,10 +289,12 @@ export default async function handler(req){
     if(input.action!=='sign'){
       const record=read(await ref.get());
       const parcela=parcelaSelecionada(record,input.parcela);
-      const {payment:receipt,orderCreditCents=0}=await notePaymentOptions(db,record,parcela);
+      const options=await notePaymentOptions(db,record,parcela);
+      const {payment:receipt,orderCreditCents=0}=options;
       const payment=receipt&&!receipt.voided?{date:receipt.date}:null;
-      if(input.action==='payment-status')return json(200,{payment,orderCreditCents});
-      return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment,orderCreditCents});
+      const {paymentLink}=paymentLinkView(record,parcela,options);
+      if(input.action==='payment-status')return json(200,{payment,orderCreditCents,paymentLink});
+      return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment,orderCreditCents,paymentLink});
     }
     if(input.accepted!==true)throw new PlatformError(400,'Confirme que você leu e concorda com o documento.');
     try{validateSignatureImage(input.signature);}catch(error){throw new PlatformError(400,error.message);}
