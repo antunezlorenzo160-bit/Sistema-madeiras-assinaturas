@@ -115,6 +115,11 @@ export function applyPendingPreview(html){
   replace('      const nome=nomeClienteCargaV407(itens);\n','');
   replace('<div class="v392-carga-ident"><strong>${esc(nome)} • ${esc(totais)}</strong>',
     '<div class="v392-carga-ident"><strong>Carregamento · ${esc(totais)}</strong>');
+  replace('.v392-carga-topo{padding:12px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}',
+    '.v392-carga-topo{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}');
+  replace('.v392-carga-ident{min-width:0;flex:1}', '.v392-carga-ident{min-width:0;overflow-wrap:anywhere}');
+  replace('.v392-carga-acoes{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}',
+    '.v392-carga-acoes{grid-column:1/-1;min-width:0;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-start}');
   replace('display:block;width:300px;max-width:100%;height:auto;background:#fff;border:1px solid #bbb',
     'display:block;width:min(100%,220px);height:auto;aspect-ratio:3/1;object-fit:contain;box-sizing:border-box;padding:3px;background:#fff;border:1px solid #bbb');
   replace('Será criado um link de confirmação para o cliente. O pedido ficará entregue e aguardará a assinatura.','O cliente pode confirmar o recebimento pelo link da promissória.');
