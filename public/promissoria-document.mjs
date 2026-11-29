@@ -6,9 +6,11 @@ export const promissoriaCss = `
 .promissoria-sheet{box-sizing:border-box;color:#16231b;background:white;border:1px solid #355845;padding:3mm;font:10pt/1.25 Arial,sans-serif;overflow-wrap:anywhere}
 .promissoria-sheet h2,.promissoria-sheet h3,.promissoria-sheet th,.promissoria-band{background:#154423;color:white;margin:0;text-align:center;padding:1.2mm 2mm}
 .promissoria-sheet h2{font-size:17pt}.promissoria-sheet h3{font-size:14pt}
-.promissoria-sheet table{width:100%;border-collapse:collapse;margin:2mm 0;font:inherit;color:inherit;min-width:0}
+.promissoria-sheet table{width:100%;border-collapse:collapse;margin:2mm 0;font:inherit;color:inherit!important;background:#fff!important;min-width:0}
 .promissoria-sheet th,.promissoria-sheet td{border:1px solid #788b7e;padding:1mm 1.6mm;white-space:normal;background-image:none}
-.promissoria-sheet td{color:#16231b;background:#fff}
+/* The desktop theme uses important colors on table cells, including dialogs. */
+.promissoria-sheet td,.promissoria-sheet tbody tr:hover td{color:#16231b!important;background:#fff!important;border-color:#788b7e!important;text-shadow:none!important}
+.promissoria-sheet th{color:#fff!important;background:#154423!important;border-color:#788b7e!important;text-shadow:none!important}
 .promissoria-sheet .promissoria-money{text-align:right}
 .promissoria-item-detail{display:block;color:#405549}
 .promissoria-sheet .promissoria-order-items .promissoria-money{white-space:nowrap}
