@@ -1,4 +1,6 @@
-import {readPromissoriaPayment,readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment} from './lib/sale-receipts.mjs';
+import {readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment,saleReceiptPathV807} from './lib/sale-receipts.mjs';
+import {orderReceiptAction,readOrderReceipt} from './lib/order-receipts.mjs';
+import {orderBundlePathV767} from './lib/order-document.mjs';
 import {calcularParcelasPromissoria} from '../../public/promissoria-parcelas.mjs';
 import {orderCommercialV767,orderPromissoriaItems,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
 import {createHash,createHmac} from 'node:crypto';
@@ -111,6 +113,51 @@ function matchesOriginalOrderGroups(produtos,order,pricing){
   return grupos.size===produtos.length&&[...grupos.values()].every((grupo,i)=>['titulo','volume','centavos'].every(key=>grupo[key]===produtos[i][key]));
 }
 
+async function loadDocumentOrders(db,empresaId,loadId,read){
+  const bundle=(await read(db.doc(orderBundlePathV767(empresaId,loadId)))).data();
+  return {orders:bundle?.orders||[],updatedAt:bundle?.updatedAt||0};
+}
+
+async function settledOrderCredit(db,empresaId,orders,read){
+  const receipts=await Promise.all(orders.map(row=>readOrderReceipt(db,empresaId,row.orderId,read)));
+  const paid=receipts.filter((receipt,index)=>receipt?.amountCents>0&&
+    receipt.amountCents===receipt.totalCents&&receipt.totalCents===orders[index].totalCents);
+  return {amountCents:paid.reduce((sum,row)=>sum+row.amountCents,0),totalCents:orders.reduce((sum,row)=>sum+row.totalCents,0),date:paid.reduce((last,row)=>row.date>last?row.date:last,'')};
+}
+
+async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
+  const {empresaId,orderId,loadId,document}=record;
+  const amountCents=parcela?.centavos??document.snapshot.total;
+  const numero=parcela?.numero??0;
+  if(orderId){
+    const receipt=await readOrderReceipt(db,empresaId,orderId,read);
+    const paid=receipt?.totalCents===document.snapshot.total&&receipt.amountCents===receipt.totalCents;
+    return {payment:paid?{date:receipt.date,amountCents}:null};
+  }
+  let orders=record.orders;
+  if(!orders&&document.snapshot.totalPedidos){
+    const bundle=await loadDocumentOrders(db,empresaId,loadId,read);
+    if(bundle.updatedAt<=record.createdAt)orders=bundle.orders;
+  }
+  const {amountCents:paidOrders,totalCents,date}=await settledOrderCredit(db,empresaId,orders||[],read);
+  let credit=totalCents===document.snapshot.totalPedidos?paidOrders:0;
+  const options=await readPromissoriaPaymentOptions(db,empresaId,loadId,numero,amountCents,read);
+  if(!credit)return options;
+  for(const installment of document.parcelas||[{numero:0,centavos:amountCents}]){
+    const prior=installment.numero===numero?options.payment:(await readPromissoriaPaymentOptions(db,empresaId,loadId,installment.numero,installment.centavos,read)).payment;
+    const received=prior&&!prior.voided?prior.amountCents:0;
+    const fromOrders=Math.min(credit,Math.max(0,installment.centavos-received));
+    if(installment.numero===numero){
+      const remainingCents=installment.centavos-received-fromOrders;
+      if(remainingCents<=0)return {payment:{date:prior?.date>date?prior.date:date,amountCents},orderCreditCents:fromOrders,remainingCents:0,matchingPayments:[]};
+      const remaining=await readPromissoriaPaymentOptions(db,empresaId,loadId,numero,remainingCents,read);
+      return {...remaining,orderCreditCents:fromOrders,remainingCents};
+    }
+    credit-=fromOrders;
+  }
+  return options;
+}
+
 export default async function handler(req){
   if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
   if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
@@ -121,6 +168,11 @@ export default async function handler(req){
     try{input=JSON.parse(raw);}catch{throw new PlatformError(400,'Pedido inválido.');}
     if(!input||typeof input!=='object')throw new PlatformError(400,'Pedido inválido.');
     const now=Date.now();
+    if(['order-payment-read','order-paid'].includes(input.action)){
+      if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
+      const identity=await authenticate(req,false,{requireMembership:false});
+      return json(200,await orderReceiptAction(identity.db,identity,input,now));
+    }
     if(['owner-read','create','confirm-payment','link-payment'].includes(input.action)){
       const orderId=input.orderId,loadId=input.loadId,id=orderId??loadId;
       if((orderId!==undefined)===(loadId!==undefined)||typeof id!=='string'||!/^[-\w]{1,180}$/.test(id))throw new PlatformError(400,'Pedido ou carregamento inválido.');
@@ -135,13 +187,16 @@ export default async function handler(req){
         const record=saved.data();
         if(record.document.parcelas&&input.parcela===undefined)throw new PlatformError(400,'Selecione a parcela recebida.');
         const parcela=parcelaSelecionada(record,input.parcela);
-        const details={empresaId,loadId:input.loadId,numero:parcela?.numero??0,amountCents:parcela?.centavos??record.document.snapshot.total};
+        const view=await notePaymentOptions(db,record,parcela);
+        if(view.payment&&!view.payment.voided)return json(200,{empresaId,...view});
+        const details={empresaId,loadId:input.loadId,numero:parcela?.numero??0,amountCents:view.remainingCents??parcela?.centavos??record.document.snapshot.total};
+        if(input.amountCents!==undefined&&input.amountCents!==details.amountCents)throw new PlatformError(409,'O saldo mudou. Consulte a promissória antes de confirmar.');
         const payment=input.action==='link-payment'
           ?await linkExistingPromissoriaPayment(db,identity,{...details,paymentId:input.paymentId},now)
           :await confirmPromissoriaPayment(db,identity,{
             ...details,date:input.date,dueDate:record.document.parcelas?.reduce((last,row)=>row.vencimento>last?row.vencimento:last,record.document.vencimento)??record.document.vencimento
           },now);
-        return json(200,{empresaId,payment});
+        return json(200,{empresaId,payment,...await notePaymentOptions(db,record,parcela)});
       }
       const result=await db.runTransaction(async tx=>{
         const {empresaId,canWrite}=await financeOwnerContext(db,identity,ref=>tx.get(ref),input.action==='create',now);
@@ -164,7 +219,7 @@ export default async function handler(req){
             }catch(error){if(!(error instanceof PlatformError)||![404,409].includes(error.status))throw error;}
           }
           const view=await readParcela(db,ref,record,input.parcela,child=>tx.get(child));
-          const paymentOptions=loadId?await readPromissoriaPaymentOptions(db,empresaId,loadId,view.parcela?.numero??0,view.parcela?.centavos??record.document.snapshot.total,child=>tx.get(child)):{};
+          const paymentOptions=await notePaymentOptions(db,record,view.parcela,child=>tx.get(child));
           if(input.action==='create'&&record.expiresAt<=now){
             record.expiresAt=now+days;
             updates.expiresAt=record.expiresAt;
@@ -172,15 +227,21 @@ export default async function handler(req){
           if(Object.keys(updates).length)tx.update(ref,updates);
           return {...view,expiresAt:record.expiresAt,token,empresaId,...paymentOptions};
         }
-        if(input.action==='owner-read')return {document:null,empresaId};
+        if(input.action==='owner-read'){
+          const read=child=>tx.get(child);
+          if(orderId)return {document:null,empresaId,orderReceipt:await readOrderReceipt(db,empresaId,orderId,read)};
+          const {orders}=await loadDocumentOrders(db,empresaId,loadId,read);
+          return {document:null,empresaId,orderCredit:await settledOrderCredit(db,empresaId,orders,read)};
+        }
         const document=documentFrom(input);
         if(orderId){
           const {order,pricing}=await readOrderPricing(db,tx,empresaId,orderId,document);
           document.snapshot.produtos=orderPromissoriaItems(order,pricing);
         }
         const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:now+days};
+        if(loadId&&document.snapshot.totalPedidos)record.orders=(await loadDocumentOrders(db,empresaId,loadId,child=>tx.get(child))).orders.map(({orderId,totalCents})=>({orderId,totalCents}));
         const parcela=parcelaSelecionada(record,input.parcela);
-        const paymentOptions=loadId?await readPromissoriaPaymentOptions(db,empresaId,loadId,parcela?.numero??0,parcela?.centavos??document.snapshot.total,child=>tx.get(child)):{};
+        const paymentOptions=await notePaymentOptions(db,record,parcela,child=>tx.get(child));
         tx.create(ref,record);
         return {...recordView(record,parcela,null),token,empresaId,...paymentOptions};
       });
@@ -195,10 +256,10 @@ export default async function handler(req){
     if(input.action!=='sign'){
       const record=read(await ref.get());
       const parcela=parcelaSelecionada(record,input.parcela);
-      const receipt=record.loadId?await readPromissoriaPayment(db,record.empresaId,record.loadId,parcela?.numero??0):null;
+      const {payment:receipt,orderCreditCents=0}=await notePaymentOptions(db,record,parcela);
       const payment=receipt&&!receipt.voided?{date:receipt.date}:null;
-      if(input.action==='payment-status')return json(200,{payment});
-      return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment});
+      if(input.action==='payment-status')return json(200,{payment,orderCreditCents});
+      return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment,orderCreditCents});
     }
     if(input.accepted!==true)throw new PlatformError(400,'Confirme que você leu e concorda com o documento.');
     try{validateSignatureImage(input.signature);}catch(error){throw new PlatformError(400,error.message);}

@@ -3,6 +3,7 @@ import {financeDbV804} from './fixtures/finance-db.mjs';
 import {financeCollectionPath} from '../Netlify/Funtions/lib/finance-access.mjs';
 import {listSaleReceipts,saveSaleReceipt,saleReceiptPathV807,saleReceiptSignatureV807,confirmPromissoriaPayment,readPromissoriaPayment,readPromissoriaPaymentOptions,linkExistingPromissoriaPayment} from '../Netlify/Funtions/lib/sale-receipts.mjs';
 import {readCashBook} from '../Netlify/Funtions/lib/cash-book.mjs';
+import {orderReceiptAction,readOrderReceipt} from '../Netlify/Funtions/lib/order-receipts.mjs';
 import {loadSaleKeys} from '../Netlify/Funtions/lib/load-sales.mjs';
 import {aggregateFinance} from '../public/company-finance.mjs';
 const now=Date.UTC(2026,10,20,12),range={from:'2026-11-01',to:'2026-11-20'},id=randomUUID(),manual={id,type:'sale',date:'2026-11-10',amountCents:100000,costCents:40000,description:'Venda madeira',partner:'Cliente',reference:'',status:'active',revision:1};
@@ -10,6 +11,24 @@ const setup=()=>financeDbV804([[financeCollectionPath('tenant')+'/'+id,manual]])
 const request=(row,extra={})=>({companyId:'tenant',entryId:row.id,revision:row.revision,operationId:randomUUID(),saleDate:row.date,loadId:row.source?.loadId||null,signature:row.receiptSignature,acknowledged:true,action:'initialize',payment:{mode:'credit',dueDate:'2026-11-30',paidDate:null,paidCents:0},...extra});
 async function row(s){return (await listSaleReceipts(s.db,s.identity,range,now)).report.rows[0];}
 async function cash(s){return (await readCashBook(s.db,s.identity,{from:'2026-11-20',to:'2026-11-20'},now)).report;}
+test('a confirmed order paid at the counter creates one sale and one cash receipt',async()=>{
+ const orderId='counter-order',order={status:'confirmado',cliente:'Cliente do balcão',desconto:10,itens:[
+  {tipoMedida:'m3',quantidade:2,volume:0.1,valor:100,aplainamento:true,precoAplainamento:10}
+ ]};
+ const s=financeDbV804([['empresas/tenant/dados/sm2_orcamentos_guardados/registros/'+orderId,order]]);
+ const pending=await orderReceiptAction(s.db,s.identity,{action:'order-payment-read',orderId},now);
+ assert.equal(pending.amountCents,9900);assert.equal(pending.paidCents,0);assert.equal(s.writes.length,0);
+ const pay={action:'order-paid',orderId,amountCents:9900,date:'2026-11-20',acknowledged:true};
+ await assert.rejects(()=>orderReceiptAction(s.db,s.identity,{...pay,acknowledged:false},now),/Confirme/);
+ await assert.rejects(()=>orderReceiptAction(s.db,s.identity,{...pay,amountCents:9800},now),/mudou/);
+ const results=await Promise.all([pay,pay].map(input=>orderReceiptAction(s.db,s.identity,input,now)));
+ assert.deepEqual(results[0],results[1]);
+ const report=await cash(s);assert.equal(report.inCents,9900);assert.equal(report.rows.length,1);
+ const sale=await row(s);assert.equal(sale.source.orderId,orderId);assert.equal(sale.receivableCents,0);
+ assert.deepEqual(await readOrderReceipt(s.db,'tenant',orderId),{date:'2026-11-20',amountCents:9900,totalCents:9900});
+ await saveSaleReceipt(s.db,s.identity,request(sale,{action:'void',paymentId:sale.settlement.payments[0].id}),now);
+ assert.equal((await cash(s)).inCents,0);assert.equal((await readOrderReceipt(s.db,'tenant',orderId)).amountCents,0);
+});
 test('unconfirmed wood sales are unknown; credit stays receivable and receipts enter cash once without a second sale',async()=>{
  const s=setup(),before=JSON.stringify(s.records.get(financeCollectionPath('tenant')+'/'+id));let r=await row(s);assert(r.paymentUnknown);assert.equal(s.writes.length,0);assert.equal((await cash(s)).balanceCents,0);
  const init=request(r);await saveSaleReceipt(s.db,s.identity,init,now);assert.equal((await cash(s)).balanceCents,0);r=await row(s);assert.equal(r.receivableCents,100000);

@@ -75,7 +75,8 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       new Option(vencimentoDaPromissoria(row.date)+' · '+valorPromissoria(row.amountCents)+' · ref. '+row.id.slice(-6),row.id)
     ));
     paymentStatus.textContent=payment?(payment.voided?'Recebimento anulado':'Pago em '+vencimentoDaPromissoria(payment.date))+' · '+valorPromissoria(payment.amountCents):'';
-    if(record)paymentForm.querySelector('strong').textContent=valorPromissoria(record.parcela?.centavos??record.document.snapshot.total);
+    if(record?.orderCreditCents&&!payment)paymentStatus.textContent='Já recebido nos pedidos incluídos '+valorPromissoria(record.orderCreditCents)+'.';
+    if(record)paymentForm.querySelector('strong').textContent=valorPromissoria(record.remainingCents??record.parcela?.centavos??record.document.snapshot.total);
   };
   let saved=null,busy=false;
   const company=empresaV456;
@@ -91,7 +92,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       if(!dialog.open||company!==empresaV456)return;
       saved=result.document?result:null;
       showPayment(saved);
-      await onRecord(saved);
+      await onRecord(saved,result);
       if(saved?.signedAt&&!saved.document.parcelas)return result;
       link.value='';
       whatsapp.removeAttribute('href');
@@ -134,7 +135,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       const result=await financeRequestV722({action,...source,...payload,
         ...(saved.parcela?{parcela:saved.parcela.numero}:{})},null,'assinatura-promissoria');
       if(!dialog.open||company!==empresaV456)return;
-      saved.payment=result.payment;
+      Object.assign(saved,result);
       showPayment(saved);
       await onRecord(saved);
       view.hidden=false;
@@ -144,8 +145,8 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   paymentForm.onsubmit=event=>{
     event.preventDefault();
     if(!saved)return;
-    const amount=saved.parcela?.centavos??saved.document.snapshot.total;
-    savePayment('confirm-payment',{date:paymentDate.value,acknowledged:true},
+    const amount=saved.remainingCents??saved.parcela?.centavos??saved.document.snapshot.total;
+    savePayment('confirm-payment',{date:paymentDate.value,acknowledged:true,amountCents:amount},
       'Confirma o recebimento de '+valorPromissoria(amount)+' em '+vencimentoDaPromissoria(paymentDate.value)+'? Prossiga somente se este valor ainda não foi lançado no caixa.');
   };
   linkPaymentForm.onsubmit=async event=>{
@@ -299,7 +300,7 @@ async function promissoriaOpen(gid, orderId){
   const sharePanel=dialog.querySelector('[data-share-panel]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const draftPlan=promissoriaParcelas(form,selector);
-  let bundle,ready=false,shown='',snapshot,recordAtual=null,plan=null,checkingPrint=false,loadingOrders=false;
+  let bundle,draftReceipt,draftCredit,ready=false,shown='',snapshot,recordAtual=null,plan=null,checkingPrint=false,loadingOrders=false;
   const render=()=>{
     if(!ready||recordAtual||company!==empresaV456||!finOwnerV722())return;
     try{
@@ -318,7 +319,10 @@ async function promissoriaOpen(gid, orderId){
       }
       shown=JSON.stringify(snapshot);
       plan=draftPlan(snapshot.total);
-      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,fields.vencimento.value,fields.local.value.trim(),emissao,plan?.selected);
+      const received=orderId?(draftReceipt?.amountCents===snapshot.total?draftReceipt:null):draftCredit;
+      const credit=orderId?(received?.amountCents||0):received?.totalCents===snapshot.totalPedidos?received.amountCents:0;
+      const payment=credit===snapshot.total?{date:received.date}:null;
+      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,fields.vencimento.value,fields.local.value.trim(),emissao,plan?.selected,payment,credit);
       submit.disabled=checkingPrint;
       status.textContent='';
     }catch(error){
@@ -339,7 +343,7 @@ async function promissoriaOpen(gid, orderId){
     }
     return {numeroPedido,snapshot,vencimento:plan?.input[0].vencimento??fields.vencimento.value,local:fields.local.value.trim(),...(plan?{parcelas:plan.input,parcela:plan.selected.numero}:{})};
   };
-  const refresh=promissoriaLinkPanel(dialog,source,prepare,async record=>{
+  const refresh=promissoriaLinkPanel(dialog,source,prepare,async (record,result)=>{
     recordStatus.textContent='';
     if(record&&(orderId||record.signedAt||record.document.parcelas||record.payment)){
       recordAtual=record;
@@ -357,12 +361,15 @@ async function promissoriaOpen(gid, orderId){
         selector.value=String(record.parcela.numero);
       }
       const {numeroPedido,snapshot,vencimento,local,emissao}=record.document;
-      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,record.parcela?{...record.parcela,quantidade:record.document.parcelas.length}:null,record.payment);
+      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,record.parcela?{...record.parcela,quantidade:record.document.parcelas.length}:null,record.payment,record.orderCreditCents);
       const image=preview.querySelector('.promissoria-sign img');
       if(record.signedAt){image.src=record.signature;image.hidden=false;}
       return;
     }
-    if(ready||loadingOrders)return;
+    draftReceipt=result?.orderReceipt;
+    draftCredit=result?.orderCredit;
+    if(ready){render();return;}
+    if(loadingOrders)return;
     loadingOrders=true;
     status.textContent=orderId?'Conferindo o pedido…':'Conferindo os pedidos incluídos…';
     form.hidden=false;
@@ -406,7 +413,51 @@ async function promissoriaOpen(gid, orderId){
   await refresh();
 }
 
+async function openOrderReceipt(orderId){
+  if(!finOwnerV722()||document.querySelector('.order-receipt-dialog'))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='order-receipt-dialog';
+  dialog.style.cssText='width:min(480px,92vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:8px';
+  dialog.innerHTML=`<h3>Recebimento do pedido</h3>
+    <p role="status">Consultando o saldo…</p>
+    <form hidden>
+      <label>Data do recebimento <input name="date" type="date" required></label>
+      <label><input name="acknowledged" type="checkbox" required> O valor já foi recebido e ainda não foi lançado no caixa.</label>
+      <button type="submit" class="btn btn-primary">Confirmar pago</button>
+    </form>
+    <button type="button" class="btn btn-secondary" data-close>Fechar</button>`;
+  document.body.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.showModal();
+  const form=dialog.querySelector('form'),status=dialog.querySelector('[role="status"]'),submit=form.querySelector('button');
+  form.elements.date.value=form.elements.date.max=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+  let remaining=0;
+  const display=result=>{
+    remaining=result.amountCents-result.paidCents;
+    status.textContent=remaining?'Saldo a receber '+valorPromissoria(remaining)+'.':'Pedido pago. Recebimento registrado no caixa.';
+    form.hidden=!remaining;
+  };
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    if(submit.disabled||!remaining)return;
+    submit.disabled=true;
+    try{
+      const result=await financeRequestV722({action:'order-paid',orderId,amountCents:remaining,date:form.elements.date.value,acknowledged:form.elements.acknowledged.checked},null,'assinatura-promissoria');
+      if(dialog.open)display(result);
+    }catch(error){status.textContent=error.message;}
+    finally{submit.disabled=false;}
+  };
+  try{
+    if(offlineOps().some(op=>op.nome===COL.orcamentosGuardados))throw Error('Aguarde a sincronização dos pedidos.');
+    const result=await financeRequestV722({action:'order-payment-read',orderId},null,'assinatura-promissoria');
+    if(dialog.open)display(result);
+  }catch(error){status.textContent=error.message;}
+}
+
 document.addEventListener('click',event=>{
+  const receipt=event.target.closest('[data-order-payment]');
+  if(receipt){openOrderReceipt(receipt.dataset.orderPayment);return;}
   const button=event.target.closest('[data-promissoria-load],[data-promissoria-order]');
   if(button)promissoriaOpen(button.dataset.promissoriaLoad,button.dataset.promissoriaOrder);
 });

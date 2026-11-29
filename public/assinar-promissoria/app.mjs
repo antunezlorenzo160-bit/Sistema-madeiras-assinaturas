@@ -27,7 +27,7 @@ async function request(action,additional={}){
 function renderDocument(){
   const result=saved;
   const {numeroPedido,snapshot,vencimento,local,emissao}=result.document;
-  preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment);
+  preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents);
   if(result.signedAt){
     const image=preview.querySelector('.promissoria-sign img');
     image.src=result.signature;
@@ -49,9 +49,9 @@ function render(result){
 
 function refreshPayment(){
   if(!paymentRequest){
-    paymentRequest=request('payment-status').then(({payment})=>{
-      if(saved.payment?.date===payment?.date)return;
-      saved={...saved,payment};
+    paymentRequest=request('payment-status').then(({payment,orderCreditCents})=>{
+      if(saved.payment?.date===payment?.date&&saved.orderCreditCents===orderCreditCents)return;
+      saved={...saved,payment,orderCreditCents};
       renderDocument();
     }).finally(()=>{paymentRequest=null;});
   }
@@ -77,7 +77,7 @@ form.onsubmit=async event=>{
     const reviewedDetailedItems=saved.document.snapshot.produtos.some(row=>row.madeiraCentavos!==undefined);
     const result=await request('sign',{accepted:true,signature:image,reviewedDetailedItems});
     dialog.close();
-    render({...result,payment:saved.payment});
+    render({...result,payment:saved.payment,orderCreditCents:saved.orderCreditCents});
     refreshVisiblePayment();
   }
   catch(error){signatureStatus.textContent=error.message+' Você pode tentar novamente.';}
