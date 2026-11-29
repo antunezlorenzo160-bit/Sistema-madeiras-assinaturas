@@ -42,13 +42,13 @@ export function orderPromissoriaItems(order,values){
  const number=(value,digits)=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:digits});
  return order.itens.map((item,index)=>{
   const {kind,byVolume,total}=orderLineUnitsV767(item),{grossCents,grossParts}=values.lines[index];
-  const titulo=[...new Set([item.madeira||item.especie,item.produto||item.tipoLinear,item.tipoBitolaV829,item.qualidade].filter(Boolean))].join(' · ')||'Madeira';
+  const especie=String(item.especie||item.madeira||'').split(/\s+(?:—|–|·)\s+/)[0].trim()||'Madeira';
   const dimensoes=[kind==='m3'?item.espessura:null,['m3','m2'].includes(kind)?item.largura:null].filter(v=>Number(v)>0);
   const medidas=kind==='granel'?'A granel':item.linearTotalV744?'Metragem total':[
     dimensoes.length?dimensoes.map(v=>number(v,2)).join(' × ')+' cm':'',
     Number(item.comprimento)>0?number(item.comprimento,3)+' m':''
   ].filter(Boolean).join(' · ');
-  return {titulo,medidas,quantidade:item.lastroM3V825?number(item.lastrosV826||1,0)+' Lstr':byVolume?'':number(total,0)+' pç',
+  return {titulo:especie,medidas,quantidade:item.lastroM3V825?number(item.lastrosV826||1,0)+' Lstr':byVolume?'':number(total,0)+' pç',
     volume:Number(item.volume)>0?number(item.volume,4)+' '+(kind==='linear'?'m':kind==='m2'?'m²':'m³'):'—',
     centavos:grossCents,madeiraCentavos:grossParts[0],servicos:orderLineServicesV767(item,kind).map(({label,percent})=>label+' +'+number(percent,2)+'%')};
  });

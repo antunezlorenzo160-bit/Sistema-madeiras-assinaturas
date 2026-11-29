@@ -41,10 +41,12 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
   const valorNota=parcela?valorPromissoria(parcela.centavos):valor;
   const endereco=[cliente.logradouro,cliente.numero,cliente.complemento,cliente.bairro,cliente.cep].filter(Boolean).join(' · ');
   const rowsProdutos=produtos.map(({titulo,volume,centavos,quantidade,medidas,servicos,madeiraCentavos})=>{
-    const detalhes=[ [quantidade,medidas].filter(Boolean).join(' · '),...(servicos||[]) ].filter(Boolean);
+    const detalhado=snapshot.origem==='pedido'&&madeiraCentavos!==undefined;
+    const produto=detalhado?[titulo.split(/\s+(?:—|–|·)\s+/)[0],quantidade,medidas].filter(Boolean).join(' · '):titulo;
+    const percentuais=detalhado?servicos?.join(' · '):'';
     const volumeTexto=typeof volume==='string'?volume:volume>0?volume.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³':'—';
     const preco=servicos?.length?`<span class="promissoria-item-detail">Madeira ${valorPromissoria(madeiraCentavos)}</span><strong>${valorPromissoria(centavos)}</strong>`:valorPromissoria(centavos);
-    return `<tr><td>${escapePromissoria(titulo)}${detalhes.map(texto=>`<span class="promissoria-item-detail">${escapePromissoria(texto)}</span>`).join('')}</td><td class="promissoria-money">${escapePromissoria(volumeTexto)}</td><td class="promissoria-money">${preco}</td></tr>`;
+    return `<tr><td>${escapePromissoria(produto)}${percentuais?`<span class="promissoria-item-detail">${escapePromissoria(percentuais)}</span>`:''}</td><td class="promissoria-money">${escapePromissoria(volumeTexto)}</td><td class="promissoria-money">${preco}</td></tr>`;
   }).join('');
   const resumo=[
     [snapshot.origem==='pedido'?'Subtotal do pedido':'Subtotal do carregamento',Math.round(calc.subtotal*100)],
