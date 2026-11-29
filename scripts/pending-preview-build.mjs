@@ -112,6 +112,14 @@ export function applyPendingPreview(html){
  replaceStockV761("${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}", "<p class=\"note packet-note-v761\">Peças totais incluem os pacotes. — indica quantidade de pacotes não informada.</p>${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}");
  // V765: signed orders share the existing recipient link, without downloading a PDF.
  if(financePreviewContext(process.env.CONTEXT)){
+  const surplusMathStart=app.indexOf('function numeroProd(v){'),surplusMathEnd=app.indexOf('function chaveUsoProducaoCalc(',surplusMathStart);
+  if(surplusMathStart<0||surplusMathEnd<0)throw Error('Cálculo das sobras não encontrado.');
+  replace(app.slice(surplusMathStart,surplusMathEnd),read('public/production-surplus.mjs').replaceAll('export ','')+'\n'+read('ui/production-surplus.js')+'\n');
+  const surplusStart=app.indexOf('    const sobras=calc.sobras&&calc.sobras.length?');
+  const surplusEnd=app.indexOf('\n',surplusStart);
+  if(surplusStart<0||surplusEnd<0)throw Error('Lista de sobras não encontrada.');
+  replace(app.slice(surplusStart,surplusEnd),'    const sobras=productionSurplusHtml(o,n,calc);');
+
   replace('      const nome=nomeClienteCargaV407(itens);\n','');
   replace('<div class="v392-carga-ident"><strong>${esc(nome)} • ${esc(totais)}</strong>',
     '<div class="v392-carga-ident"><strong>Carregamento · ${esc(totais)}</strong>');
