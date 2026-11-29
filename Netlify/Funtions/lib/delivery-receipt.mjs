@@ -22,11 +22,11 @@ export function readDeliveryReceiptV765(invitation,currentOrder=null,currentComp
  if(!currentOrder||currentOrder.assinaturaStatus!=='assinado'||typeof currentOrder.assinaturaImagem!=='string'||currentOrder.assinaturaImagem.length>250000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(currentOrder.assinaturaImagem))throw Error('Comprovante antigo sem assinatura disponível.');
  return {schemaVersion:0,orderId:invitation.orderId,pedido:deliveryProjectionV765(currentOrder,currentCompany),recipientName:text(invitation.signedName),signedAt:number(invitation.signedAt),signatureImage:currentOrder.assinaturaImagem,preservedAtSignature:false};
 }
-export async function deliveryReadContextV765(db,uid,read=ref=>ref.get(),now=Date.now()){
+export async function deliveryReadContextV765(db,uid,read=ref=>ref.get(),now=Date.now(),write=false){
  const snap=await read(db.doc('membros/'+uid)),member=snap.exists?snap.data():null;
  if(member?.ativo!==true||!/^[-\w]{1,120}$/.test(member.empresaId||''))throw Error('Usuário sem empresa ativa.');
  const company=await read(db.doc('empresas/'+member.empresaId)),resolved=resolveCompanyMemberRole(member,company.exists?company.data():null,{uid});
- if(!employeeCan(resolved.member,'orders'))throw Error('Sua conta não tem acesso aos pedidos.');
- const policy=await read(billingAccessRef(db,member.empresaId)),access=billingAccessState(policy.exists?policy.data():null,now);if(!access.read)throw Error('O plano não permite consultar pedidos.');
+ if(!employeeCan(resolved.member,'orders',write))throw Error(write?'Sua conta não tem permissão para alterar pedidos.':'Sua conta não tem acesso aos pedidos.');
+ const policy=await read(billingAccessRef(db,member.empresaId)),access=billingAccessState(policy.exists?policy.data():null,now);if(!access.read||write&&!access.write)throw Error('O plano não permite '+(write?'alterar':'consultar')+' pedidos.');
  return {uid,empresaId:member.empresaId};
 }

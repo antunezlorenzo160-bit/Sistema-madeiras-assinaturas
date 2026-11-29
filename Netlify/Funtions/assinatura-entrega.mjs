@@ -4,6 +4,7 @@ import { createHash, randomBytes, createCipheriv, createDecipheriv } from 'node:
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getAuth } from 'firebase-admin/auth';
+import {FINANCE_PREVIEW} from './lib/finance-context.mjs';
 
 const COLLECTION = 'sm2_entrega_assinaturas';
 const TOKEN_INDEX = 'sm2_entrega_tokens';
@@ -64,42 +65,55 @@ async function authorizedCompany(auth, db, req) {
   }
   return { uid: decoded.uid, empresaId: data.empresaId };
 }
-async function createInvite({ db, key, uid, empresaId, orderId, siteUrl }) {
+async function createInvite({ db, key, uid, empresaId, orderId, siteUrl, markOnly=false }) {
   if (!/^[A-Za-z0-9_-]{1,180}$/.test(orderId)) throw new ApiError(400, 'Identificador do pedido inválido.');
   const { inviteId, order, invitation } = refs(db, empresaId, orderId);
   if (!siteUrl || !/^https:\/\//.test(siteUrl)) throw new ApiError(503, 'Endereço do site não configurado no servidor.');
-  const tokenIndexCollection = db.collection(TOKEN_INDEX);
   const now = Date.now();
   const result = await db.runTransaction(async tx => {
+    if(markOnly){
+      const context=await deliveryReadContextV765(db,uid,ref=>tx.get(ref),now,true).catch(error=>{throw new ApiError(403,error.message);});
+      if(context.empresaId!==empresaId)throw new ApiError(409,'A empresa mudou. Entre novamente.');
+    }
     const [orderSnap, inviteSnap] = await Promise.all([tx.get(order), tx.get(invitation)]);
     if (!orderSnap.exists) throw new ApiError(404, 'Pedido não encontrado na empresa vinculada.');
     const current = orderSnap.data();
-    if (!['confirmado', 'entregue'].includes(current.status)) throw new ApiError(409, 'Só é possível registrar a entrega de um pedido confirmado.');
+    if (current.excluido||!['confirmado', 'entregue'].includes(current.status)) throw new ApiError(409, 'Só é possível registrar a entrega de um pedido confirmado.');
     if (current.assinaturaStatus === 'assinado') throw new ApiError(409, 'Este pedido já foi assinado.');
     if (inviteSnap.exists && inviteSnap.data().status === 'signed') throw new ApiError(409, 'Este pedido já foi assinado.');
-    if (inviteSnap.exists && inviteSnap.data().status === 'pending') {
-      const inv = inviteSnap.data();
+    const inv=inviteSnap.data();
+    if(inv&&inv.status!=='pending')throw new ApiError(409,'O status da confirmação de entrega mudou. Atualize o pedido.');
+    const entregueEm=Number(current.entregueEm||now);
+    const deliveryFields={status:'entregue',entregueEm,assinaturaStatus:'pendente',assinaturaConviteId:inviteId,atualizadoEm:now};
+    if(markOnly){
+      if(!inv)tx.create(invitation,{orderId,empresaId,status:'pending',attempts:0,createdAt:now,createdBy:uid});
+      if(current.status!=='entregue'||current.assinaturaStatus!=='pendente')tx.update(order,deliveryFields);
+      return {entregueEm};
+    }
+    const tokenIndexCollection=db.collection(TOKEN_INDEX);
+    if (inv?.status === 'pending'&&inv.tokenCipher) {
       const token = unseal(key, inv.tokenCipher);
       const tokenRef = tokenIndexCollection.doc(digest(token));
       const tokenSnap = await tx.get(tokenRef);
       if (!tokenSnap.exists) tx.set(tokenRef, { empresaId, inviteId, status: 'pending', createdAt: now });
       if (current.status !== 'entregue' || current.assinaturaStatus !== 'pendente') {
-        tx.update(order, { status: 'entregue', entregueEm: Number(current.entregueEm || now), assinaturaStatus: 'pendente', assinaturaConviteId: inviteId, atualizadoEm: now });
+        tx.update(order,deliveryFields);
       }
-      return { token, entregueEm: Number(current.entregueEm || now) };
+      return {token,entregueEm};
     }
     const token = randomBytes(32).toString('base64url');
     const tokenRef = tokenIndexCollection.doc(digest(token));
-    tx.create(invitation, {
+    const inviteData={
       orderId, empresaId, status: 'pending',
       tokenCipher: seal(key, token), attempts: 0,
       createdAt: now, createdBy: uid,
-    });
+    };
+    if(inv)tx.update(invitation,{tokenCipher:inviteData.tokenCipher});else tx.create(invitation,inviteData);
     tx.create(tokenRef, { empresaId, inviteId, status: 'pending', createdAt: now });
-    tx.update(order, { status: 'entregue', entregueEm: now, assinaturaStatus: 'pendente', assinaturaConviteId: inviteId, atualizadoEm: now });
-    return { token, entregueEm: now };
+    tx.update(order,deliveryFields);
+    return {token,entregueEm};
   });
-  return { link: `${siteUrl}/?assinar=${encodeURIComponent(result.token)}`, entregueEm: result.entregueEm };
+  return markOnly?result:{link:`${siteUrl}/?assinar=${encodeURIComponent(result.token)}`,entregueEm:result.entregueEm};
 }
 export async function signDelivery({ db, token, recipientName, signatureImage, previewHash }) {
   if (typeof token !== 'string' || !/^[A-Za-z0-9_-]{40,60}$/.test(token)) throw new ApiError(404, 'Link inválido ou já utilizado.');
@@ -194,10 +208,10 @@ export default async function handler(req) {
   try {
     const input = await bodyOf(req);
     const { auth, db, key } = services();
-    if (input.action === 'create') {
+    if (input.action === 'create'||(FINANCE_PREVIEW&&input.action==='mark-delivered')) {
       const member = await authorizedCompany(auth, db, req);
       if (typeof input.orderId !== 'string') throw new ApiError(400, 'Pedido inválido.');
-      return json(200, await createInvite({ db, key, uid: member.uid, empresaId: member.empresaId, orderId: input.orderId, siteUrl: new URL(req.url).origin }));
+      return json(200, await createInvite({ db, key, uid: member.uid, empresaId: member.empresaId, orderId: input.orderId, siteUrl: new URL(req.url).origin,markOnly:input.action==='mark-delivered' }));
     }
     if(input.action==='receipt-link'){const member=await authorizedCompany(auth,db,req);return json(200,await receiptLinkV765({db,key,uid:member.uid,orderId:input.orderId,siteUrl:new URL(req.url).origin}));}
     if(input.action==='preview')return json(200,await previewDelivery({db,token:input.token}));

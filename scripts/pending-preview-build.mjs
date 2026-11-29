@@ -111,6 +111,14 @@ export function applyPendingPreview(html){
  replaceStockV761('<td><strong>${pacotesComp} pct</strong></td>', "<td><strong>${pacotesComp>0?pacotesComp+' pct':'—'}</strong></td>");
  replaceStockV761("${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}", "<p class=\"note packet-note-v761\">Peças totais incluem os pacotes. — indica quantidade de pacotes não informada.</p>${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}");
  // V765: signed orders share the existing recipient link, without downloading a PDF.
+ if(financePreviewContext(process.env.CONTEXT)){
+  replace('Será criado um link de confirmação para o cliente. O pedido ficará entregue e aguardará a assinatura.','O cliente pode confirmar o recebimento pelo link da promissória.');
+  replace('Conecte à internet para gerar o link e registrar a entrega com segurança.','Conecte à internet para registrar a entrega.');
+  replace('convite=await parent.__v456CreateDeliverySignature(id);\n  }catch(e)',"convite=await parent.__v456CreateDeliverySignature(id,'mark-delivered');\n  }catch(e)");
+  replace('Não foi possível registrar a entrega nem gerar o link.','Não foi possível registrar a entrega.');
+  replace('  window.mostrarConviteAssinaturaV683?.(convite);\n}', '}');
+  replace('>Ver link e código da assinatura</button>','>Link de entrega avulso</button>');
+ }
  replace('<div class="row-actions no-print" style="margin:0"><button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">', '<div class="row-actions no-print" style="margin:0">${status===\'entregue\'&&o.assinaturaStatus===\'assinado\'?`<button type="button" class="btn btn-primary" data-delivery-receipt-v765="${esc(o.id)}">Compartilhar comprovante</button>`:\'\'}<button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">');
  replace(" if(control.dataset?.employeeContinueLoad)", " if(control.dataset?.deliveryReceiptV765)return parent.__smEmployeeCan('orders');\n if(control.dataset?.employeeContinueLoad)");
  replace(`onclick="copiarBloco('resumoCalculadoraExport')">Copiar resumo</button>`,'data-share-document="resumo">Compartilhar link</button>');

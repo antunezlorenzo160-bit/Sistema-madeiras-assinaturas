@@ -45,6 +45,25 @@ test('a signed promissory note confirms only the released delivery of the matchi
  assert.equal(receipt.signedAt,2000);
  assert.deepEqual(receipt.signatureSource,{type:'promissoria',signedAt:1000,number:'12345',installment:2});
 });
+test('mark delivered releases the promissory receipt without generating a separate link',async()=>{
+ const s=setup();
+ const order=s.records.get(orderPath);
+ order.status='confirmado';delete order.assinaturaStatus;
+ s.records.delete(invitePath);s.records.delete(tokenPath);
+ const mark={db:s.db,key,uid:'owner',empresaId:company,orderId,siteUrl:'https://preview.example',markOnly:true};
+ const result=await s.c.createInvite(mark);
+ assert(result.entregueEm>0);assert.equal(result.link,undefined);
+ assert.equal(s.records.get(orderPath).status,'entregue');
+ assert.equal(s.records.get(invitePath).status,'pending');
+ assert(!Object.hasOwn(s.records.get(invitePath),'tokenCipher'));
+ assert.deepEqual(s.writes,[invitePath,orderPath]);
+ const repeated=await s.c.createInvite(mark);
+ assert.equal(repeated.entregueEm,result.entregueEm);
+ assert.equal(s.writes.length,2);
+ const pricing=orderCommercialV767({...order,status:'confirmado'});
+ const record={empresaId:company,orderId,document:{snapshot:{cliente:{nome:order.cliente},total:pricing.totalCents,produtos:orderPromissoriaItems(order,pricing)}}};
+ assert.deepEqual(await promissoriaDelivery(s.db,record,{}),{canConfirm:true});
+});
 test('unrecoverable legacy cipher gets a reusable read-only link without re-signing, changing original invitation or order',async()=>{
  const s=setup();await sign(s);s.records.get(invitePath).tokenCipher='old-unrecoverable-cipher';const orderBefore=JSON.stringify(s.records.get(orderPath)),oldIndex=JSON.stringify(s.records.get(tokenPath)),invBefore={...s.records.get(invitePath)},count=s.writes.length;
  const result=await s.c.receiptLinkV765({db:s.db,key,uid:'owner',orderId,siteUrl:'https://preview.example'}),newToken=new URL(result.link).searchParams.get('assinar');assert.notEqual(newToken,token);assert.match(newToken,/^[A-Za-z0-9_-]{43}$/);const newIndex='sm2_entrega_tokens/'+createHash('sha256').update(newToken).digest('hex');assert.equal(s.records.get(newIndex).receiptOnly,true);assert.equal(s.records.get(invitePath).tokenCipher,invBefore.tokenCipher);assert.equal(s.records.get(invitePath).signedAt,invBefore.signedAt);assert.equal(JSON.stringify(s.records.get(orderPath)),orderBefore);assert.equal(JSON.stringify(s.records.get(tokenPath)),oldIndex);

@@ -1,6 +1,7 @@
 export function applyDeliveryReceiptOuterV765(html,root){
  const replace=(a,b)=>{if(!html.includes(a)||html.indexOf(a)!==html.lastIndexOf(a))throw Error('Trecho da assinatura mudou: '+a.slice(0,90));html=html.replace(a,()=>b);};
- replace('window.__v456CreateDeliverySignature=async orderId=>{',root+'\nwindow.__v456CreateDeliverySignature=async orderId=>{');
+ replace('window.__v456CreateDeliverySignature=async orderId=>{',root+'\nwindow.__v456CreateDeliverySignature=async (orderId,action=\'create\')=>{');
+ replace("JSON.stringify({action:'create',orderId:String(orderId)})","JSON.stringify({action,orderId:String(orderId)})");
  replace('let pedidoAssinaturaCarregado=false;','let pedidoAssinaturaCarregado=false,assinaturaResumoHashV765;');
  replace("  const p=data.pedido,n=v=>", "  assinaturaResumoHashV765=data.previewHash;\n  const p=data.pedido,n=v=>");
  replace("  if(p.cliente)linha(conteudo,'p','Cliente: '+p.cliente);", "  if(p.empresa?.nome)linha(conteudo,'h3',p.empresa.nome);if(p.empresa?.cnpj)linha(conteudo,'p','CNPJ: '+p.empresa.cnpj);\n  if(p.cliente)linha(conteudo,'p','Cliente: '+p.cliente);");
