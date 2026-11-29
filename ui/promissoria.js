@@ -52,7 +52,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   const panel=dialog.querySelector('[data-share-panel]');
   const create=panel.querySelector('[data-create-link]'), copy=panel.querySelector('[data-copy-link]');
   const view=dialog.querySelector('[data-view-signed]'), status=panel.querySelector('[role="status"]');
-  const link=panel.querySelector('input'), whatsapp=panel.querySelector('a');
+  const link=panel.querySelector('input'), whatsapp=panel.querySelector('[data-promissoria-whatsapp]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const paymentForm=dialog.querySelector('[data-payment-form]');
   const linkPaymentForm=dialog.querySelector('[data-link-payment-form]');
@@ -83,6 +83,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   const load=async(action,payload={})=>{
     if(busy||paying||company!==empresaV456||!finOwnerV722())return;
     busy=true;
+    whatsapp.inert=true;
     for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=true;
     selector.disabled=true;
     confirmPayment.disabled=linkPayment.disabled=true;
@@ -118,6 +119,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       link.parentElement.hidden=!shareable;
       copy.hidden=!shareable;
       whatsapp.hidden=!shareable;
+      whatsapp.inert=!shareable;
       view.hidden=!(source.orderId&&saved)&&!saved?.signedAt&&!saved?.document.parcelas&&!saved?.payment;
       selector.disabled=false;
       confirmPayment.disabled=linkPayment.disabled=false;
@@ -255,7 +257,6 @@ async function promissoriaOpen(gid, orderId){
       <label>Local de emissão e pagamento <input name="local" type="text" maxlength="120" required></label>
       <div class="promissoria-actions">
         <button class="btn btn-primary" type="submit" disabled>Salvar PDF</button>
-        <a class="btn btn-secondary" href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer">Abrir assinador Gov.br</a>
       </div>
       <p>Na impressão, escolha Salvar como PDF. Para o cliente assinar à distância, gere o link em Enviar ao cliente.</p>
       <p role="status"></p>
@@ -266,7 +267,7 @@ async function promissoriaOpen(gid, orderId){
       <div class="promissoria-actions">
         <button class="btn btn-primary" type="button" data-create-link disabled>Gerar link de assinatura</button>
         <button class="btn btn-secondary" type="button" data-copy-link hidden>Copiar link</button>
-        <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer" hidden>Enviar link pelo WhatsApp</a>
+        <a class="btn btn-secondary" data-promissoria-whatsapp target="_blank" rel="noopener noreferrer" hidden>Enviar link pelo WhatsApp</a>
         <button class="btn btn-secondary" type="button" data-refresh-link>Consultar assinatura</button>
       </div>
       <label hidden>Link para o cliente <input type="url" readonly></label>
@@ -286,7 +287,11 @@ async function promissoriaOpen(gid, orderId){
       <button class="btn btn-primary" type="button" data-view-signed hidden>Salvar PDF assinado</button>
       <button class="btn btn-secondary" type="button" data-close>Fechar</button>
     </div>
-    <div data-preview></div>`;
+    <div data-preview></div>
+    <details data-promissoria-gov hidden>
+      <summary>Assinar pelo Gov.br</summary>
+      <a class="btn btn-secondary" href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer">Abrir assinador Gov.br</a>
+    </details>`;
   document.body.append(dialog);
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -298,6 +303,7 @@ async function promissoriaOpen(gid, orderId){
   const recordStatus=dialog.querySelector('[data-record-status]');
   const signedPdf=dialog.querySelector('[data-view-signed]');
   const sharePanel=dialog.querySelector('[data-share-panel]');
+  const govPanel=dialog.querySelector('[data-promissoria-gov]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const draftPlan=promissoriaParcelas(form,selector);
   let bundle,draftReceipt,draftCredit,ready=false,shown='',snapshot,recordAtual=null,plan=null,checkingPrint=false,loadingOrders=false;
@@ -345,6 +351,7 @@ async function promissoriaOpen(gid, orderId){
   };
   const refresh=promissoriaLinkPanel(dialog,source,prepare,async (record,result)=>{
     recordStatus.textContent='';
+    govPanel.hidden=!!record?.signedAt;
     if(record&&(orderId||record.signedAt||record.document.parcelas||record.payment)){
       recordAtual=record;
       form.hidden=true;
