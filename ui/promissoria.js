@@ -267,7 +267,9 @@ async function promissoriaOpen(gid, orderId){
   dialog.style.cssText='width:min(800px,94vw);max-height:90vh;overflow:auto;background:white;color:#16231b;padding:16px;border:1px solid #355845;border-radius:8px';
   dialog.setAttribute('aria-label','Promissória');
   dialog.innerHTML=`<style>${promissoriaCss}
-    .promissoria-dialog label{display:grid;gap:5px;margin:0 0 12px;color:#16231b;font-size:14px;font-weight:650}
+    .promissoria-dialog :is(label,legend,summary,p){color:#16231b!important;text-shadow:none!important}
+    .promissoria-dialog label{display:grid;gap:5px;margin:0 0 12px;font-size:15px;font-weight:650;line-height:1.4}
+    .promissoria-dialog :is(legend,summary){font-weight:650}
     .promissoria-dialog label:has(input[type=checkbox]){display:flex;align-items:center}
     .promissoria-dialog input[type=checkbox]{width:auto}
     .promissoria-dialog fieldset{margin:0 0 10px;border:1px solid #788b7e;border-radius:6px}
@@ -479,7 +481,7 @@ async function openOrderReceipt(orderId,parcela,onPaid){
   dialog.className='order-receipt-dialog';
   dialog.style.cssText='width:min(480px,92vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:8px';
   dialog.innerHTML=`<style>
-    .order-receipt-dialog label{display:block;margin:0 0 12px;color:#16231b;font-size:16px;font-weight:650;line-height:1.4}
+    .order-receipt-dialog label{display:block;margin:0 0 12px;color:#16231b!important;text-shadow:none!important;font-size:16px;font-weight:650;line-height:1.4}
     .order-receipt-dialog .receipt-acknowledgment{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#edf2ee;border-radius:6px}
     .order-receipt-dialog .receipt-acknowledgment input{flex:0 0 auto;width:20px;height:20px;margin:2px 0 0;accent-color:#154423}
   </style><h3>${parcela?'Recebimento da parcela '+parcela:'Recebimento do pedido'}</h3>
