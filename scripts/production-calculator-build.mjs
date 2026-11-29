@@ -15,6 +15,7 @@ export function applyProductionCalculator(app){
   fn=fn.replace(anchor,anchor+"\n  // PRODUCTION_MEASURES_SERVICES_V775\n  if(tipoLinha==='m3'&&l.origem==='restante'&&item.compensarPerda!==false&&Number(item.comprimentoCobrado)>Number(l.comprimento))l={...l,comprimento:Number(item.comprimentoCobrado)};");
   fn=fn.replace("  calcPreview();", "  if($('chkEndireitamento'))$('chkEndireitamento').checked=tipoLinha==='m3'&&item.endireitamento===true;\n  if($('chkAplainamento'))$('chkAplainamento').checked=tipoLinha==='m3'&&item.aplainamento===true;\n  calcPreview();");
  }
+ fn=fn.replace('pedidoId,itemIndex,linhaIndex,tipoLinha,', 'pedidoId,itemIndex,linhaIndex,tipoLinha,cmdpPedido:item.compensarPerda===true,comprimentoCobradoPedido:Number(item.comprimentoCobrado||0),');
  // Preparing calculator fields is not a physical deduction.
  fn=fn.replace("  // PRODUCTION_CALCULATOR_SINGLE_USE_V2\n  window.__v456Session.setItem(chaveUsoProducaoCalc(pedidoId,itemIndex,linhaIndex),'1');\n  try{pcAtualizarPlanilhaDirecionada();}catch{}\n",'');
  app=app.slice(0,begin)+fn+app.slice(end);

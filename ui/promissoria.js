@@ -26,14 +26,7 @@ function promissoriaSnapshot(gid, commercial, bundle){
   const totalPedidos=anexos.reduce((sum,order)=>sum+order.totalCents,0);
   const total=Math.round(calc.total*100)+totalPedidos;
   if(!Number.isSafeInteger(total)||total<=0)throw Error('O valor total da promissória precisa ser maior que zero.');
-  const produtos=[...gruposMedidasCargaV599(copia?.linhas??itens,false).values()].map(grupo=>{
-    const tipo=String(grupo.itens[0].tipoMedida||grupo.itens[0].tipoCadastro||'m3').toLowerCase();
-    const volume=tipo==='m3'||tipo==='granel'
-      ?grupo.itens.reduce((sum,item)=>sum+numeroFisicoV418(item.volume),0)
-      :null;
-    const valor=grupo.itens.reduce((sum,item)=>sum+(commercial?item._valorComercial:valorOriginalLinhaV399(item)),0);
-    return {titulo:grupo.titulo,volume,centavos:Math.round(valor*100)};
-  });
+  const produtos=promissoriaLoadProducts(itens,anexos,copia);
   const transporte=dadosTransporteV414(itens);
   return {cliente,empresa,produtos,calc,totalPedidos,total,transporte:[transporte.transportadora,transporte.motorista,transporte.placa].filter(Boolean).join(' · ')};
 }

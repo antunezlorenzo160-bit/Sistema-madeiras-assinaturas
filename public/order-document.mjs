@@ -46,7 +46,7 @@ export function orderCommercialV767(order,forPromissory=false){
 export function orderDocumentV767(order){
  const values=orderCommercialV767(order);
  return {orderId:order.id,customer:orderCustomerLabelV768(order),subtotalCents:values.subtotalCents,discountCents:values.discountCents,totalCents:values.totalCents,lines:order.itens.map((item,index)=>{
-  const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829'],kind=item.tipoMedida||item.tipoCadastro||'m3';
+  const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829','compensarPerda','comprimentoCobrado','preco','madeiraId','estadoMadeira'],kind=item.tipoMedida||item.tipoCadastro||'m3';
   const services=orderLineServicesV767(item,kind);
   return {...Object.fromEntries(fields.filter(k=>item[k]!==undefined).map(k=>[k,item[k]])),parts:values.lines[index].parts,services};
  })};

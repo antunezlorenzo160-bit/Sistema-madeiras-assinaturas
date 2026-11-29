@@ -53,10 +53,19 @@ function documentFrom(input){
   if(!cliente.nome||!empresa.nome||!Number.isSafeInteger(total)||total<=0||
     !Number.isSafeInteger(totalPedidos)||totalPedidos<0||Object.values(calc).some(value=>!Number.isFinite(value)||value<0||value>1e12)||
     total!==Math.round((calc.subtotal-calc.desconto+calc.frete+calc.outras)*100)+totalPedidos||
-    !Array.isArray(snapshot?.produtos)||snapshot.produtos.length>(input.orderId?400:300))invalid();
+    !Array.isArray(snapshot?.produtos)||snapshot.produtos.length>(input.orderId?400:800))invalid();
   const produtos=input.orderId?[]:snapshot.produtos.map(product=>{
     const titulo=text(product?.titulo),volume=product?.volume,centavos=product?.centavos;
-    if(!titulo||!(volume===null||Number.isFinite(volume)&&volume>=0)||!Number.isSafeInteger(centavos))invalid();
+    const detailed=product?.medidas!==undefined;
+    const unitText=detailed&&typeof volume==='string'&&/^(?:—|[\d.,]+\s+m[²³]?)$/.test(volume)&&volume.length<=40;
+    if(!titulo||!(volume===null||Number.isFinite(volume)&&volume>=0||unitText)||!Number.isSafeInteger(centavos))invalid();
+    if(detailed){
+      const {madeiraCentavos,servicos}=product;
+      if(typeof product.medidas!=='string'||!Array.isArray(servicos)||servicos.length>5||
+        madeiraCentavos!==undefined&&(!Number.isSafeInteger(madeiraCentavos)||madeiraCentavos<0))invalid();
+      return {titulo,volume,centavos,medidas:text(product.medidas,120),quantidade:text(product.quantidade,40),
+        servicos:servicos.map(service=>text(service,80)).filter(Boolean),...(madeiraCentavos===undefined?{}:{madeiraCentavos})};
+    }
     return {titulo,volume,centavos};
   });
   const emissao=new Date().toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'});
