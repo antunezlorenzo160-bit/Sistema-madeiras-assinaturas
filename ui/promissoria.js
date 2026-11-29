@@ -109,10 +109,10 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       whatsapp.removeAttribute('href');
       if(saved){
         const url=new URL('/assinar-promissoria/',document.baseURI);
-        url.hash=saved.token+(saved.parcela?'/'+saved.parcela.numero:'');
+        url.hash=saved.token;
         link.value=url.href;
-        const message=saved.signedAt?'Olá! Consulte a promissória assinada do pedido nº ':'Olá! Confira e assine a promissória do pedido nº ';
-        whatsapp.href='https://wa.me/?text='+encodeURIComponent(message+saved.document.numeroPedido+(saved.parcela?' (parcela '+saved.parcela.numero+'/'+saved.document.parcelas.length+')':'')+': '+url.href);
+        const message=saved.document.parcelas?'Olá! Confira todas as parcelas da promissória do pedido nº ':saved.signedAt?'Olá! Consulte a promissória assinada do pedido nº ':'Olá! Confira e assine a promissória do pedido nº ';
+        whatsapp.href='https://wa.me/?text='+encodeURIComponent(message+saved.document.numeroPedido+': '+url.href);
       }
       const expired=saved&&Date.now()>=saved.expiresAt;
       const vencimento=saved?vencimentoDaPromissoria(saved.parcela?.vencimento??saved.document.vencimento):'';
@@ -270,7 +270,7 @@ async function promissoriaOpen(gid, orderId){
       <label><input type="checkbox" name="parcelado"> Parcelar por percentual</label>
       <label>Vencimento <input type="date" name="vencimento" required></label>
       <div hidden>
-        <p>Informe percentuais que somem 100%. Cada parcela tem seu próprio vencimento e link de assinatura.</p>
+        <p>Informe percentuais que somem 100%. Cada parcela tem seu vencimento. O cliente acessa todas pelo mesmo link.</p>
         <div data-parcela-rows></div>
         <button type="button" class="btn btn-secondary" data-parcela-add>Adicionar parcela</button>
       </div>

@@ -1,8 +1,9 @@
 import {promissoriaCss,promissoriaSheet,promissoriaSignature,promissoriaPrint} from '../promissoria-document.mjs';
 
 const [token,parte]=location.hash.slice(1).split('/');
-const parcela=parte===undefined?undefined:Number(parte);
+let parcela=parte===undefined?undefined:Number(parte);
 const main=document.querySelector('main'), preview=document.querySelector('#documento');
+const installments=main.querySelector('#parcela-promissoria'),pay=main.querySelector('#pagar-promissoria');
 const dialog=main.querySelector('.signature-dialog'), open=main.querySelector('#abrir-assinatura');
 const form=dialog.querySelector('form'), status=main.querySelector('#status');
 const signatureStatus=dialog.querySelector('#status-assinatura'), close=dialog.querySelector('#fechar-assinatura');
@@ -11,7 +12,8 @@ const signature=promissoriaSignature(form.querySelector('canvas'));
 const style=document.createElement('style');
 style.textContent=promissoriaCss;
 document.head.append(style);
-let saved,paymentRequest;
+let saved,paymentRequest,selectionVersion=0;
+const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 async function request(action,additional={}){
   const response=await fetch('/.netlify/functions/assinatura-promissoria',{
@@ -28,12 +30,12 @@ function renderDocument(){
   const result=saved;
   const {numeroPedido,snapshot,vencimento,local,emissao}=result.document;
   preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents);
-  const pay=document.querySelector('#pagar-promissoria'),link=result.paymentLink;
+  const link=result.paymentLink;
   pay.hidden=!!result.payment||!link?.url?.startsWith('https://');
   if(pay.hidden)pay.removeAttribute('href');
   else{
     pay.href=link.url;
-    pay.textContent='Pagar '+(link.amountCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+    pay.textContent='Pagar '+money(link.amountCents);
   }
   if(result.signedAt){
     const image=preview.querySelector('.promissoria-sign img');
@@ -61,6 +63,15 @@ function renderDelivery(){
 
 function render(result){
   saved=result;
+  parcela=result.parcela?.numero;
+  const plan=result.document.parcelas;
+  installments.closest('label').hidden=!plan;
+  if(plan){
+    installments.replaceChildren(...plan.map(row=>new Option(
+      'Parcela '+row.numero+'/'+plan.length+' · '+row.vencimento.split('-').reverse().join('/')+' · '+money(row.centavos),String(row.numero)
+    )));
+    installments.value=String(parcela);
+  }
   renderDocument();
   renderDelivery();
   if(result.signedAt){
@@ -74,14 +85,17 @@ function render(result){
 
 function refreshPayment(){
   if(!paymentRequest){
-    paymentRequest=request('payment-status').then(({payment,orderCreditCents,paymentLink,delivery})=>{
+    const version=selectionVersion;
+    const pending=request('payment-status').then(({payment,orderCreditCents,paymentLink,delivery})=>{
+      if(version!==selectionVersion||!saved)return;
       if(!saved.delivery?.confirmedAt)saved.delivery=delivery;
       renderDelivery();
       if(saved.payment?.date===payment?.date&&saved.orderCreditCents===orderCreditCents&&
         saved.paymentLink?.url===paymentLink?.url&&saved.paymentLink?.amountCents===paymentLink?.amountCents)return;
       saved={...saved,payment,orderCreditCents,paymentLink};
       renderDocument();
-    }).finally(()=>{paymentRequest=null;});
+    }).finally(()=>{if(paymentRequest===pending)paymentRequest=null;});
+    paymentRequest=pending;
   }
   return paymentRequest;
 }
@@ -90,11 +104,31 @@ function refreshVisiblePayment(){
   if(!document.hidden&&saved)refreshPayment().catch(()=>{});
 }
 
+installments.onchange=async()=>{
+  const previous=saved;
+  if(!previous)return;
+  installments.disabled=true;
+  parcela=Number(installments.value);
+  selectionVersion++;
+  paymentRequest=null;
+  saved=null;
+  preview.replaceChildren();
+  open.hidden=save.hidden=pay.hidden=deliveryForm.hidden=deliveryStatus.hidden=true;
+  pay.removeAttribute('href');
+  status.textContent='Carregando parcela…';
+  try{render(await request('view'));}
+  catch(error){
+    render(previous);
+    status.textContent=error.message;
+  }
+  finally{installments.disabled=false;}
+};
+
 deliveryForm.onsubmit=async event=>{
   event.preventDefault();
   const button=deliveryForm.querySelector('button');
   if(button.disabled||!saved?.delivery?.canConfirm||!deliveryForm.reportValidity())return;
-  button.disabled=true;
+  button.disabled=installments.disabled=true;
   deliveryStatus.hidden=false;
   deliveryStatus.textContent='Confirmando entrega…';
   try{
@@ -102,10 +136,10 @@ deliveryForm.onsubmit=async event=>{
     saved.delivery=result.delivery;
     renderDelivery();
   }catch(error){deliveryStatus.textContent=error.message;}
-  finally{button.disabled=false;}
+  finally{button.disabled=installments.disabled=false;}
 };
 
-open.onclick=()=>{signatureStatus.textContent='';dialog.showModal();refreshVisiblePayment();};
+open.onclick=()=>{signature.clear();form.reset();updateSignatureLabel();signatureStatus.textContent='';dialog.showModal();refreshVisiblePayment();};
 close.onclick=()=>dialog.close();
 dialog.addEventListener('cancel',event=>{if(confirm.disabled)event.preventDefault();});
 form.querySelector('#limpar').onclick=()=>{signature.clear();signatureStatus.textContent='';};
@@ -129,12 +163,12 @@ form.onsubmit=async event=>{
 };
 save.onclick=async()=>{
   if(!saved?.signedAt||save.disabled)return;
-  save.disabled=true;
+  save.disabled=installments.disabled=true;
   try{
     await refreshPayment();
     promissoriaPrint(main,preview.firstElementChild,saved.document.numeroPedido,status);
   }catch(error){status.textContent=error.message;}
-  finally{save.disabled=false;}
+  finally{save.disabled=installments.disabled=false;}
 };
 
 try{

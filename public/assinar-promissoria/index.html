@@ -24,6 +24,8 @@
     #pagar-promissoria{display:inline-block;margin:12px 0;padding:10px 14px;border-radius:6px;background:#154423;color:white}
     form{margin:16px 0}
     .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .choose-installment{display:grid;gap:4px;margin:0 0 16px;font-weight:650}
+    .choose-installment select{font:inherit;padding:8px;border:1px solid #355845;border-radius:6px;width:100%}
     [hidden]{display:none!important}
   </style>
   <script type="module" src="./app.mjs"></script>
@@ -31,6 +33,7 @@
 <body>
   <main>
     <h1>Assinar nota promissória</h1>
+    <label class="choose-installment" hidden>Parcela da promissória <select id="parcela-promissoria"></select></label>
     <div id="documento"></div>
     <a id="pagar-promissoria" target="_blank" rel="noopener noreferrer" hidden></a>
     <button type="button" id="abrir-assinatura" hidden>Assinar promissória</button>
