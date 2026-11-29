@@ -1,6 +1,6 @@
 import {orderCopyKeysV771,orderCopyPercentageMapV771,projectOrderCopyV771} from '../public/order-copy.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';
-import {orderCommercialV767,orderDocumentV767,orderCustomerLabelV768,orderCustomerIdentifiedV768} from '../public/order-document.mjs';
+import {orderCommercialV767,orderDocumentV767,orderCustomerLabelV768,orderCustomerIdentifiedV768,orderPromissoriaItems} from '../public/order-document.mjs';
 import {readOrderDocument,saveOrderDocument,orderBundlePathV767} from '../Netlify/Funtions/lib/order-document.mjs';
 import {billingAccessWindow,BILLING_ACCESS_DAY} from '../public/billing-access.mjs';
 const now=Date.UTC(2026,10,15,18),op='4c344d39-9751-4549-b805-83e26de030f0',op2='34cec7e1-d400-457d-bcf4-91d821e9ca6a',orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order-1',loadPath='empresas/tenant/dados/sm2_carregamentos/registros/load-row',line={madeira:'Pinus',madeiraId:'wood',tipoMedida:'m3',volume:1,quantidade:10,espessura:5,largura:20,comprimento:1,valor:1000,preco:1000,endireitamento:true,precoEndireitamento:10};
@@ -23,6 +23,22 @@ test('company/owner/billing transactional guards and changed load customer are e
  const billing=setup();billing.records.set('empresas/tenant/acesso/plano',billingAccessWindow(now-6*BILLING_ACCESS_DAY));assert.equal((await load(billing)).canWrite,false);await assert.rejects(()=>saveOrderDocument(billing.db,billing.identity,request(r),now));
  const changed=setup();await saveOrderDocument(changed.db,changed.identity,request(await load(changed)),now);changed.records.get(loadPath).compradorDestino='Outro';const v=await readOrderDocument(changed.db,changed.identity,{loadId:'load-1'},now);assert.equal(v.customerChanged,true);});
 test('rounding distributed across document components preserves order total to cents',()=>{const order={status:'confirmado',desconto:17,itens:Array.from({length:15},()=>({...line,valor:0.01,precoEndireitamento:13}))};const value=orderCommercialV767(order);assert.equal(value.lines.reduce((n,l)=>n+l.parts.reduce((s,p)=>s+p,0),0),value.totalCents);assert.equal(value.totalCents,value.subtotalCents-value.discountCents);});
+test('promissory pricing accepts fractional wood quantities and saved total measures without inventing pieces',()=>{
+ const order={status:'confirmado',itens:[
+  {...line,tipoMedida:'m2',quantidade:2.5,volume:0.75,valor:25,endireitamento:false},
+  {...line,quantidade:1.5,volume:0.5,valor:100},
+  {...line,tipoMedida:'linear',quantidade:0,comprimento:0,volume:20,valor:50,endireitamento:false},
+  {...line,vendaFechadaM3:true,quantidade:0,volume:undefined,volumeFechado:0.25,valor:30,endireitamento:false}
+ ]};
+ assert.throws(()=>orderCommercialV767(order),/quantidade/);
+ const pricing=orderCommercialV767(order,true);
+ const items=orderPromissoriaItems(order,pricing);
+ assert.equal(pricing.totalCents,21500);
+ assert.deepEqual(items.map(item=>item.quantidade),['2,5 pç','1,5 pç','','']);
+ assert.deepEqual(items.map(item=>item.volume),['0,75 m²','0,5 m³','20 m','0,25 m³']);
+ assert.equal(items[2].medidas,'Metragem total');
+ assert.throws(()=>orderCommercialV767({...order,itens:[{...line,quantidade:0,volume:0}]},true),/item 1 \(Pinus\)/);
+});
 
 test('customer resolution uses saved aliases consistently on server; a generic saved name is never guessed',async()=>{const s=setup();delete s.records.get(orderPath).cliente;s.records.get(orderPath).clienteDados={nome:'Cliente Teste'};const r=await load(s);assert.equal(r.document.customer,'Cliente Teste');assert.equal(orderCustomerLabelV768({cliente:'Cliente',dadosCliente:{nome:'Outro'}}),'Cliente');s.records.get(orderPath).clienteDados.nome='Outro';await assert.rejects(()=>load(s),/mesmo cliente/);});
 

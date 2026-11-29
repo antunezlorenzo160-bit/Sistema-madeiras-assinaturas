@@ -9,7 +9,7 @@ const productKey=({titulo,medidas,quantidade,volume,centavos,madeiraCentavos,ser
 function sameOrder(order,snapshot){
   if(orderCustomerNameV767(orderCustomerLabelV768(order))!==orderCustomerNameV767(snapshot.cliente.nome))return false;
   try{
-    const pricing=orderCommercialV767({...order,status:'confirmado'});
+    const pricing=orderCommercialV767({...order,status:'confirmado'},true);
     if(pricing.totalCents!==snapshot.total)return false;
     const items=orderPromissoriaItems(order,pricing);
     return deliveryDigestV765(items.map(productKey))===deliveryDigestV765(snapshot.produtos.map(productKey));

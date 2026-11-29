@@ -52,7 +52,7 @@ export async function orderReceiptAction(db,identity,input,now,readNote){
     if(!order||order.excluido||!['confirmado','entregue'].includes(order.status))throw new PlatformError(404,'Pedido confirmado ou entregue não encontrado.');
     const partner=orderCustomerLabelV768(order);
     let amountCents;
-    try{amountCents=orderCommercialV767({...order,status:'confirmado'}).totalCents;}
+    try{amountCents=orderCommercialV767({...order,status:'confirmado'},true).totalCents;}
     catch(error){throw new PlatformError(409,error.message);}
     if(!orderCustomerIdentifiedV768(partner)||amountCents<=0)throw new PlatformError(409,'Confira o cliente e o valor do pedido.');
     if(note&&note.snapshot.total!==amountCents)throw new PlatformError(409,'O total do pedido mudou. Confira a promissória antes de registrar o pagamento.');

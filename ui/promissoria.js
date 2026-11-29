@@ -39,7 +39,7 @@ function promissoriaSnapshot(gid, commercial, bundle){
 }
 
 function promissoriaSnapshotPedido(order){
-  const pedido=orderCommercialV767({...order,status:'confirmado'});
+  const pedido=orderCommercialV767({...order,status:'confirmado'},true);
   const empresa=lerEmpresaDocumentoV421();
   const cliente={...(order.dadosCliente||order.clienteDados),nome:orderCustomerLabelV768(order)};
   cliente.telefone=cliente.telefone||order.telefone||'';

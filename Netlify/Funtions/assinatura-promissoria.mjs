@@ -98,7 +98,7 @@ async function readOrderPricing(db,tx,empresaId,orderId,document){
   if(!order||order.excluido||!['confirmado','entregue'].includes(order.status))throw new PlatformError(404,'Pedido confirmado ou entregue não encontrado.');
   const name=orderCustomerLabelV768(order);
   let pricing;
-  try{pricing=orderCommercialV767({...order,status:'confirmado'});}
+  try{pricing=orderCommercialV767({...order,status:'confirmado'},true);}
   catch(error){throw new PlatformError(409,error.message);}
   const {snapshot}=document;
   if(!orderCustomerIdentifiedV768(name)||orderCustomerNameV767(name)!==orderCustomerNameV767(snapshot.cliente.nome)||
