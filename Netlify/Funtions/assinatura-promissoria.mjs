@@ -1,6 +1,6 @@
 import {readPromissoriaPayment,readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment} from './lib/sale-receipts.mjs';
 import {calcularParcelasPromissoria} from '../../public/promissoria-parcelas.mjs';
-import {orderCommercialV767,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
+import {orderCommercialV767,orderPromissoriaItems,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
 import {createHash,createHmac} from 'node:crypto';
 import {authenticate,failure,json,PlatformError,serverDb} from './lib/platform-auth.mjs';
 import {financeOwnerContext} from './lib/finance-access.mjs';
@@ -42,8 +42,8 @@ function documentFrom(input){
   if(!cliente.nome||!empresa.nome||!Number.isSafeInteger(total)||total<=0||
     !Number.isSafeInteger(totalPedidos)||totalPedidos<0||Object.values(calc).some(value=>!Number.isFinite(value)||value<0||value>1e12)||
     total!==Math.round((calc.subtotal-calc.desconto+calc.frete+calc.outras)*100)+totalPedidos||
-    !Array.isArray(snapshot?.produtos)||snapshot.produtos.length>300)invalid();
-  const produtos=snapshot.produtos.map(product=>{
+    !Array.isArray(snapshot?.produtos)||snapshot.produtos.length>(input.orderId?400:300))invalid();
+  const produtos=input.orderId?[]:snapshot.produtos.map(product=>{
     const titulo=text(product?.titulo),volume=product?.volume,centavos=product?.centavos;
     if(!titulo||!(volume===null||Number.isFinite(volume)&&volume>=0)||!Number.isSafeInteger(centavos))invalid();
     return {titulo,volume,centavos};
@@ -82,6 +82,35 @@ async function readParcela(db,ref,record,numero,read){
   return recordView(record,parcela,signed.data());
 }
 
+async function readOrderPricing(db,tx,empresaId,orderId,document){
+  const order=(await tx.get(db.doc(`empresas/${empresaId}/dados/sm2_orcamentos_guardados/registros/${orderId}`))).data();
+  if(!order||order.excluido||!['confirmado','entregue'].includes(order.status))throw new PlatformError(404,'Pedido confirmado ou entregue não encontrado.');
+  const name=orderCustomerLabelV768(order);
+  let pricing;
+  try{pricing=orderCommercialV767({...order,status:'confirmado'});}
+  catch(error){throw new PlatformError(409,error.message);}
+  const {snapshot}=document;
+  if(!orderCustomerIdentifiedV768(name)||orderCustomerNameV767(name)!==orderCustomerNameV767(snapshot.cliente.nome)||
+    snapshot.total!==pricing.totalCents||snapshot.totalPedidos!==0||snapshot.calc.frete!==0||snapshot.calc.outras!==0||
+    Math.round(snapshot.calc.subtotal*100)!==pricing.subtotalCents||Math.round(snapshot.calc.desconto*100)!==pricing.discountCents)
+    throw new PlatformError(409,'Os dados do pedido mudaram. Abra o pedido novamente antes de gerar a promissória.');
+  return {order,pricing};
+}
+
+function matchesOriginalOrderGroups(produtos,order,pricing){
+  const grupos=new Map();
+  order.itens.forEach((line,index)=>{
+    const tipo=line.tipoMedida||line.tipoCadastro||'m3';
+    const titulo=[line.madeira||line.especie,line.produto||line.tipoLinear,line.tipoBitolaV829,line.qualidade].filter(Boolean).join(' · ')||'Madeira';
+    const key=JSON.stringify([tipo,titulo]);
+    if(!grupos.has(key))grupos.set(key,{titulo:titulo.slice(0,250),volume:['m3','granel'].includes(tipo)?0:null,centavos:0});
+    const grupo=grupos.get(key);
+    if(grupo.volume!==null)grupo.volume+=Number(line.volume||0);
+    grupo.centavos+=pricing.lines[index].grossCents;
+  });
+  return grupos.size===produtos.length&&[...grupos.values()].every((grupo,i)=>['titulo','volume','centavos'].every(key=>grupo[key]===produtos[i][key]));
+}
+
 export default async function handler(req){
   if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
   if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
@@ -115,30 +144,39 @@ export default async function handler(req){
         return json(200,{empresaId,payment});
       }
       const result=await db.runTransaction(async tx=>{
-        const {empresaId}=await financeOwnerContext(db,identity,ref=>tx.get(ref),input.action==='create',now);
+        const {empresaId,canWrite}=await financeOwnerContext(db,identity,ref=>tx.get(ref),input.action==='create',now);
         const token=invitationToken(empresaId,{loadId,orderId}),ref=invitationRef(db,token);
         const saved=await tx.get(ref);
         if(saved.exists){
           const record=saved.data();
+          const updates={};
+          const snapshot=record.document.snapshot;
+          // Preserve the version agreed to by the signer, including partially signed plans.
+          if(orderId&&canWrite&&!record.signedAt&&snapshot.produtos.every(row=>row.madeiraCentavos===undefined)&&
+            (!record.document.parcelas||(await tx.get(db.collection(ref.path+'/parcelas').limit(1))).empty)){
+            try{
+              const {order,pricing}=await readOrderPricing(db,tx,empresaId,orderId,record.document);
+              if(matchesOriginalOrderGroups(snapshot.produtos,order,pricing)){
+                snapshot.produtos=orderPromissoriaItems(order,pricing);
+                updates.document=record.document;
+                updates.orderItemsDetailedAt=now;
+              }
+            }catch(error){if(!(error instanceof PlatformError)||![404,409].includes(error.status))throw error;}
+          }
           const view=await readParcela(db,ref,record,input.parcela,child=>tx.get(child));
           const paymentOptions=loadId?await readPromissoriaPaymentOptions(db,empresaId,loadId,view.parcela?.numero??0,view.parcela?.centavos??record.document.snapshot.total,child=>tx.get(child)):{};
           if(input.action==='create'&&record.expiresAt<=now){
             record.expiresAt=now+days;
-            tx.update(ref,{expiresAt:record.expiresAt});
+            updates.expiresAt=record.expiresAt;
           }
+          if(Object.keys(updates).length)tx.update(ref,updates);
           return {...view,expiresAt:record.expiresAt,token,empresaId,...paymentOptions};
         }
         if(input.action==='owner-read')return {document:null,empresaId};
         const document=documentFrom(input);
         if(orderId){
-          const order=(await tx.get(db.doc(`empresas/${empresaId}/dados/sm2_orcamentos_guardados/registros/${orderId}`))).data();
-          if(!order||order.excluido||!['confirmado','entregue'].includes(order.status))throw new PlatformError(404,'Pedido confirmado ou entregue não encontrado.');
-          const name=orderCustomerLabelV768(order);
-          let total;
-          try{total=orderCommercialV767({...order,status:'confirmado'}).totalCents;}
-          catch(error){throw new PlatformError(409,error.message);}
-          if(!orderCustomerIdentifiedV768(name)||orderCustomerNameV767(name)!==orderCustomerNameV767(document.snapshot.cliente.nome)||document.snapshot.total!==total)
-            throw new PlatformError(409,'Os dados do pedido mudaram. Abra o pedido novamente antes de gerar a promissória.');
+          const {order,pricing}=await readOrderPricing(db,tx,empresaId,orderId,document);
+          document.snapshot.produtos=orderPromissoriaItems(order,pricing);
         }
         const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:now+days};
         const parcela=parcelaSelecionada(record,input.parcela);
@@ -166,6 +204,8 @@ export default async function handler(req){
     try{validateSignatureImage(input.signature);}catch(error){throw new PlatformError(400,error.message);}
     const result=await db.runTransaction(async tx=>{
       const record=read(await tx.get(ref));
+      if(record.orderItemsDetailedAt&&input.reviewedDetailedItems!==true)
+        throw new PlatformError(409,'Recarregue a página e confira os itens detalhados antes de assinar.');
       const parcela=parcelaSelecionada(record,input.parcela);
       const signed={signature:input.signature,signedAt:now};
       if(parcela){

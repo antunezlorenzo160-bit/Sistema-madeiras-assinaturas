@@ -10,6 +10,8 @@ export const promissoriaCss = `
 .promissoria-sheet th,.promissoria-sheet td{border:1px solid #788b7e;padding:1mm 1.6mm;white-space:normal;background-image:none}
 .promissoria-sheet td{color:#16231b;background:#fff}
 .promissoria-sheet .promissoria-money{text-align:right}
+.promissoria-item-detail{display:block;color:#405549}
+.promissoria-sheet .promissoria-order-items .promissoria-money{white-space:nowrap}
 .promissoria-company{padding:2mm 0}.promissoria-company .v421-empresa-cab{display:flex;align-items:center;gap:4mm}
 .promissoria-company img{max-width:44mm;max-height:25mm;object-fit:contain}
 .promissoria-company .v421-empresa-nome{font-size:16pt;font-weight:bold;color:#154423}
@@ -26,7 +28,7 @@ export const promissoriaCss = `
 .promissoria-sign span{display:block;border-top:1px solid;margin:auto;width: min(85mm,95%);padding-top:1mm;font-weight:bold}
 .promissoria-sign img[hidden]{display:none}
 .promissoria-sign:has(img[hidden]){padding-top:19mm}
-@media print{.promissoria-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{.promissoria-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}.promissoria-order-items tr,.promissoria-note{break-inside:avoid}}
 `;
 
 export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emissao, parcela=null, pagamento=null){
@@ -38,9 +40,12 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
   const valor=valorPromissoria(total);
   const valorNota=parcela?valorPromissoria(parcela.centavos):valor;
   const endereco=[cliente.logradouro,cliente.numero,cliente.complemento,cliente.bairro,cliente.cep].filter(Boolean).join(' · ');
-  const rowsProdutos=produtos.map(({titulo,volume,centavos})=>
-    `<tr><td>${escapePromissoria(titulo)}</td><td class="promissoria-money">${volume>0?volume.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³':'—'}</td><td class="promissoria-money">${valorPromissoria(centavos)}</td></tr>`
-  ).join('');
+  const rowsProdutos=produtos.map(({titulo,volume,centavos,quantidade,medidas,servicos,madeiraCentavos})=>{
+    const detalhes=[ [quantidade,medidas].filter(Boolean).join(' · '),...(servicos||[]) ].filter(Boolean);
+    const volumeTexto=typeof volume==='string'?volume:volume>0?volume.toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:4})+' m³':'—';
+    const preco=servicos?.length?`<span class="promissoria-item-detail">Madeira ${valorPromissoria(madeiraCentavos)}</span><strong>${valorPromissoria(centavos)}</strong>`:valorPromissoria(centavos);
+    return `<tr><td>${escapePromissoria(titulo)}${detalhes.map(texto=>`<span class="promissoria-item-detail">${escapePromissoria(texto)}</span>`).join('')}</td><td class="promissoria-money">${escapePromissoria(volumeTexto)}</td><td class="promissoria-money">${preco}</td></tr>`;
+  }).join('');
   const resumo=[
     [snapshot.origem==='pedido'?'Subtotal do pedido':'Subtotal do carregamento',Math.round(calc.subtotal*100)],
     ['Desconto',-Math.round(calc.desconto*100)],
@@ -51,7 +56,7 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
   const rows=resumo.filter(([,amount],index)=>index===0||amount!==0).map(([label,amount])=>
     `<tr><td colspan="2">${label}</td><td class="promissoria-money">${valorPromissoria(amount)}</td></tr>`
   ).join('');
-  return `<article class="promissoria-sheet">
+  return `<article class="promissoria-sheet"${snapshot.origem==='pedido'?' data-promissoria-pedido':''}>
     <div class="promissoria-company"><div class="v421-empresa-cab">
       ${logo?`<img src="${logo}" alt="Logomarca">`:''}<div><div class="v421-empresa-nome">${escapePromissoria(empresa.nome)}</div>
       ${cabecalho.map(line=>`<div>${escapePromissoria(line)}</div>`).join('')}</div>
@@ -63,7 +68,7 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
       <tr><td><b>Cidade / UF</b> ${escapePromissoria([cliente.cidade,cliente.uf].filter(Boolean).join(' / ')||'—')}</td><td><b>Pagamento</b> Nota promissória</td></tr>
       <tr><td colspan="2"><b>Transporte</b> ${escapePromissoria(transporte||'—')}</td></tr>
     </tbody></table>
-    <table><thead><tr><th>PRODUTO</th><th>VOLUME</th><th>VALOR</th></tr></thead>
+    <table${snapshot.origem==='pedido'?' class="promissoria-order-items"':''}><thead><tr><th>PRODUTO</th><th>${snapshot.origem==='pedido'?'VOLUME / ÁREA':'VOLUME'}</th><th>VALOR</th></tr></thead>
     <tbody>${rowsProdutos}</tbody><tfoot>${rows}</tfoot></table>
     <div class="promissoria-total">TOTAL DO PEDIDO: ${valor}</div>
     <hr class="promissoria-cut">
@@ -151,8 +156,10 @@ export function promissoriaPrint(dialog, sheet, numeroPedido, status){
       if(!dialog.isConnected){frame.remove();return;}
       const page=doc.querySelector('main'),content=page.firstElementChild;
       const scale=Math.min(1,(page.clientHeight-2)/content.offsetHeight);
-      if(scale<0.7)throw Error('Este carregamento tem itens demais para um PDF legível em uma folha.');
-      content.style.zoom=String(scale);
+      if(scale<0.7){
+        if(!content.hasAttribute('data-promissoria-pedido'))throw Error('Este carregamento tem itens demais para um PDF legível em uma folha.');
+        page.style.height='auto';
+      }else content.style.zoom=String(scale);
       frame.contentWindow.addEventListener('afterprint',()=>frame.remove(),{once:true});
       frame.contentWindow.focus();
       frame.contentWindow.print();

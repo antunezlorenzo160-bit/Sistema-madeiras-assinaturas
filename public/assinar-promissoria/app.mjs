@@ -74,7 +74,8 @@ form.onsubmit=async event=>{
   confirm.disabled=close.disabled=true;
   signatureStatus.textContent='Enviando assinatura…';
   try{
-    const result=await request('sign',{accepted:true,signature:image});
+    const reviewedDetailedItems=saved.document.snapshot.produtos.some(row=>row.madeiraCentavos!==undefined);
+    const result=await request('sign',{accepted:true,signature:image,reviewedDetailedItems});
     dialog.close();
     render({...result,payment:saved.payment});
     refreshVisiblePayment();

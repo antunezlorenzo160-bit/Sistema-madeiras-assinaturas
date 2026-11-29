@@ -21,15 +21,35 @@ export function orderCommercialV767(order){
  });
  const discount=finite(order.desconto,'o desconto');if(discount>100)throw Error('Desconto inválido no pedido.');const flattened=raw.flat().map(n=>n*100),gross=centsParts(flattened),sum=gross.reduce((s,n)=>s+n,0),discountCents=Math.round(sum*discount/100),net=centsParts(gross.map(n=>sum?n*(sum-discountCents)/sum:0),sum-discountCents);
  if(!Number.isSafeInteger(sum)||sum>100000000000000)throw Error('Valor do pedido acima do limite.');
- return {subtotalCents:sum,discountCents,totalCents:sum-discountCents,lines:raw.map((_,i)=>({grossCents:gross.slice(i*5,i*5+5).reduce((s,n)=>s+n,0),parts:net.slice(i*5,i*5+5)}))};
+ return {subtotalCents:sum,discountCents,totalCents:sum-discountCents,lines:raw.map((_,i)=>({grossCents:gross.slice(i*5,i*5+5).reduce((s,n)=>s+n,0),grossParts:gross.slice(i*5,i*5+5),parts:net.slice(i*5,i*5+5)}))};
 }
 
 export function orderDocumentV767(order){
  const values=orderCommercialV767(order);
  return {orderId:order.id,customer:orderCustomerLabelV768(order),subtotalCents:values.subtotalCents,discountCents:values.discountCents,totalCents:values.totalCents,lines:order.itens.map((item,index)=>{
   const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829'],kind=item.tipoMedida||item.tipoCadastro||'m3';
-  const definitions=kind==='m3'&&!item.vendaFechadaM3?[[1,'endireitamento','precoEndireitamento','valorEndireitamento','Endireitamento'],[2,'aplainamento','precoAplainamento','valorAplainamento','Aplainamento']]:kind==='linear'?[[3,'encaixe','encaixePercentual','valorEncaixe','Encaixe'],[4,'friso','frisoPercentual','valorFriso','Friso']]:[];
-  const services=definitions.filter(([,flag])=>item[flag]===true).map(([part,flag,percent,value,label])=>({part,label,percent:rates(item,flag,percent,value)}));
+  const services=orderLineServicesV767(item,kind);
   return {...Object.fromEntries(fields.filter(k=>item[k]!==undefined).map(k=>[k,item[k]])),parts:values.lines[index].parts,services};
  })};
+}
+
+function orderLineServicesV767(item,kind){
+  const definitions=kind==='m3'&&!item.vendaFechadaM3?[[1,'endireitamento','precoEndireitamento','valorEndireitamento','Endireitamento'],[2,'aplainamento','precoAplainamento','valorAplainamento','Aplainamento']]:kind==='linear'?[[3,'encaixe','encaixePercentual','valorEncaixe','Encaixe'],[4,'friso','frisoPercentual','valorFriso','Friso']]:[];
+  return definitions.filter(([,flag])=>item[flag]===true).map(([part,flag,percent,value,label])=>({part,label,percent:rates(item,flag,percent,value)}));
+}
+
+export function orderPromissoriaItems(order,values){
+ const number=(value,digits)=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:digits});
+ return order.itens.map((item,index)=>{
+  const {kind,byVolume,total}=orderLineUnitsV767(item),{grossCents,grossParts}=values.lines[index];
+  const titulo=[...new Set([item.madeira||item.especie,item.produto||item.tipoLinear,item.tipoBitolaV829,item.qualidade].filter(Boolean))].join(' · ')||'Madeira';
+  const dimensoes=[kind==='m3'?item.espessura:null,['m3','m2'].includes(kind)?item.largura:null].filter(v=>Number(v)>0);
+  const medidas=kind==='granel'?'A granel':item.linearTotalV744?'Metragem total':[
+    dimensoes.length?dimensoes.map(v=>number(v,2)).join(' × ')+' cm':'',
+    Number(item.comprimento)>0?number(item.comprimento,3)+' m':''
+  ].filter(Boolean).join(' · ');
+  return {titulo,medidas,quantidade:item.lastroM3V825?number(item.lastrosV826||1,0)+' Lstr':byVolume?'':number(total,0)+' pç',
+    volume:Number(item.volume)>0?number(item.volume,4)+' '+(kind==='linear'?'m':kind==='m2'?'m²':'m³'):'—',
+    centavos:grossCents,madeiraCentavos:grossParts[0],servicos:orderLineServicesV767(item,kind).map(({label,percent})=>label+' +'+number(percent,2)+'%')};
+ });
 }

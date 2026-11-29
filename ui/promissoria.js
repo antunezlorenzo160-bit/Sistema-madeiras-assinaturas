@@ -45,17 +45,7 @@ function promissoriaSnapshotPedido(order){
   cliente.telefone=cliente.telefone||order.telefone||'';
   if(!orderCustomerIdentifiedV768(cliente.nome)||!empresa.nome?.trim())throw Error('Confira o nome do cliente e da empresa no cadastro.');
   if(pedido.totalCents<=0)throw Error('O valor total da promissória precisa ser maior que zero.');
-  const grupos=new Map();
-  order.itens.forEach((line,index)=>{
-    const tipo=line.tipoMedida||line.tipoCadastro||'m3';
-    const titulo=[line.madeira||line.especie,line.produto||line.tipoLinear,line.tipoBitolaV829,line.qualidade].filter(Boolean).join(' · ')||'Madeira';
-    const chave=JSON.stringify([tipo,titulo]);
-    if(!grupos.has(chave))grupos.set(chave,{titulo,volume:['m3','granel'].includes(tipo)?0:null,centavos:0});
-    const grupo=grupos.get(chave);
-    if(grupo.volume!==null)grupo.volume+=Number(line.volume||0);
-    grupo.centavos+=pedido.lines[index].grossCents;
-  });
-  return {origem:'pedido',cliente,empresa,produtos:[...grupos.values()],calc:{subtotal:pedido.subtotalCents/100,desconto:pedido.discountCents/100,frete:0,outras:0},totalPedidos:0,total:pedido.totalCents,transporte:''};
+  return {origem:'pedido',cliente,empresa,produtos:orderPromissoriaItems(order,pedido),calc:{subtotal:pedido.subtotalCents/100,desconto:pedido.discountCents/100,frete:0,outras:0},totalPedidos:0,total:pedido.totalCents,transporte:''};
 }
 
 function promissoriaLinkPanel(dialog, source, prepare, onRecord){
