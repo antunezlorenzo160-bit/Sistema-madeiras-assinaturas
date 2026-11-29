@@ -316,16 +316,22 @@ export default async function handler(req){
       if(record.orderItemsDetailedAt&&input.reviewedDetailedItems!==true)
         throw new PlatformError(409,'Recarregue a página e confira os itens detalhados antes de assinar.');
       const parcela=parcelaSelecionada(record,input.parcela);
-      const signed={signature:input.signature,signedAt:now};
-      if(parcela){
-        const child=db.doc(ref.path+'/parcelas/'+parcela.numero), existing=await tx.get(child);
-        if(existing.exists)return recordView(record,parcela,existing.data());
-        tx.create(child,signed);
-        return recordView(record,parcela,signed);
+      const child=parcela?db.doc(ref.path+'/parcelas/'+parcela.numero):null;
+      const existing=child?(await tx.get(child)).data():(record.signedAt?record:null);
+      const signed=existing||{signature:input.signature,signedAt:now};
+      const view=recordView(record,parcela,signed);
+      let delivery;
+      if(input.acceptedDelivery===true){
+        if(existing&&existing.signature!==input.signature)
+          throw new PlatformError(409,'A promissória já foi assinada. Recarregue a página para confirmar a entrega.');
+        delivery=await promissoriaDelivery(db,record,view,childRef=>tx.get(childRef),{tx,now});
+        if(!delivery?.confirmedAt)throw new PlatformError(409,'A entrega não está disponível para confirmação. Desmarque a entrega para assinar só a promissória.');
       }
-      if(record.signedAt)return recordView(record);
-      tx.update(ref,signed);
-      return recordView({...record,...signed});
+      if(!existing){
+        if(child)tx.create(child,signed);
+        else tx.update(ref,signed);
+      }
+      return {...view,...(delivery?{delivery}:{})};
     });
     return json(200,result);
   }catch(error){return failure(error);}

@@ -43,9 +43,16 @@ function renderDocument(){
 }
 
 const deliveryForm=document.querySelector('#confirmar-entrega'),deliveryStatus=document.querySelector('#status-entrega');
+const deliveryConsent=form.elements.delivery;
+const updateSignatureLabel=()=>{confirm.textContent=deliveryConsent.checked?'Confirmar assinatura e entrega':'Confirmar assinatura';};
+deliveryConsent.onchange=updateSignatureLabel;
 function renderDelivery(){
   const delivery=saved?.delivery;
-  deliveryForm.hidden=!delivery?.canConfirm;
+  deliveryForm.hidden=!saved?.signedAt||!delivery?.canConfirm;
+  deliveryConsent.disabled=!!saved?.signedAt||!delivery?.canConfirm;
+  deliveryConsent.closest('label').hidden=deliveryConsent.disabled;
+  if(deliveryConsent.disabled)deliveryConsent.checked=false;
+  updateSignatureLabel();
   if(delivery?.confirmedAt){
     deliveryStatus.hidden=false;
     deliveryStatus.textContent='Entrega confirmada em '+new Date(delivery.confirmedAt).toLocaleString('pt-BR')+'.';
@@ -98,7 +105,7 @@ deliveryForm.onsubmit=async event=>{
   finally{button.disabled=false;}
 };
 
-open.onclick=()=>{signatureStatus.textContent='';dialog.showModal();};
+open.onclick=()=>{signatureStatus.textContent='';dialog.showModal();refreshVisiblePayment();};
 close.onclick=()=>dialog.close();
 dialog.addEventListener('cancel',event=>{if(confirm.disabled)event.preventDefault();});
 form.querySelector('#limpar').onclick=()=>{signature.clear();signatureStatus.textContent='';};
@@ -111,9 +118,10 @@ form.onsubmit=async event=>{
   signatureStatus.textContent='Enviando assinatura…';
   try{
     const reviewedDetailedItems=saved.document.snapshot.produtos.some(row=>row.madeiraCentavos!==undefined);
-    const result=await request('sign',{accepted:true,signature:image,reviewedDetailedItems});
+    const acceptedDelivery=!deliveryConsent.disabled&&deliveryConsent.checked;
+    const result=await request('sign',{accepted:true,signature:image,reviewedDetailedItems,acceptedDelivery});
     dialog.close();
-    render({...result,payment:saved.payment,orderCreditCents:saved.orderCreditCents,paymentLink:saved.paymentLink,delivery:saved.delivery});
+    render({...result,payment:saved.payment,orderCreditCents:saved.orderCreditCents,paymentLink:saved.paymentLink,delivery:result.delivery??saved.delivery});
     refreshVisiblePayment();
   }
   catch(error){signatureStatus.textContent=error.message+' Você pode tentar novamente.';}

@@ -28,7 +28,8 @@ test('a signed promissory note confirms only the released delivery of the matchi
  const s=setup(),order=s.records.get(orderPath),pricing=orderCommercialV767({...order,status:'confirmado'});
  const record={empresaId:company,orderId,document:{numeroPedido:'12345',snapshot:{cliente:{nome:order.cliente},total:pricing.totalCents,produtos:orderPromissoriaItems(order,pricing)}}};
  const signed={signedAt:1000,signature:image,parcela:{numero:2}};
- assert.equal(await promissoriaDelivery(s.db,record,{}),null);
+ assert.deepEqual(await promissoriaDelivery(s.db,record,{}),{canConfirm:true});
+ assert.equal(await s.db.runTransaction(tx=>promissoriaDelivery(s.db,record,{},ref=>tx.get(ref),{tx,now:2000})),null);
  order.status='confirmado';assert.equal(await promissoriaDelivery(s.db,record,signed),null);
  order.status='entregue';order.itens[0].quantidade=9;
  assert.equal(await promissoriaDelivery(s.db,record,signed),null);assert.equal(s.writes.length,0);

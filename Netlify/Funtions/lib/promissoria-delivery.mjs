@@ -17,7 +17,7 @@ function sameOrder(order,snapshot){
 }
 
 export async function promissoriaDelivery(db,record,view,read=ref=>ref.get(),confirmation=null){
-  if(!record.orderId||!view.signedAt||!view.signature)return null;
+  if(!record.orderId||(confirmation&&(!view.signedAt||!view.signature)))return null;
   const {empresaId,orderId}=record;
   const orderRef=db.doc(`empresas/${empresaId}/dados/sm2_orcamentos_guardados/registros/${orderId}`);
   const order=(await read(orderRef)).data();
