@@ -53,6 +53,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   const create=panel.querySelector('[data-create-link]'), copy=panel.querySelector('[data-copy-link]');
   const view=dialog.querySelector('[data-view-signed]'), status=panel.querySelector('[role="status"]');
   const link=panel.querySelector('input'), whatsapp=panel.querySelector('[data-promissoria-whatsapp]');
+  const reminder=panel.querySelector('[data-charge-reminder]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const paymentForm=dialog.querySelector('[data-payment-form]');
   const chargePanel=dialog.querySelector('[data-charge-panel]');
@@ -90,9 +91,23 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   };
   let saved=null,busy=false;
   const company=empresaV456;
+  const updateReminder=()=>{
+    const due=saved?.parcela?.vencimento??saved?.document.vencimento;
+    const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
+    reminder.hidden=busy||paying||company!==empresaV456||!finOwnerV722()||!link.value||
+      !saved||Date.now()>=saved.expiresAt||!due||due>=date||!(saved.chargeAmountCents>0);
+    if(reminder.hidden){reminder.removeAttribute('href');return;}
+    const installment=saved.parcela?' da parcela '+saved.parcela.numero+'/'+saved.document.parcelas.length:'';
+    const message='Olá! Lembrete de pagamento'+installment+' do pedido nº '+saved.document.numeroPedido+
+      '. Está em aberto o valor de '+valorPromissoria(saved.chargeAmountCents)+' com vencimento em '+vencimentoDaPromissoria(due)+
+      '. Consulte a promissória aqui: '+link.value;
+    reminder.href='https://wa.me/?text='+encodeURIComponent(message);
+  };
+  reminder.onclick=event=>{updateReminder();if(reminder.hidden)event.preventDefault();};
   const load=async(action,payload={})=>{
     if(busy||paying||company!==empresaV456||!finOwnerV722())return;
     busy=true;
+    updateReminder();
     chargeForm.querySelector('fieldset').disabled=true;
     whatsapp.inert=true;
     for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=true;
@@ -127,6 +142,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
     }
     finally{
       busy=false;
+      updateReminder();
       chargeForm.querySelector('fieldset').disabled=false;
       const active=saved&&Date.now()<saved.expiresAt;
       const shareable=active&&!!link.value;
@@ -152,6 +168,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
   const savePayment=async(action,payload,message)=>{
     if(!saved||saved.payment||busy||paying||company!==empresaV456||!finOwnerV722()||!window.confirm(message))return;
     paying=true;
+    updateReminder();
     selector.disabled=confirmPayment.disabled=linkPayment.disabled=true;
     paymentStatus.textContent=action==='link-payment'?'Vinculando recebimento…':'Registrando recebimento…';
     try{
@@ -163,7 +180,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       await onRecord(saved);
       view.hidden=false;
     }catch(error){paymentStatus.textContent=error.message;}
-    finally{paying=false;selector.disabled=confirmPayment.disabled=linkPayment.disabled=false;}
+    finally{paying=false;updateReminder();selector.disabled=confirmPayment.disabled=linkPayment.disabled=false;}
   };
   paymentForm.onsubmit=event=>{
     event.preventDefault();
@@ -288,6 +305,7 @@ async function promissoriaOpen(gid, orderId){
         <button class="btn btn-primary" type="button" data-create-link disabled>Gerar link de assinatura</button>
         <button class="btn btn-secondary" type="button" data-copy-link hidden>Copiar link</button>
         <a class="btn btn-secondary" data-promissoria-whatsapp target="_blank" rel="noopener noreferrer" hidden>Enviar link pelo WhatsApp</a>
+        <a class="btn btn-secondary" data-charge-reminder target="_blank" rel="noopener noreferrer" hidden>Lembrar cobrança pelo WhatsApp</a>
         <button class="btn btn-secondary" type="button" data-refresh-link>Consultar assinatura</button>
       </div>
       <label hidden>Link para o cliente <input type="url" readonly></label>
