@@ -48,6 +48,11 @@
       </form>
     </dialog>
     <p id="status" role="status">Carregando promissória…</p>
+    <form id="confirmar-entrega" hidden>
+      <label><input type="checkbox" required> Confirmo que recebi a madeira deste pedido e autorizo o uso da minha assinatura da promissória no comprovante de entrega.</label>
+      <div class="actions"><button type="submit">Confirmar entrega</button></div>
+    </form>
+    <p id="status-entrega" role="status" hidden></p>
     <button type="button" id="salvar" hidden>Salvar PDF assinado</button>
   </main>
 </body>

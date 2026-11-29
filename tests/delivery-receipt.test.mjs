@@ -1,6 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {createHash,randomBytes,createCipheriv,createDecipheriv} from 'node:crypto';import {deflateSync} from 'node:zlib';
 import {validateSignatureImage} from '../Netlify/Funtions/assinatura-imagem.mjs';
 import {deliveryProjectionV765,deliveryDigestV765,createDeliveryReceiptV765,readDeliveryReceiptV765,deliveryReadContextV765} from '../Netlify/Funtions/lib/delivery-receipt.mjs';
+import {promissoriaDelivery} from '../Netlify/Funtions/lib/promissoria-delivery.mjs';
+import {orderCommercialV767,orderPromissoriaItems} from '../public/order-document.mjs';
 function png(){const chunk=(type,data)=>{const body=Buffer.concat([Buffer.from(type),data]),length=Buffer.alloc(4),crcBuf=Buffer.alloc(4);length.writeUInt32BE(data.length);let crc=0xffffffff;for(const byte of body){crc^=byte;for(let b=0;b<8;b++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}crcBuf.writeUInt32BE((crc^0xffffffff)>>>0);return Buffer.concat([length,body,crcBuf]);},header=Buffer.alloc(13);header.writeUInt32BE(100);header.writeUInt32BE(50,4);header[8]=8;header[9]=2;const raw=Buffer.alloc(301*50,255);for(let row=0;row<50;row++){raw[row*301]=0;if(row===20)raw.fill(0,row*301+31,row*301+151);}return 'data:image/png;base64,'+Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',header),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]).toString('base64');}
 const image=png(),token='A'.repeat(43),company='tenant',orderId='order-1',inviteId=createHash('sha256').update(company+':'+orderId).digest('hex'),key=Buffer.alloc(32,7),orderPath=`empresas/${company}/dados/sm2_orcamentos_guardados/registros/${orderId}`,invitePath=`empresas/${company}/dados/sm2_entrega_assinaturas/registros/${inviteId}`,tokenPath='sm2_entrega_tokens/'+createHash('sha256').update(token).digest('hex');
 function setup(){const iv=Buffer.alloc(12,3),cipher=createCipheriv('aes-256-gcm',key,iv),body=Buffer.concat([cipher.update(token,'utf8'),cipher.final()]),tokenCipher=Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64url');
@@ -22,6 +24,26 @@ test('legacy signed orders are available honestly as current-record copies; unsi
 test('invalid signature, token and snapshot integrity fail without replacing the signed receipt',async()=>{const s=setup();await assert.rejects(()=>sign(s,{signatureImage:'data:image/png;base64,AAA='}),/PNG/);assert.equal(s.writes.length,0);await assert.rejects(()=>s.c.previewDelivery({db:s.db,token:'invalid'}),/Link inválido/);await sign(s);s.records.get(invitePath).receiptV765.pedido.total=5;await assert.rejects(()=>s.c.previewDelivery({db:s.db,token}),/conferir o comprovante/);});
 test('all commercial units and linear totals remain distinct with no invented pieces',()=>{const p=deliveryProjectionV765({itens:[{tipoMedida:'m3',volume:1,valor:1},{tipoMedida:'m2',volume:2,valor:2},{tipoMedida:'linear',volume:70,quantidade:0,linearTotalV744:true,valor:728},{tipoMedida:'granel',volume:3,valor:3}]});assert.deepEqual(p.itens.map(i=>i.tipoMedida),['m3','m2','linear','granel']);assert.equal(p.itens[2].quantidade,0);assert.equal(p.itens[2].linearTotalV744,true);assert.equal(p.total,734);});
 test('receipt integrity is stable when Firestore sorts nested map keys',()=>{const data=createDeliveryReceiptV765({orderId,pedido:deliveryProjectionV765({cliente:'Cliente',itens:[{madeira:'Pinus',tipoMedida:'m3',volume:1,valor:100}]}),recipientName:'Recebedor',signatureImage:image,signedAt:Date.UTC(2026,10,15)});const reorder=v=>Array.isArray(v)?v.map(reorder):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().reverse().map(k=>[k,reorder(v[k])])):v;assert.equal(readDeliveryReceiptV765({status:'signed',receiptV765:reorder(data)}).hash,data.hash);});
+test('a signed promissory note confirms only the released delivery of the matching order',async()=>{
+ const s=setup(),order=s.records.get(orderPath),pricing=orderCommercialV767({...order,status:'confirmado'});
+ const record={empresaId:company,orderId,document:{numeroPedido:'12345',snapshot:{cliente:{nome:order.cliente},total:pricing.totalCents,produtos:orderPromissoriaItems(order,pricing)}}};
+ const signed={signedAt:1000,signature:image,parcela:{numero:2}};
+ assert.equal(await promissoriaDelivery(s.db,record,{}),null);
+ order.status='confirmado';assert.equal(await promissoriaDelivery(s.db,record,signed),null);
+ order.status='entregue';order.itens[0].quantidade=9;
+ assert.equal(await promissoriaDelivery(s.db,record,signed),null);assert.equal(s.writes.length,0);
+ order.itens[0].quantidade=10;
+ assert.deepEqual(await promissoriaDelivery(s.db,record,signed),{canConfirm:true});
+ const confirm=now=>s.db.runTransaction(tx=>promissoriaDelivery(s.db,record,signed,ref=>tx.get(ref),{tx,now}));
+ assert.deepEqual(await confirm(2000),{confirmedAt:2000});
+ assert.deepEqual(await confirm(3000),{confirmedAt:2000});
+ assert.equal(s.records.get(orderPath).assinaturaMetodo,'confirmacao_entrega_promissoria');
+ assert.deepEqual(s.writes,[invitePath,orderPath]);
+ const {receipt}=await s.c.previewDelivery({db:s.db,token});
+ assert.equal(receipt.signatureImage,image);
+ assert.equal(receipt.signedAt,2000);
+ assert.deepEqual(receipt.signatureSource,{type:'promissoria',signedAt:1000,number:'12345',installment:2});
+});
 test('unrecoverable legacy cipher gets a reusable read-only link without re-signing, changing original invitation or order',async()=>{
  const s=setup();await sign(s);s.records.get(invitePath).tokenCipher='old-unrecoverable-cipher';const orderBefore=JSON.stringify(s.records.get(orderPath)),oldIndex=JSON.stringify(s.records.get(tokenPath)),invBefore={...s.records.get(invitePath)},count=s.writes.length;
  const result=await s.c.receiptLinkV765({db:s.db,key,uid:'owner',orderId,siteUrl:'https://preview.example'}),newToken=new URL(result.link).searchParams.get('assinar');assert.notEqual(newToken,token);assert.match(newToken,/^[A-Za-z0-9_-]{43}$/);const newIndex='sm2_entrega_tokens/'+createHash('sha256').update(newToken).digest('hex');assert.equal(s.records.get(newIndex).receiptOnly,true);assert.equal(s.records.get(invitePath).tokenCipher,invBefore.tokenCipher);assert.equal(s.records.get(invitePath).signedAt,invBefore.signedAt);assert.equal(JSON.stringify(s.records.get(orderPath)),orderBefore);assert.equal(JSON.stringify(s.records.get(tokenPath)),oldIndex);

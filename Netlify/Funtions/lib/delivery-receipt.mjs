@@ -11,8 +11,8 @@ export function deliveryProjectionV765(order,company={}){
  const subtotal=itens.reduce((s,x)=>s+x.valor,0),desconto=subtotal*number(order.desconto)/100;
  return {empresa:{nome:text(company.nome||company.razaoSocial),cnpj:text(company.cnpj)},cliente:text(order.cliente),dataEntrega:text(order.dataEntrega),itens,subtotal,desconto,total:subtotal-desconto};
 }
-export function createDeliveryReceiptV765({orderId,pedido,recipientName,signatureImage,signedAt}){
- const content={schemaVersion:1,orderId,pedido,recipientName,signatureImage,signedAt};
+export function createDeliveryReceiptV765({orderId,pedido,recipientName,signatureImage,signedAt,signatureSource}){
+ const content={schemaVersion:1,orderId,pedido,recipientName,signatureImage,signedAt,...(signatureSource?{signatureSource}:{})};
  if(Buffer.byteLength(JSON.stringify(content),'utf8')>600000)throw Error('Pedido muito grande para preservar o comprovante.');
  return {...content,hash:deliveryDigestV765(content)};
 }

@@ -42,9 +42,20 @@ function renderDocument(){
   }
 }
 
+const deliveryForm=document.querySelector('#confirmar-entrega'),deliveryStatus=document.querySelector('#status-entrega');
+function renderDelivery(){
+  const delivery=saved?.delivery;
+  deliveryForm.hidden=!delivery?.canConfirm;
+  if(delivery?.confirmedAt){
+    deliveryStatus.hidden=false;
+    deliveryStatus.textContent='Entrega confirmada em '+new Date(delivery.confirmedAt).toLocaleString('pt-BR')+'.';
+  }
+}
+
 function render(result){
   saved=result;
   renderDocument();
+  renderDelivery();
   if(result.signedAt){
     status.textContent='Assinatura recebida pela empresa. Salve uma cópia em PDF.';
   }else{
@@ -56,7 +67,9 @@ function render(result){
 
 function refreshPayment(){
   if(!paymentRequest){
-    paymentRequest=request('payment-status').then(({payment,orderCreditCents,paymentLink})=>{
+    paymentRequest=request('payment-status').then(({payment,orderCreditCents,paymentLink,delivery})=>{
+      if(!saved.delivery?.confirmedAt)saved.delivery=delivery;
+      renderDelivery();
       if(saved.payment?.date===payment?.date&&saved.orderCreditCents===orderCreditCents&&
         saved.paymentLink?.url===paymentLink?.url&&saved.paymentLink?.amountCents===paymentLink?.amountCents)return;
       saved={...saved,payment,orderCreditCents,paymentLink};
@@ -69,6 +82,21 @@ function refreshPayment(){
 function refreshVisiblePayment(){
   if(!document.hidden&&saved)refreshPayment().catch(()=>{});
 }
+
+deliveryForm.onsubmit=async event=>{
+  event.preventDefault();
+  const button=deliveryForm.querySelector('button');
+  if(button.disabled||!saved?.delivery?.canConfirm||!deliveryForm.reportValidity())return;
+  button.disabled=true;
+  deliveryStatus.hidden=false;
+  deliveryStatus.textContent='Confirmando entrega…';
+  try{
+    const result=await request('confirm-delivery',{accepted:true});
+    saved.delivery=result.delivery;
+    renderDelivery();
+  }catch(error){deliveryStatus.textContent=error.message;}
+  finally{button.disabled=false;}
+};
 
 open.onclick=()=>{signatureStatus.textContent='';dialog.showModal();};
 close.onclick=()=>dialog.close();
@@ -85,7 +113,7 @@ form.onsubmit=async event=>{
     const reviewedDetailedItems=saved.document.snapshot.produtos.some(row=>row.madeiraCentavos!==undefined);
     const result=await request('sign',{accepted:true,signature:image,reviewedDetailedItems});
     dialog.close();
-    render({...result,payment:saved.payment,orderCreditCents:saved.orderCreditCents,paymentLink:saved.paymentLink});
+    render({...result,payment:saved.payment,orderCreditCents:saved.orderCreditCents,paymentLink:saved.paymentLink,delivery:saved.delivery});
     refreshVisiblePayment();
   }
   catch(error){signatureStatus.textContent=error.message+' Você pode tentar novamente.';}

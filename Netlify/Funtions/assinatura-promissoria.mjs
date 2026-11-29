@@ -1,6 +1,7 @@
 import {readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment,saleReceiptPathV807} from './lib/sale-receipts.mjs';
 import {orderReceiptAction,readOrderReceipt} from './lib/order-receipts.mjs';
 import {orderBundlePathV767} from './lib/order-document.mjs';
+import {promissoriaDelivery} from './lib/promissoria-delivery.mjs';
 import {calcularParcelasPromissoria} from '../../public/promissoria-parcelas.mjs';
 import {orderCommercialV767,orderPromissoriaItems,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
 import {createHash,createHmac} from 'node:crypto';
@@ -280,12 +281,22 @@ export default async function handler(req){
       });
       return json(200,result);
     }
-    if(!['view','sign','payment-status'].includes(input.action)||typeof input.token!=='string'||!validToken.test(input.token))throw new PlatformError(404,'Link inválido.');
+    if(!['view','sign','payment-status','confirm-delivery'].includes(input.action)||typeof input.token!=='string'||!validToken.test(input.token))throw new PlatformError(404,'Link inválido.');
     const db=serverDb(),ref=invitationRef(db,input.token);
     const read=saved=>{
       if(!saved.exists||saved.data().expiresAt<=now)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
       return saved.data();
     };
+    if(input.action==='confirm-delivery'){
+      if(input.accepted!==true)throw new PlatformError(400,'Confirme o recebimento da madeira e o uso da sua assinatura no comprovante.');
+      const delivery=await db.runTransaction(async tx=>{
+        const record=read(await tx.get(ref)),readRef=child=>tx.get(child);
+        const view=await readParcela(db,ref,record,input.parcela,readRef);
+        return promissoriaDelivery(db,record,view,readRef,{tx,now});
+      });
+      if(!delivery?.confirmedAt)throw new PlatformError(409,'A confirmação pelo mesmo link não está disponível para este pedido.');
+      return json(200,{delivery});
+    }
     if(input.action!=='sign'){
       const record=read(await ref.get());
       const parcela=parcelaSelecionada(record,input.parcela);
@@ -293,8 +304,10 @@ export default async function handler(req){
       const {payment:receipt,orderCreditCents=0}=options;
       const payment=receipt&&!receipt.voided?{date:receipt.date}:null;
       const {paymentLink}=paymentLinkView(record,parcela,options);
-      if(input.action==='payment-status')return json(200,{payment,orderCreditCents,paymentLink});
-      return json(200,{...await readParcela(db,ref,record,input.parcela,child=>child.get()),payment,orderCreditCents,paymentLink});
+      const view=await readParcela(db,ref,record,input.parcela,child=>child.get());
+      const delivery=await promissoriaDelivery(db,record,view);
+      if(input.action==='payment-status')return json(200,{payment,orderCreditCents,paymentLink,delivery});
+      return json(200,{...view,payment,orderCreditCents,paymentLink,delivery});
     }
     if(input.accepted!==true)throw new PlatformError(400,'Confirme que você leu e concorda com o documento.');
     try{validateSignatureImage(input.signature);}catch(error){throw new PlatformError(400,error.message);}

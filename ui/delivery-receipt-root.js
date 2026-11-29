@@ -21,6 +21,7 @@ function receiptPublicV765(data){
  document.getElementById('receipt-public-v765')?.remove();const host=document.createElement('section');host.id='receipt-public-v765';
  const add=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;host.append(el);return el;};
  add('h3','Recebimento confirmado');add('p','Recebido por '+receipt.recipientName);add('p','Assinado em '+new Date(receipt.signedAt).toLocaleString('pt-BR'));
+ if(receipt.signatureSource?.type==='promissoria')add('p','Entrega confirmada pelo cliente com a assinatura da promissória nº '+receipt.signatureSource.number+'.');
  if(typeof receipt.signatureImage==='string'&&receipt.signatureImage.length<=250000&&/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(receipt.signatureImage)){const img=document.createElement('img');img.src=receipt.signatureImage;img.alt='Assinatura do recebedor';img.style.cssText='display:block;max-width:100%;width:360px;height:auto;background:white;border:1px solid #bbb';host.append(img);}
  if(!receipt.preservedAtSignature)add('p','Pedido antigo: os itens e valores exibidos são os do registro atual.');
  const button=add('button','Compartilhar comprovante');button.type='button';button.onclick=()=>receiptShareDialogV765(location.origin+'/?assinar='+encodeURIComponent(assinaturaTokenV683));
