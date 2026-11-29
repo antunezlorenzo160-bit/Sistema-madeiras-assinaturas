@@ -8,6 +8,7 @@ const dialog=main.querySelector('.signature-dialog'), open=main.querySelector('#
 const form=dialog.querySelector('form'), status=main.querySelector('#status');
 const signatureStatus=dialog.querySelector('#status-assinatura'), close=dialog.querySelector('#fechar-assinatura');
 const confirm=form.querySelector('[type="submit"]'), save=main.querySelector('#salvar');
+const gov=main.querySelector('#assinar-gov'),saveForGov=gov.querySelector('button');
 const signature=promissoriaSignature(form.querySelector('canvas'));
 const style=document.createElement('style');
 style.textContent=promissoriaCss;
@@ -81,6 +82,7 @@ function render(result){
   }
   open.hidden=!!result.signedAt;
   save.hidden=!result.signedAt;
+  gov.hidden=!!result.signedAt;
 }
 
 function refreshPayment(){
@@ -113,7 +115,7 @@ installments.onchange=async()=>{
   paymentRequest=null;
   saved=null;
   preview.replaceChildren();
-  open.hidden=save.hidden=pay.hidden=deliveryForm.hidden=deliveryStatus.hidden=true;
+  open.hidden=save.hidden=pay.hidden=deliveryForm.hidden=deliveryStatus.hidden=gov.hidden=true;
   pay.removeAttribute('href');
   status.textContent='Carregando parcela…';
   try{render(await request('view'));}
@@ -161,15 +163,17 @@ form.onsubmit=async event=>{
   catch(error){signatureStatus.textContent=error.message+' Você pode tentar novamente.';}
   finally{confirm.disabled=close.disabled=false;}
 };
-save.onclick=async()=>{
-  if(!saved?.signedAt||save.disabled)return;
-  save.disabled=installments.disabled=true;
+async function savePdf(button){
+  if(!saved||button.disabled||button.hidden||button===saveForGov&&gov.hidden)return;
+  button.disabled=installments.disabled=true;
   try{
     await refreshPayment();
     promissoriaPrint(main,preview.firstElementChild,saved.document.numeroPedido,status);
   }catch(error){status.textContent=error.message;}
-  finally{save.disabled=installments.disabled=false;}
-};
+  finally{button.disabled=installments.disabled=false;}
+}
+save.onclick=()=>savePdf(save);
+saveForGov.onclick=()=>savePdf(saveForGov);
 
 try{
   if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw new Error('Link inválido. Peça o link de assinatura à empresa.');

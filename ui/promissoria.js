@@ -321,11 +321,7 @@ async function promissoriaOpen(gid, orderId){
       ${orderId?'<button class="btn btn-primary" type="button" data-order-payment hidden>Confirmar pago</button>':''}
       <button class="btn btn-secondary" type="button" data-close>Fechar</button>
     </div>
-    <div data-preview></div>
-    <details data-promissoria-gov hidden>
-      <summary>Assinar pelo Gov.br</summary>
-      <a class="btn btn-secondary" href="https://assinador.iti.br/" target="_blank" rel="noopener noreferrer">Abrir assinador Gov.br</a>
-    </details>`;
+    <div data-preview></div>`;
   document.body.append(dialog);
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   dialog.querySelector('[data-close]').onclick=()=>dialog.close();
@@ -336,7 +332,6 @@ async function promissoriaOpen(gid, orderId){
   fields.local.value=[empresa.cidade,empresa.uf].filter(Boolean).join(' / ');
   const recordStatus=dialog.querySelector('[data-record-status]');
   const signedPdf=dialog.querySelector('[data-view-signed]');
-  const govPanel=dialog.querySelector('[data-promissoria-gov]');
   const orderPayment=dialog.querySelector('[data-order-payment]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const draftPlan=promissoriaParcelas(form,selector);
@@ -385,7 +380,6 @@ async function promissoriaOpen(gid, orderId){
   };
   const refresh=promissoriaLinkPanel(dialog,source,prepare,async (record,result)=>{
     recordStatus.textContent='';
-    govPanel.hidden=!!record?.signedAt;
     if(orderPayment){
       const receipt=result?.orderReceipt;
       orderPayment.hidden=!!record?.payment||!!receipt&&receipt.amountCents===receipt.totalCents;
