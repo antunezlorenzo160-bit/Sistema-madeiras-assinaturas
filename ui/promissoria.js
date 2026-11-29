@@ -467,11 +467,15 @@ async function openOrderReceipt(orderId,parcela,onPaid){
   const dialog=document.createElement('dialog');
   dialog.className='order-receipt-dialog';
   dialog.style.cssText='width:min(480px,92vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:8px';
-  dialog.innerHTML=`<h3>${parcela?'Recebimento da parcela '+parcela:'Recebimento do pedido'}</h3>
+  dialog.innerHTML=`<style>
+    .order-receipt-dialog label{display:block;margin:0 0 12px;color:#16231b;font-size:16px;font-weight:650;line-height:1.4}
+    .order-receipt-dialog .receipt-acknowledgment{display:flex;align-items:flex-start;gap:10px;padding:10px;background:#edf2ee;border-radius:6px}
+    .order-receipt-dialog .receipt-acknowledgment input{flex:0 0 auto;width:20px;height:20px;margin:2px 0 0;accent-color:#154423}
+  </style><h3>${parcela?'Recebimento da parcela '+parcela:'Recebimento do pedido'}</h3>
     <p role="status">Consultando o saldo…</p>
     <form hidden>
       <label>Data do recebimento <input name="date" type="date" required></label>
-      <label><input name="acknowledged" type="checkbox" required> O valor já foi recebido e ainda não foi lançado no caixa.</label>
+      <label class="receipt-acknowledgment"><input name="acknowledged" type="checkbox" required><span>O valor já foi recebido e ainda não foi lançado no caixa.</span></label>
       <button type="submit" class="btn btn-primary">Confirmar pago</button>
     </form>
     <button type="button" class="btn btn-secondary" data-close>Fechar</button>`;
