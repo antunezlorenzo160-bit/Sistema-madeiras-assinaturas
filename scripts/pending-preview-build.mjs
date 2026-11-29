@@ -112,6 +112,9 @@ export function applyPendingPreview(html){
  replaceStockV761("${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}", "<p class=\"note packet-note-v761\">Peças totais incluem os pacotes. — indica quantidade de pacotes não informada.</p>${blocos||'<div class=\"empty\">Sem peças nesta largura.</div>'}");
  // V765: signed orders share the existing recipient link, without downloading a PDF.
  if(financePreviewContext(process.env.CONTEXT)){
+  replace('      const nome=nomeClienteCargaV407(itens);\n','');
+  replace('<div class="v392-carga-ident"><strong>${esc(nome)} • ${esc(totais)}</strong>',
+    '<div class="v392-carga-ident"><strong>Carregamento · ${esc(totais)}</strong>');
   replace('display:block;width:300px;max-width:100%;height:auto;background:#fff;border:1px solid #bbb',
     'display:block;width:min(100%,220px);height:auto;aspect-ratio:3/1;object-fit:contain;box-sizing:border-box;padding:3px;background:#fff;border:1px solid #bbb');
   replace('Será criado um link de confirmação para o cliente. O pedido ficará entregue e aguardará a assinatura.','O cliente pode confirmar o recebimento pelo link da promissória.');
