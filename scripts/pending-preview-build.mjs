@@ -122,7 +122,6 @@ export function applyPendingPreview(html){
  replace(app.slice(copyStart,copyEnd+budgetCopyBinding.length),'');
  replace(`onclick="copiarBloco('orcGuardado_\${o.id}')">Copiar</button>`,'data-share-document="pedido">Compartilhar link</button>');
  replace("data-share-document=\"pedido\">Compartilhar link</button>","data-share-document=\"pedido\">Compartilhar link</button>${finOwnerV722()&&['confirmado','entregue'].includes(status)?`<button type=\"button\" class=\"btn btn-secondary\" data-promissoria-order=\"${esc(o.id)}\">Promiss\u00f3ria</button>`:''}");
- replace('data-promissoria-order=\"${esc(o.id)}\">Promissória</button>', 'data-promissoria-order="${esc(o.id)}">Promissória</button><button type="button" class="btn btn-secondary" data-order-payment="${esc(o.id)}">Confirmar pago</button>');
  replace('function resolverBloco(alvo){',read('ui/document-share.js')+'\nfunction resolverBloco(alvo){');
  replace(" if(control.dataset?.deliveryReceiptV765)",` if(control.dataset?.shareDocument){
   if(control.dataset.shareDocument==='resumo')return employeeSelectedDestination()!=='carga'&&employeeDestinationAllowed();
