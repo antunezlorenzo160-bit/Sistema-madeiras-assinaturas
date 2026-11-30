@@ -71,7 +71,7 @@ export function applyPendingPreview(html){
       }
     }`);
  const pure=['public/document-pricing.mjs','public/compact-load-tables.mjs','public/compact-documents.mjs','public/sheet-item-totals.mjs','public/stock-charts.mjs','public/company-finance.mjs','public/load-transport.mjs','public/load-sales.mjs','public/minimum-profit.mjs','public/purchase-payments.mjs','public/sale-receipts.mjs','public/cash-book.mjs','public/stock-purchase.mjs','public/initial-stock.mjs','public/opening-stock-cost.mjs','public/finance-reconciliation.mjs','public/shared-trips.mjs','public/linear-total.mjs','public/log-purchase.mjs','public/log-labour.mjs','public/order-document.mjs','public/order-copy.mjs'].map(p=>read(p).replace(/^import .*;\n/gm,'').replaceAll('export ','')).join('\n');
- const helpers=read('ui/preview-pricing.js')+'\n'+read('ui/compact-print-settings.js')+'\n'+read('ui/sheet-totals.js')+'\n'+read('ui/history-paint.js')+'\nsetTimeout(()=>startHistoryPaintV802(document,window),0);\n'+read('ui/stock-charts.js')+'\n'+read('ui/company-finance.js')+'\n'+read('ui/reports.js')+'\n'+read('ui/load-transport.js')+'\n'+read('ui/stock-purchase.js')+'\n'+read('ui/shared-trips.js')+'\n'+read('ui/log-purchase.js')+'\n'+read('ui/log-labour.js')+'\n'+read('ui/purchase-payments.js')+'\n'+read('ui/cash.js')+'\n'+read('ui/sale-receipts.js')+'\n'+read('ui/initial-debt.js')+'\n'+read('ui/desktop-dashboard.js')+'\n'+read('ui/delivery-receipt.js')+'\n'+read('ui/order-document.js');
+ const helpers=read('ui/load-production-delivery.js')+'\n'+read('ui/preview-pricing.js')+'\n'+read('ui/compact-print-settings.js')+'\n'+read('ui/sheet-totals.js')+'\n'+read('ui/history-paint.js')+'\nsetTimeout(()=>startHistoryPaintV802(document,window),0);\n'+read('ui/stock-charts.js')+'\n'+read('ui/company-finance.js')+'\n'+read('ui/reports.js')+'\n'+read('ui/load-transport.js')+'\n'+read('ui/stock-purchase.js')+'\n'+read('ui/shared-trips.js')+'\n'+read('ui/log-purchase.js')+'\n'+read('ui/log-labour.js')+'\n'+read('ui/purchase-payments.js')+'\n'+read('ui/cash.js')+'\n'+read('ui/sale-receipts.js')+'\n'+read('ui/initial-debt.js')+'\n'+read('ui/desktop-dashboard.js')+'\n'+read('ui/delivery-receipt.js')+'\n'+read('ui/order-document.js');
  replace('function calcPreview(){','// PENDING_PREVIEW_V710\n'+pure+'\n'+helpers+'\nfunction calcPreview(){');
  app=app.replace('function calcPreview(){', 'function calcPreview(){calcPreviewBaseV710();stockPurchaseVisibilityV728();document.getElementById("pricePreviewV710")?.remove();previewDocumentValueV710();}\nfunction calcPreviewBaseV710(){');
  replace('orcamento.push(oi);','orcamento.push(attachPriceV710(oi,orcamento));\n      repriceBudgetV710();\n      Object.assign(oi,orcamento.find(i=>i.id===oi.id)||oi);');
@@ -211,6 +211,20 @@ export function applyPendingPreview(html){
  replace("    const nome=nomeClienteCargaV407(itens);\n    const totais=[r.m3", "    const totais=[r.m3");
  replace("gerarPdfBloco(doc,'Carregamento original — '+nome+(totais?' • '+totais:''))","gerarPdfBloco(doc,'Carregamento'+(totais?' · '+totais:''))");
  replace('>PDF original</button>','>Gerar PDF</button>');
+ // Document rows describe the cut pieces. Stock and deduction still use the source rows.
+ const deliveryRows='itensGrupoCargaV400(gid).map(linhaEntregaCarga)';
+ const documentRows=['gerarTextoCargaV409','documentoCopiaPadronizadaV405','documentoRomaneioV418','documentoCargaConferenciaV401'];
+ for(const name of documentRows){
+  const start=app.indexOf('function '+name+'('), end=app.indexOf('const itens=itensGrupoCargaV400(gid);',start);
+  if(start<0||end<0||app.indexOf('function ',start+9)<end)throw Error('Linhas do documento não localizadas: '+name);
+  app=app.slice(0,end)+app.slice(end).replace('const itens=itensGrupoCargaV400(gid);','const itens='+deliveryRows+';');
+ }
+ replace('grupos.map(([gid,itens],idx)=>{\n      const x=itens[0]','grupos.map(([gid,originais],idx)=>{\n      const itens=originais.map(linhaEntregaCarga);\n      const x=itens[0]');
+ replace("grupos.map(([gid,itens],idx)=>{\n      if(estadoCargasV408.gid!==gid)return '';","grupos.map(([gid,originais],idx)=>{\n      if(estadoCargasV408.gid!==gid)return '';\n      const itens=originais.map(linhaEntregaCarga);");
+ replace('const itens=itensGrupoCargaV400(gid),r=resumoGrupoV392(itens);','const itens='+deliveryRows+',r=resumoGrupoV392(itens);');
+ replace('  let l;\n  if(tipoLinha===\'m2\'){','  let l, medidasEntrega;\n  if(tipoLinha===\'m2\'){');
+ replace('    l=calc.linhas[linhaIndex];\n  }\n  if(!l)return alert','    l=calc.linhas[linhaIndex];\n    if(l)medidasEntrega=medidasEntregaProducao(item,pecasEntregaProducao(item,calc.linhas,linhaIndex,l.equiv));\n  }\n  if(!l)return alert');
+ replace('    equivBruta:Math.max(0,Number(l.equiv??l.quantidade??0)),','    ...(medidasEntrega?{medidasEntrega}:{}),\n    equivBruta:Math.max(0,Number(l.equiv??l.quantidade??0)),');
  app=applyOrderDocumentBuildV767(app);
  replace('${orderDocButtonV767(gid)}','${orderDocButtonV767(gid)}${podeCopia&&finOwnerV722()?promissoriaButton(gid):""}');
  // The load's customer, pricing and transport helpers are private to this closure.

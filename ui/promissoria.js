@@ -12,7 +12,7 @@ function promissoriaNumeroPedido(gid){
 }
 
 function promissoriaSnapshot(gid, commercial, bundle){
-  const itens=itensGrupoCargaV400(gid);
+  const itens=itensGrupoCargaV400(gid).map(linhaEntregaCarga);
   if(!itens.length||statusGrupoV392(itens).chave==='montagem')throw Error('Feche o carregamento antes de emitir a promissória.');
   const cliente=dadosClienteV407(itens), empresa=lerEmpresaDocumentoV421();
   if(!orderCustomerIdentifiedV768(cliente.nome)||!empresa.nome?.trim())throw Error('Confira o nome do cliente e da empresa no cadastro.');
