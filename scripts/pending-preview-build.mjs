@@ -219,6 +219,16 @@ export function applyPendingPreview(html){
  replace("  if(orcSubaba==='guardados')renderOrcamentosGuardados();","  if(orcSubaba==='atual')agendarRenderDaTela('orcamento');\n  if(orcSubaba==='guardados')renderOrcamentosGuardados();");
  replace('await prepararOrcamentoAtivoV704();\niniciarSincronismoTempoReal();','prepararOrcamentoAtivoV704().finally(()=>{if(readyV456)iniciarSincronismoTempoReal();});');
  replace("  ['render',()=>renderAll()],\n  ['modo-medida',()=>aplicarModoMedida()],\n  ['selects-2',()=>preencherSelects()]","  ['modo-medida',()=>aplicarModoMedida()]");
+ replace('  async function excluirCarregamentoMontagemV397(gid){',read('ui/load-delete-before-deduction.js')+'\n  async function excluirCarregamentoMontagemV397(gid){');
+ const deleteStart=app.indexOf('  async function excluirCarregamentoMontagemV397(gid){');
+ const deleteEnd=app.indexOf('  async function ajustarCargaPelaPlanilhaV392(',deleteStart);
+ let loadDelete=app.slice(deleteStart,deleteEnd);
+ loadDelete=loadDelete.replace("    const itens=itensMontagemGrupoV397(gid);\n    if(!itens.length)return alert('Este carregamento não está mais em montagem.');", "    const itens=itensGrupoCargaV400(gid);\n    if(!podeExcluirCargaSemBaixa(itens))return alert('Este carregamento não pode mais ser excluído.');\n    if(baixasEmCurso.size||cargaMutationDepthV396)return alert('Aguarde a operação atual neste carregamento.');\n    const fechada=itens.some(row=>window.statusEfetivoCargaV589(row)==='aguardando_conferencia');");
+ loadDelete=loadDelete.replace(/    if\(!confirm\(.*\)\)return;/,"    if(!confirm(`Excluir o carregamento de ${nome}? Esta ação apaga a carga inteira.`))return;");
+ loadDelete=loadDelete.replace('    iniciarMutacaoCargaV396();','    baixasEmCurso.add(String(gid));\n    iniciarMutacaoCargaV396();').replace('    try{\n      const ids=', '    try{\n      if(fechada)await excluirCargaFechadaSemBaixa(gid,itens);\n      const ids=').replace('      itens.forEach(x=>{','      if(!fechada)itens.forEach(x=>{').replace("alert('Carregamento em montagem excluído.');","alert('Carregamento excluído.');").replace("alert('Não foi possível confirmar a exclusão deste carregamento. Verifique a conexão e tente novamente.');","alert(e?.message||'Não foi possível confirmar a exclusão deste carregamento.');").replace('      finalizarMutacaoCargaV396();','      baixasEmCurso.delete(String(gid));\n      finalizarMutacaoCargaV396();');
+ if(!loadDelete.includes('await excluirCargaFechadaSemBaixa'))throw Error('Exclusão da carga aguardando conferência não localizada.');
+ app=app.slice(0,deleteStart)+loadDelete+app.slice(deleteEnd);
+ replace('>Continuar carregamento</button><button type="button" class="btn btn-danger" onclick="excluirCarregamentoMontagemV397','>Continuar carregamento</button>`:\'\'}\n            ${podeExcluirCargaSemBaixa(itens)?`<button type="button" class="btn btn-danger" onclick="excluirCarregamentoMontagemV397');
  // Document rows describe the cut pieces. Stock and deduction still use the source rows.
  const deliveryRows='itensGrupoCargaV400(gid).map(linhaEntregaCarga)';
  const documentRows=['gerarTextoCargaV409','documentoCopiaPadronizadaV405','documentoRomaneioV418','documentoCargaConferenciaV401'];
