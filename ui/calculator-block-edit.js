@@ -7,7 +7,9 @@ function resumoBlocoEditavel(rows,destino){
 
 function resumoBlocoBotao(chave,rowsByBlock,destino){
   if(!resumoBlocoEditavel(rowsByBlock.get(chave)||[],destino))return '';
-  return ' <button type="button" class="btn btn-secondary no-print" data-editar-bloco-resumo="'+esc(chave)+'">Editar medidas</button>';
+  const key=esc(chave);
+  const inspect=destino==='carga'?' <button type="button" class="btn btn-secondary no-print" data-conferir-bloco-resumo="'+key+'">Ver lançamentos</button>':'';
+  return ' <button type="button" class="btn btn-secondary no-print" data-editar-bloco-resumo="'+key+'">Editar medidas</button>'+inspect;
 }
 
 function resumoBlocoNumero(value){
@@ -127,7 +129,48 @@ function abrirEditorBlocoResumo(chave){
   };
 }
 
+// Older rows have only the last saved timestamp, which can change after editing.
+function conferirLancamentosDoBloco(chave){
+  const rows=fonteResumoAtual().filter(row=>chaveBlocoResumoV598(row)===chave);
+  if(destinoSelecionado()!=='carga'||!resumoBlocoEditavel(rows,'carga'))return;
+  const dialog=document.createElement('dialog');
+  dialog.className='resumo-bloco-editor';
+  dialog.style.cssText='width:min(520px,90vw);padding:16px;background:#162c23;color:#fff;border:1px solid #658477;border-radius:10px';
+  dialog.setAttribute('aria-label','Lançamentos do bloco');
+  dialog.innerHTML=`<h3>Lançamentos do bloco</h3>
+    <p>Horário da última gravação. Edições podem alterar esse horário.</p>
+    <label>De <input type="datetime-local" name="inicio"></label>
+    <label>Até <input type="datetime-local" name="fim"></label>
+    <p role="status"></p><ul></ul>
+    <button type="button" class="btn btn-secondary">Fechar</button>`;
+  const inicio=dialog.querySelector('[name=inicio]'),fim=dialog.querySelector('[name=fim]');
+  const status=dialog.querySelector('[role=status]'),list=dialog.querySelector('ul');
+  const ordered=rows.slice().sort((a,b)=>(Number(a.atualizadoEm)||0)-(Number(b.atualizadoEm)||0));
+  const render=()=>{
+    const from=inicio.value?new Date(inicio.value).getTime():-Infinity;
+    const to=fim.value?new Date(fim.value).getTime()+59999:Infinity;
+    const items=ordered.filter(row=>{
+      const time=Number(row.atualizadoEm)||0;
+      return time?time>=from&&time<=to:!inicio.value&&!fim.value;
+    });
+    status.textContent=items.length+' lançamento(s) · '+items.reduce((n,row)=>n+Number(row.quantidade||0),0)+' peça(s)';
+    list.replaceChildren(...items.map(row=>{
+      const entry=document.createElement('li'),time=new Date(Number(row.atualizadoEm)||0);
+      entry.textContent=(time.getTime()?time.toLocaleString('pt-BR'):'Horário indisponível')+' · '+row.quantidade+' pç · '+numCm(row.largura)+' cm de largura';
+      return entry;
+    }));
+  };
+  dialog.addEventListener('input',render);
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  render();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 document.getElementById('tbLancamentos')?.addEventListener('click',event=>{
   const button=event.target.closest('[data-editar-bloco-resumo]');
   if(button)abrirEditorBlocoResumo(button.dataset.editarBlocoResumo);
+  const inspect=event.target.closest('[data-conferir-bloco-resumo]');
+  if(inspect)conferirLancamentosDoBloco(inspect.dataset.conferirBlocoResumo);
 });
