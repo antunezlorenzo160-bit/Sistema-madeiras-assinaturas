@@ -6,10 +6,12 @@ function resumoBlocoEditavel(rows,destino){
 }
 
 function resumoBlocoBotao(chave,rowsByBlock,destino){
-  if(!resumoBlocoEditavel(rowsByBlock.get(chave)||[],destino))return '';
+  const rows=rowsByBlock.get(chave)||[];
+  if(!rows.length)return '';
   const key=esc(chave);
-  const inspect=destino==='carga'?' <button type="button" class="btn btn-secondary no-print" data-conferir-bloco-resumo="'+key+'">Ver lançamentos</button>':'';
-  return ' <button type="button" class="btn btn-secondary no-print" data-editar-bloco-resumo="'+key+'">Editar medidas</button>'+inspect;
+  const inspect=' <button type="button" class="btn btn-secondary no-print" data-conferir-bloco-resumo="'+key+'">Ver lançamentos</button>';
+  const edit=resumoBlocoEditavel(rows,destino)?' <button type="button" class="btn btn-secondary no-print" data-editar-bloco-resumo="'+key+'">Editar medidas</button>':'';
+  return edit+inspect;
 }
 
 function resumoBlocoNumero(value){
@@ -132,7 +134,7 @@ function abrirEditorBlocoResumo(chave){
 // Older rows have only the last saved timestamp, which can change after editing.
 function conferirLancamentosDoBloco(chave){
   const rows=fonteResumoAtual().filter(row=>chaveBlocoResumoV598(row)===chave);
-  if(destinoSelecionado()!=='carga'||!resumoBlocoEditavel(rows,'carga'))return;
+  if(!rows.length||document.querySelector('.resumo-bloco-editor'))return;
   const dialog=document.createElement('dialog');
   dialog.className='resumo-bloco-editor';
   dialog.style.cssText='width:min(520px,90vw);padding:16px;background:#162c23;color:#fff;border:1px solid #658477;border-radius:10px';
