@@ -41,7 +41,7 @@ function promissoriaSnapshotPedido(order){
   return {origem:'pedido',cliente,empresa,produtos:orderPromissoriaItems(order,pedido),calc:{subtotal:pedido.subtotalCents/100,desconto:pedido.discountCents/100,frete:0,outras:0},totalPedidos:0,total:pedido.totalCents,transporte:''};
 }
 
-function promissoriaLinkPanel(dialog, source, prepare, onRecord){
+function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=false){
   const panel=dialog.querySelector('[data-share-panel]');
   const create=panel.querySelector('[data-create-link]'), copy=panel.querySelector('[data-copy-link]');
   const view=dialog.querySelector('[data-view-signed]'), status=panel.querySelector('[role="status"]');
@@ -143,10 +143,10 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord){
       copy.hidden=!shareable;
       whatsapp.hidden=!shareable;
       whatsapp.inert=!shareable;
-      view.hidden=!(source.orderId&&saved)&&!saved?.signedAt&&!saved?.document.parcelas&&!saved?.payment;
+      view.hidden=!saved;
       selector.disabled=false;
       confirmPayment.disabled=linkPayment.disabled=false;
-      create.hidden=!!active;
+      create.hidden=!!active||issuedOnly&&!saved;
       create.textContent=saved?'Renovar link':'Gerar link de assinatura';
       for(const button of [create,copy,view,panel.querySelector('[data-refresh-link]')])button.disabled=false;
     }
@@ -256,7 +256,7 @@ function promissoriaParcelas(form,selector){
   };
 }
 
-async function promissoriaOpen(gid, orderId){
+async function promissoriaOpen(gid, orderId, issuedOnly=false){
   if(!finOwnerV722()||document.querySelector('.promissoria-dialog'))return;
   const company=empresaV456;
   const source=orderId?{orderId}:{loadId:gid};
@@ -348,7 +348,7 @@ async function promissoriaOpen(gid, orderId){
   const orderPayment=dialog.querySelector('[data-order-payment]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const draftPlan=promissoriaParcelas(form,selector);
-  let bundle,draftReceipt,draftCredit,ready=false,shown='',snapshot,recordAtual=null,plan=null,checkingPrint=false,loadingOrders=false;
+  let bundle,draftReceipt,draftCredit,ready=false,shown='',snapshot,recordAtual=null,plan=null,loadingOrders=false;
   const render=()=>{
     if(!ready||recordAtual||company!==empresaV456||!finOwnerV722())return;
     try{
@@ -371,7 +371,7 @@ async function promissoriaOpen(gid, orderId){
       const credit=orderId?(received?.amountCents||0):received?.totalCents===snapshot.totalPedidos?received.amountCents:0;
       const payment=credit===snapshot.total?{date:received.date}:null;
       preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,fields.vencimento.value,fields.local.value.trim(),emissao,plan?.selected,payment,credit);
-      submit.disabled=checkingPrint;
+      submit.disabled=false;
       status.textContent='';
     }catch(error){
       preview.replaceChildren();
@@ -380,7 +380,7 @@ async function promissoriaOpen(gid, orderId){
     }
   };
   const prepare=()=>{
-    if(recordAtual||checkingPrint)return null;
+    if(recordAtual)return null;
     if(!form.reportValidity())return null;
     const before=shown;
     render();
@@ -398,10 +398,10 @@ async function promissoriaOpen(gid, orderId){
       orderPayment.hidden=!!record?.payment||!!receipt&&receipt.amountCents===receipt.totalCents;
       if(!record&&orderPayment.hidden)recordStatus.textContent='Pedido pago. Recebimento registrado no caixa.';
     }
-    if(record&&(orderId||record.signedAt||record.document.parcelas||record.payment)){
+    if(record){
       recordAtual=record;
       form.hidden=true;
-      dialog.querySelector('h3').textContent=record.signedAt?'Promissória assinada':record.document.parcelas?'Promissórias parceladas':'Promissória';
+      dialog.querySelector('h3').textContent=record.signedAt?'Promissória assinada':record.document.parcelas?'Promissórias parceladas':issuedOnly?'Promissória do carregamento':'Promissória';
       recordStatus.textContent=record.signedAt?'Assinatura recebida em '+new Date(record.signedAt).toLocaleString('pt-BR')+'.':record.document.parcelas?'Aguardando assinatura desta parcela.':'Aguardando assinatura.';
       signedPdf.textContent=record.signedAt?'Salvar PDF assinado':record.document.parcelas?'Salvar PDF da parcela':'Salvar PDF';
       if(record.document.parcelas){
@@ -418,6 +418,7 @@ async function promissoriaOpen(gid, orderId){
       if(record.signedAt){image.src=record.signature;image.hidden=false;}
       return;
     }
+    if(issuedOnly){recordStatus.textContent='A promissória do carregamento não foi encontrada.';return;}
     draftReceipt=result?.orderReceipt;
     draftCredit=result?.orderCredit;
     if(ready){render();return;}
@@ -433,7 +434,7 @@ async function promissoriaOpen(gid, orderId){
       render();
     }catch(error){status.textContent=error.message;}
     finally{loadingOrders=false;}
-  });
+  },issuedOnly);
   signedPdf.onclick=async()=>{
     if(!recordAtual||company!==empresaV456||!finOwnerV722())return;
     if(recordAtual.payment&&!recordAtual.payment.voided&&!await refresh())return;
@@ -444,23 +445,9 @@ async function promissoriaOpen(gid, orderId){
   form.addEventListener('input',render);
   form.onsubmit=async event=>{
     event.preventDefault();
-    if(!ready||recordAtual||checkingPrint||company!==empresaV456||!finOwnerV722())return;
-    if(orderId){
-      const payload=prepare();
-      if(payload&&await refresh('create',payload)&&dialog.open&&company===empresaV456)await signedPdf.onclick();
-      return;
-    }
-    checkingPrint=true;
-    submit.disabled=true;
-    const result=await refresh();
-    checkingPrint=false;
-    if(!dialog.open||recordAtual||company!==empresaV456||!finOwnerV722())return;
-    const before=shown;
-    render();
-    if(!result||submit.disabled)return;
-    if(before!==shown){status.textContent='Os dados mudaram. Confira o documento atualizado antes de salvar.';return;}
-    if(!form.reportValidity()||!fields.local.value.trim()){status.textContent='Confira o vencimento e o local de emissão e pagamento.';return;}
-    promissoriaPrint(dialog,preview.firstElementChild,numeroPedido,status);
+    if(!ready||recordAtual||company!==empresaV456||!finOwnerV722())return;
+    const payload=prepare();
+    if(payload&&await refresh('create',payload)&&dialog.open&&company===empresaV456)await signedPdf.onclick();
   };
   if(orderPayment)orderPayment.onclick=()=>{
     if(selector.disabled)return;
@@ -522,7 +509,39 @@ async function openOrderReceipt(orderId,parcela,onPaid){
   }catch(error){status.textContent=error.message;}
 }
 
+function chooseIssuedLoadNote(notes){
+  if(notes.length===1){promissoriaOpen(notes[0].loadId,undefined,true);return;}
+  const dialog=document.createElement('dialog');
+  dialog.className='promissoria-dialog';
+  dialog.style.cssText='width:min(480px,92vw);padding:16px;background:#fff;color:#16231b;border:1px solid #355845;border-radius:8px';
+  dialog.innerHTML=`<form><h3>Promissórias dos carregamentos</h3>
+    <label style="color:#16231b!important">Promissória emitida <select required></select></label>
+    <div class="row-actions"><button type="submit" class="btn btn-primary">Abrir promissória</button>
+    <button type="button" class="btn btn-secondary">Fechar</button></div></form>`;
+  const form=dialog.querySelector('form'),select=form.querySelector('select');
+  select.append(...notes.map(note=>new Option('Pedido nº '+note.numeroPedido+' · '+note.emissao,note.loadId)));
+  form.onsubmit=event=>{event.preventDefault();const loadId=select.value;dialog.close();dialog.remove();promissoriaOpen(loadId,undefined,true);};
+  form.querySelector('[type="button"]').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+async function openOrderPromissoria(button){
+  if(button.disabled||!finOwnerV722()||document.querySelector('.promissoria-dialog'))return;
+  const {promissoriaOrder:orderId}=button.dataset,company=empresaV456;
+  button.disabled=true;
+  try{
+    const result=await financeRequestV722({action:'resolve-order-promissoria',orderId},null,'assinatura-promissoria');
+    if(company!==empresaV456||!finOwnerV722()||document.querySelector('.promissoria-dialog'))return;
+    if(result.notes.length)chooseIssuedLoadNote(result.notes);
+    else await promissoriaOpen(undefined,orderId);
+  }catch(error){if(company===empresaV456)alert(error.message);}
+  finally{button.disabled=false;}
+}
+
 document.addEventListener('click',event=>{
   const button=event.target.closest('[data-promissoria-load],[data-promissoria-order]');
-  if(button)promissoriaOpen(button.dataset.promissoriaLoad,button.dataset.promissoriaOrder);
+  if(button?.dataset.promissoriaOrder)openOrderPromissoria(button);
+  else if(button)promissoriaOpen(button.dataset.promissoriaLoad);
 });

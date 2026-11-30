@@ -1,6 +1,6 @@
 import {readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment,saleReceiptPathV807} from './lib/sale-receipts.mjs';
 import {orderReceiptAction,readOrderReceipt} from './lib/order-receipts.mjs';
-import {orderBundlePathV767} from './lib/order-document.mjs';
+import {orderBindingPathV767,orderBundlePathV767} from './lib/order-document.mjs';
 import {promissoriaDelivery} from './lib/promissoria-delivery.mjs';
 import {calcularParcelasPromissoria} from '../../public/promissoria-parcelas.mjs';
 import {orderCommercialV767,orderPromissoriaItems,orderCustomerIdentifiedV768,orderCustomerLabelV768,orderCustomerNameV767} from '../../public/order-document.mjs';
@@ -136,6 +136,50 @@ async function loadDocumentOrders(db,empresaId,loadId,read){
   return {orders:bundle?.orders||[],updatedAt:bundle?.updatedAt||0};
 }
 
+const orderLoadRows=(db,empresaId,orderId)=>db.collection(`empresas/${empresaId}/dados/sm2_carregamentos/registros`)
+  .where('producaoPendenteV388.pedidoId','==',orderId).limit(401);
+const issuedLoadRow=row=>!row.excluido&&!row.cargaArquivadaInconsistenteEm&&
+  !['montagem','cancelado','cancelled','excluido','incompleto'].includes(row.cargaStatus);
+
+async function linkedIssuedNotes(db,empresaId,orderId,read){
+  const [orderSnap,bindingSnap,physical]=await Promise.all([
+    read(db.doc(`empresas/${empresaId}/dados/sm2_orcamentos_guardados/registros/${orderId}`)),
+    read(db.doc(orderBindingPathV767(empresaId,orderId))),
+    read(orderLoadRows(db,empresaId,orderId))
+  ]);
+  const order=orderSnap.data();
+  if(!order||order.excluido)return [];
+  if(physical.docs.length>400)throw new PlatformError(409,'Há muitos carregamentos vinculados. Abra a promissória pelos Carregamentos.');
+  const rows=physical.docs.map(doc=>doc.data()).filter(issuedLoadRow);
+  const binding=bindingSnap.data();
+  const ids=[...new Set([binding?.loadId,...rows.map(row=>row.grupoCargaId)].filter(id=>typeof id==='string'&&/^[-\w]{1,180}$/.test(id)))];
+  if(ids.length>40)throw new PlatformError(409,'Há muitos carregamentos vinculados. Abra a promissória pelos Carregamentos.');
+  const notes=await Promise.all(ids.map(async loadId=>{
+    const record=(await read(invitationRef(db,invitationToken(empresaId,{loadId})))).data();
+    if(record?.loadId!==loadId||record.empresaId!==empresaId)return null;
+    const explicit=record.orders?.some(row=>row.orderId===orderId)||record.physicalOrderIds?.includes(orderId);
+    let legacyAttached=false;
+    if(!explicit&&!record.orders&&record.document.snapshot.totalPedidos>0&&binding?.loadId===loadId){
+      const bundle=await loadDocumentOrders(db,empresaId,loadId,read);
+      legacyAttached=bundle.updatedAt<=record.createdAt&&bundle.orders.some(row=>row.orderId===orderId);
+    }
+    const sameCustomer=orderCustomerNameV767(orderCustomerLabelV768(order))===orderCustomerNameV767(record.document.snapshot.cliente.nome);
+    const legacyPhysical=!record.physicalOrderIds&&sameCustomer&&rows.some(row=>{
+      const closedAt=Number(row.cargaFechadaEm||row.cargaBaixadaEm);
+      return row.grupoCargaId===loadId&&closedAt>0&&closedAt<=record.createdAt&&Number(row.criadoEm||0)<=record.createdAt;
+    });
+    return explicit||legacyAttached||legacyPhysical?{loadId,numeroPedido:record.document.numeroPedido,emissao:record.document.emissao}:null;
+  }));
+  return notes.filter(Boolean);
+}
+
+async function loadPhysicalOrderIds(db,empresaId,loadId,read){
+  const rows=await read(db.collection(`empresas/${empresaId}/dados/sm2_carregamentos/registros`).where('grupoCargaId','==',loadId).limit(401));
+  if(rows.docs.length>400)return null;
+  return [...new Set(rows.docs.map(doc=>doc.data()).filter(issuedLoadRow)
+    .map(row=>row.producaoPendenteV388?.pedidoId).filter(id=>typeof id==='string'&&/^[-\w]{1,180}$/.test(id)))];
+}
+
 async function settledOrderCredit(db,empresaId,orders,read){
   const receipts=await Promise.all(orders.map(row=>readOrderReceipt(db,empresaId,row.orderId,read)));
   const paid=receipts.filter((receipt,index)=>receipt?.amountCents>0&&receipt.totalCents===orders[index].totalCents);
@@ -204,6 +248,17 @@ export default async function handler(req){
     try{input=JSON.parse(raw);}catch{throw new PlatformError(400,'Pedido inválido.');}
     if(!input||typeof input!=='object')throw new PlatformError(400,'Pedido inválido.');
     const now=Date.now();
+    if(input.action==='resolve-order-promissoria'){
+      if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
+      const identity=await authenticate(req,false,{requireMembership:false}),{db}=identity;
+      const result=await db.runTransaction(async tx=>{
+        const read=ref=>tx.get(ref);
+        const {empresaId}=await financeOwnerContext(db,identity,read,false,now);
+        const direct=await read(invitationRef(db,invitationToken(empresaId,{orderId:input.orderId})));
+        return {empresaId,notes:direct.exists?[]:await linkedIssuedNotes(db,empresaId,input.orderId,read)};
+      });
+      return json(200,result);
+    }
     if(['order-payment-read','order-paid'].includes(input.action)){
       if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
       const identity=await authenticate(req,false,{requireMembership:false});
@@ -291,10 +346,16 @@ export default async function handler(req){
         }
         const document=documentFrom(input);
         if(orderId){
+          if((await linkedIssuedNotes(db,empresaId,orderId,child=>tx.get(child))).length)
+            throw new PlatformError(409,'Já existe uma promissória do carregamento para este pedido. Feche e abra a promissória novamente.');
           const {order,pricing}=await readOrderPricing(db,tx,empresaId,orderId,document);
           document.snapshot.produtos=orderPromissoriaItems(order,pricing);
         }
         const record={empresaId,...(orderId?{orderId}:{loadId}),document,createdAt:now,createdBy:identity.uid,expiresAt:invitationExpiry(document,now+linkDays*day)};
+        if(loadId){
+          const physical=await loadPhysicalOrderIds(db,empresaId,loadId,child=>tx.get(child));
+          if(physical)record.physicalOrderIds=physical;
+        }
         if(loadId&&document.snapshot.totalPedidos)record.orders=(await loadDocumentOrders(db,empresaId,loadId,child=>tx.get(child))).orders.map(({orderId,totalCents})=>({orderId,totalCents}));
         const parcela=parcelaSelecionada(record,input.parcela);
         const paymentOptions=await notePaymentOptions(db,record,parcela,child=>tx.get(child));
