@@ -273,3 +273,28 @@
 }
 #orderPanelTitleV816[hidden]{display:none!important}
 @media print{#orderPanelTitleV816{display:none!important}}
+
+@media screen and (min-width:761px){
+ body.estoque-fixo-v477 #estoqueFerramentasV492{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:5px 12px;
+  margin-top:4px;
+ }
+ body.estoque-fixo-v477 #estoqueFerramentasV492>h2{
+  font-size:16px!important;
+  margin:0!important;
+ }
+ body.estoque-fixo-v477 #estoqueFerramentasV492>:is(.estoque-tipo-tabs,.estoques-duplos){
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:4px!important;
+  margin:0!important;
+ }
+ body.estoque-fixo-v477 #estoqueFerramentasV492 button{
+  width:auto!important;
+  min-height:28px!important;
+  padding:4px 9px!important;
+ }
+}
