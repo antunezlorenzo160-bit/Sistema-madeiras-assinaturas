@@ -303,3 +303,10 @@
   box-shadow:inset 0 0 0 1px #ffe4a1!important;
  }
 }
+
+@media screen {
+ #calculadora #resumoCalculadoraExport .table-wrap:has(#tbLancamentos){
+  content-visibility:auto;
+  contain-intrinsic-block-size:auto 360px;
+ }
+}

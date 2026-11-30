@@ -211,6 +211,33 @@ export function applyPendingPreview(html){
  replace("    const nome=nomeClienteCargaV407(itens);\n    const totais=[r.m3", "    const totais=[r.m3");
  replace("gerarPdfBloco(doc,'Carregamento original — '+nome+(totais?' • '+totais:''))","gerarPdfBloco(doc,'Carregamento'+(totais?' · '+totais:''))");
  replace('>PDF original</button>','>Gerar PDF</button>');
+ // Apply incoming changes with one offline queue read and persist only changed lists.
+ const syncStart=app.indexOf('async function sincronizarSomenteCadastros(){');
+ const syncEnd=app.indexOf('function iniciarSincronismoTempoReal(){',syncStart);
+ if(syncStart<0||syncEnd<0)throw Error('Aplicação dos dados sincronizados não localizada.');
+ let sync=app.slice(syncStart,syncEnd);
+ const syncReplace=(from,to)=>{
+  if(!sync.includes(from)||sync.indexOf(from)!==sync.lastIndexOf(from))throw Error('Trecho de sincronismo mudou: '+from);
+  sync=sync.replace(from,()=>to);
+ };
+ syncReplace('    let mudouMadeiras=false;',`    const pendingCollections=new Set(offlineOps().map(op=>op.nome));
+    const pendente=nome=>confirmacoesPendentesV700.has(nome)||pendingCollections.has(nome);
+    const changedKeys=[];
+    let mudouMadeiras=false;`);
+ sync=sync.replaceAll('temOperacoesPendentesV428(', 'pendente(');
+ for(const [assignment,key] of [
+  ['madeiras=normalizarMadeiras(servidorMadeiras);','STORAGE.madeiras'],
+  ['estoque1Lancamentos=servidorEst1;',"'estoque1_lancamentos_v1'"],
+  ['estoque2Lancamentos=servidorEst2;',"'estoque2_lancamentos_v1'"],
+  ['carregamentos=servidorCargas;',"'carregamentos_lancamentos_v1'"],
+  ['movimentos=servidorMovimentos.sort((a,b)=>Number(b.atualizadoEm||0)-Number(a.atualizadoEm||0));','STORAGE.movimentos'],
+  ['orcamento=servidorOrcamento.map(x=>aplicarCobrancaOrcamento(x));','STORAGE.orcamento']
+ ])syncReplace(assignment,assignment+'\n      changedKeys.push(['+key+','+assignment.split('=')[0]+']);');
+ const persistStart=sync.indexOf('    window.__v456Local.setItem(STORAGE.madeiras,JSON.stringify(madeiras));');
+ const persistEnd=sync.indexOf('    if(mudouMadeiras||mudouEstoque){',persistStart);
+ if(persistStart<0||persistEnd<0)throw Error('Gravação do sincronismo não localizada.');
+ sync=sync.slice(0,persistStart)+'    for(const [key,rows] of changedKeys)window.__v456Local.setItem(key,JSON.stringify(rows));\n\n'+sync.slice(persistEnd);
+ app=app.slice(0,syncStart)+sync+app.slice(syncEnd);
  // Screen changes only paint the destination and never persist data.
  const tabRender="if(btn.dataset.tab==='estoque')abrirSubabaEstoque('principal');renderAll()";
  replace(tabRender,"if(btn.dataset.tab==='estoque')abrirSubabaEstoque('principal')");
