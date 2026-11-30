@@ -7,22 +7,38 @@ async function commitLoadBatchV833(grupoId,itens,agora,quem){
  const company=empresaV456,actor=employeeLoadActor().uid;
  const snapshot=()=>[estoque1Lancamentos,estoque2Lancamentos,carregamentos,lancamentos,movimentos].map(rows=>JSON.stringify(rows));
  const baseline=snapshot();
- let state={stock1:estoque1Lancamentos,stock2:estoque2Lancamentos,loads:carregamentos,summary:lancamentos,moves:movimentos};
- const operations=[];
+ const state={
+  stock1:estoque1Lancamentos,
+  stock2:estoque2Lancamentos,
+  archivedIds:new Set(carregamentos.filter(row=>row.cargaArquivadaInconsistenteEm).map(row=>String(row.id))),
+  completedIds:new Set(carregamentos.filter(row=>row.cargaBaixadaEm).map(row=>String(row.id)))
+ };
+ const operations=[],updatedRows=new Map(),movementGroups=[];
  const controls=[...(document.querySelectorAll?.('#calculadora input,#calculadora select,#calculadora button,[onclick*="conferirEDarBaixaCargaV388"]')||[])].map(el=>({el,disabled:el.disabled,text:el.textContent,busy:el.getAttribute?.('aria-busy')}));
  try{
   for(const {el}of controls){el.disabled=true;if(el.getAttribute?.('onclick')?.includes(String(grupoId))){el.textContent='Baixando…';el.setAttribute?.('aria-busy','true');}}
   await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
-  for(let index=0;index<itens.length;index++){
-   const original=itens[index],concluido={...original,cargaStatus:'concluido',cargaBaixadaEm:agora,cargaConferidaPor:quem,cargaConferidaPorUid:actor,atualizadoEm:agora};
-   const plan=await planLoadLineV833(state,concluido,concluido.estoqueOrigem||'estoque1','Carga');
-   state=plan.state;operations.push(...plan.operations);
-   if((index+1)%8===0)await new Promise(resolve=>setTimeout(resolve,0));
+  let sliceStarted=performance.now();
+  for(const original of itens){
+   const concluido={...original,cargaStatus:'concluido',cargaBaixadaEm:agora,cargaConferidaPor:quem,cargaConferidaPorUid:actor,atualizadoEm:agora};
+   const plan=planLoadLineV833(state,concluido,concluido.estoqueOrigem||'estoque1','Carga');
+   if(!plan)continue;
+   state.stock1=plan.stock1;state.stock2=plan.stock2;
+   const id=String(plan.row.id);
+   state.completedIds.add(id);updatedRows.set(id,plan.row);
+   movementGroups.push(plan.moves);operations.push(...plan.operations);
+   if(performance.now()-sliceStarted>=12){
+    await new Promise(resolve=>setTimeout(resolve,0));
+    sliceStarted=performance.now();
+   }
   }
   if(company!==empresaV456||actor!==employeeLoadActor().uid||snapshot().some((value,index)=>value!==baseline[index]))throw Error('Os dados mudaram durante a conferência. Nenhuma baixa desta tentativa foi gravada. Reabra a carga para conferir novamente.');
-  const unique=new Map();state.loads.forEach(row=>unique.set(String(row.id),row));
+  const unique=new Map();
+  for(const row of carregamentos)if(!updatedRows.has(String(row.id)))unique.set(String(row.id),row);
+  for(const [id,row] of updatedRows)unique.set(id,row);
   state.loads=[...unique.values()].map(row=>String(row.grupoCargaId||'')===String(grupoId)&&row.cargaFluxoV388===true?{...row,cargaStatus:'concluido',cargaBaixadaEm:row.cargaBaixadaEm||agora,cargaConferidaPor:row.cargaConferidaPor||quem,atualizadoEm:Math.max(Number(row.atualizadoEm||0),agora)}:row);
-  state.summary=state.summary.filter(row=>String(row.grupoCargaId||'')!==String(grupoId));
+  state.summary=lancamentos.filter(row=>!updatedRows.has(String(row.id))&&String(row.grupoCargaId||'')!==String(grupoId));
+  state.moves=movementGroups.reverse().flat().concat(movimentos);
   const queue=window.__smMergeLoadDeductionQueue(offlineOps(),operations,Date.now(),()=>crypto.randomUUID());
   employeeRequireLoadAdmin();exigirEscritaPlano();
   try{
