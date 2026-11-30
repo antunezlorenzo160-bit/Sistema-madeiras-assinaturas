@@ -12,9 +12,10 @@ function setup({volume=29.2285,wholesale=2200,snapshot=policy,legacy=false,enabl
  vm.createContext(c);vm.runInContext(readFileSync(new URL('../ui/preview-pricing.js',import.meta.url),'utf8'),c);vm.runInContext('pricePolicyV710='+JSON.stringify({...policy,enabled}),c);
  return {c,nodes,writes,row,local};
 }
-test('29 m3 with a blank width updates the actual load and visible wholesale price without creating a panel',()=>{
- const s=setup();s.c.previewDocumentValueV710();assert.match(s.nodes.precoBitolaAoLado.textContent,/2\.200,00/);assert.equal(s.nodes.precoBitolaAoLado.title,'Preço de atacado');assert.match(s.nodes.previewValor.textContent,/0,00/);assert.equal(s.nodes.precoM3.value,'2500');assert.equal(s.c.carregamentos[0].preco,2200);assert.equal(s.c.carregamentos[0].valor,29.2285*2200);assert.equal(s.nodes.pricePreviewV710,undefined);assert.equal(s.nodes.previewValor.parentElement.children.length,0);assert(s.writes.length>0);
- const count=s.writes.length;s.c.previewDocumentValueV710();assert.equal(s.writes.length,count,'re-render must not enqueue the same price again');
+test('29 m3 previews wholesale without changing the load or queue while typing',()=>{
+ const s=setup();s.c.previewDocumentValueV710();assert.match(s.nodes.precoBitolaAoLado.textContent,/2\.200,00/);assert.equal(s.nodes.precoBitolaAoLado.title,'Preço de atacado');assert.match(s.nodes.previewValor.textContent,/0,00/);assert.equal(s.nodes.precoM3.value,'2500');assert.equal(s.c.carregamentos[0].preco,2500);assert.equal(s.c.carregamentos[0].valor,29.2285*2500);assert.equal(s.nodes.pricePreviewV710,undefined);assert.equal(s.nodes.previewValor.parentElement.children.length,0);assert.equal(s.writes.length,0);
+ for(let n=0;n<30;n++)s.c.previewDocumentValueV710();assert.equal(s.writes.length,0);assert.equal(s.local.size,0);
+ s.c.repriceLoadsV710();assert.equal(s.c.carregamentos[0].preco,2200);assert(s.writes.length>0);
 });
 test('the boundary stays retail, and a candidate that crosses it previews wholesale',()=>{
  const exact=setup({volume:10});exact.c.previewDocumentValueV710();assert.equal(exact.nodes.precoBitolaAoLado.title,'Preço de varejo');
@@ -25,11 +26,11 @@ test('missing wholesale never invents a discount and no explanatory panel is add
 });
 test('current limits apply automatically only to the active unfinished load, not another draft or a closed load',()=>{
  const s=setup({volume:15,snapshot:{...policy,limits:{m3:20}}}),saved={...s.row,id:'saved',grupoCargaId:'saved',cargaStatus:'concluido',cargaBaixadaEm:1,preco:3000,valor:45000},other={...s.row,id:'other',grupoCargaId:'other',preco:3000,valor:45000,autoPriceV1:{retail:3000,wholesale:2800,policy:{...policy,limits:{m3:20}}}};
- s.c.carregamentos.push(saved,other);s.c.previewDocumentValueV710();assert.equal(s.c.carregamentos[0].preco,2200);assert.equal(s.c.carregamentos[0].autoPriceV1.policy.limits.m3,10);assert.equal(s.c.carregamentos[1].preco,3000);assert.equal(s.c.carregamentos[2].preco,3000);assert.equal(s.c.carregamentos[2].autoPriceV1.policy.limits.m3,20);
+ s.c.carregamentos.push(saved,other);s.c.repriceLoadsV710();s.c.previewDocumentValueV710();assert.equal(s.c.carregamentos[0].preco,2200);assert.equal(s.c.carregamentos[0].autoPriceV1.policy.limits.m3,10);assert.equal(s.c.carregamentos[1].preco,3000);assert.equal(s.c.carregamentos[2].preco,3000);assert.equal(s.c.carregamentos[2].autoPriceV1.policy.limits.m3,20);
 });
 test('activating the checkbox adopts the existing current load without a separate apply button',()=>{
  const s=setup({legacy:true,volume:10.4748,enabled:false});s.c.previewDocumentValueV710();assert.equal(s.c.carregamentos[0].preco,2500);assert.equal(s.c.carregamentos[0].autoPriceV1,undefined);assert.equal(s.writes.length,0);assert.equal(s.nodes.pricePreviewV710,undefined);
- vm.runInContext('pricePolicyV710.enabled=true',s.c);s.c.previewDocumentValueV710();assert.equal(s.c.carregamentos[0].preco,2200);assert.equal(s.c.carregamentos[0].autoPriceV1.policy.limits.m3,10);
+ vm.runInContext('pricePolicyV710.enabled=true',s.c);s.c.repriceLoadsV710();s.c.previewDocumentValueV710();assert.equal(s.c.carregamentos[0].preco,2200);assert.equal(s.c.carregamentos[0].autoPriceV1.policy.limits.m3,10);
 });
 test('leaving sales restores the base rate, and green locked prices stay fixed on automatic adoption',()=>{
  const s=setup();s.c.previewDocumentValueV710();s.c.destinoSelecionado=()=> 'estoque1';s.c.previewDocumentValueV710();assert.match(s.nodes.precoBitolaAoLado.textContent,/2\.500,00/);

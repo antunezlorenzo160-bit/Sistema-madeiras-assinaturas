@@ -211,6 +211,14 @@ export function applyPendingPreview(html){
  replace("    const nome=nomeClienteCargaV407(itens);\n    const totais=[r.m3", "    const totais=[r.m3");
  replace("gerarPdfBloco(doc,'Carregamento original — '+nome+(totais?' • '+totais:''))","gerarPdfBloco(doc,'Carregamento'+(totais?' · '+totais:''))");
  replace('>PDF original</button>','>Gerar PDF</button>');
+ // Screen changes only paint the destination and never persist data.
+ const tabRender="if(btn.dataset.tab==='estoque')abrirSubabaEstoque('principal');renderAll()";
+ replace(tabRender,"if(btn.dataset.tab==='estoque')abrirSubabaEstoque('principal')");
+ replace("  window.__smRolarConteudo({top:0,behavior:'auto'});\n}", "  window.__smRolarConteudo({top:0,behavior:'auto'});\n  agendarRenderDaTela(nome);\n}");
+ replace('function renderAll(){',read('ui/screen-render.js')+'\nfunction renderAll(){');
+ replace("  if(orcSubaba==='guardados')renderOrcamentosGuardados();","  if(orcSubaba==='atual')agendarRenderDaTela('orcamento');\n  if(orcSubaba==='guardados')renderOrcamentosGuardados();");
+ replace('await prepararOrcamentoAtivoV704();\niniciarSincronismoTempoReal();','prepararOrcamentoAtivoV704().finally(()=>{if(readyV456)iniciarSincronismoTempoReal();});');
+ replace("  ['render',()=>renderAll()],\n  ['modo-medida',()=>aplicarModoMedida()],\n  ['selects-2',()=>preencherSelects()]","  ['modo-medida',()=>aplicarModoMedida()]");
  // Document rows describe the cut pieces. Stock and deduction still use the source rows.
  const deliveryRows='itensGrupoCargaV400(gid).map(linhaEntregaCarga)';
  const documentRows=['gerarTextoCargaV409','documentoCopiaPadronizadaV405','documentoRomaneioV418','documentoCargaConferenciaV401'];
