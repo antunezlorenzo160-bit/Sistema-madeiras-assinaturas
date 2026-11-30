@@ -253,6 +253,10 @@ export function applyPendingPreview(html){
  app=applyLinearTotalV744(app);
  app=applyOfflineSyncBatchesV794(app);
  app=applyLoadDeductionEfficiencyV796(app);
+ // Deletion and stock deduction are implemented in different modules of the same frame.
+ replace('  const baixasEmCurso=new Set();','');
+ replace('let cargaMutationVersionV396=0,cargaMutationDepthV396=0;', 'let cargaMutationVersionV396=0,cargaMutationDepthV396=0;\nconst baixasEmCurso=new Set();');
+
  // V798: measurement inputs do not request browser autofill or text correction.
  app=app.replace(/<input\b(?=[^>]*\bid="(?:espessura|largura|comprimento|quantidade)")[^>]*>/g,tag=>tag.replace(/\s(?:autocomplete|autocorrect|autocapitalize|spellcheck)="[^"]*"/g,'').replace(/>$/,' autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">'));
  // Menu action icons are cloned into the sidebar along with their existing controls.
