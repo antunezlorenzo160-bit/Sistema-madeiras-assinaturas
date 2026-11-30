@@ -18,9 +18,10 @@ export function documentQuantities(items){
  for(const u in totals)totals[u]=Math.round(totals[u]*1e8)/1e8;
  return totals;
 }
-export function applyDocumentPrices(items){
+export function applyDocumentPrices(items,{lastOnly=false}={}){
  const totals=documentQuantities(items);
- return items.map(i=>{
+ const rows=lastOnly?items.slice(-1):items;
+ return rows.map(i=>{
   const a=i.autoPriceV1;if(!a||a.locked)return i;
   const u=priceUnit(i),limit=a.policy?.limits?.[u];
   const wholesale=a.policy?.enabled===true&&limit!==undefined&&totals[u]>limit;

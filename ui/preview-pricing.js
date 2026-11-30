@@ -13,7 +13,17 @@ function samePricedRowV782(previous,next){
  const keys=Object.keys(next);if(keys.length!==Object.keys(previous).length)return false;
  return keys.every(key=>Object.is(previous[key],next[key])||(key==='autoPriceV1'&&JSON.stringify(previous[key])===JSON.stringify(next[key])));
 }
-function updatePricedRowsV710(items,collectionName,budget=false,previous=items){
+function queuePricedRowsV710(operations){
+ if(!operations.length)return;
+ if(operations.length===1||lotePacotesEmCurso||!window.__smMergeLoadDeductionQueue){
+  for(const {nome,id,obj} of operations)enfileirarOffline(nome,id,obj,'set');
+  return;
+ }
+ const queue=window.__smMergeLoadDeductionQueue(offlineOps(),operations,Date.now(),()=>crypto.randomUUID());
+ salvarOfflineOps(queue);
+}
+function updatePricedRowsV710(items,collectionName,budget=false,previous=items,sharedOperations=null){
+ const operations=sharedOperations||[];
  const priced=applyDocumentPrices(items).map(i=>i.autoPriceV1&&!i.autoPriceV1.locked?(budget?aplicarCobrancaOrcamento(i):(i.tipoMedida==='linear'?cobrarServicosLinear(i):i.servicePricingV727===true?priceLoadServices(i):{...i,valor:Number(i.volume||0)*Number(i.preco||0)})):i);
  let summaryIndex=null,changed=false;
  for(let n=0;n<items.length;n++){
@@ -22,10 +32,11 @@ function updatePricedRowsV710(items,collectionName,budget=false,previous=items){
   changed=true;
   const send=old.preco!==next.preco||old.valor!==next.valor||old.priceTierV1!==next.priceTierV1||old.priceWarningV1!==next.priceWarningV1||JSON.stringify(old.autoPriceV1)!==JSON.stringify(next.autoPriceV1);
   if(!send)continue;
-  enfileirarOffline(collectionName,next.id,next,'set');
+  operations.push({nome:collectionName,id:next.id,obj:next,modo:'set'});
   if(!summaryIndex){summaryIndex=new Map();for(let index=0;index<lancamentos.length;index++)if(!summaryIndex.has(lancamentos[index].id))summaryIndex.set(lancamentos[index].id,index);}
   const index=summaryIndex.get(next.id);if(index!==undefined)lancamentos[index]={...lancamentos[index],...next};
  }
+ if(!sharedOperations)queuePricedRowsV710(operations);
  return changed?priced:previous;
 }
 function repriceBudgetV710(checkpoint=false){
@@ -39,14 +50,15 @@ function repriceLoadsV710(checkpoint=false){
  if(parent.__smEmployeeMember?.()?.papel!=='admin')return;
  if(typeof carregamentos==='undefined')return;
  adoptCurrentLoadPricingV730();
- const groups=new Map(),changed=new Map();
+ const groups=new Map(),changed=new Map(),operations=[];
  for(const row of carregamentos){const key=String(row.grupoCargaId||'');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
  for(const items of groups.values()){
   if(items.some(row=>row.cargaStatus!=='montagem'||row.cargaBaixadaEm||!row.autoPriceV1)||!items.some(row=>!row.autoPriceV1.locked))continue;
-  const next=updatePricedRowsV710(items,COL.cargas);if(next===items)continue;
+  const next=updatePricedRowsV710(items,COL.cargas,false,items,operations);if(next===items)continue;
   for(let index=0;index<items.length;index++)if(next[index]!==items[index])changed.set(next[index].id,next[index]);
  }
  if(!changed.size)return;
+ queuePricedRowsV710(operations);
  carregamentos=carregamentos.map(row=>changed.get(row.id)||row);
  window.__v456Local.setItem('carregamentos_lancamentos_v1',JSON.stringify(carregamentos));window.__v456Local.setItem(STORAGE.lancamentos,JSON.stringify(lancamentos));
 }
@@ -112,7 +124,7 @@ function previewDocumentValueV710(){
  const candidate={id:'price-preview-only',madeiraId:wood.id,tipoMedida:kind,largura:width,espessura:thickness,comprimento:length,quantidade:quantity,volume:v>0?v:0,volumeReal:v>0?v:0,preco:Number($('precoM3')?.value||0),produto:kind==='linear'?regraLinearSelecionadaV381()?.tipo||'':wood.produto||'',estadoMadeira:modoMedida==='m3fechado'&&$('chkVerdeFechado')?.checked?'verde':'seca'};
  if(kind==='linear'&&String($('quantidade')?.value??'').trim()===''){candidate.comprimento=0;candidate.quantidade=0;candidate.linearTotalV744=true;}
  const attached=attachPriceV710(candidate,others);if(!attached.autoPriceV1)return;
- const price=applyDocumentPrices([...others,attached]).at(-1);
+ const price=applyDocumentPrices([...others,attached],{lastOnly:true})[0];
  if(kind==='m3'){
   const span=$('precoBitolaAoLado');if(span){span.textContent=price.preco>0?moeda(price.preco)+'/m³':'sem preço';span.title=price.priceWarningV1|| (price.autoPriceV1.locked?'Preço próprio da madeira verde':price.priceTierV1==='atacado'?'Preço de atacado':'Preço de varejo');span.classList.toggle('sem-preco',!(price.preco>0));}
  }else if(kind==='linear'&&$('precoTipoLinear'))$('precoTipoLinear').textContent=moeda(price.preco)+'/m';
