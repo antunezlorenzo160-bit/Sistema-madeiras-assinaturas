@@ -1,3 +1,26 @@
+// V905: packet counts come from saved rows, never inferred from wood volume.
+function documentoCompartilhadoPacotesV905(row){
+ if((row.tipoMedida||row.tipoCadastro)!=='m2')return 0;
+ let count;
+ if(row.purchasePacketsV755!==undefined)count=purchasePacketCountV755(row);
+ else if(Number(row.pacotes)>0)count=Number(row.pacotes);
+ else count=row.contadoComoPacote===true?1:0;
+ return Number.isSafeInteger(count)&&count>0?count:0;
+}
+function documentoCompartilhadoChavePacotesV905(row,summary=false){
+ const base=chaveAgrupamentoItem(row);
+ return base+(summary&&(row.tipoMedida||'m3')==='m2'?'|Q'+Number(row.purchasePiecesPerPacketV755||row.pecasPacote||row.quantidade||0).toFixed(6):'');
+}
+function documentoCompartilhadoMapaPacotesV905(rows,summary=false){
+ const counts=new Map();
+ for(const row of rows){const count=documentoCompartilhadoPacotesV905(row);if(!count)continue;const key=documentoCompartilhadoChavePacotesV905(row,summary);counts.set(key,(counts.get(key)||0)+count);}
+ return counts;
+}
+function documentoCompartilhadoTotalPacotesV905(rows){
+ const count=rows.reduce((sum,row)=>sum+documentoCompartilhadoPacotesV905(row),0);
+ return count>0?[{rotulo:'Pacotes registrados',valor:count.toLocaleString('pt-BR')+' pk'}]:[];
+}
+
 function documentoCompartilhadoItem(item,priced){
   const tipo=item.tipoMedida||'m3';
   const produto=tipo==='granel'?nomeGranelV385(item):pcItemNome(item);
@@ -35,12 +58,14 @@ function documentoCompartilhadoDados(button){
   if(button.dataset.shareDocument==='resumo'){
     const destino=destinoSelecionado(),rows=fonteResumoAtual();
     const items=organizarBlocosResumoV598(agruparItensResumoCalculadora(rows));
+    const packetCounts=documentoCompartilhadoMapaPacotesV905(rows,true);
     if(!items.length)throw Error('Nenhum lançamento para compartilhar.');
     const unidades=rows.some(row=>['linear','granel'].includes(row.tipoMedida)||row.vendaFechadaM3);
     const quantidade=unidades?rows.length:rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0);
-    return {tipo:'resumo',destino,nome,itens:items.map(item=>documentoCompartilhadoItem(item,false)),totais:[
+    return {tipo:'resumo',destino,nome,itens:items.map(item=>({...documentoCompartilhadoItem(item,false),pacotes:packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true))?packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true)).toLocaleString('pt-BR')+' pk':''})),totais:[
       {rotulo:unidades?'Lançamentos / unidades':'Peças lançadas',valor:String(quantidade)},
       {rotulo:'Volume total',valor:metricas(rows)},
+      ...documentoCompartilhadoTotalPacotesV905(rows),
       {rotulo:'Tipos de lançamento',valor:String(items.length)}
     ]};
   }
@@ -52,7 +77,7 @@ function documentoCompartilhadoDados(button){
   if(!rows.length)throw Error('Nenhum item para compartilhar.');
   const desconto=saved?order.desconto:$('orcDesconto').value;
   const total=totaisOrcItens(rows,desconto);
-  const servicosPorGrupo=new Map();
+  const servicosPorGrupo=new Map(),packetCounts=documentoCompartilhadoMapaPacotesV905(rows);
   const materiais=rows.map(item=>{
     const chave=chaveAgrupamentoItem(item);
     servicosPorGrupo.set(chave,(servicosPorGrupo.get(chave)||0)+Number(item.valorServicos||0));
@@ -62,9 +87,9 @@ function documentoCompartilhadoDados(button){
   return {tipo,nome,cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
     itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>{
       const servicos=servicosPorGrupo.get(chaveAgrupamentoItem(item));
-      return {...documentoCompartilhadoItem(item,true),valorComServicos:servicos?moeda(item.valor+servicos):''};
+      return {...documentoCompartilhadoItem(item,true),pacotes:packetCounts.get(chaveAgrupamentoItem(item))?packetCounts.get(chaveAgrupamentoItem(item)).toLocaleString('pt-BR')+' pk':'',valorComServicos:servicos?moeda(item.valor+servicos):''};
     }),
-    totais:[{rotulo:'Volume total',valor:metricas(rows)},{rotulo:'Subtotal',valor:moeda(total.subtotal)},
+    totais:[{rotulo:'Volume total',valor:metricas(rows)},...documentoCompartilhadoTotalPacotesV905(rows),{rotulo:'Subtotal',valor:moeda(total.subtotal)},
       ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
       ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),
       {rotulo:'Total',valor:moeda(total.total)}]
@@ -123,3 +148,4 @@ document.addEventListener('click',event=>{
   const button=event.target.closest('[data-share-document]');
   if(button)abrirCompartilhamentoDocumento(button);
 });
+

@@ -23,14 +23,15 @@ function show(data){
   append(section,'h2','Itens');
   const table=append(section,'table');
   const head=append(append(table,'thead'),'tr');
-  const priced=data.tipo!=='resumo';
-  for(const title of ['Produto e medidas','Qtd.','Volume/área',...(priced?['Valor da madeira']:[])])append(head,'th',title).scope='col';
+  const priced=data.tipo!=='resumo',packets=data.itens.some(item=>Boolean(item.pacotes));
+  for(const title of ['Produto e medidas',...(packets?['Pk']:[]),'Qtd.','Volume/área',...(priced?['Valor da madeira']:[])])append(head,'th',title).scope='col';
   const body=append(table,'tbody');
   for(const item of data.itens){
     const row=append(body,'tr'),product=append(row,'td');
     append(product,'div',item.produto,'product');
     if(item.medidas)append(product,'div',item.medidas);
     if(priced&&item.servicos)append(product,'small',item.servicos,'services');
+    if(packets)append(row,'td',item.pacotes||'—','packet-count');
     append(row,'td',item.quantidade);
     append(row,'td',item.volume);
     if(priced){
@@ -69,3 +70,4 @@ async function load(){
 
 window.addEventListener('hashchange',load);
 load();
+

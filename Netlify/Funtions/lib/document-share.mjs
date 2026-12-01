@@ -15,7 +15,7 @@ export function normalizeSharedDocument(input){
     const produto=text(row?.produto,180),quantidade=text(row?.quantidade,40),medidas=text(row?.medidas,100);
     const volume=text(row?.volume,60),valor=input.tipo==='resumo'?'':text(row?.valor,60);
     if(!produto||!volume)throw new PlatformError(400,'Há um item sem produto ou medida.');
-    return {produto,quantidade,medidas,volume,valor,servicos:input.tipo==='resumo'?'':text(row?.servicos,100),
+    return {produto,quantidade,pacotes:text(row?.pacotes,40),medidas,volume,valor,servicos:input.tipo==='resumo'?'':text(row?.servicos,100),
       valorComServicos:input.tipo==='resumo'?'':text(row?.valorComServicos,60)};
   });
   const totais=input.totais.map(row=>({rotulo:text(row?.rotulo,70),valor:text(row?.valor,100)})).filter(row=>row.rotulo&&row.valor);
@@ -36,3 +36,4 @@ export async function prepareSharedDocument(db,identity,input){
   if(!allowed||!billingAccessState(policy.data()).read)throw new PlatformError(403,'Sem permissão para compartilhar este documento.');
   return {empresaId,document};
 }
+
