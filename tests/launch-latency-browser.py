@@ -26,7 +26,7 @@ def run(browser,t,destination):
  window.writes=[];window.disk={};window.__v456Local={setItem(k,v){writes.push({key:k,bytes:v.length});disk[k]=v;}};
  window.scheduledSyncCalls=0;window.agendarSyncLancamentoV902=()=>{scheduledSyncCalls++;};window.ops=[];window.enfileirarOffline=(nome,id,obj)=>ops.push({nome,id,obj});window.sincronizarOfflineOps=()=>new Promise(()=>{});
  window.alerts=[];window.alert=x=>alerts.push(x);window.frames=[];window.requestAnimationFrame=fn=>{frames.push(fn);return frames.length;};window.cancelAnimationFrame=()=>{};
- window.pendingTimers=[];window.setTimeout=fn=>{pendingTimers.push(fn);return pendingTimers.length;};
+ window.pendingTimers=new Map();let timerId=0;window.setTimeout=fn=>{pendingTimers.set(++timerId,fn);return timerId;};window.clearTimeout=id=>pendingTimers.delete(id);window.calcPreviewBaseV710=()=>{};
  for(const name of ['conferirMedidaContadorPacotes','atualizarPrecoBitolaCalculadora','atualizarPainelPacotes','salvarContador','limparAvisosRegraV375','repriceBudgetV710','registrarConferenciaMaterialAposLancamento','confirmarUsoProducaoAposLancamento'])window[name]=()=>{};
  window.calcTypeValidateV829=()=>'';window.calcTypeSelectedV829=()=>'';window.lastroSelectedV828=()=>false;window.isLastroM3V825=()=>false;
  window.volume=(l,e,c,q)=>l*e*c*q/10000;window.areaM2=(l,c,q)=>l*c*q/100;window.aplicarCobrancaOrcamento=x=>x;window.attachPriceV710=x=>x;window.priceLoadServices=x=>x;
@@ -38,6 +38,7 @@ def run(browser,t,destination):
  window.diferirRenderizacaoV595=(name,selector)=>selector!=='#calculadora';window.queueStockChartsV720=()=>{};
  }''',destination)
  snippets=[section(t,'function save(','// Resumo da Calculadora:'),section(t,'function prepararProximoLancamentoM3(){','// Renderizações fora da tela'),section(t,'let launchPaintFrameV831=','function saldoDimensionalMadeira('),section(t,'  async function salvarPreCargaSemBaixaV388(','  salvarCargaComBaixa='),section(t,'async function lancar(){','// O número digitado')]
+ if '// CALCULATOR_INPUT_WORK_V904' in t:snippets.append((root/'ui/calculator-input-work.js').read_text())
  page.evaluate('() => {'+'\n'.join(snippets)+';window.launch=lancar;window.saveData=save;window.salvarCargaComBaixa=salvarPreCargaSemBaixaV388;window.flushPaint=flushLaunchPaintV831;}')
  data=page.evaluate('''async()=>{
  const times=[];
@@ -46,7 +47,7 @@ def run(browser,t,destination):
   const start=performance.now();await launch();times.push(performance.now()-start);
   if($('largura').value!==''||Number($('quantidade').value)!==1)throw Error('Next entry not ready: '+JSON.stringify({alerts,width:$('largura').value,q:$('quantidade').value}));
  }
- $('largura').value='37';for(const fn of pendingTimers)fn();if($('largura').value!=='37')throw Error('Delayed focus erased the next measurement');
+ $('largura').value='37';for(const fn of [...pendingTimers.values()])fn();if($('largura').value!=='37')throw Error('Delayed focus erased the next measurement');
  flushPaint();
  return {times,writes,alerts,flow,rendered,scheduledSyncCalls,ops:ops.length,ids:new Set(ops.map(x=>x.nome+'|'+x.id)).size,rows:destination==='orcamento'?orcamento.length:lancamentos.length,stock1:estoque1Lancamentos.length,stock2:estoque2Lancamentos.length,volume:(destination==='orcamento'?orcamento:lancamentos).reduce((n,x)=>n+x.volume,0),stored:Object.fromEntries(Object.entries(disk).map(([k,v])=>[k,JSON.parse(v).length]))};
  }''')
