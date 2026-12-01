@@ -1,7 +1,8 @@
+import {applyCalculatorNumberFormatV903} from './calculator-number-format-build.mjs';
 import {applyLaunchSyncV902} from './launch-sync-build.mjs';
 // V901: only changed collections are saved during entry; other document groups keep their prices.
 export function applyLaunchLatencyV901(app){
- if(app.includes('// LAUNCH_LATENCY_V901'))return applyLaunchSyncV902(app);
+ if(app.includes('// LAUNCH_LATENCY_V901'))return applyCalculatorNumberFormatV903(applyLaunchSyncV902(app));
  const scoped=(start,end,from,to)=>{
   const a=app.indexOf(start),b=app.indexOf(end,a+start.length);
   if(a<0||b<a)throw Error('Launch latency: missing scope '+start);
@@ -18,5 +19,5 @@ export function applyLaunchLatencyV901(app){
  scoped('  function atualizarFluxoCargaV388(','  // Permite corrigir uma peça','  function atualizarFluxoCargaV388(){','  function atualizarFluxoCargaV388(somenteControles=false){');
  scoped('  function atualizarFluxoCargaV388(','  // Permite corrigir uma peça', '    const painel=garantirPainelCargaV388();if(!painel)return;', '    if(somenteControles)return;\n    const painel=garantirPainelCargaV388();if(!painel)return;');
  scoped('  async function salvarPreCargaSemBaixaV388(','  salvarCargaComBaixa=', '    atualizarFluxoCargaV388();','    atualizarFluxoCargaV388(true);');
- return applyLaunchSyncV902(app);
+ return applyCalculatorNumberFormatV903(applyLaunchSyncV902(app));
 }
