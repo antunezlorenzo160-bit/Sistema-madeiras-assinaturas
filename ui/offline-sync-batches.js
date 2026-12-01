@@ -1,7 +1,34 @@
 // OFFLINE_SYNC_BATCHES_V794
 let offlineSyncPromiseV396=null;
 const offlineSyncProgressV794={active:false,startedAt:0,lastConfirmedAt:0,confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null};
-async function sincronizarOfflineOps(){
+// LAUNCH_SYNC_IDLE_V902 — only network dispatch waits; local rows and queue are already saved.
+let launchSyncTimerV902=null,launchSyncFirstV902=null;
+function cancelarSyncLancamentoV902(){
+ if(launchSyncTimerV902!==null)clearTimeout(launchSyncTimerV902);
+ launchSyncTimerV902=null;launchSyncFirstV902=null;
+}
+function agendarSyncLancamentoV902(){
+ const now=Date.now(),first=launchSyncFirstV902===null;
+ if(first)launchSyncFirstV902=now;
+ if(launchSyncTimerV902!==null)clearTimeout(launchSyncTimerV902);
+ const delay=Math.max(0,Math.min(1500,launchSyncFirstV902+6000-now));
+ launchSyncTimerV902=setTimeout(()=>{
+  launchSyncTimerV902=null;
+  // An in-flight batch must finish acknowledging its own revision first.
+  if(offlineSyncPromiseV396){launchSyncTimerV902=setTimeout(agendarSyncLancamentoV902,250);return;}
+  launchSyncFirstV902=null;
+  sincronizarOfflineOps({automatic:true}).catch(error=>marcarSyncErro(error,'Envio pendente • dados locais preservados'));
+ },delay);
+ if(first)atualizarStatusSync('aguarda','Lançamentos salvos neste aparelho • envio agrupado pendente');
+}
+if(typeof document!=='undefined')document.addEventListener('input',event=>{
+ if(launchSyncFirstV902!==null&&event.target?.closest?.('#calculadora'))agendarSyncLancamentoV902();
+},true);
+if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&launchSyncFirstV902!==null)sincronizarOfflineOps().catch(()=>{});
+});
+async function sincronizarOfflineOps({automatic=false}={}){
+ if(!automatic)cancelarSyncLancamentoV902();
  if(offlineSyncPromiseV396)return offlineSyncPromiseV396;
  if(!acessoPlanoAtual().write){offlineSyncProgressV794.blockedReason='A conta está sem permissão de escrita.';atualizarStatusSync('aguarda','Envio pendente: '+offlineSyncProgressV794.blockedReason);return;}
  if(lotePacotesEmCurso){offlineSyncProgressV794.blockedReason='Há um lançamento em andamento.';return;}
@@ -14,6 +41,7 @@ async function sincronizarOfflineOps(){
    const snapshot=offlineOps();if(!snapshot.length)break;
    let progressed=false;
    for(const group of offlineSyncBatchesV794(snapshot,COL.orcamento)){
+    if(automatic&&launchSyncFirstV902!==null)return; // New typing: yield between confirmed batches.
     if(!conexaoOnline()||lotePacotesEmCurso||!acessoPlanoAtual().write)return;
     const operations=group.operations;let currentOperation=operations[0];
     try{
@@ -58,6 +86,7 @@ async function sincronizarOfflineOps(){
  }).finally(()=>{
   offlineSyncProgressV794.active=false;offlineSyncPromiseV396=null;
   if(offlineSyncProgressV794.lastError)atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastError+' • pendências preservadas');
+  else if(offlineOps().length)atualizarStatusSync('aguarda','Lançamentos salvos neste aparelho • envio pendente');
   else atualizarStatusSync('ok','Envios confirmados');
  });
  return offlineSyncPromiseV396;

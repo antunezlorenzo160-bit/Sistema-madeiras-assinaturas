@@ -24,7 +24,7 @@ def run(browser,t,destination):
  window.estoque1Lancamentos=old.slice();window.estoque2Lancamentos=old.slice();window.movimentos=old.slice();window.orcamentosGuardados=old.slice();window.carregamentos=old.map(x=>({...x,grupoCargaId:'closed',cargaStatus:'concluido'}));
  window.STORAGE={madeiras:'woods',orcamento:'budget',lancamentos:'summary',movimentos:'moves',orcamentosGuardados:'orders'};window.COL={orcamento:'budget',estoque1:'stock1',estoque2:'stock2',cargas:'loads',movimentos:'moves'};
  window.writes=[];window.disk={};window.__v456Local={setItem(k,v){writes.push({key:k,bytes:v.length});disk[k]=v;}};
- window.ops=[];window.enfileirarOffline=(nome,id,obj)=>ops.push({nome,id,obj});window.sincronizarOfflineOps=()=>new Promise(()=>{});
+ window.scheduledSyncCalls=0;window.agendarSyncLancamentoV902=()=>{scheduledSyncCalls++;};window.ops=[];window.enfileirarOffline=(nome,id,obj)=>ops.push({nome,id,obj});window.sincronizarOfflineOps=()=>new Promise(()=>{});
  window.alerts=[];window.alert=x=>alerts.push(x);window.frames=[];window.requestAnimationFrame=fn=>{frames.push(fn);return frames.length;};window.cancelAnimationFrame=()=>{};
  window.pendingTimers=[];window.setTimeout=fn=>{pendingTimers.push(fn);return pendingTimers.length;};
  for(const name of ['conferirMedidaContadorPacotes','atualizarPrecoBitolaCalculadora','atualizarPainelPacotes','salvarContador','limparAvisosRegraV375','repriceBudgetV710','registrarConferenciaMaterialAposLancamento','confirmarUsoProducaoAposLancamento'])window[name]=()=>{};
@@ -48,10 +48,11 @@ def run(browser,t,destination):
  }
  $('largura').value='37';for(const fn of pendingTimers)fn();if($('largura').value!=='37')throw Error('Delayed focus erased the next measurement');
  flushPaint();
- return {times,writes,alerts,flow,rendered,ops:ops.length,ids:new Set(ops.map(x=>x.nome+'|'+x.id)).size,rows:destination==='orcamento'?orcamento.length:lancamentos.length,stock1:estoque1Lancamentos.length,stock2:estoque2Lancamentos.length,volume:(destination==='orcamento'?orcamento:lancamentos).reduce((n,x)=>n+x.volume,0),stored:Object.fromEntries(Object.entries(disk).map(([k,v])=>[k,JSON.parse(v).length]))};
+ return {times,writes,alerts,flow,rendered,scheduledSyncCalls,ops:ops.length,ids:new Set(ops.map(x=>x.nome+'|'+x.id)).size,rows:destination==='orcamento'?orcamento.length:lancamentos.length,stock1:estoque1Lancamentos.length,stock2:estoque2Lancamentos.length,volume:(destination==='orcamento'?orcamento:lancamentos).reduce((n,x)=>n+x.volume,0),stored:Object.fromEntries(Object.entries(disk).map(([k,v])=>[k,JSON.parse(v).length]))};
  }''')
  assert not errors,errors;assert not data['alerts'],data['alerts'];assert data['rows']==20,data
  assert abs(data['volume']-.885)<1e-9,data['volume']
+ if '// LAUNCH_SYNC_CALLS_V902' in t:assert data['scheduledSyncCalls']>=20,data['scheduledSyncCalls']
  assert data['ops']==data['ids']==(40 if destination.startswith('estoque') else 20),data
  if '// LAUNCH_LATENCY_V901' in t:
   keys={'orcamento':{'budget'},'estoque1':{'summary','moves','estoque1_lancamentos_v1'},'estoque2':{'summary','moves','estoque2_lancamentos_v1'},'carga':{'summary','carregamentos_lancamentos_v1'}}[destination]
