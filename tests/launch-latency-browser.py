@@ -1,0 +1,72 @@
+"""Exercise actual launch/save/reset functions with fake data and an unresolved sync.
+Optional --baseline FILE compares a previously built TEMPLATE without modifying it.
+"""
+from pathlib import Path
+import json,re,sys,statistics
+from playwright.sync_api import sync_playwright
+root=Path(__file__).resolve().parents[1]
+def app(path):
+ s=Path(path).read_text();m=re.search(r'const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")',s)
+ return json.loads(m[1]) if m else s
+current=app(root/'public/index.html')
+def section(t,start,end):
+ a=t.index(start);return t[a:t.index(end,a+len(start))]
+def run(browser,t,destination):
+ page=browser.new_page(viewport={'width':390,'height':844});errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)));page.on('console',lambda e:print(e.text) if e.type=='error' else None);page.route('**/*',lambda route:route.abort())
+ fields={'calcMadeira':'m','largura':'20','espessura':'5','comprimento':'3','quantidade':'1','precoM3':'2000','nomeOrigemDestino':'Teste'}
+ page.set_content('<section id="calculadora">'+''.join('<input id="'+k+'" value="'+v+'">' for k,v in fields.items())+''.join('<input type="checkbox" id="'+k+'">' for k in ['chkEndireitamento','chkAplainamento','chkMadeiraVerde'])+'<select id="lastroChooseV826"><option value="pieces">Peças</option></select></section>')
+ page.evaluate('''destination=>{
+ let nextId=0;Object.defineProperty(crypto,'randomUUID',{value:()=> 'fake-'+(++nextId),configurable:true});window.$=id=>document.getElementById(id);window.destination=destination;window.destinoSelecionado=()=>destination;
+ window.__smLoadDeductionJournal={busy:false};window.lotePacotesEmCurso=false;window.persistindoBlocoPacotes=false;window.modoMedida='m3';window.sessaoCargaAtual='active';window.producaoCalcPendente=null;window.servicosM3={};
+ window.madeiras=[{id:'m',nome:'Madeira fictícia'}];window.orcamento=[];window.lancamentos=[];
+ const old=Array.from({length:4000},(_,i)=>({id:'old'+i,madeiraId:'other',madeira:'Estoque fictício',largura:20,espessura:5,comprimento:3,quantidade:10,volume:.3,valor:600,tipoMedida:'m3',obs:'x'.repeat(200)}));
+ window.estoque1Lancamentos=old.slice();window.estoque2Lancamentos=old.slice();window.movimentos=old.slice();window.orcamentosGuardados=old.slice();window.carregamentos=old.map(x=>({...x,grupoCargaId:'closed',cargaStatus:'concluido'}));
+ window.STORAGE={madeiras:'woods',orcamento:'budget',lancamentos:'summary',movimentos:'moves',orcamentosGuardados:'orders'};window.COL={orcamento:'budget',estoque1:'stock1',estoque2:'stock2',cargas:'loads',movimentos:'moves'};
+ window.writes=[];window.disk={};window.__v456Local={setItem(k,v){writes.push({key:k,bytes:v.length});disk[k]=v;}};
+ window.ops=[];window.enfileirarOffline=(nome,id,obj)=>ops.push({nome,id,obj});window.sincronizarOfflineOps=()=>new Promise(()=>{});
+ window.alerts=[];window.alert=x=>alerts.push(x);window.frames=[];window.requestAnimationFrame=fn=>{frames.push(fn);return frames.length;};window.cancelAnimationFrame=()=>{};
+ window.pendingTimers=[];window.setTimeout=fn=>{pendingTimers.push(fn);return pendingTimers.length;};
+ for(const name of ['conferirMedidaContadorPacotes','atualizarPrecoBitolaCalculadora','atualizarPainelPacotes','salvarContador','limparAvisosRegraV375','repriceBudgetV710','registrarConferenciaMaterialAposLancamento','confirmarUsoProducaoAposLancamento'])window[name]=()=>{};
+ window.calcTypeValidateV829=()=>'';window.calcTypeSelectedV829=()=>'';window.lastroSelectedV828=()=>false;window.isLastroM3V825=()=>false;
+ window.volume=(l,e,c,q)=>l*e*c*q/10000;window.areaM2=(l,c,q)=>l*c*q/100;window.aplicarCobrancaOrcamento=x=>x;window.attachPriceV710=x=>x;window.priceLoadServices=x=>x;
+ window.validarControleVendaLargurasV353=window.validarControleVendaComprimentosV370=()=>({ok:true});window.avisosRegraAceitosV375=new Set();
+ window.stockPurchaseCaptureV728=()=>false;window.nowBR=()=> '01/12/2026';window.saldoDimensionalMadeira=()=>0;window.estoqueCargaSelecionado=()=> 'estoque1';
+ window.employeeLoadActor=()=>({uid:'tester',name:'Teste'});window.adicionarReferenciaPesoV420=x=>x;window.repriceLoadsV710=()=>{};
+ window.flow=[];window.atualizarFluxoCargaV388=controls=>flow.push(controls===true?'controls':'full');
+ window.rendered=[];for(const name of ['renderLancamentos','renderOrcamento','renderPlanilhasM3Especies','renderEstoqueLancamentos','renderEstoque','renderHistoricoPlanilhasEstoque','pcAtualizarPlanilhaDirecionada'])window[name]=()=>rendered.push(name);
+ window.diferirRenderizacaoV595=(name,selector)=>selector!=='#calculadora';window.queueStockChartsV720=()=>{};
+ }''',destination)
+ snippets=[section(t,'function save(','// Resumo da Calculadora:'),section(t,'function prepararProximoLancamentoM3(){','// Renderizações fora da tela'),section(t,'let launchPaintFrameV831=','function saldoDimensionalMadeira('),section(t,'  async function salvarPreCargaSemBaixaV388(','  salvarCargaComBaixa='),section(t,'async function lancar(){','// O número digitado')]
+ page.evaluate('() => {'+'\n'.join(snippets)+';window.launch=lancar;window.saveData=save;window.salvarCargaComBaixa=salvarPreCargaSemBaixaV388;window.flushPaint=flushLaunchPaintV831;}')
+ data=page.evaluate('''async()=>{
+ const times=[];
+ for(let i=0;i<20;i++){
+  $('largura').value=String(20+i);$('quantidade').value=1;
+  const start=performance.now();await launch();times.push(performance.now()-start);
+  if($('largura').value!==''||Number($('quantidade').value)!==1)throw Error('Next entry not ready: '+JSON.stringify({alerts,width:$('largura').value,q:$('quantidade').value}));
+ }
+ $('largura').value='37';for(const fn of pendingTimers)fn();if($('largura').value!=='37')throw Error('Delayed focus erased the next measurement');
+ flushPaint();
+ return {times,writes,alerts,flow,rendered,ops:ops.length,ids:new Set(ops.map(x=>x.nome+'|'+x.id)).size,rows:destination==='orcamento'?orcamento.length:lancamentos.length,stock1:estoque1Lancamentos.length,stock2:estoque2Lancamentos.length,volume:(destination==='orcamento'?orcamento:lancamentos).reduce((n,x)=>n+x.volume,0),stored:Object.fromEntries(Object.entries(disk).map(([k,v])=>[k,JSON.parse(v).length]))};
+ }''')
+ assert not errors,errors;assert not data['alerts'],data['alerts'];assert data['rows']==20,data
+ assert abs(data['volume']-.885)<1e-9,data['volume']
+ assert data['ops']==data['ids']==(40 if destination.startswith('estoque') else 20),data
+ if '// LAUNCH_LATENCY_V901' in t:
+  keys={'orcamento':{'budget'},'estoque1':{'summary','moves','estoque1_lancamentos_v1'},'estoque2':{'summary','moves','estoque2_lancamentos_v1'},'carga':{'summary','carregamentos_lancamentos_v1'}}[destination]
+  assert {w['key'] for w in data['writes']}==keys,data['writes']
+  assert len(data['writes'])==20*len(keys),len(data['writes'])
+  if destination=='carga':assert all(x=='controls' for x in data['flow']),data['flow']
+  assert data['rendered'].count('renderLancamentos')==1,data['rendered']
+  assert data['stored'].get('summary',20)==20,data['stored']
+ page.close()
+ return {'medianMs':round(statistics.median(data['times']),2),'maxMs':round(max(data['times']),2),'writes':len(data['writes']),'serializedMB':round(sum(w['bytes'] for w in data['writes'])/1e6,2)}
+with sync_playwright() as p:
+ browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
+ for destination in ['orcamento','estoque1','estoque2','carga']:
+  result={'destination':destination,'after':run(browser,current,destination)}
+  if '--baseline' in sys.argv:result['before']=run(browser,app(sys.argv[sys.argv.index('--baseline')+1]),destination)
+  print(json.dumps(result,ensure_ascii=False))
+ browser.close()
+print('PASS: 80 rapid entries, unique queued writes, correct physical totals, local projections and reset without waiting for the server; next typing survives delayed focus.')
