@@ -310,3 +310,7 @@
   contain-intrinsic-block-size:auto 360px;
  }
 }
+
+/* V906: both block actions wrap inside the mobile summary. */
+#tbLancamentos .resumo-bloco-inicio-v596>td{white-space:normal!important;overflow-wrap:anywhere}
+#tbLancamentos .resumo-bloco-acoes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}

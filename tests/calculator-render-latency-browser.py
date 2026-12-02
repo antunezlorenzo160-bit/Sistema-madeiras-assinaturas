@@ -22,6 +22,7 @@ def run(browser,t):
  if '// CALCULATOR_NUMBER_FORMAT_V903' in t:prelude=(root/'ui/calculator-number-format.js').read_text()
  names=['chaveAgrupamentoItem','classeSeparacaoGrupo','agruparItensResumoCalculadora','fonteResumoAtual','totaisPorEspecieCalcV581','nomeGranelV385','chaveBlocoResumoV598','organizarBlocosResumoV598','totaisEspessuraResumo','linhaTotalEspessuraResumo','resumoBlocoEditavel','resumoBlocoBotao','renderLancamentos']
  helpers=[]
+ if 'function resumoBlocoDestinoV906(' in t:names=['resumoBlocoDestinoV906','resumoBlocoTipoV906']+names
  for name in names:
   source=fn(name)
   if name=='renderLancamentos':source=source.split('// V377')[0]
