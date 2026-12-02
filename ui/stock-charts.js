@@ -3,7 +3,7 @@ let stockChartsQueuedV720=false,stockChartsSyncV720='',stockChartsSelectionV720=
 const stockChartFieldV720=id=>document.getElementById(id);
 function stockChartsAllowedV720(){return parent.__smEmployeeCan?.('stock')===true;}
 function stockChartFormatV720(value,kind,unit=true){
- const symbol=kind==='m2'?'m²':kind==='linear'?'m':'m³',digits=['m3','granel'].includes(kind)?4:2;
+ const symbol=kind==='unidade'?'un.':kind==='m2'?'m²':kind==='linear'?'m':'m³',digits=kind==='unidade'?0:['m3','granel'].includes(kind)?4:2;
  return Number(value).toLocaleString('pt-BR',{minimumFractionDigits:digits,maximumFractionDigits:digits})+(unit?' '+symbol:'');
 }
 function stockChartLabelV720(key){return key.length===7?key.slice(5)+'/'+key.slice(0,4):key.split('-').reverse().join('/');}
@@ -25,13 +25,14 @@ function movementChartMarkupV720(rows,kind,availableWidth){
   const rect=(value,offset,cls)=>{const h=value>0?Math.max(1,value/ceiling*plotH):0;return '<rect class="'+cls+'" x="'+(x+offset)+'" y="'+(top+plotH-h)+'" width="'+bw+'" height="'+h+'" rx="2"/>';};
   return '<g role="button" tabindex="0" data-chart-period="'+r.key+'" aria-label="'+esc(description)+'" class="sc-period'+(selected?' sc-selected':'')+'"><title>'+esc(description)+'</title><rect class="sc-hit" x="'+(left+i*step)+'" y="'+top+'" width="'+step+'" height="'+plotH+'"/>'+rect(r.in,0,'sc-in')+rect(r.out,bw+Math.min(2,step*.08),'sc-out')+((i%Math.max(1,Math.ceil(rows.length/(compact?4:Math.max(2,Math.floor((width-left-right)/65)))))===0)?'<text x="'+(left+(i+.5)*step)+'" y="'+(height-24)+'" text-anchor="middle">'+esc(r.key.length===7?label:label.slice(0,5))+'</text>':'')+'</g>';
  }).join('');
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" style="min-width:'+width+'px" role="group" aria-label="Entradas e saídas em '+(kind==='m2'?'metros quadrados':kind==='linear'?'metros lineares':'metros cúbicos')+'">'+axis+bars+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" style="min-width:'+width+'px" role="group" aria-label="Entradas e saídas em '+(kind==='unidade'?'unidades':kind==='m2'?'metros quadrados':kind==='linear'?'metros lineares':'metros cúbicos')+'">'+axis+bars+'</svg>';
 }
 function renderStockChartsV720(){
  const panel=stockChartFieldV720('stockChartsV720');if(!panel)return;
  if(!stockChartsAllowedV720()){panel.hidden=true;return;}if(!panel.open||panel.hidden)return;
  const stock=stockChartFieldV720('scStockV720').value,kind=stockChartFieldV720('scKindV720').value;
- const inventory=stock==='estoque1'?estoque1Lancamentos:estoque2Lancamentos;
+ const source=stock==='estoque1'?estoque1Lancamentos:estoque2Lancamentos;
+ const inventory=kind==='unidade'&&stock==='estoque1'?[...source,...madeiras.filter(wood=>wood.tipoCadastro==='unidade'&&!wood.unitOpeningPostedV912&&Number(wood.estoque)>0).map(wood=>({...wood,madeira:wood.nome,tipoMedida:'unidade',volume:Number(wood.estoque),quantidade:Number(wood.estoque)}))]:source;
  const names=[...new Set([...inventory,...movimentos.filter(i=>String(i.origem||'').trim()===(stock==='estoque1'?'Estoque 1':'Estoque 2'))].filter(i=>stockChartKind(i)===kind).map(stockChartName))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
  const select=stockChartFieldV720('scSpeciesV720'),selected=select.value,signature=JSON.stringify(names);
  if(select.dataset.options!==signature){select.innerHTML='<option value="">Todas as espécies / produtos</option>'+names.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');select.value=names.includes(selected)?selected:'';select.dataset.options=signature;}

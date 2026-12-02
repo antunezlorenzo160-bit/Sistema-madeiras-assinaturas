@@ -37,6 +37,7 @@ export function catalogPricePair(item,catalog){
  const has=(s,v)=>String(s??'').replace(/,/g,'.').split(/[\s;/]+/).some(x=>x!==''&&Math.abs(Number(x)-Number(v))<1e-6);
  const retail=x=>n(x?.precoVarejo??x?.preco??0),wholesale=x=>n(x?.precoAtacado??0);
  if(item.estadoMadeira==='verde')return {retail:n(item.preco),wholesale:0,locked:true};
+ if(type==='unidade')return {retail:n(item.preco||m.preco),wholesale:0,locked:true};
  if(type==='linear'){
   const r=(m.regrasLinear||[]).find(r=>String(r.tipo||'')===String(item.produto||''));return {retail:retail(r||m),wholesale:wholesale(r||m)};
  }
@@ -90,3 +91,4 @@ export function m3TypeChoicesV829(bitolas,thickness,generalTypes=[]){
  const specific=(bitolas||[]).filter(row=>m3BitolaMatches(row,target)).map(row=>row.tipo??row.produto);
  return m3GeneralTypes([...m3GeneralTypes(generalTypes),...specific]);
 }
+

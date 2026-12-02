@@ -16,6 +16,6 @@ with sync_playwright() as p:
   assert all(abs(boxes[i]['y']-boxes[3]['y'])<1 for i in [4,5]),(width,boxes)
   assert boxes[3]['y']>boxes[0]['y'] and boxes[6]['y']>boxes[3]['y'],(width,boxes)
   assert abs(boxes[6]['x']-boxes[0]['x'])<1 and abs(boxes[6]['w']-(boxes[2]['x']+boxes[2]['w']-boxes[0]['x']))<2,(width,boxes)
-  assert page.locator('#btnModoUnidadeV911').is_disabled();page.evaluate("document.getElementById('calcMenuToggleV498').click()");assert not page.locator('#btnModoUnidadeV911').is_visible();page.close()
+  assert page.locator('#btnModoUnidadeV911').is_enabled();page.evaluate("document.getElementById('calcMenuToggleV498').click()");assert not page.locator('#btnModoUnidadeV911').is_visible();page.close()
  browser.close()
-print('PASS: original 3+3 positions; Unidade spans third row at320/390/590/820px; pending launch disabled.')
+print('PASS: original 3+3 positions; Unidade spans third row at320/390/590/820px; unit launch enabled.')

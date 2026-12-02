@@ -65,7 +65,7 @@ export function compactLoadGroups(tables,options={}){
    const cents=g.rows.map(row=>String(row[valueIndex]).replace(/^R\$\s*/,'')).map(v=>/^[0-9][0-9.,]*$/.test(v)?Math.round(Number(v.replace(/\./g,'').replace(',','.'))*100):null);
    if(cents.every(n=>n!==null&&Number.isFinite(n)))extras.push('Valor dos produtos: R$ '+(cents.reduce((a,b)=>a+b,0)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}));
   }
-  g.totals=[g.title+': '+qty.toLocaleString('pt-BR')+' pç'+(volume?' · '+volume:'')+(extras.length?' · '+extras.join(' · '):'')];
+  g.totals=[g.title+': '+qty.toLocaleString('pt-BR')+(g.headers[0].toLowerCase()==='un.'?' un.':' pç')+(volume?' · '+volume:'')+(extras.length?' · '+extras.join(' · '):'')];
   if(options.lengthTotals&&g.lengthTotals.size){
    const lengths=[...g.lengthTotals.values()].map(part=>g.title+' — Comp. '+part.length+' m: '+part.value.toLocaleString('pt-BR',{minimumFractionDigits:part.unit==='m³'?4:2,maximumFractionDigits:part.unit==='m³'?4:2})+' '+part.unit);
    g.totals=[...lengths,...g.totals];g.totalsHeading='Totais por espécie, espessura e comprimento';

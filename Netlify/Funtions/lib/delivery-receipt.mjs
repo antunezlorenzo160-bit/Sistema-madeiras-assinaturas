@@ -6,7 +6,7 @@ const canonicalV765=value=>Array.isArray(value)?value.map(canonicalV765):value&&
 export const deliveryDigestV765=value=>createHash('sha256').update(JSON.stringify(canonicalV765(value))).digest('hex');
 const text=v=>String(v||'').slice(0,180),number=v=>Number.isFinite(Number(v))?Number(v):0;
 export function deliveryProjectionV765(order,company={}){
- const itens=(Array.isArray(order.itens)?order.itens:[]).map(x=>({madeira:text(x.madeira||x.especie),produto:text(x.produto),tipoMedida:text(x.tipoMedida||'m3'),quantidade:number(x.quantidade),pacotes:number(x.pacotes)||(x.contadoComoPacote===true?1:0),largura:number(x.largura),espessura:number(x.espessura),comprimento:number(x.comprimento),volume:number(x.volume),valor:number(x.valor),endireitamento:x.endireitamento===true,aplainamento:x.aplainamento===true,linearTotalV744:x.linearTotalV744===true}));
+ const itens=(Array.isArray(order.itens)?order.itens:[]).map(x=>({madeira:text(x.madeira||x.especie),produto:text(x.produto),tipoMedida:text(x.tipoMedida||'m3'),...(x.tipoMedida==='unidade'?{bitolaUnidadeV910:text(x.bitolaUnidadeV910),qualidade:text(x.qualidade)}:{}),quantidade:number(x.quantidade),pacotes:number(x.pacotes)||(x.contadoComoPacote===true?1:0),largura:number(x.largura),espessura:number(x.espessura),comprimento:number(x.comprimento),volume:number(x.volume),valor:number(x.valor),endireitamento:x.endireitamento===true,aplainamento:x.aplainamento===true,linearTotalV744:x.linearTotalV744===true}));
  if(itens.length>400)throw Error('Pedido acima do limite de conferência.');
  const subtotal=itens.reduce((s,x)=>s+x.valor,0),desconto=subtotal*number(order.desconto)/100;
  return {empresa:{nome:text(company.nome||company.razaoSocial),cnpj:text(company.cnpj)},cliente:text(order.cliente),dataEntrega:text(order.dataEntrega),itens,subtotal,desconto,total:subtotal-desconto};
@@ -30,3 +30,4 @@ export async function deliveryReadContextV765(db,uid,read=ref=>ref.get(),now=Dat
  const policy=await read(billingAccessRef(db,member.empresaId)),access=billingAccessState(policy.exists?policy.data():null,now);if(!access.read||write&&!access.write)throw Error('O plano não permite '+(write?'alterar':'consultar')+' pedidos.');
  return {uid,empresaId:member.empresaId};
 }
+

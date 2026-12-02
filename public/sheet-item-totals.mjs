@@ -2,7 +2,7 @@
 export function sheetItemTotals(items,includeValue=false){
  const groups=new Map();const number=v=>Number.isFinite(Number(v))?Number(v):0;
  for(const i of items){
-  const kind=i.tipoMedida||'m3',unit=kind==='m2'?'m²':kind==='linear'?'m':'m³';
+  const kind=i.tipoMedida||'m3',unit=kind==='unidade'?'un.':kind==='m2'?'m²':kind==='linear'?'m':'m³';
   const wood=String(i.madeira||i.especie||i.produto||'Madeira'),product=String(i.produto||''),thickness=kind==='m3'?number(i.espessura):null;
   const key=JSON.stringify([wood,product,thickness,kind]);
   if(!groups.has(key))groups.set(key,{wood,product,thickness,kind,unit,quantity:0,volume:0,face:0,linear:0,weight:0,faceMissing:0,linearMissing:0,weightMissing:0,value:0,count:0});
@@ -15,10 +15,10 @@ export function sheetItemTotals(items,includeValue=false){
  return [...groups.values()].map(g=>{
   const fmt=(n,d)=>n.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
   const title=[g.wood,g.product&&!g.wood.toLowerCase().includes(g.product.toLowerCase())?g.product:'',g.thickness>0?'Esp. '+g.thickness.toLocaleString('pt-BR',{maximumFractionDigits:3})+' cm':''].filter(Boolean).join(' — ');
-  const parts=[g.kind==='granel'?'A granel':fmt(g.quantity,0)+' pç',fmt(g.volume,g.unit==='m³'?4:2)+' '+g.unit];
+  const parts=g.kind==='unidade'?[fmt(g.quantity,0)+' un.']:[g.kind==='granel'?'A granel':fmt(g.quantity,0)+' pç',fmt(g.volume,g.unit==='m³'?4:2)+' '+g.unit];
   if(g.faceMissing<g.count)parts.push('Área de face: '+fmt(g.face,4)+' m²'+(g.faceMissing?' (parcial)':''));
   if(g.linearMissing<g.count)parts.push('Metros lineares: '+fmt(g.linear,2)+' m'+(g.linearMissing?' (parcial)':''));
-  parts.push(g.weightMissing===g.count?'Peso: não informado':'Peso: '+fmt(g.weight,1)+' kg'+(g.weightMissing?' (parcial)':''));
+  if(g.kind!=='unidade')parts.push(g.weightMissing===g.count?'Peso: não informado':'Peso: '+fmt(g.weight,1)+' kg'+(g.weightMissing?' (parcial)':''));
   if(includeValue)parts.push('Valor: R$ '+fmt(g.value,2));
   return {...g,title,text:title+': '+parts.join(' · ')};
  });

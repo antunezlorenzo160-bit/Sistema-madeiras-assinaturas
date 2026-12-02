@@ -33,12 +33,12 @@ function documentoCompartilhadoTotalPacotesV905(rows){
 function documentoCompartilhadoTotaisProdutosV907(rows){
  const groups=new Map();
  for(const row of rows){
-  const kind=row.tipoMedida||'m3',unit=kind==='linear'?'m':kind==='m2'?'m²':'m³';
-  if(!['m3','m2','linear','granel'].includes(kind))throw Error('Unidade inválida no total por produto.');
+  const kind=row.tipoMedida||'m3',unit=kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³';
+  if(!['unidade','m3','m2','linear','granel'].includes(kind))throw Error('Unidade inválida no total por produto.');
   const especie=String(row.madeira||row.nomeMadeira||row.especie||'').trim();
   const tipo=String(row.produto||row.tipoLinear||row.tipoBitolaV829||'').trim();
   const espessura=Number(row.espessura);
-  const produto=kind==='m3'?([especie||tipo||'Produto',espessura>0?espessura.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cm':''].filter(Boolean).join(' ')):nomeProdutoSemRepeticaoV909([especie,tipo].filter(Boolean).join(' — '))||'Produto';
+  const produto=kind==='unidade'?String(row.madeira||[row.especie,row.produto,row.bitolaUnidadeV910,row.qualidade].filter(Boolean).join(' — ')):kind==='m3'?([especie||tipo||'Produto',espessura>0?espessura.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cm':''].filter(Boolean).join(' ')):nomeProdutoSemRepeticaoV909([especie,tipo].filter(Boolean).join(' — '))||'Produto';
   const key=JSON.stringify([produto.toLocaleLowerCase('pt-BR'),unit]);
   if(!groups.has(key))groups.set(key,{produto,unit,volume:0n,pecas:0,pacotes:0,unknown:false});
   const group=groups.get(key),volume=Number(row.volume||0),units=Math.round(volume*1e9);
@@ -51,7 +51,7 @@ function documentoCompartilhadoTotaisProdutosV907(rows){
  return [...groups.values()].map(group=>{
   if(group.volume>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Total por produto acima do limite de cálculo.');
   const value=Number(group.volume)/1e9;
-  return {produto:group.produto,pacotes:group.pacotes?group.pacotes.toLocaleString('pt-BR')+' pk':'',quantidade:group.unknown?'—':group.pecas.toLocaleString('pt-BR',{maximumFractionDigits:6})+' pç',volume:(group.unit==='m³'?num4(value):num2(value))+' '+group.unit};
+  return {produto:group.produto,pacotes:group.pacotes?group.pacotes.toLocaleString('pt-BR')+' pk':'',quantidade:group.unknown?'—':group.pecas.toLocaleString('pt-BR',{maximumFractionDigits:6})+(group.unit==='un.'?' un.':' pç'),volume:(group.unit==='un.'?value.toLocaleString('pt-BR'):group.unit==='m³'?num4(value):num2(value))+' '+group.unit};
  });
 }
 
@@ -62,13 +62,13 @@ function documentoCompartilhadoItem(item,priced){
   if(tipo==='m3'&&Number(item.espessura)>0)dimensions.push(numCm(item.espessura));
   if((tipo==='m3'||tipo==='m2')&&Number(item.largura)>0)dimensions.push(numCm(item.largura));
   const comprimento=Number(item.comprimento)>0?numCompOrc(item.comprimento)+' m':'';
-  const medidas=tipo==='granel'?'A granel':[
+  const medidas=tipo==='unidade'?String(item.bitolaUnidadeV910||'Unidade'):tipo==='granel'?'A granel':[
     dimensions.length?dimensions.join(' × ')+' cm':'',
     tipo==='linear'?String(item.produto||item.tipoLinear||''):'',
     isLinearTotalV744(item)?'Metragem total':comprimento
   ].filter(Boolean).join(' · ');
-  const quantidade=tipo==='granel'||isLinearTotalV744(item)?'—':item.vendaFechadaM3?'Volume fechado':isLastroM3V825(item)?lastroLabelV826(item):Number(item.quantidade||0)+' pç';
-  const volume=tipo==='linear'?num2(item.volume)+' m':tipo==='m2'?num2(item.volume)+' m²':num4(item.volume)+' m³';
+  const quantidade=tipo==='unidade'?Number(item.quantidade||0).toLocaleString('pt-BR')+' un.':tipo==='granel'||isLinearTotalV744(item)?'—':item.vendaFechadaM3?'Volume fechado':isLastroM3V825(item)?lastroLabelV826(item):Number(item.quantidade||0)+' pç';
+  const volume=tipo==='unidade'?Number(item.quantidade||0).toLocaleString('pt-BR')+' un.':tipo==='linear'?num2(item.volume)+' m':tipo==='m2'?num2(item.volume)+' m²':num4(item.volume)+' m³';
   const taxas=tipo==='linear'?
     [['Encaixe',item.encaixe,item.encaixePercentual],['Friso',item.friso,item.frisoPercentual]]:
     [['Endireitamento',item.endireitamento,item.precoEndireitamento],['Aplainamento',item.aplainamento,item.precoAplainamento]];
@@ -82,12 +82,12 @@ function documentoCompartilhadoItem(item,priced){
 function documentoCompartilhadoDados(button){
   const nome=String(lerEmpresaDocumentoV421().nome||'');
   const metricas=rows=>{
-    const v={m3:0,m2:0,linear:0};
+    const v={m3:0,m2:0,linear:0,unidade:0};
     for(const item of rows){
       const tipo=item.tipoMedida||'m3';
       v[tipo==='granel'?'m3':tipo]+=Number(item.volume||0);
     }
-    return [v.m3>0?num4(v.m3)+' m³':'',v.m2>0?num2(v.m2)+' m²':'',v.linear>0?num2(v.linear)+' m':''].filter(Boolean).join(' · ');
+    return [v.m3>0?num4(v.m3)+' m³':'',v.m2>0?num2(v.m2)+' m²':'',v.linear>0?num2(v.linear)+' m':'',v.unidade>0?v.unidade.toLocaleString('pt-BR')+' un.':''].filter(Boolean).join(' · ');
   };
   if(button.dataset.shareDocument==='resumo'){
     const destino=destinoSelecionado(),rows=fonteResumoAtual();
@@ -97,7 +97,7 @@ function documentoCompartilhadoDados(button){
     const unidades=rows.some(row=>['linear','granel'].includes(row.tipoMedida)||row.vendaFechadaM3);
     const quantidade=unidades?rows.length:rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0);
     return {tipo:'resumo',destino,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),itens:items.map(item=>({...documentoCompartilhadoItem(item,false),pacotes:packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true))?packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true)).toLocaleString('pt-BR')+' pk':''})),totais:[
-      {rotulo:unidades?'Lançamentos / unidades':'Peças lançadas',valor:String(quantidade)},
+      {rotulo:rows.some(row=>row.tipoMedida==='unidade')?'Peças / unidades':unidades?'Lançamentos / unidades':'Peças lançadas',valor:String(quantidade)},
       {rotulo:'Volume total',valor:metricas(rows)},
       ...documentoCompartilhadoTotalPacotesV905(rows),
       {rotulo:'Tipos de lançamento',valor:String(items.length)}

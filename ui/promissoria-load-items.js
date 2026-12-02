@@ -1,7 +1,7 @@
 function promissoriaLoadProducts(items,anexos,copia){
   const groups=new Map();
   const format=(n,digits=4)=>Number(n).toLocaleString('pt-BR',{maximumFractionDigits:digits});
-  const volumeUnit=kind=>kind==='linear'?'m':kind==='m2'?'m²':'m³';
+  const volumeUnit=kind=>kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³';
   const commercialKey=row=>JSON.stringify([chaveLinhaV392(row),chaveProdutoCopiaV400(row)]);
   const copies=new Map(copia?.linhas.map(row=>[commercialKey(row),row])||[]);
   const orderById=new Map(orcamentosGuardados.map(order=>[String(order.id),order]));
@@ -22,7 +22,7 @@ function promissoriaLoadProducts(items,anexos,copia){
     if(!groups.has(key)){
       const dims=quantities.slice(0,2).filter((value,index)=>value>0&&(index===0?kind==='m3':['m2','m3'].includes(kind)));
       const measures=[dims.length?dims.map(value=>format(value)).join(' × ')+' cm':'',length>0?format(length)+' m':''].filter(Boolean).join(' · ');
-      groups.set(key,{titulo:title,kind,medidas:kind==='granel'?'A granel':row.linearTotalV744?'Metragem total':measures,
+      groups.set(key,{titulo:title,kind,medidas:kind==='unidade'?[row.bitolaUnidadeV910,row.qualidade].filter(Boolean).join(' · '):kind==='granel'?'A granel':row.linearTotalV744?'Metragem total':measures,
         quantity:0,volume:0,lastro:!!row.lastroM3V825,measured,servicos:cmdp?[...services,chargedLength>0?'CMDP '+format(chargedLength)+' m':'CMDP']:services,total:0,material:material===null?null:0});
     }
     const group=groups.get(key);
@@ -69,7 +69,7 @@ function promissoriaLoadProducts(items,anexos,copia){
   let accumulated=0;
   return [...summarized,...[...groups.values()].map(group=>({
     titulo:group.titulo,medidas:group.medidas,
-    quantidade:group.lastro?format(group.quantity)+' Lstr':!group.measured&&group.quantity>0?format(group.quantity)+' pç':'',
+    quantidade:group.kind==='unidade'?format(group.quantity)+' un.':group.lastro?format(group.quantity)+' Lstr':!group.measured&&group.quantity>0?format(group.quantity)+' pç':'',
     servicos:group.servicos,volume:group.volume>0?format(group.volume)+' '+volumeUnit(group.kind):'—',
     total:group.total,...(group.material===null?{}:{madeiraCentavos:Math.round(group.material*100)})
   }))].map(({total,...row})=>{
@@ -78,3 +78,4 @@ function promissoriaLoadProducts(items,anexos,copia){
     return {...row,centavos:Math.round(accumulated*100)-previous};
   });
 }
+

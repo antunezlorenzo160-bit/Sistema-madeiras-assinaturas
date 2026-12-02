@@ -22,7 +22,7 @@ function unitWoodRenderV910(){
  const rows=madeiras.filter(row=>row.tipoCadastro==='unidade');
  for(const row of rows){
   const tr=document.createElement('tr');
-  for(const value of [row.especie,row.produto,row.bitolaUnidadeV910,row.qualidade,moeda(row.preco)+'/un.',Number(row.estoque).toLocaleString('pt-BR')+' un.',Number(row.minimo).toLocaleString('pt-BR')+' un.']){
+  for(const value of [row.especie,row.produto,row.bitolaUnidadeV910,row.qualidade,moeda(row.preco)+'/un.',Number(row.unitOpeningPostedV912&&typeof unitAvailableV912==='function'?unitAvailableV912(row,'estoque1')+unitAvailableV912(row,'estoque2'):row.estoque).toLocaleString('pt-BR')+' un.',Number(row.minimo).toLocaleString('pt-BR')+' un.']){
    const td=document.createElement('td');td.textContent=value;tr.append(td);
   }
   const actions=document.createElement('td');
@@ -42,6 +42,10 @@ async function salvarCadastroUnidadeV910(){
   if(id&&!previous)throw Error('Cadastro não encontrado. Abra a edição novamente.');
   obj=unitWoodDraftV910({especie:$('nomeMadeira').value,produto:$('cadUnidadeProdutoV910').value,bitolaUnidadeV910:$('cadUnidadeBitolaV910').value,qualidade:$('cadUnidadeQualidadeV910').value,preco:$('cadPrecoM3').value,estoque:$('cadEstoque').value,minimo:$('cadMinimo').value,codigo:$('codigoMadeira').value,obs:$('cadObs').value},previous);
   if(madeiras.some(row=>row.tipoCadastro==='unidade'&&String(row.id)!==String(id)&&unitWoodKeyV910(row)===unitWoodKeyV910(obj)))throw Error('Esta espécie, produto, bitola e qualidade já estão cadastrados. Use Editar.');
+  if(previous?.unitOpeningPostedV912){
+   if(unitWoodKeyV910(previous)!==unitWoodKeyV910(obj))throw Error('Este produto já tem saldo lançado. Cadastre outra bitola ou qualidade para manter o histórico.');
+   obj.estoque=previous.estoque;
+  }
   obj.id=id||crypto.randomUUID();obj.atualizadoEm=Date.now();
   unitWoodSavingV910=true;button.disabled=true;
   // Existing guarded durable queue enforces company, employee and plan permissions.

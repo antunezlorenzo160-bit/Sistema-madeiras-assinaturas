@@ -16,9 +16,9 @@ export function orderLineUnitsV767(item,forPromissory=false){
  const byVolume=measured||forPromissory&&Number(item.quantidade??0)===0&&volume>0;
  const total=finite(byVolume?volume:item.quantidade,'a quantidade');
  const fractionalPieces=forPromissory&&['m2','m3'].includes(kind);
- if(!['m3','m2','linear','granel'].includes(kind)||total<=0||!byVolume&&!fractionalPieces&&!Number.isSafeInteger(total))
+ if(!['unidade','m3','m2','linear','granel'].includes(kind)||total<=0||!byVolume&&!fractionalPieces&&!Number.isSafeInteger(total))
   throw Error('A unidade ou a quantidade do pedido precisa de conferência.');
- return {kind,byVolume,total,unit:byVolume?measureUnit:'pç',volume};
+ return {kind,byVolume,total,unit:kind==='unidade'?'un.':byVolume?measureUnit:'pç',volume};
 }
 function rates(item,flag,key,value){if(!item[flag])return 0;if(item[key]!==undefined)return finite(item[key],'o serviço');const base=Number(item.valorMaterial);if(base>0&&item[value]!==undefined)return finite(item[value],'o serviço')/base*100;throw Error('O serviço do pedido está sem percentual salvo. Confira o pedido antes de importar.');}
 // Largest remainder keeps the sum of rounded lines equal to the document total.
@@ -46,7 +46,7 @@ export function orderCommercialV767(order,forPromissory=false){
 export function orderDocumentV767(order){
  const values=orderCommercialV767(order);
  return {orderId:order.id,customer:orderCustomerLabelV768(order),subtotalCents:values.subtotalCents,discountCents:values.discountCents,totalCents:values.totalCents,lines:order.itens.map((item,index)=>{
-  const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829','compensarPerda','comprimentoCobrado','preco','madeiraId','estadoMadeira'],kind=item.tipoMedida||item.tipoCadastro||'m3';
+  const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','bitolaUnidadeV910','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829','compensarPerda','comprimentoCobrado','preco','madeiraId','estadoMadeira'],kind=item.tipoMedida||item.tipoCadastro||'m3';
   const services=orderLineServicesV767(item,kind);
   return {...Object.fromEntries(fields.filter(k=>item[k]!==undefined).map(k=>[k,item[k]])),parts:values.lines[index].parts,services};
  })};
@@ -63,12 +63,13 @@ export function orderPromissoriaItems(order,values){
   const {kind,byVolume,total,volume}=orderLineUnitsV767(item,true),{grossCents,grossParts}=values.lines[index];
   const especie=String(item.especie||item.madeira||'').split(/\s+(?:—|–|·)\s+/)[0].trim()||'Madeira';
   const dimensoes=[kind==='m3'?item.espessura:null,['m3','m2'].includes(kind)?item.largura:null].filter(v=>Number(v)>0);
-  const medidas=kind==='granel'?'A granel':kind==='linear'&&byVolume?'Metragem total':[
+  const medidas=kind==='unidade'?[item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' · '):kind==='granel'?'A granel':kind==='linear'&&byVolume?'Metragem total':[
     dimensoes.length?dimensoes.map(v=>number(v,2)).join(' × ')+' cm':'',
     Number(item.comprimento)>0?number(item.comprimento,3)+' m':''
   ].filter(Boolean).join(' · ');
-  return {titulo:especie,medidas,quantidade:item.lastroM3V825?number(item.lastrosV826||1,0)+' Lstr':byVolume?'':number(total,Number.isInteger(total)?0:8)+' pç',
-    volume:volume>0?number(volume,4)+' '+(kind==='linear'?'m':kind==='m2'?'m²':'m³'):'—',
+  return {titulo:especie,medidas,quantidade:kind==='unidade'?number(total,0)+' un.':item.lastroM3V825?number(item.lastrosV826||1,0)+' Lstr':byVolume?'':number(total,Number.isInteger(total)?0:8)+' pç',
+    volume:volume>0?number(volume,4)+' '+(kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³'):'—',
     centavos:grossCents,madeiraCentavos:grossParts[0],servicos:orderLineServicesV767(item,kind).map(({label,percent})=>label+' +'+number(percent,2)+'%')};
  });
 }
+

@@ -1,7 +1,8 @@
 // Read-only chart data. Current inventory comes from remaining stock rows, never from history.
-const chartKindsV720=new Set(['m3','m2','linear','granel']);
+const chartKindsV720=new Set(['unidade','m3','m2','linear','granel']);
 export function stockChartKind(item){return item.tipoMedida||item.tipoCadastro||'m3';}
 export function stockChartName(item){
+ if(stockChartKind(item)==='unidade')return [item.especie||item.madeira,item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' — ');
  const species=String(item.especie||'').trim(),product=String(item.produto||'').trim();
  if(species&&product)return [species,product,String(item.qualidade||'').trim()].filter(Boolean).join(' — ');
  return String(item.madeira||species||product||'Sem identificação').trim()||'Sem identificação';
