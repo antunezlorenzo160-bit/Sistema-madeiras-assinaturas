@@ -21,6 +21,29 @@ function documentoCompartilhadoTotalPacotesV905(rows){
  return count>0?[{rotulo:'Pacotes registrados',valor:count.toLocaleString('pt-BR')+' pk'}]:[];
 }
 
+// V907: aggregate original physical values only when creating the shared snapshot.
+function documentoCompartilhadoTotaisProdutosV907(rows){
+ const groups=new Map();
+ for(const row of rows){
+  const kind=row.tipoMedida||'m3',unit=kind==='linear'?'m':kind==='m2'?'m²':'m³';
+  if(!['m3','m2','linear','granel'].includes(kind))throw Error('Unidade inválida no total por produto.');
+  const produto=String(row.produto||row.tipoLinear||row.tipoBitolaV829||row.madeira||row.especie||'Produto').trim()||'Produto';
+  const key=JSON.stringify([produto.toLocaleLowerCase('pt-BR'),unit]);
+  if(!groups.has(key))groups.set(key,{produto,unit,volume:0n,pecas:0,pacotes:0,unknown:false});
+  const group=groups.get(key),volume=Number(row.volume||0),units=Math.round(volume*1e9);
+  if(!Number.isFinite(volume)||volume<0||!Number.isSafeInteger(units))throw Error('Confira o volume antes de compartilhar o total por produto.');
+  group.volume+=BigInt(units);group.pacotes+=documentoCompartilhadoPacotesV905(row);
+  const quantity=Number(row.quantidade);
+  if(kind==='granel'||isLinearTotalV744(row)||isLastroM3V825(row)||row.vendaFechadaM3||!Number.isFinite(quantity)||quantity<0)group.unknown=true;
+  else group.pecas+=quantity;
+ }
+ return [...groups.values()].map(group=>{
+  if(group.volume>BigInt(Number.MAX_SAFE_INTEGER))throw Error('Total por produto acima do limite de cálculo.');
+  const value=Number(group.volume)/1e9;
+  return {produto:group.produto,pacotes:group.pacotes?group.pacotes.toLocaleString('pt-BR')+' pk':'',quantidade:group.unknown?'—':group.pecas.toLocaleString('pt-BR',{maximumFractionDigits:6})+' pç',volume:(group.unit==='m³'?num4(value):num2(value))+' '+group.unit};
+ });
+}
+
 function documentoCompartilhadoItem(item,priced){
   const tipo=item.tipoMedida||'m3';
   const produto=tipo==='granel'?nomeGranelV385(item):pcItemNome(item);
@@ -62,7 +85,7 @@ function documentoCompartilhadoDados(button){
     if(!items.length)throw Error('Nenhum lançamento para compartilhar.');
     const unidades=rows.some(row=>['linear','granel'].includes(row.tipoMedida)||row.vendaFechadaM3);
     const quantidade=unidades?rows.length:rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0);
-    return {tipo:'resumo',destino,nome,itens:items.map(item=>({...documentoCompartilhadoItem(item,false),pacotes:packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true))?packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true)).toLocaleString('pt-BR')+' pk':''})),totais:[
+    return {tipo:'resumo',destino,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),itens:items.map(item=>({...documentoCompartilhadoItem(item,false),pacotes:packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true))?packetCounts.get(documentoCompartilhadoChavePacotesV905(item,true)).toLocaleString('pt-BR')+' pk':''})),totais:[
       {rotulo:unidades?'Lançamentos / unidades':'Peças lançadas',valor:String(quantidade)},
       {rotulo:'Volume total',valor:metricas(rows)},
       ...documentoCompartilhadoTotalPacotesV905(rows),
@@ -84,7 +107,7 @@ function documentoCompartilhadoDados(button){
     return {...item,valor:item.valorMaterial??item.valor};
   });
   const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
-  return {tipo,nome,cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
+  return {tipo,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:saved?dataEntregaBR(order.dataEntrega):'',
     itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>{
       const servicos=servicosPorGrupo.get(chaveAgrupamentoItem(item));
       return {...documentoCompartilhadoItem(item,true),pacotes:packetCounts.get(chaveAgrupamentoItem(item))?packetCounts.get(chaveAgrupamentoItem(item)).toLocaleString('pt-BR')+' pk':'',valorComServicos:servicos?moeda(item.valor+servicos):''};

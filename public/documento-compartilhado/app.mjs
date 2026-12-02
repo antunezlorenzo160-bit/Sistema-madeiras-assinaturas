@@ -19,6 +19,19 @@ function show(data){
     const totals=append(append(content,'section',null,'totals'),'dl');
     for(const row of data.totais){append(totals,'dt',row.rotulo);append(totals,'dd',row.valor);}
   }
+  if(data.totaisProdutos?.length){
+    const products=append(content,'section',null,'items product-totals');
+    append(products,'h2','Totais por produto');
+    const table=append(products,'table'),header=append(append(table,'thead'),'tr');
+    const packets=data.totaisProdutos.some(row=>Boolean(row.pacotes));
+    for(const title of ['Produto',...(packets?['Pk']:[]),'Qtd.','Total'])append(header,'th',title).scope='col';
+    const body=append(table,'tbody');
+    for(const item of data.totaisProdutos){
+      const row=append(body,'tr');append(row,'td',item.produto,'product');
+      if(packets)append(row,'td',item.pacotes||'—','packet-count');
+      append(row,'td',item.quantidade||'—');append(row,'td',item.volume);
+    }
+  }
   const section=append(content,'section',null,'items');
   append(section,'h2','Itens');
   const table=append(section,'table');

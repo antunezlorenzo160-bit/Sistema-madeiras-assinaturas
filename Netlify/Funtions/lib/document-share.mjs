@@ -19,7 +19,14 @@ export function normalizeSharedDocument(input){
       valorComServicos:input.tipo==='resumo'?'':text(row?.valorComServicos,60)};
   });
   const totais=input.totais.map(row=>({rotulo:text(row?.rotulo,70),valor:text(row?.valor,100)})).filter(row=>row.rotulo&&row.valor);
-  return {tipo:input.tipo,nome,cliente,entrega,itens,totais};
+  const productInput=input.totaisProdutos===undefined?[]:input.totaisProdutos;
+  if(!Array.isArray(productInput)||productInput.length>500)throw new PlatformError(400,'Totais por produto inválidos.');
+  const totaisProdutos=productInput.map(row=>{
+    const produto=text(row?.produto,180),volume=text(row?.volume,60);
+    if(!produto||!volume)throw new PlatformError(400,'Confira os totais por produto.');
+    return {produto,volume,quantidade:text(row?.quantidade,40),pacotes:text(row?.pacotes,40)};
+  });
+  return {tipo:input.tipo,nome,cliente,entrega,itens,totais,totaisProdutos};
 }
 
 export async function prepareSharedDocument(db,identity,input){
