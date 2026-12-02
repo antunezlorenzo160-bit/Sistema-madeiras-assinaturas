@@ -1,3 +1,11 @@
+// V909: catalog labels may already contain the product; keep each adjacent segment once.
+function nomeProdutoSemRepeticaoV909(value){
+ const parts=String(value||'').split(/\s+[—–·]\s+/),clean=[];
+ const key=s=>s.trim().normalize('NFC').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+ for(const part of parts){if(part.trim()&&key(part)!==key(clean[clean.length-1]||''))clean.push(part.trim());}
+ return clean.join(' — ');
+}
+
 const status=document.querySelector('#status');
 let requestVersion=0;
 const append=(parent,tag,value,className)=>{
@@ -19,7 +27,7 @@ function show(data){
     const totals=append(append(content,'section',null,'totals'),'dl');
     for(const row of data.totais){append(totals,'dt',row.rotulo);append(totals,'dd',row.valor);}
     for(const row of data.totaisProdutos||[]){
-      append(totals,'dt',row.produto);append(totals,'dd',row.volume);
+      append(totals,'dt',nomeProdutoSemRepeticaoV909(row.produto));append(totals,'dd',row.volume);
     }
   }
   const section=append(content,'section',null,'items');

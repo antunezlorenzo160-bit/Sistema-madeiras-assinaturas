@@ -1,3 +1,11 @@
+// V909: catalog labels may already contain the product; keep each adjacent segment once.
+function nomeProdutoSemRepeticaoV909(value){
+ const parts=String(value||'').split(/\s+[—–·]\s+/),clean=[];
+ const key=s=>s.trim().normalize('NFC').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
+ for(const part of parts){if(part.trim()&&key(part)!==key(clean[clean.length-1]||''))clean.push(part.trim());}
+ return clean.join(' — ');
+}
+
 // V905: packet counts come from saved rows, never inferred from wood volume.
 function documentoCompartilhadoPacotesV905(row){
  if((row.tipoMedida||row.tipoCadastro)!=='m2')return 0;
@@ -30,7 +38,7 @@ function documentoCompartilhadoTotaisProdutosV907(rows){
   const especie=String(row.madeira||row.nomeMadeira||row.especie||'').trim();
   const tipo=String(row.produto||row.tipoLinear||row.tipoBitolaV829||'').trim();
   const espessura=Number(row.espessura);
-  const produto=kind==='m3'?([especie||tipo||'Produto',espessura>0?espessura.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cm':''].filter(Boolean).join(' ')):[especie,tipo].filter(Boolean).join(' — ')||'Produto';
+  const produto=kind==='m3'?([especie||tipo||'Produto',espessura>0?espessura.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cm':''].filter(Boolean).join(' ')):nomeProdutoSemRepeticaoV909([especie,tipo].filter(Boolean).join(' — '))||'Produto';
   const key=JSON.stringify([produto.toLocaleLowerCase('pt-BR'),unit]);
   if(!groups.has(key))groups.set(key,{produto,unit,volume:0n,pecas:0,pacotes:0,unknown:false});
   const group=groups.get(key),volume=Number(row.volume||0),units=Math.round(volume*1e9);

@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 from playwright.sync_api import sync_playwright
 root=Path(__file__).resolve().parents[1];html=re.sub(r'<script\b[^>]*>.*?</script>','',(root/'public/documento-compartilhado/index.html').read_text(),flags=re.S);script=(root/'public/documento-compartilhado/app.mjs').read_text()
-products=[{'produto':'Eucalipto — Asualho','quantidade':'48 pç','pacotes':'8 pk','volume':'9,24 m²'},{'produto':'Pinus — Forro','quantidade':'42 pç','pacotes':'3 pk','volume':'12,60 m²'},{'produto':'Angelim 4 cm','quantidade':'7 pç','pacotes':'','volume':'0,2288 m³'}]
+products=[{'produto':'Eucalipto — Asualho — Asualho','quantidade':'48 pç','pacotes':'8 pk','volume':'9,24 m²'},{'produto':'Pinus — Forro — Forro','quantidade':'42 pç','pacotes':'3 pk','volume':'12,60 m²'},{'produto':'Angelim 4 cm','quantidade':'7 pç','pacotes':'','volume':'0,2288 m³'}]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox','--disable-dev-shm-usage'])
  for width in [320,390,820]:

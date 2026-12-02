@@ -16,3 +16,9 @@ test('unmeasured piece counts and missing packet counts are not fabricated',()=>
 test('old snapshots remain valid and server constrains the optional product total list',()=>{
  const old={tipo:'resumo',itens:[{produto:'Madeira',volume:'1 m³'}],totais:[]};assert.deepEqual(normalizeSharedDocument(old).totaisProdutos,[]);assert.throws(()=>normalizeSharedDocument({...old,totaisProdutos:{}}));assert.throws(()=>normalizeSharedDocument({...old,totaisProdutos:Array.from({length:501},()=>({produto:'A',volume:'1 m²'}))}));assert.throws(()=>normalizeSharedDocument({...old,totaisProdutos:[{produto:'A'}]}));
 });
+
+test('catalog names already containing product do not repeat and combine with plain species',()=>{
+ const c=setup(),totals=c.documentoCompartilhadoTotaisProdutosV907([row('Asualho',3.24,18,{madeira:'Eucalipto — Asualho'}),row('Asualho',6,30,{madeira:'Eucalipto'}),row('Forro',12.6,42,{madeira:'Pinus — Forro'})]);
+ assert.equal(totals.length,2);assert.equal(totals[0].produto,'Eucalipto — Asualho');assert.equal(totals[0].volume,'9,24 m²');assert.equal(totals[1].produto,'Pinus — Forro');
+ assert.equal(c.nomeProdutoSemRepeticaoV909('Pinus — Forro — forro'),'Pinus — Forro');
+});
