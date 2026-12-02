@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 export function applyUnitWoodV910(app){
- if(app.includes('// UNIT_WOOD_V910'))return app;
+ if(app.includes('// UNIT_WOOD_V910'))return applyUnitModeButtonV911(app);
  const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
  const replace=(a,b)=>{if(!app.includes(a))throw Error('Cadastro unidade: trecho ausente '+a.slice(0,100));app=app.replace(a,()=>b);};
  replace('data-cadtipo="granel">m³ - A granel</button>','data-cadtipo="granel">m³ - A granel</button><button type="button" class="btn btn-secondary cadastro-tipo-btn" data-cadtipo="unidade">Unidade (un.)</button>');
@@ -15,5 +15,13 @@ export function applyUnitWoodV910(app){
  replace("  $('cadProdutoM2').value=m.produto||'';", "  $('cadProdutoM2').value=m.produto||'';\n  $('cadUnidadeProdutoV910').value=m.tipoCadastro==='unidade'?m.produto||'':'';\n  $('cadUnidadeBitolaV910').value=m.bitolaUnidadeV910||'';\n  $('cadUnidadeQualidadeV910').value=m.qualidade==='2ª'?'2ª':'1ª';");
  replace('function renderCadastro(){','function renderCadastro(){\n  unitWoodRenderV910();');
  replace("qualidade:x.qualidade||'',codigo:x.codigo", "qualidade:x.qualidade||'',bitolaUnidadeV910:x.bitolaUnidadeV910||'',codigo:x.codigo");
- return app;
+ return applyUnitModeButtonV911(app);
+}
+
+export function applyUnitModeButtonV911(app){
+ if(app.includes('id="btnModoUnidadeV911"'))return app;
+ const anchor='<button type="button" id="btnCubagemToras">Toras</button>';
+ if(!app.includes(anchor))throw Error('Botão Unidade: painel de modos ausente.');
+ app=app.replace(anchor,anchor+'<button type="button" id="btnModoUnidadeV911" disabled title="Lançamento por unidade em preparação" aria-label="Unidade — lançamento em preparação">Unidade</button>');
+ return app.replace('</head>','<style id="unit-mode-button-v911">body.calc-fixa-v478 #calcFerramentasV492>.modo-medida{grid-template-columns:repeat(3,minmax(0,1fr))!important}#calcFerramentasV492 .modo-medida #btnModoUnidadeV911,#calculadora .modo-medida #btnModoUnidadeV911{grid-column:1 / -1;flex-basis:100%;cursor:default;opacity:.65}</style></head>');
 }
