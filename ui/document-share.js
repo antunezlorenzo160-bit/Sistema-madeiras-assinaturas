@@ -21,13 +21,16 @@ function documentoCompartilhadoTotalPacotesV905(rows){
  return count>0?[{rotulo:'Pacotes registrados',valor:count.toLocaleString('pt-BR')+' pk'}]:[];
 }
 
-// V907: aggregate original physical values only when creating the shared snapshot.
+// V908: totals by species/product (or m³ thickness), calculated only when sharing.
 function documentoCompartilhadoTotaisProdutosV907(rows){
  const groups=new Map();
  for(const row of rows){
   const kind=row.tipoMedida||'m3',unit=kind==='linear'?'m':kind==='m2'?'m²':'m³';
   if(!['m3','m2','linear','granel'].includes(kind))throw Error('Unidade inválida no total por produto.');
-  const produto=String(row.produto||row.tipoLinear||row.tipoBitolaV829||row.madeira||row.especie||'Produto').trim()||'Produto';
+  const especie=String(row.madeira||row.nomeMadeira||row.especie||'').trim();
+  const tipo=String(row.produto||row.tipoLinear||row.tipoBitolaV829||'').trim();
+  const espessura=Number(row.espessura);
+  const produto=kind==='m3'?([especie||tipo||'Produto',espessura>0?espessura.toLocaleString('pt-BR',{maximumFractionDigits:6})+' cm':''].filter(Boolean).join(' ')):[especie,tipo].filter(Boolean).join(' — ')||'Produto';
   const key=JSON.stringify([produto.toLocaleLowerCase('pt-BR'),unit]);
   if(!groups.has(key))groups.set(key,{produto,unit,volume:0n,pecas:0,pacotes:0,unknown:false});
   const group=groups.get(key),volume=Number(row.volume||0),units=Math.round(volume*1e9);
