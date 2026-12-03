@@ -76,3 +76,10 @@ export function crmFilter(rows,{search='',stage='',assignee='',overdue=false,los
  return rows.filter(row=>(lost?row.status==='perdida':row.status!=='perdida')&&(!stage||row.stage===stage)&&(!assignee||row.assigneeUid===assignee)&&(!overdue||crmOverdue(row,today))&&(!needle||[row.contact.name,row.contact.phone].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle)||digits.length>=4&&row.contact.phone.includes(digits)));
 }
 export function crmStageTotals(rows){return Object.fromEntries(Object.keys(CRM_STAGES).map(stage=>{const group=rows.filter(row=>row.stage===stage&&row.status!=='perdida');return [stage,{count:group.length,cents:group.reduce((sum,row)=>sum+row.estimatedCents,0)}];}));}
+
+// Prefill only an unambiguous registered species available in the calculator.
+export function crmSuggestedWood(interest,woods){
+ const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const text=' '+norm(interest)+' ';const matches=woods.filter(wood=>{const name=norm(wood.nome);return name&&text.includes(' '+name+' ');});
+ return matches.length===1?String(matches[0].id):'';
+}

@@ -67,3 +67,7 @@ test('read-only users may refresh source facts but cannot change commercial meta
  await assert.rejects(s.send(s.command('lost',r.row.revision,{reason:'preco'}),{uid:'reader'}),/permissão/);
  const before=JSON.stringify([...s.records]);s.db.failWrite=true;await assert.rejects(s.send(s.command('lost',r.row.revision,{reason:'preco'})),/unavailable/);assert.equal(JSON.stringify([...s.records]),before);
 });
+
+test('wood suggestion uses unique registered names and never guesses ambiguous or partial matches',()=>{
+ const woods=[{id:'c',nome:'Cedrinho'},{id:'i',nome:'Itaúba'}];assert.equal(crm.crmSuggestedWood('1 m³ de cedrinho',woods),'c');assert.equal(crm.crmSuggestedWood('Tábuas de ITAUBA.',woods),'i');assert.equal(crm.crmSuggestedWood('Cedrinho e itaúba',woods),'');assert.equal(crm.crmSuggestedWood('cedrinhox',woods),'');assert.equal(crm.crmSuggestedWood('Cedrinho',[...woods,{id:'c2',nome:'Cedrinho'}]),'');assert.equal(crm.crmSuggestedWood('Pinus',woods),'');
+});

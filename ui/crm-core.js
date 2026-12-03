@@ -14,6 +14,10 @@ window.__smCrmCoreV913={
   $('orcCliente').value=row.contact.name;$('orcTelefone').value=row.contact.phone||'';$('orcCliente').dispatchEvent(new Event('input',{bubbles:true}));
   const target=document.querySelector('input[name="destinoLancamento"][value="orcamento"]');if(target){target.checked=true;target.dispatchEvent(new Event('change',{bubbles:true}));}
   abrirInicioDestinoV492('calculadora');
+  const select=$('calcMadeira'),available=new Set(Array.from(select?.options||[],option=>option.value));
+  const suggested=crmSuggestedWood(row.interest,madeiras.filter(wood=>available.has(String(wood.id))));
+  if(suggested&&select){select.value=suggested;select.dispatchEvent(new Event('change',{bubbles:true}));}
+
  },
  openDocument(id){
   if(!parent.__smEmployeeCan('orders'))throw Error('Sem permissão de consultar Pedidos.');
