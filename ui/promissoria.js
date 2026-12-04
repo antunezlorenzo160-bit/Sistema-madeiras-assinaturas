@@ -283,6 +283,7 @@ async function promissoriaOpen(gid, orderId, issuedOnly=false){
     .promissoria-dialog input[type=checkbox]{width:auto}
     .promissoria-dialog fieldset{margin:0 0 10px;border:1px solid #788b7e;border-radius:6px}
     .promissoria-dialog [hidden]{display:none!important}
+    .promissoria-dialog [data-charge-reminder]:not([hidden]){display:flex;align-items:center;width:fit-content;max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;margin:12px 0 16px;text-decoration:none}
     .promissoria-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
     </style><h3>Promissória</h3>
     <p data-record-status role="status">Consultando promissória…</p>
