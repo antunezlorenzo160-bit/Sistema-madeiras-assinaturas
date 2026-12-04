@@ -166,7 +166,7 @@ async function abrirCompartilhamentoDocumento(button){
     const url=new URL('/documento-compartilhado/',document.baseURI);
     url.hash=result.token;
     const title=snapshot.tipo==='resumo'?'Resumo dos lançamentos':snapshot.tipo==='pedido'?'Pedido':'Orçamento';
-    dialog.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(title+' · '+url.href);
+    dialog.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(title+'\n\n👉 Abrir documento:\n'+url.href);
     const input=dialog.querySelector('input');
     input.value=url.href;
     dialog.querySelector('[data-link-copy]').onclick=async()=>{

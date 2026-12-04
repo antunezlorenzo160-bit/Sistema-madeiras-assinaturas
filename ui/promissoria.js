@@ -5,10 +5,10 @@ function promissoriaReminderUrl(record,link,today,now=Date.now()){
  const customer=record.document.snapshot?.cliente||{};
  let phone=String(customer.telefone||'').replace(/\D/g,'');if(phone.length===10||phone.length===11)phone='55'+phone;
  if(phone.length<10||phone.length>15)phone='';
- const installment=record.parcela?' da parcela '+record.parcela.numero+'/'+record.document.parcelas.length:'';
- const message='Olá'+(customer.nome?', '+customer.nome:'')+'! Lembrete de pagamento'+installment+' do pedido nº '+record.document.numeroPedido+
- '. Está em aberto o valor de '+valorPromissoria(record.chargeAmountCents)+' com vencimento em '+vencimentoDaPromissoria(due)+'.'+
- (link&&now<record.expiresAt?' Consulte a promissória aqui: '+link:'');
+ const installment=record.parcela?' · parcela '+record.parcela.numero+'/'+record.document.parcelas.length:'';
+ const message='Olá'+(customer.nome?', '+customer.nome:'')+'!\n\nPedido nº '+record.document.numeroPedido+installment+
+ '\nSaldo pendente: '+valorPromissoria(record.chargeAmountCents)+'\nVenceu em: '+vencimentoDaPromissoria(due)+
+ (link&&now<record.expiresAt?'\n\n👉 Consultar promissória:\n'+link:'');
  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
 
@@ -129,7 +129,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=fals
         url.hash=saved.token;
         link.value=url.href;
         const message=saved.document.parcelas?'Olá! Confira todas as parcelas da promissória do pedido nº ':saved.signedAt?'Olá! Consulte a promissória assinada do pedido nº ':'Olá! Confira e assine a promissória do pedido nº ';
-        whatsapp.href='https://wa.me/?text='+encodeURIComponent(message+saved.document.numeroPedido+': '+url.href);
+        whatsapp.href='https://wa.me/?text='+encodeURIComponent(message+saved.document.numeroPedido+'.\n\n👉 Abrir promissória:\n'+url.href);
       }
       const expired=saved&&Date.now()>=saved.expiresAt;
       const vencimento=saved?vencimentoDaPromissoria(saved.parcela?.vencimento??saved.document.vencimento):'';
