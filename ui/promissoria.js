@@ -1,3 +1,17 @@
+// Read-only reminder: never changes receipts or sends a message automatically.
+function promissoriaReminderUrl(record,link,today,now=Date.now()){
+ const due=record?.parcela?.vencimento??record?.document?.vencimento;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(due||'')||due>=today||!(Number.isSafeInteger(record?.chargeAmountCents)&&record.chargeAmountCents>0))return '';
+ const customer=record.document.snapshot?.cliente||{};
+ let phone=String(customer.telefone||'').replace(/\D/g,'');if(phone.length===10||phone.length===11)phone='55'+phone;
+ if(phone.length<10||phone.length>15)phone='';
+ const installment=record.parcela?' da parcela '+record.parcela.numero+'/'+record.document.parcelas.length:'';
+ const message='Olá'+(customer.nome?', '+customer.nome:'')+'! Lembrete de pagamento'+installment+' do pedido nº '+record.document.numeroPedido+
+ '. Está em aberto o valor de '+valorPromissoria(record.chargeAmountCents)+' com vencimento em '+vencimentoDaPromissoria(due)+'.'+
+ (link&&now<record.expiresAt?' Consulte a promissória aqui: '+link:'');
+ return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+}
+
 function promissoriaButton(gid){
   return '<button type="button" class="btn btn-secondary" data-promissoria-load="'+esc(gid)+'">Promissória</button>';
 }
@@ -46,7 +60,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=fals
   const create=panel.querySelector('[data-create-link]'), copy=panel.querySelector('[data-copy-link]');
   const view=dialog.querySelector('[data-view-signed]'), status=panel.querySelector('[role="status"]');
   const link=panel.querySelector('input'), whatsapp=panel.querySelector('[data-promissoria-whatsapp]');
-  const reminder=panel.querySelector('[data-charge-reminder]');
+  const reminder=dialog.querySelector('[data-charge-reminder]');
   const selector=dialog.querySelector('[data-parcela-select]');
   const paymentForm=dialog.querySelector('[data-payment-form]');
   const chargePanel=dialog.querySelector('[data-charge-panel]');
@@ -85,16 +99,11 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=fals
   let saved=null,busy=false;
   const company=empresaV456;
   const updateReminder=()=>{
-    const due=saved?.parcela?.vencimento??saved?.document.vencimento;
     const date=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
-    reminder.hidden=busy||paying||company!==empresaV456||!finOwnerV722()||!link.value||
-      !saved||Date.now()>=saved.expiresAt||!due||due>=date||!(saved.chargeAmountCents>0);
+    const url=promissoriaReminderUrl(saved,link.value,date);
+    reminder.hidden=busy||paying||company!==empresaV456||!finOwnerV722()||!url;
     if(reminder.hidden){reminder.removeAttribute('href');return;}
-    const installment=saved.parcela?' da parcela '+saved.parcela.numero+'/'+saved.document.parcelas.length:'';
-    const message='Olá! Lembrete de pagamento'+installment+' do pedido nº '+saved.document.numeroPedido+
-      '. Está em aberto o valor de '+valorPromissoria(saved.chargeAmountCents)+' com vencimento em '+vencimentoDaPromissoria(due)+
-      '. Consulte a promissória aqui: '+link.value;
-    reminder.href='https://wa.me/?text='+encodeURIComponent(message);
+    reminder.href=url;
   };
   reminder.onclick=event=>{updateReminder();if(reminder.hidden)event.preventDefault();};
   const load=async(action,payload={})=>{
@@ -294,13 +303,13 @@ async function promissoriaOpen(gid, orderId, issuedOnly=false){
       <p role="status"></p>
     </form>
     <label hidden>Parcela da promissória <select data-parcela-select></select></label>
+    <a class="btn btn-primary" data-charge-reminder target="_blank" rel="noopener noreferrer" hidden>Cobrar pelo WhatsApp</a>
     <details data-share-panel>
       <summary>Enviar ao cliente</summary>
       <div class="promissoria-actions">
         <button class="btn btn-primary" type="button" data-create-link disabled>Gerar link de assinatura</button>
         <button class="btn btn-secondary" type="button" data-copy-link hidden>Copiar link</button>
         <a class="btn btn-secondary" data-promissoria-whatsapp target="_blank" rel="noopener noreferrer" hidden>Enviar link pelo WhatsApp</a>
-        <a class="btn btn-secondary" data-charge-reminder target="_blank" rel="noopener noreferrer" hidden>Lembrar cobrança pelo WhatsApp</a>
         <button class="btn btn-secondary" type="button" data-refresh-link>Consultar assinatura</button>
       </div>
       <label hidden>Link para o cliente <input type="url" readonly></label>
@@ -545,3 +554,4 @@ document.addEventListener('click',event=>{
   if(button?.dataset.promissoriaOrder)openOrderPromissoria(button);
   else if(button)promissoriaOpen(button.dataset.promissoriaLoad);
 });
+
