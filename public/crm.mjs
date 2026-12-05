@@ -67,7 +67,8 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
    if(!document)throw Error('Sincronize o orçamento antes de vincular.');if(current.document&&current.document.id!==document.id)throw Error('Desvincule o documento atual primeiro.');
    next=crmApplyDocument(next,document,today);next.quoteSource=null;
   }else if(type==='unlink'){
-   if(current.status!=='aberta')throw Error('Reabra a negociação antes de desvincular.');next.document=null;next.stage='novo';next.sentAt=null;
+   if(!current.document&&!current.quoteSource)throw Error('Este atendimento não tem documento vinculado.');
+   next.document=null;next.quoteSource=null;next.requotedAt=null;next.sentAt=null;if(current.status==='aberta')next.stage='novo';
   }else throw Error('Ação do CRM inválida.');
  }
  if(client){next.contact={clientId:client.id,name:client.nome,phone:crmPhone(client.telefone)};}
@@ -75,7 +76,7 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
  if(document&&next.document?.id===document.id)next=crmApplyDocument(next,document,today);
  next.updatedAt=now;next.revision=(current?.revision||0)+1;
  crmRequireAction(next);
- return {row:next,event:{id:command.id,type,at:now,actorUid:actor.uid,actorName:actor.name,from:current?.stage||null,to:next.stage,status:next.status,assigneeUid:next.assigneeUid,assigneeName:next.assigneeName||'',previousAssigneeUid:current?.assigneeUid||null,loss:next.loss||null,documentId:next.document?.id||null,previousDocumentId:current?.document?.id||null,nextAction:next.nextAction,nextDate:next.nextDate,estimatedCents:next.estimatedCents,previousLoss:current?.loss||null,previousEstimatedCents:current?.estimatedCents??null,quoteSourceId:next.quoteSource?.id||null,confirmedAt:document?.confirmedAt||0,deliveredAt:document?.deliveredAt||0}};
+ return {row:next,event:{id:command.id,type,at:now,actorUid:actor.uid,actorName:actor.name,from:current?.stage||null,to:next.stage,status:next.status,assigneeUid:next.assigneeUid,assigneeName:next.assigneeName||'',previousAssigneeUid:current?.assigneeUid||null,loss:next.loss||null,documentId:next.document?.id||null,previousDocumentId:current?.document?.id||current?.quoteSource?.id||null,nextAction:next.nextAction,nextDate:next.nextDate,estimatedCents:next.estimatedCents,previousLoss:current?.loss||null,previousEstimatedCents:current?.estimatedCents??null,quoteSourceId:next.quoteSource?.id||null,confirmedAt:document?.confirmedAt||0,deliveredAt:document?.deliveredAt||0}};
 }
 export function crmOverdue(row,today=crmToday()){return row.status==='aberta'&&crmDate(row.nextDate)&&row.nextDate<today;}
 export function crmFilter(rows,{search='',stage='',assignee='',overdue=false,lost=false,today=crmToday()}={}){

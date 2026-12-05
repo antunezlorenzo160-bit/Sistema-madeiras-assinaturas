@@ -128,16 +128,18 @@ function mountCrmV913(){
     if(row.contact.phone){const chat=add(card,'a','WhatsApp: '+row.contact.phone);chat.href='https://wa.me/'+encodeURIComponent(row.contact.phone);chat.target='_blank';chat.rel='noopener noreferrer';chat.dataset.crmRead='1';}
     if(row.status==='aberta'){add(card,'p',row.nextAction+' · '+row.nextDate);if(crmOverdue(row))add(card,'p','Próximo contato atrasado','crm-late-text');}
     if(row.status==='perdida')add(card,'p','Perdida: '+CRM_LOSSES[row.loss?.reason]+(row.loss?.detail?' — '+row.loss.detail:''));
-    if(row.quoteSource)add(card,'p','Valor atualizado pelo cadastro. Confira e guarde a nova revisão do orçamento.');
+    if(row.document)add(card,'p','Documento vinculado: '+({pendente:'Orçamento',confirmado:'Pedido confirmado',entregue:'Entregue'}[row.document.status]||'Documento')+' · '+row.document.id.slice(0,8));
+    else if(row.quoteSource)add(card,'p','Proposta anterior vinculada. Valor atualizado pelo cadastro; confira e guarde a nova revisão do orçamento.');
+    else add(card,'p','Nenhum documento vinculado a este atendimento.');
     if(entries.length)add(card,'p',hasConflict?'Alteração preservada — revisar conflito':'Pendente de sincronização','crm-pending');
     const actions=add(card,'div',null,'crm-actions');button(actions,'Histórico',()=>history(row.id));if(hasConflict){button(actions,'Revisar',()=>conflict(row.id));continue;}
     const edit=button(actions,'Editar',()=>editor(row.id));edit.disabled=!writable;
     if(row.document){const open=button(actions,'Abrir orçamento / pedido',()=>{try{core.openDocument(row.document.id);}catch(error){errorBox(error);}});open.disabled=!core.canReadOrders();}
     else if(row.status==='aberta'){if(row.quoteSource){const previous=button(actions,'Proposta anterior',()=>{try{core.openDocument(row.quoteSource.id);}catch(error){errorBox(error);}});previous.disabled=!core.canReadOrders();}const start=button(actions,row.quoteSource?'Revisar orçamento atualizado':'Preparar orçamento',()=>startBudget(row.id));start.disabled=!writable;const link=button(actions,'Vincular documento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();}
+    if(row.document||row.quoteSource){const unlink=button(actions,'Desvincular documento',()=>{if(confirm('Desvincular apenas deste atendimento? O documento, as peças, os pagamentos, o estoque e o histórico serão preservados.')){try{command('unlink',row.id,{});if(store.snapshot().draft?.opportunityId===row.id)store.setDraft(null);}catch(error){errorBox(error);}}});unlink.disabled=!writable;}
     if(row.status==='perdida'){const reopenButton=button(actions,'Reabrir',()=>reopen(row.id));reopenButton.disabled=!writable;}
     else{const lose=button(actions,'Marcar perdida',()=>loss(row.id));lose.disabled=!writable;if(row.status==='aberta'){
      const select=field(card,'Mover etapa','select');for(const [key,title]of Object.entries(CRM_STAGES))select.add(new Option(title,key));select.value=row.stage;select.disabled=!writable;select.onchange=()=>{const next=select.value;select.value=row.stage;movement(row.id,next);};
-     if(row.document){const unlink=button(actions,'Desvincular documento',()=>{if(confirm('Desvincular do CRM sem alterar o orçamento ou pedido?')){try{command('unlink',row.id,{});}catch(error){errorBox(error);}}});unlink.disabled=!writable;}
     }}
    }
    if(rows.length>limit){const more=button(column,'Mostrar mais atendimentos',()=>{visibleLimits[stage]=limit+20;render();});more.dataset.crmRead='1';}
