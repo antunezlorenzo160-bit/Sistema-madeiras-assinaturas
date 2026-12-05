@@ -27,6 +27,19 @@ function render(){
  $('name').readOnly=$('phone').readOnly=!!pending;$('consent').disabled=!!pending;
 }
 async function load(){busy=true;status('Carregando catálogo…');try{const response=await fetch('/.netlify/functions/public-quote?token='+encodeURIComponent(token));const result=await response.json();if(!response.ok)throw Error(result.error||'Catálogo indisponível.');catalog=result;$('company').textContent=catalog.name;document.title='Faça seu orçamento — '+catalog.name;$('terms').textContent=catalog.terms;$('product').replaceChildren(...catalog.products.map(row=>new Option(row.nome,row.id)));$('simulator').hidden=false;productChanged();render();status(pending?'Há uma solicitação aguardando confirmação. Tente enviar novamente; ela não será duplicada.':'Simule à vontade. Seus dados só serão solicitados se você quiser receber contato.');}catch(error){status(error.message);}finally{busy=false;$('reload').disabled=false;}}
+function newSimulation(){
+ if(busy||pending)return;
+ items=[];sessionStorage.removeItem(storeKey);$('add-form').reset();$('contact-form').reset();$('reference').textContent='';
+ $('success').hidden=$('ended').hidden=$('contact').hidden=true;$('simulator').hidden=false;
+ if(catalog){productChanged();render();status('Nova simulação. A solicitação anterior continua com a madeireira.');}else load();
+ $('simulator').scrollIntoView({behavior:'smooth'});
+}
+$('new-simulation').onclick=$('restart').onclick=newSimulation;
+$('exit').onclick=()=>{
+ if(busy||pending)return;
+ $('success').hidden=$('simulator').hidden=$('contact').hidden=true;$('ended').hidden=false;$('contact-form').reset();status('Simulação encerrada.');
+ if(history.length>1)history.back();else window.close();
+};
 $('product').onchange=productChanged;$('thickness').oninput=typeChoices;for(const id of ['width','length','quantity'])$(id).oninput=preview;$('type').onchange=()=>extras();for(const id of ['cmdp','endireitamento','aplainamento','encaixe','friso'])$(id).onchange=preview;
 $('add-form').onsubmit=event=>{event.preventDefault();if(pending||!catalog)return;try{const input=inputRow();publicQuote([...items,input],catalog.products,catalog.services);items.push(input);$('quantity').value='1';render();status('Item adicionado. Você pode incluir outras madeiras e medidas.');}catch(error){status(error.message);}};
 $('interest').onclick=()=>{$('contact').hidden=false;$('contact').scrollIntoView({behavior:'smooth'});$('name').focus({preventScroll:true});};
