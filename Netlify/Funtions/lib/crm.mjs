@@ -79,6 +79,7 @@ export async function syncCrmDocument(db,identity,input,{preview=true,now=Date.n
   let document;try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,current.document.id);}catch{return {companyId:ctx.companyId,row:current,documentUnavailable:true};}
   const hash=signature(document);if(current.documentSignature===hash)return {companyId:ctx.companyId,row:current};
   const at=Math.max(now,current.updatedAt+1),row={...crmApplyDocument(current,document,crmToday(now)),documentSignature:hash,revision:current.revision+1,updatedAt:at},id='sync_'+digest([hash,current.revision]);
+  row.lastActivity={type:'document-sync',at,actorName:'Sistema — documento original',from:current.stage,to:row.stage};
   tx.set(ref,row);tx.create(db.doc(ref.path+'/historico/'+id),{id,type:'document-sync',at,actorUid:'system',actorName:'Sistema — documento original',from:current.stage,to:row.stage,status:row.status,assigneeUid:row.assigneeUid,assigneeName:row.assigneeName,previousAssigneeUid:current.assigneeUid,loss:row.loss||null,documentId:document.id,confirmedAt:document.confirmedAt,deliveredAt:document.deliveredAt,companyId:ctx.companyId});
   return {companyId:ctx.companyId,row};
  });

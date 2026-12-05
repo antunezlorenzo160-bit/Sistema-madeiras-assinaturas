@@ -11,8 +11,9 @@ export function crmFields(input){
  if(contact.clientId!==null&&!crmId(contact.clientId)||contact.phone&&!/^\d{10,15}$/.test(contact.phone))throw Error('Confira o cliente e o WhatsApp.');
  if(!contact.clientId&&!contact.phone)throw Error('Informe o WhatsApp do novo contato.');
  if(!crmId(input.assigneeUid))throw Error('Escolha o responsável pelo atendimento.');
+ const deliveryDate=input.deliveryDate??'';if(deliveryDate&&!crmDate(deliveryDate))throw Error('Informe uma previsão de entrega válida.');
  const estimatedCents=Number(input.estimatedCents??0);if(!Number.isSafeInteger(estimatedCents)||estimatedCents<0||estimatedCents>100000000000000)throw Error('Valor estimado inválido.');
- return {contact,interest:text(input.interest||'',240,true),estimatedCents,assigneeUid:input.assigneeUid,nextAction:text(input.nextAction||'',240),nextDate:input.nextDate||'',notes:text(input.notes||'',3000)};
+ return {contact,deliveryDate,interest:text(input.interest||'',240,true),estimatedCents,assigneeUid:input.assigneeUid,nextAction:text(input.nextAction||'',240),nextDate:input.nextDate||'',notes:text(input.notes||'',3000)};
 }
 export function crmRequireAction(row){if(row.status==='aberta'&&(!row.nextAction||!crmDate(row.nextDate)))throw Error('Toda oportunidade aberta precisa de próxima ação e data.');return row;}
 export function crmDocumentValue(document){
@@ -41,7 +42,7 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
  }else{
   if(!current||current.companyId!==companyId)throw Error('Atendimento não pertence à empresa ativa.');next={...current};
   if(type==='edit'){
-   const fields=crmFields(command.fields);next={...next,...fields};if(current.document)next.estimatedCents=current.estimatedCents;
+   const fields=crmFields({...command.fields,deliveryDate:command.fields?.deliveryDate??current.deliveryDate});next={...next,...fields};if(current.document)next.estimatedCents=current.estimatedCents;
   }else if(type==='move'||type==='sent'||type==='start'){
    if(current.status!=='aberta')throw Error('Reabra a negociação antes de movimentar.');
    const stage=type==='sent'?'enviado':type==='start'?'preparacao':command.stage;
@@ -74,9 +75,18 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
  if(client){next.contact={clientId:client.id,name:client.nome,phone:crmPhone(client.telefone)};}
  if(assignee){next.assigneeUid=assignee.uid;next.assigneeName=assignee.name;}
  if(document&&next.document?.id===document.id)next=crmApplyDocument(next,document,today);
+ next.lastActivity=crmActivitySummary({type,at:now,actorName:actor.name,from:current?.stage||null,to:next.stage});
  next.updatedAt=now;next.revision=(current?.revision||0)+1;
  crmRequireAction(next);
  return {row:next,event:{id:command.id,type,at:now,actorUid:actor.uid,actorName:actor.name,from:current?.stage||null,to:next.stage,status:next.status,assigneeUid:next.assigneeUid,assigneeName:next.assigneeName||'',previousAssigneeUid:current?.assigneeUid||null,loss:next.loss||null,documentId:next.document?.id||null,previousDocumentId:current?.document?.id||current?.quoteSource?.id||null,nextAction:next.nextAction,nextDate:next.nextDate,estimatedCents:next.estimatedCents,previousLoss:current?.loss||null,previousEstimatedCents:current?.estimatedCents??null,quoteSourceId:next.quoteSource?.id||null,confirmedAt:document?.confirmedAt||0,deliveredAt:document?.deliveredAt||0}};
+}
+export const CRM_ACTIVITY_LABELS=Object.freeze({
+ create:'Atendimento criado',edit:'Dados atualizados',move:'Etapa alterada',sent:'Envio confirmado',
+ start:'Orçamento iniciado',lost:'Negociação perdida',reopen:'Negociação reaberta',
+ link:'Documento vinculado',unlink:'Documento desvinculado','document-sync':'Documento atualizado'
+});
+export function crmActivitySummary({type,at,actorName,from,to}){
+ return {type,at,actorName,from,to};
 }
 export function crmOverdue(row,today=crmToday()){return row.status==='aberta'&&crmDate(row.nextDate)&&row.nextDate<today;}
 export function crmFilter(rows,{search='',stage='',assignee='',overdue=false,lost=false,today=crmToday()}={}){

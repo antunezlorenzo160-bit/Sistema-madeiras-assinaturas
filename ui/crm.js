@@ -3,7 +3,7 @@ function mountCrmV913(){
  const panel=document.getElementById('crmV913');if(!panel)return;
  const core=window.__smCrmCoreV913,el=id=>document.getElementById(id),money=cents=>Number(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
- const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir documento','Abrir orçamento / pedido','Revisar'].includes(label))node.dataset.crmRead='1';return node;};
+ const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar'].includes(label))node.dataset.crmRead='1';return node;};
  let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const visibleLimits={};
  const identity=()=>core.identity();
  const active=()=>panel.classList.contains('active');
@@ -54,11 +54,12 @@ function mountCrmV913(){
   const value=field(form,row?.document?'Valor do orçamento vinculado (R$)':'Valor estimado (R$)','number',row?.estimatedCents?((row.estimatedCents)/100).toFixed(2):'');value.min='0';value.step='.01';value.placeholder='Opcional — atualizado ao guardar o orçamento';value.readOnly=Boolean(row?.document);
   const assignee=field(form,'Responsável','select');assignee.add(new Option('Escolha o responsável',''));for(const person of state.assignees)assignee.add(new Option(person.name,person.uid));assignee.value=row?.assigneeUid||identity().uid;assignee.required=true;
   const nextAction=field(form,'Próxima ação','text',row?.nextAction||'Responder ao cliente'),nextDate=field(form,'Data da próxima ação','date',row?.nextDate||crmToday());nextAction.maxLength=240;nextAction.required=!row||row.status==='aberta';nextDate.required=nextAction.required;
+  const delivery=field(form,'Previsão de entrega','date',row?.document?.deliveryDate||row?.deliveryDate||'');delivery.readOnly=Boolean(row?.document?.deliveryDate);
   const notes=field(form,'Observações (opcional)','textarea',row?.notes||'');notes.maxLength=3000;notes.rows=3;
   const actions=add(form,'div',null,'crm-dialog-actions');cancel(dialog,actions);const save=button(actions,'Salvar atendimento',null,true);save.type='submit';
   form.onsubmit=event=>{event.preventDefault();try{
    const cents=Math.round(Number(value.value)*100);if(!Number.isFinite(Number(value.value))||Math.abs(Number(value.value)*100-cents)>1e-6)throw Error('Use até duas casas decimais no valor.');
-   unchanged(row);command(row?'edit':'create',row?.id,{fields:{clientId:client.value||null,name:name.value,phone:phone.value,interest:interest.value,estimatedCents:cents,assigneeUid:assignee.value,nextAction:nextAction.value,nextDate:nextDate.value,notes:notes.value}});dialog.close();
+   unchanged(row);command(row?'edit':'create',row?.id,{fields:{clientId:client.value||null,name:name.value,phone:phone.value,interest:interest.value,estimatedCents:cents,assigneeUid:assignee.value,nextAction:nextAction.value,nextDate:nextDate.value,deliveryDate:delivery.value,notes:notes.value}});dialog.close();
   }catch(error){message.textContent=error.message;}};
  }
  function movement(id,stage){
@@ -88,12 +89,12 @@ function mountCrmV913(){
   add(form,'p','O vínculo não confirma pedido, não baixa estoque e não registra entrega. Nenhum documento antigo é importado automaticamente.');const actions=add(form,'div',null,'crm-dialog-actions');cancel(dialog,actions);const submit=button(actions,'Vincular',null,true);submit.type='submit';form.onsubmit=event=>{event.preventDefault();try{unchanged(row);const document=documents.find(item=>item.id===select.value);if(!document)throw Error('Documento indisponível. Atualize os documentos.');command('link',id,{documentId:document.id,localDocument:document});dialog.close();}catch(error){message.textContent=error.message;}};
  }
  function startBudget(id){
-  try{const row=rowFor(id),draft=ensure().snapshot().draft;core.checkStart(id,draft?.opportunityId);command('start',id,{nextAction:'Preparar e enviar o orçamento',nextDate:row.nextDate||crmToday()});store.setDraft(id);core.startBudget(row,draft?.opportunityId);}catch(error){errorBox(error);}
+  try{const row=rowFor(id),draft=ensure().snapshot().draft;core.checkStart(id,draft?.opportunityId);command('start',id,{nextAction:'Preparar e enviar o orçamento',nextDate:row.nextDate||crmToday()});store.setDraft(id);core.startBudget(row,draft?.opportunityId);window.__smCRM.renderBudgetDelivery();}catch(error){errorBox(error);}
  }
  async function history(id){
   const {dialog,message}=modal('Histórico do atendimento');message.textContent='Carregando histórico…';cancel(dialog,dialog);
   try{const result=await ensure().history(id);if(!dialog.open)return;message.textContent=result.offline?'Sem conexão. Mostrando o histórico salvo neste aparelho e alterações pendentes.':'';
-   const labels={create:'Atendimento criado',edit:'Dados atualizados',move:'Etapa alterada',sent:'Envio confirmado pelo usuário',start:'Orçamento iniciado',lost:'Negociação perdida',reopen:'Negociação reaberta',link:'Documento vinculado',unlink:'Documento desvinculado','document-sync':'Atualização pelo documento original'};
+   const labels=CRM_ACTIVITY_LABELS;
    for(const event of result.rows){const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);add(block,'p',(event.from?CRM_STAGES[event.from]+' → ':'')+CRM_STAGES[event.to]);add(block,'p','Responsável: '+(event.assigneeName||event.assigneeUid));if(event.nextAction)add(block,'p','Próxima ação: '+event.nextAction+' · '+event.nextDate);if(event.type==='reopen'&&event.quoteSourceId)add(block,'p','Proposta anterior: '+money(event.previousEstimatedCents)+' · Valor atualizado: '+money(event.estimatedCents));if(event.loss)add(block,'p','Motivo: '+CRM_LOSSES[event.loss.reason]+(event.loss.detail?' — '+event.loss.detail:''));if(event.confirmedAt)add(block,'p','Pedido confirmado no sistema: '+new Date(event.confirmedAt).toLocaleString('pt-BR'));if(event.deliveredAt)add(block,'p','Entrega registrada: '+new Date(event.deliveredAt).toLocaleString('pt-BR'));if(event.pending)add(block,'p','Pendente de sincronização','crm-pending');const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',()=>core.openDocument(documentId));}
    if(!result.rows.length)add(dialog,'p','Nenhum registro disponível neste aparelho.');
   }catch(error){message.textContent=error.message;}
@@ -131,10 +132,22 @@ function mountCrmV913(){
     if(row.document)add(card,'p','Documento vinculado: '+({pendente:'Orçamento',confirmado:'Pedido confirmado',entregue:'Entregue'}[row.document.status]||'Documento')+' · '+row.document.id.slice(0,8));
     else if(row.quoteSource)add(card,'p','Proposta anterior vinculada. Valor atualizado pelo cadastro; confira e guarde a nova revisão do orçamento.');
     else add(card,'p','Nenhum documento vinculado a este atendimento.');
+    const deliveryDate=row.document?.deliveryDate||row.deliveryDate;
+    if(crmDate(deliveryDate))add(card,'p','Previsão de entrega: '+deliveryDate.split('-').reverse().join('/'));
+    const activity=row.lastActivity||state.histories?.[row.id]?.[0];
+    if(activity){
+     const block=add(card,'div',null,'crm-history crm-card-activity');
+     add(block,'strong',CRM_ACTIVITY_LABELS[activity.type]||'Atendimento atualizado');
+     if(activity.from&&activity.from!==activity.to)add(block,'p',CRM_STAGES[activity.from]+' → '+CRM_STAGES[activity.to]);
+     add(block,'small',new Date(activity.at).toLocaleString('pt-BR')+' · '+activity.actorName);
+    }
     if(entries.length)add(card,'p',hasConflict?'Alteração preservada — revisar conflito':'Pendente de sincronização','crm-pending');
     const actions=add(card,'div',null,'crm-actions');button(actions,'Histórico',()=>history(row.id));if(hasConflict){button(actions,'Revisar',()=>conflict(row.id));continue;}
     const edit=button(actions,'Editar',()=>editor(row.id));edit.disabled=!writable;
-    if(row.document){const open=button(actions,'Abrir orçamento / pedido',()=>{try{core.openDocument(row.document.id);}catch(error){errorBox(error);}});open.disabled=!core.canReadOrders();}
+    if(row.document){const open=button(actions,row.document.status==='pendente'?'Abrir orçamento':'Ver documento',()=>{try{core.openDocument(row.document.id);}catch(error){errorBox(error);}});open.disabled=!core.canReadOrders();}
+    else if(row.status==='aberta'&&row.stage==='enviado'){
+     const link=button(actions,'Vincular orçamento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();
+    }
     else if(row.status==='aberta'){if(row.quoteSource){const previous=button(actions,'Proposta anterior',()=>{try{core.openDocument(row.quoteSource.id);}catch(error){errorBox(error);}});previous.disabled=!core.canReadOrders();}const start=button(actions,row.quoteSource?'Revisar orçamento atualizado':'Preparar orçamento',()=>startBudget(row.id));start.disabled=!writable;const link=button(actions,'Vincular documento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();}
     if(row.document||row.quoteSource){const unlink=button(actions,'Desvincular documento',()=>{if(confirm('Desvincular apenas deste atendimento? O documento, as peças, os pagamentos, o estoque e o histórico serão preservados.')){try{command('unlink',row.id,{});if(store.snapshot().draft?.opportunityId===row.id)store.setDraft(null);}catch(error){errorBox(error);}}});unlink.disabled=!writable;}
     if(row.status==='perdida'){const reopenButton=button(actions,'Reabrir',()=>reopen(row.id));reopenButton.disabled=!writable;}
@@ -147,7 +160,9 @@ function mountCrmV913(){
   }
  }
  window.__smCRM={
-  onBudgetSaved(id,company){if(!store||company!==store.companyId)return;try{const draft=store.snapshot().draft;if(!draft)return;const document=core.documents().find(row=>row.id===id);if(!document)return;store.enqueue('link',draft.opportunityId,{documentId:id,localDocument:document});store.setDraft(null);schedule();}catch(error){status('Orçamento salvo. O vínculo com o CRM precisa de revisão: '+error.message);}},
+  budgetDeliveryDate(required=false){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(required&&!crmDate(date))throw Error('Preencha a previsão de entrega no atendimento do Funil de Vendas.');return date;},
+  renderBudgetDelivery(){const node=el('crmBudgetDelivery');if(!node)return;const date=this.budgetDeliveryDate();node.hidden=!date;node.textContent=date?'Previsão de entrega: '+date.split('-').reverse().join('/'):'';},
+  onBudgetSaved(id,company){if(!store||company!==store.companyId)return;try{const draft=store.snapshot().draft;if(!draft)return;const document=core.documents().find(row=>row.id===id);if(!document)return;store.enqueue('link',draft.opportunityId,{documentId:id,localDocument:document});store.setDraft(null);this.renderBudgetDelivery();schedule();}catch(error){status('Orçamento salvo. O vínculo com o CRM precisa de revisão: '+error.message);}},
   onDocumentChanged(id,company){if(!store||company!==store.companyId)return;setTimeout(async()=>{try{await store.flush();await store.syncDocument(id);render();}catch(error){status('Documento preservado; atualização do CRM pendente. '+error.message);}},500);},
   onBusinessQueueChanged(){if(!store||!navigator.onLine)return;const pending=store.snapshot().pending;if(pending.some(entry=>!entry.blocked&&(entry.command.type!=='link'||!core.documentPending(entry.command.documentId))))schedule();},render,refresh,getStore:()=>ensure()
  };

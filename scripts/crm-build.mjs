@@ -7,10 +7,14 @@ export function applyCrmV913(app,{enabled=true}={}){
  replace('<button data-tab="cadastro">','<button data-tab="crmV913">CRM / Funil de vendas</button><button data-tab="cadastro">');
  replace('<button class="pc-nav-btn" data-pcnav="cadastro">','<button class="pc-nav-btn" data-pcnav="crmV913"><span class="pc-nav-icon">▥</span>CRM / Funil de vendas</button><button class="pc-nav-btn" data-pcnav="cadastro">');
  const home=/<button\b[^>]*data-inicio-destino="clientes"[^>]*>/;if(!home.test(app))throw Error('CRM: atalho inicial não encontrado.');app=app.replace(home,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="crmV913"><strong>CRM / Funil de vendas</strong><span>Atendimentos e próximos contatos</span></button>'+match);
+ replace('<h2>Orçamento</h2><div class="grid">','<h2>Orçamento</h2><p id="crmBudgetDelivery" hidden></p><div class="grid">');
+ replace('function renderOrcamento(){',"function renderOrcamento(){\n  window.__smCRM?.renderBudgetDelivery?.();");
  replace('<section id="cadastro" class="tab">',read('ui/crm.html')+'\n<section id="cadastro" class="tab">');
  const pure=read('public/crm.mjs').replaceAll('export ','')+'\n'+read('public/crm-store.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','');
  replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-budget-recovery.js')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm.js')+'\nfunction calcPreview(){');
  area('async function guardarOrcamentoAtual(){','async function abrirOrcamentoGuardado(',s=>{
+  s=s.replace('  const reservaDigitada=',"  let crmDeliveryDate='';try{crmDeliveryDate=window.__smCRM?.budgetDeliveryDate?.(true)||'';}catch(error){return alert(error.message); }\n  const reservaDigitada=");
+  s=s.replace("status:'pendente',criadoEm:Date.now(),itens:itensSalvos", "status:'pendente',criadoEm:Date.now(),itens:itensSalvos,...(crmDeliveryDate?{dataEntrega:crmDeliveryDate}:{})");
   for(const name of ['atualizado','obj']){const needle=`enfileirarOffline(COL.orcamentosGuardados,id,{...${name},atualizadoEm:agora});`;if(!s.includes(needle))throw Error('CRM: gravação de orçamento ausente '+name);s=s.replace(needle,needle+"\n      try{window.__smCRM?.onBudgetSaved(id,empresaV456);}catch(error){console.warn('crm_link_pending',error.message);}");}
   const missing="    alert('Não consegui localizar o pedido original para atualizar. Nada foi duplicado. Feche e abra o pedido novamente.');";
   if(!s.includes(missing))throw Error('CRM: recuperação do rascunho ausente.');
