@@ -44,7 +44,7 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
    if(!crmId(selectedClient))throw new PlatformError(400,'Cliente inválido.');
    const c=data(await tx.get(clientRef(db,ctx.companyId,selectedClient)));if(!c||c.excluido||c.empresaId&&c.empresaId!==ctx.companyId)throw new PlatformError(403,'Cliente indisponível nesta empresa.');client={id:selectedClient,nome:String(c.nome||''),telefone:String(c.telefone||'')};
   }
-  const documentId=command.type==='link'?command.documentId:current?.document?.id;
+  const documentId=command.type==='link'?command.documentId:current?.document?.id||(command.type==='reopen'?current?.quoteSource?.id:null);
   if(documentId){
    if(command.type==='link'&&!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Libere a consulta de Pedidos para vincular documentos.');
    try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,documentId);}catch(error){if(command.type==='link')throw error;}
@@ -54,6 +54,10 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
    if(oldIndex&&oldIndex.opportunityId!==command.opportunityId)throw new PlatformError(409,'Este documento já está vinculado a outro atendimento.');
    const phone=client?crmPhone(client.telefone):current?.contact?.phone;
    if(phone&&document.phone&&phone!==document.phone)throw new PlatformError(400,'O WhatsApp do orçamento é diferente do contato. Confira o vínculo.');
+  }
+  if(command.type==='reopen'&&(current?.document?.status==='pendente'||current?.quoteSource)){
+   if(!employeeCan(ctx.member,'orders')||!employeeCan(ctx.member,'budgets',true))throw new PlatformError(403,'Libere Pedidos e Orçamentos para atualizar a proposta.');
+   if(!document||document.status!=='pendente'||command.requote?.sourceUpdatedAt!==document.updatedAt)throw new PlatformError(409,'O orçamento anterior mudou. Sincronize e confira a proposta antes de reabrir.');
   }
   let result;try{result=crmReduce(current,command,{companyId:ctx.companyId,actor:ctx.actor,assignee,client,document,now:Math.max(now,(current?.updatedAt||0)+1)});}catch(error){throw new PlatformError(400,error.message);}
   if(result.row.document&&document)result.row.documentSignature=signature(document);else if(!result.row.document)result.row.documentSignature=null;
