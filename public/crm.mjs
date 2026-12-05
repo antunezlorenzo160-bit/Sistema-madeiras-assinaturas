@@ -79,8 +79,10 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
 }
 export function crmOverdue(row,today=crmToday()){return row.status==='aberta'&&crmDate(row.nextDate)&&row.nextDate<today;}
 export function crmFilter(rows,{search='',stage='',assignee='',overdue=false,lost=false,today=crmToday()}={}){
- const needle=search.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(),digits=crmPhone(search);
- return rows.filter(row=>(lost?row.status==='perdida':row.status!=='perdida')&&(!stage||row.stage===stage)&&(!assignee||row.assigneeUid===assignee)&&(!overdue||crmOverdue(row,today))&&(!needle||[row.contact.name,row.contact.phone].join(' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(needle)||digits.length>=4&&row.contact.phone.includes(digits)));
+ const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ const needle=normalize(search),digits=String(search||'').replace(/\D/g,''),phoneQuery=digits.length>=4&&/^[+\d\s().-]+$/.test(String(search).trim());
+ const phones=value=>{const full=String(value||'').replace(/\D/g,'');const local=full.startsWith('55')&&[12,13].includes(full.length)?full.slice(2):full;return [full,local,...(local.length===11&&local[2]==='9'?[local.slice(0,2)+local.slice(3)]:[])];};
+ return rows.filter(row=>(lost==='all'||(lost?row.status==='perdida':row.status!=='perdida'))&&(!stage||row.stage===stage)&&(!assignee||row.assigneeUid===assignee)&&(!overdue||crmOverdue(row,today))&&(!needle||normalize(row.contact.name).includes(needle)||phoneQuery&&phones(row.contact.phone).some(phone=>phone.includes(digits)||phones(digits).some(query=>query.length>=10&&phone===query))));
 }
 export function crmStageTotals(rows){return Object.fromEntries(Object.keys(CRM_STAGES).map(stage=>{const group=rows.filter(row=>row.stage===stage&&row.status!=='perdida');return [stage,{count:group.length,cents:group.reduce((sum,row)=>sum+row.estimatedCents,0)}];}));}
 

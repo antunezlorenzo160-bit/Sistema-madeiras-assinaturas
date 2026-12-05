@@ -112,11 +112,17 @@ function mountCrmV913(){
   const assignees=new Map([...state.assignees.map(item=>[item.uid,item.name]),...state.rows.map(row=>[row.assigneeUid,row.assigneeName||row.assigneeUid])]);options(el('crmOwnerV913'),[...assignees],'Todos');options(el('crmStageV913'),Object.entries(CRM_STAGES),'Todas');
   const pending=state.pending.length,blocked=state.pending.filter(entry=>entry.blocked).length;
   el('crmStatusV913').textContent=(pending?pending+' alteração(ões) salva(s) neste aparelho, aguardando confirmação. ':'')+(blocked?blocked+' conflito(s) precisam de revisão. ':'')+(state.lastError||lastMessage||(!navigator.onLine?'Sem internet.':'Nenhum atendimento antigo foi importado automaticamente.'));
-  const lost=el('crmSituationV913').value==='lost',filtered=crmFilter(state.rows,{search:el('crmSearchV913').value,stage:el('crmStageV913').value,assignee:el('crmOwnerV913').value,overdue:el('crmOverdueV913').checked,lost}),totals=crmStageTotals(filtered);
+  const situation=el('crmSituationV913').value,lost=situation==='lost',filtered=crmFilter(state.rows,{search:el('crmSearchV913').value,stage:el('crmStageV913').value,assignee:el('crmOwnerV913').value,overdue:el('crmOverdueV913').checked,lost:situation==='all'?'all':lost}),totals=crmStageTotals(filtered);
+  const hint=el('crmSearchHintV913');hint.replaceChildren();
+  if(el('crmSearchV913').value.trim()){
+   const matches=crmFilter(state.rows,{search:el('crmSearchV913').value,lost:'all'}),hidden=matches.length-filtered.length;
+   if(hidden>0){add(hint,'p',hidden+' atendimento(s) corresponde(m) à busca, mas está(ão) fora dos filtros selecionados.');const show=button(hint,'Mostrar todos os resultados da busca',()=>{el('crmOwnerV913').value='';el('crmStageV913').value='';el('crmSituationV913').value='all';el('crmOverdueV913').checked=false;render();});show.dataset.crmRead='1';}
+   else if(!matches.length)add(hint,'p','Nenhum atendimento encontrado. Esta busca consulta atendimentos do CRM; para escolher um cliente cadastrado, use Novo atendimento.');
+  }
   const board=el('crmBoardV913');board.replaceChildren();
   for(const [stage,label]of Object.entries(CRM_STAGES)){
    if(el('crmStageV913').value&&el('crmStageV913').value!==stage)continue;
-   const rows=filtered.filter(row=>row.stage===stage).sort((a,b)=>a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt),column=add(board,'section',null,'crm-column');add(column,'h3',label);const count=lost?rows.length:totals[stage].count,cents=lost?rows.reduce((sum,row)=>sum+row.estimatedCents,0):totals[stage].cents;add(column,'p',count+' atendimento(s) · '+money(cents),'crm-stage-total');
+   const rows=filtered.filter(row=>row.stage===stage).sort((a,b)=>a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt),column=add(board,'section',null,'crm-column');add(column,'h3',label);const count=(lost||situation==='all')?rows.length:totals[stage].count,cents=(lost||situation==='all')?rows.reduce((sum,row)=>sum+row.estimatedCents,0):totals[stage].cents;add(column,'p',count+' atendimento(s) · '+money(cents),'crm-stage-total');
    const limit=visibleLimits[stage]||20;for(const row of rows.slice(0,limit)){
     const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(column,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
     if(row.contact.phone){const chat=add(card,'a','WhatsApp: '+row.contact.phone);chat.href='https://wa.me/'+encodeURIComponent(row.contact.phone);chat.target='_blank';chat.rel='noopener noreferrer';chat.dataset.crmRead='1';}
