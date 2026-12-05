@@ -2,7 +2,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {resolveCompanyMemberRole} from './company-session.mjs';
 import {crmContext,crmCollection} from './crm.mjs';
 import {crmReduce,crmPhone,crmToday,crmId} from '../../../public/crm.mjs';
-import {publicWood,publicQuote} from '../../../public/public-quote.mjs';
+import {publicWood,publicQuote,publicServiceRates} from '../../../public/public-quote.mjs';
 import {billingAccessRef,billingAccessState} from './billing-access.mjs';
 import {employeeCan} from '../../../public/employee-permissions.mjs';
 import {PlatformError} from './platform.mjs';
@@ -13,6 +13,11 @@ const hash=x=>createHash('sha256').update(x).digest('hex');
 const uuid=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x);
 const woodsPath=company=>`empresas/${company}/dados/sm2_madeiras/registros`;
 async function selectedWoods(db,read,company,ids){return Promise.all(ids.map(async id=>{const s=await read(db.doc(woodsPath(company)+'/'+id));if(s.exists&&s.data().empresaId&&s.data().empresaId!==company)throw new PlatformError(403,'Produto de outra empresa.');if(!s.exists)throw new PlatformError(409,'Um produto publicado não está mais disponível. Peça à madeireira para conferir o catálogo.');try{return publicWood(id,s.data());}catch(error){throw new PlatformError(409,error.message);}}));}
+async function selectedServices(db,read,company){
+ const keys=['endireitamento','aplainamento'];const snapshots=await Promise.all(keys.map(key=>read(db.doc(`empresas/${company}/dados/sm2_servicos/registros/${key}`))));
+ for(const snap of snapshots)if(snap.exists&&snap.data().empresaId&&snap.data().empresaId!==company)throw new PlatformError(403,'Serviço de outra empresa.');
+ try{return publicServiceRates(Object.fromEntries(snapshots.map((snap,index)=>[keys[index],snap.exists?snap.data().valor:null])));}catch(error){throw new PlatformError(409,error.message);}
+}
 export async function adminPortal(db,identity,input,{now=Date.now()}={}){
  const ctx=await crmContext(db,identity,input.companyId,{write:input.action==='save',now}),ref=db.doc(configPath(ctx.companyId));
  if(input.action==='read'){
@@ -39,14 +44,14 @@ async function publicContext(db,token,read,now){
  const rawMember=value(await read(db.doc('membros/'+cfg.assigneeUid))),member=rawMember?resolveCompanyMemberRole(rawMember,value(companyData),{uid:cfg.assigneeUid,email:rawMember.email||''}).member:null;if(!member||member.empresaId!==company||!employeeCan(member,'crm',true))throw new PlatformError(404,'A madeireira precisa atualizar o responsável pelo atendimento.');
  return {company,cfg,member};
 }
-export async function publicCatalog(db,token,{now=Date.now()}={}){const ctx=await publicContext(db,token,r=>r.get(),now);return {name:ctx.cfg.name,products:await selectedWoods(db,r=>r.get(),ctx.company,ctx.cfg.productIds),terms:'Estimativa de materiais secos, sujeita à conferência da madeireira. Frete, beneficiamento, disponibilidade e condições finais serão tratados pelo vendedor.'};}
+export async function publicCatalog(db,token,{now=Date.now()}={}){const ctx=await publicContext(db,token,r=>r.get(),now);return {name:ctx.cfg.name,products:await selectedWoods(db,r=>r.get(),ctx.company,ctx.cfg.productIds),services:await selectedServices(db,r=>r.get(),ctx.company),terms:'Estimativa de materiais secos, sujeita à conferência da madeireira. Os serviços e CMDP marcados estão incluídos na estimativa. Frete, disponibilidade e condições finais serão tratados pelo vendedor.'};}
 export async function submitPublicQuote(db,input,{now=Date.now(),ip='unknown'}={}){
  if(!uuid(input.requestId)||typeof input.name!=='string'||input.name.trim().length<2||input.name.length>160||!/^55[1-9]\d\d{8,9}$/.test(crmPhone(input.phone))||input.website||input.consent!==true)throw new PlatformError(400,'Confira nome, WhatsApp e autorização para contato.');
  const requestHash=hash(JSON.stringify({name:input.name.trim(),phone:crmPhone(input.phone),items:input.items,consent:true}));
  return db.runTransaction(async tx=>{
   const ctx=await publicContext(db,input.token,r=>tx.get(r),now),key=hash(input.token+':'+input.requestId),receiptRef=db.doc(`empresas/${ctx.company}/crmEntradasPreviaV915/${key}`),receipt=value(await tx.get(receiptRef));
   if(receipt){if(receipt.requestHash!==requestHash)throw new PlatformError(409,'Esta solicitação já foi enviada. Inicie outra simulação para mudar os dados.');return {ok:true,reference:receipt.reference,duplicate:true};}
-  const woods=await selectedWoods(db,r=>tx.get(r),ctx.company,ctx.cfg.productIds);let quote;try{quote=publicQuote(input.items,woods);}catch(error){throw new PlatformError(400,error.message);}
+  const woods=await selectedWoods(db,r=>tx.get(r),ctx.company,ctx.cfg.productIds),services=await selectedServices(db,r=>tx.get(r),ctx.company);let quote;try{quote=publicQuote(input.items,woods,services);}catch(error){throw new PlatformError(400,error.message);}
   if(!Number.isSafeInteger(input.expectedCents)||input.expectedCents!==quote.totalCents)throw new PlatformError(409,'Os preços foram atualizados. Recarregue o catálogo e confira a estimativa antes de enviar.');
   const buckets=[['ip',hash(ip),Math.floor(now/3600000),20],['phone',hash(crmPhone(input.phone)),crmToday(now),5],['company','all',crmToday(now),200]];
   const refs=buckets.map(([kind,key,period])=>db.doc(`empresas/${ctx.company}/crmLimitesPreviaV915/${kind}_${key}_${period}`)),counts=await Promise.all(refs.map(ref=>tx.get(ref)));

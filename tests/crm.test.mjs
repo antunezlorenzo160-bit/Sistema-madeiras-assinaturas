@@ -88,3 +88,6 @@ test('unlink clears active and previous-quotation bindings, preserves lost/deliv
  const s=setup();await s.send(s.command('create',0,{fields:fields()}));await assert.rejects(s.send(s.command('unlink',1)),/não tem documento/);
  s.records.set(crmCollection('tenant')+'/'+s.op,{...s.records.get(crmCollection('tenant')+'/'+s.op),quoteSource:{id:'old',status:'pendente'},stage:'preparacao'});const r=await s.send(s.command('unlink',1));assert.equal(r.row.quoteSource,null);assert.equal(r.row.stage,'novo');assert.equal((await readCrm(s.db,owner,{companyId:'tenant',action:'history',opportunityId:s.op})).rows.find(e=>e.type==='unlink').previousDocumentId,'old');
 });
+test('linked budget total includes native m³ services once even for grouped rows, and public estimates cannot double the service amount',()=>{
+ const item={tipoMedida:'m3',quantidade:7,volume:.1,valor:210,valorMaterial:90,endireitamento:true,precoEndireitamento:10};assert.equal(crm.crmDocumentValue({itens:[item],desconto:0}),23100);assert.equal(crm.crmDocumentValue({itens:[item],desconto:10}),20790);assert.equal(crm.crmDocumentValue({itens:[{...item,publicEstimateV916:true,valor:231,valorMaterial:210}],desconto:0}),23100);
+});

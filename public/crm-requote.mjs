@@ -3,7 +3,7 @@ import {catalogPricePair,applyDocumentPrices} from './document-pricing.mjs';
 export function crmRequote(document,woods,policy,services,charge){
  if(document?.status!=='pendente'||!Array.isArray(document.itens)||!document.itens.length)throw Error('Somente um orçamento em preparação pode ter os preços refeitos.');
  const prepared=document.itens.map(saved=>{
-  const item=structuredClone(saved),wood=woods.find(w=>String(w.id)===String(item.madeiraId)&&!w.excluido);
+  const item=structuredClone(saved);delete item.publicEstimateV916;const wood=woods.find(w=>String(w.id)===String(item.madeiraId)&&!w.excluido);
   if(!wood)throw Error('Madeira indisponível no cadastro: '+(item.madeira||item.madeiraId||'não identificada')+'. Confira antes de reabrir.');
   const type=item.tipoMedida||'m3';let pair;
   if(type==='unidade')pair={retail:Number(wood.preco),wholesale:0,locked:true};

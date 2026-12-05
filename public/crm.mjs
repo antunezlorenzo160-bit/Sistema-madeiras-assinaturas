@@ -1,3 +1,4 @@
+import {orderCommercialV767} from './order-document.mjs';
 export const CRM_STAGES=Object.freeze({novo:'Novo atendimento',preparacao:'Orçamento em preparação',enviado:'Orçamento enviado',confirmado:'Pedido confirmado',entregue:'Entregue'});
 export const CRM_LOSSES=Object.freeze({preco:'Preço',prazo:'Prazo de entrega',madeira:'Falta de madeira',concorrente:'Fechou com concorrente',sem_resposta:'Parou de responder',desistencia:'Desistência',outro:'Outro'});
 export const crmId=value=>typeof value==='string'&&/^[-\w]{1,128}$/.test(value);
@@ -19,6 +20,10 @@ export function crmRequireAction(row){if(row.status==='aberta'&&(!row.nextAction
 export function crmDocumentValue(document){
  if(!Array.isArray(document.itens)||!document.itens.length)throw Error('O orçamento está sem itens.');
  const discount=Number(document.desconto||0);if(!Number.isFinite(discount)||discount<0||discount>100)throw Error('Desconto inválido no orçamento.');
+ if(document.itens.some(item=>(item.tipoMedida||'m3')==='m3'&&!item.vendaFechadaM3&&(item.endireitamento||item.aplainamento))){
+  const itens=document.itens.map(item=>item.publicEstimateV916&&(item.tipoMedida||'m3')==='m3'?{...item,valor:item.valorMaterial}:item);
+  return orderCommercialV767({...document,status:'confirmado',itens},true).totalCents;
+ }
  let total=0;for(const item of document.itens){const value=item.valor!==undefined?Number(item.valor):Number(item.valorMaterial)+Number(item.valorEndireitamento||0)+Number(item.valorAplainamento||0);if(!Number.isFinite(value)||value<0)throw Error('Confira os valores do orçamento.');total+=value;}
  const cents=Math.round(total*(1-discount/100)*100);if(!Number.isSafeInteger(cents)||cents<0||cents>100000000000000)throw Error('Valor do orçamento acima do limite.');return cents;
 }

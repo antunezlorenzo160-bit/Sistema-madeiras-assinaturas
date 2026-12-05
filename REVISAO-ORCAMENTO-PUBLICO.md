@@ -14,7 +14,7 @@ Somente o envio final cria um Novo atendimento, identificado como Orçamento pel
 
 Primeira versão suporta m³, m², metro linear e unidade. Somente preços de varejo e regras necessárias à estimativa são publicados, por lista explícita de produtos. Custos, estoque, fornecedores, clientes e preços de atacado não são expostos. A projeção pública é uma lista de campos permitidos, não uma cópia do cadastro privado.
 
-Reutiliza catalogPricePair e a seleção de tipo/bitola da calculadora. Calcula dimensões e quantidade, regras de largura/comprimento, m² e tipos lineares; produtos por unidade têm preço por unidade. Quando ativada no cadastro, a compensação de comprimento usa o mesmo arredondamento comercial de 0,5 m. A estimativa pública é de material seco, sem frete ou serviços opcionais de beneficiamento; condições finais, estoque, verde, toras, m³ fechado/granel e serviços exigem conferência com o vendedor. A página informa esses limites.
+Reutiliza catalogPricePair e a seleção de tipo/bitola da calculadora. Calcula dimensões e quantidade, regras de largura/comprimento, m² e tipos lineares; produtos por unidade têm preço por unidade. Quando ativada no cadastro, a compensação de comprimento usa o mesmo arredondamento comercial de 0,5 m. A estimativa pública é de material seco com os serviços e CMDP selecionados. Endireitamento/aplainamento usam os percentuais públicos da empresa; encaixe/friso respeitam os tipos lineares habilitados. Frete, condições finais, estoque, verde, toras e m³ fechado/granel exigem conferência com o vendedor. A página informa esses limites.
 
 ## Segurança e entrega dos contatos
 
@@ -33,3 +33,15 @@ Coleções novas privadas de prévia: crmPortalPreviaV915, crmPortaisPreviaV915,
 Fixture de navegador foi preparada para celular390 e PC1280, incluindo múltiplos produtos e resposta perdida/recarregamento sem duplicação. O Chromium foi bloqueado pelo ambiente (setsockopt EPERM/SIGTRAP); a tentativa com permissão adicional foi interrompida. Não se afirma validação visual concluída. Falta conferir na prévia com configuração e produtos de teste, contas reais e aparelho do usuário. Nenhuma madeireira foi habilitada automaticamente nem houve publicação em produção.
 
 Atualização de base: incorporados os commits 3e055d2 e 99bcac1 já presentes na PR, preservando atividade do atendimento, previsão de entrega e os botões de documentos. As alterações locais foram conciliadas por merge de três versões e os testes/build foram repetidos.
+
+## Serviços e CMDP — V916
+
+A página agora oferece endireitamento e aplainamento no m³ e encaixe/friso nos perfis lineares habilitados. Os percentuais são lidos das configurações da própria empresa, sem aceitar preços ou percentuais enviados pelo cliente. Serviços sem cadastro são indicados como consulte a madeireira. Serviço cadastrado explicitamente com 0% pode ser selecionado sem adicional.
+
+CMDP significa compensação de perda. Pode ser marcado/desmarcado quando habilitado no cadastro do produto e não é aplicado em unidades. Comprimento original e comprimento calculado permanecem separados: 3,10 m → 3,50 m; múltiplos exatos não aumentam. Itens antigos sem escolha explícita preservam o padrão do cadastro para compatibilidade.
+
+Há explicações recolhíveis, prévia do valor antes de adicionar e decomposição de madeira/serviços/total nos itens. Os serviços são somados sobre o material já com CMDP, sem composição de um serviço sobre o outro. Reutiliza orderCommercialV767 para repartir centavos e manter total e parcelas coerentes. O CRM recebe flags, percentuais e valores junto das peças; a calculadora privada reaproveita as opções ao preparar a cotação.
+
+O total vinculado no CRM também passa a reconhecer os serviços nativos de m³ em orçamentos salvos e agrupados, sem cobrar novamente serviços já contidos em uma estimativa pública marcada. A revisão privada remove a marca de estimativa pública ao reaplicar seus cálculos. Não foram modificados documentos financeiros, estoque ou pagamentos por ferramentas.
+
+Validação: 10 testes públicos e 16 testes CRM aprovados, incluindo CMDP ligado/desligado, serviços sem composição, percentuais adulterados ignorados, mudança de percentual, perfil linear e soma sem duplicação no orçamento agrupado. Ponte de recotação, seleção de madeira, URL pública e build também conferidos. A validação visual continua pendente por bloqueio do Chromium neste ambiente; testar a nova página no celular. Configurações existentes e link foram preservados. Somente prévia.
