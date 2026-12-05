@@ -1,0 +1,15 @@
+<section id="crmV913" class="tab">
+ <div class="card crm-header"><h2>CRM / Funil de vendas</h2><p>Acompanhe cada atendimento. Pedido, estoque, pagamento e entrega continuam no documento original.</p>
+  <div class="row-actions"><button type="button" class="btn btn-primary" id="crmNewV913">Novo atendimento</button><button type="button" class="btn btn-secondary" id="crmRefreshV913">Sincronizar CRM</button></div>
+  <p id="crmStatusV913" role="status" aria-live="polite"></p>
+  <div class="crm-filters">
+   <label>Buscar cliente ou WhatsApp<input id="crmSearchV913" type="search" placeholder="Nome ou número" autocomplete="off"></label>
+   <label>Responsável<select id="crmOwnerV913"><option value="">Todos</option></select></label>
+   <label>Etapa<select id="crmStageV913"><option value="">Todas</option></select></label>
+   <label>Situação<select id="crmSituationV913"><option value="active">Funil</option><option value="lost">Perdidas</option><option value="all">Todos os atendimentos</option></select></label>
+   <label class="crm-check"><input type="checkbox" id="crmOverdueV913"> Próximos contatos atrasados</label>
+  </div>
+ </div>
+ <div id="crmSearchHintV913" role="status" aria-live="polite"></div>
+ <div id="crmBoardV913" class="crm-board" aria-label="Oportunidades por etapa"></div>
+</section>
