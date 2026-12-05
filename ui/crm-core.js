@@ -22,7 +22,7 @@ window.__smCrmCoreV913={
  startBudget(row,draftOwner){
   this.checkStart(row.id,draftOwner);
   if(!orcamento.length)definirOrcamentoGuardadoEmEdicao(null);
-  const revision=row.quoteSource&&!orcamento.length?this.requote(row):null;
+  const revision=row.quoteSource&&!orcamento.length?this.requote(row):row.publicQuote&&!orcamento.length?{quote:crmRequote({status:'pendente',desconto:0,itens:row.publicQuote.items},madeiras.map(wood=>({...wood,bitolas:normalizarBitolasCadastroV347(wood.bitolas||[])})),pricePolicyV710,servicosM3,aplicarCobrancaOrcamento)}:null;
   if(revision){
    const items=revision.quote.itens.map(item=>({...item,id:crypto.randomUUID()}));
    // Keep the original budget and use the existing guarded offline budget queue.

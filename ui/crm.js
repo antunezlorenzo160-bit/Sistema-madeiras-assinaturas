@@ -126,6 +126,7 @@ function mountCrmV913(){
    const rows=filtered.filter(row=>row.stage===stage).sort((a,b)=>a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt),column=add(board,'section',null,'crm-column');add(column,'h3',label);const count=(lost||situation==='all')?rows.length:totals[stage].count,cents=(lost||situation==='all')?rows.reduce((sum,row)=>sum+row.estimatedCents,0):totals[stage].cents;add(column,'p',count+' atendimento(s) · '+money(cents),'crm-stage-total');
    const limit=visibleLimits[stage]||20;for(const row of rows.slice(0,limit)){
     const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(column,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
+    if(row.source==='site'){add(card,'p','Origem: orçamento pelo site');const publicActions=add(card,'div',null,'crm-actions');const view=button(publicActions,'Ver peças solicitadas',()=>{const {dialog}=modal('Peças solicitadas pelo site');for(const item of row.publicQuote?.items||[]){add(dialog,'h4',item.madeira);add(dialog,'p',item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç')+(item.espessura?' · '+item.espessura+' cm esp.':'')+(item.largura?' · '+item.largura+' cm larg.':'')+(item.comprimento?' · '+item.comprimento+' m':'')+' · '+money(item.centavos));}add(dialog,'p','Estimativa recebida: '+money(row.publicQuote?.totalCents||0));cancel(dialog,dialog);});view.dataset.crmRead='1';}
     if(row.contact.phone){const chat=add(card,'a','WhatsApp: '+row.contact.phone);chat.href='https://wa.me/'+encodeURIComponent(row.contact.phone);chat.target='_blank';chat.rel='noopener noreferrer';chat.dataset.crmRead='1';}
     if(row.status==='aberta'){add(card,'p',row.nextAction+' · '+row.nextDate);if(crmOverdue(row))add(card,'p','Próximo contato atrasado','crm-late-text');}
     if(row.status==='perdida')add(card,'p','Perdida: '+CRM_LOSSES[row.loss?.reason]+(row.loss?.detail?' — '+row.loss.detail:''));
@@ -168,6 +169,7 @@ function mountCrmV913(){
  };
  const previousQueue=salvarOfflineOps;salvarOfflineOps=function(rows){previousQueue(rows);try{window.__smCRM.onBusinessQueueChanged();}catch{}};
  el('crmBoardV913').addEventListener('focusout',()=>{if(renderQueued)setTimeout(render,0);});
+ el('crmPublicSiteV915').onclick=()=>window.__smPublicQuoteSettings();
  el('crmNewV913').onclick=()=>{try{editor();}catch(error){errorBox(error);}};el('crmRefreshV913').onclick=refresh;el('crmRefreshV913').dataset.crmRead='1';
  el('crmSearchV913').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);};for(const id of ['crmOwnerV913','crmStageV913','crmSituationV913','crmOverdueV913'])el(id).onchange=render;
  new MutationObserver(()=>{if(active()){render();refresh();}}).observe(panel,{attributes:true,attributeFilter:['class']});
