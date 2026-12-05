@@ -1,3 +1,7 @@
+function publicQuoteUrlV915(token,base=document.baseURI){
+ if(typeof token!=='string'||!/^[a-f0-9]{32}$/.test(token))throw Error('Salve a configuração para gerar o link público.');
+ const url=new URL('/orcamento-online/',base);if(!['https:','http:'].includes(url.protocol))throw Error('Não foi possível identificar o endereço do site. Reabra o sistema pelo link da prévia.');url.hash=token;return url.href;
+}
 window.__smPublicQuoteSettings=async function(){
  const session=window.__smCrmCoreV913.identity();if(!session.read)return;
  const dialog=document.createElement('dialog');dialog.className='crm-dialog';dialog.setAttribute('aria-label','Orçamento no site');
@@ -7,7 +11,7 @@ window.__smPublicQuoteSettings=async function(){
  const close=add('button','Fechar');close.type='button';close.className='btn btn-secondary';close.dataset.crmRead='1';close.onclick=()=>dialog.close();dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
  async function request(body){const now=window.__smCrmCoreV913.identity();if(now.companyId!==session.companyId||now.uid!==session.uid)throw Error('A empresa ou sessão mudou.');const response=await fetch('/.netlify/functions/company-public-quote',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await authV456.currentUser.getIdToken()},body:JSON.stringify({...body,companyId:session.companyId})});const result=await response.json();const after=window.__smCrmCoreV913.identity();if(after.companyId!==session.companyId||after.uid!==session.uid||!dialog.open)throw Error('Configuração encerrada.');if(!response.ok)throw Error(result.error||'Não foi possível consultar.');return result;}
  function sharing(config){let area=dialog.querySelector('[data-public-sharing]');if(!area){area=add('div','');area.dataset.publicSharing='1';}area.replaceChildren();if(!config?.enabled){add('p','O orçamento público está desativado. Nenhum link aceita solicitações.',area);return;}
-  const url=location.origin+'/orcamento-online/#'+config.token;add('h4','Botão para a página da madeireira',area);add('p','Coloque este link no botão “Faça seu orçamento” da sua página. O cliente simula sem cadastro e só entra no CRM quando solicitar contato.',area);
+  const url=publicQuoteUrlV915(config.token);add('h4','Botão para a página da madeireira',area);add('p','Coloque este link no botão “Faça seu orçamento” da sua página. O cliente simula sem cadastro e só entra no CRM quando solicitar contato.',area);
   const link=add('input','',area);link.type='url';link.value=url;link.readOnly=true;link.setAttribute('aria-label','Link público de orçamento');const copy=add('button','Copiar link',area);copy.type='button';copy.dataset.crmRead='1';copy.onclick=async()=>{try{await navigator.clipboard.writeText(url);status.textContent='Link copiado.';}catch{link.select();status.textContent='Selecione e copie o link acima.';}};
   const code=add('textarea','',area);code.readOnly=true;code.rows=3;code.setAttribute('aria-label','Código do botão para o site');code.value='<a href="'+url+'" target="_blank" rel="noopener noreferrer">Faça seu orçamento</a>';
  }
