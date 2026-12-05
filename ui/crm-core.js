@@ -21,6 +21,7 @@ window.__smCrmCoreV913={
  },
  startBudget(row,draftOwner){
   this.checkStart(row.id,draftOwner);
+  if(!orcamento.length)definirOrcamentoGuardadoEmEdicao(null);
   const revision=row.quoteSource&&!orcamento.length?this.requote(row):null;
   if(revision){
    const items=revision.quote.itens.map(item=>({...item,id:crypto.randomUUID()}));

@@ -9,9 +9,12 @@ export function applyCrmV913(app,{enabled=true}={}){
  const home=/<button\b[^>]*data-inicio-destino="clientes"[^>]*>/;if(!home.test(app))throw Error('CRM: atalho inicial não encontrado.');app=app.replace(home,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="crmV913"><strong>CRM / Funil de vendas</strong><span>Atendimentos e próximos contatos</span></button>'+match);
  replace('<section id="cadastro" class="tab">',read('ui/crm.html')+'\n<section id="cadastro" class="tab">');
  const pure=read('public/crm.mjs').replaceAll('export ','')+'\n'+read('public/crm-store.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','');
- replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm.js')+'\nfunction calcPreview(){');
+ replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-budget-recovery.js')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm.js')+'\nfunction calcPreview(){');
  area('async function guardarOrcamentoAtual(){','async function abrirOrcamentoGuardado(',s=>{
   for(const name of ['atualizado','obj']){const needle=`enfileirarOffline(COL.orcamentosGuardados,id,{...${name},atualizadoEm:agora});`;if(!s.includes(needle))throw Error('CRM: gravação de orçamento ausente '+name);s=s.replace(needle,needle+"\n      try{window.__smCRM?.onBudgetSaved(id,empresaV456);}catch(error){console.warn('crm_link_pending',error.message);}");}
+  const missing="    alert('Não consegui localizar o pedido original para atualizar. Nada foi duplicado. Feche e abra o pedido novamente.');";
+  if(!s.includes(missing))throw Error('CRM: recuperação do rascunho ausente.');
+  s=s.replace(missing,'    await recuperarEdicaoOrcamentoCrmV914(id);');
   return s;
  });
  area('async function confirmarCompraOrcamento(id){','async function editarDataEntregaOrcamento(',s=>{const needle='  orcamentosGuardados=orcamentosGuardados.map(x=>x.id===id?atualizado:x);';if(!s.includes(needle))throw Error('CRM: confirmação original ausente.');return s.replace(needle,needle+"\n  try{window.__smCRM?.onDocumentChanged(id,empresaV456);}catch(error){console.warn('crm_stage_pending',error.message);}");});
