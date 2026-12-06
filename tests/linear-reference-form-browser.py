@@ -50,9 +50,23 @@ with sync_playwright() as p:
  assert rules[1]['tipo']=='Ripa' and not rules[1]['encaixeAtivo'] and not rules[1]['frisoAtivo']
  assert rules[1]['largurasLinearV921'] is None and rules[1]['referenciaLinearV919'] is None
  assert rules[1]['precoVarejo']==8 and rules[1]['precoAtacado']==7
- page.evaluate("window.modoMedida='linear';window.regraLinearSelecionadaV381=()=>cadRegrasLinearLerV381()[1];document.getElementById('largura').value='20';linearReferenceCalcV919();")
- assert page.locator('#linearRefCalcHintV919').inner_text().startswith('Padrão')
+ page.evaluate("document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='calculadora'));document.body.classList.add('modo-linear-real');document.getElementById('campoTipoLinear').style.display='block';window.modoMedida='linear';window.regraLinearSelecionadaV381=()=>cadRegrasLinearLerV381()[1];document.getElementById('largura').value='20';linearReferenceCalcV919();")
+ assert page.locator('#linearStandardWidthV925').is_visible()
+ assert page.locator('#largura').is_hidden()
+ assert page.locator('#linearStandardWidthV925').input_value()=='Padrão'
+ assert page.locator('#linearStandardWidthV925').get_attribute('readonly') is not None
+ assert page.locator('#largura').input_value()=='20'
+ assert page.locator('#linearRefCalcHintV919').is_hidden()
  assert not page.evaluate("document.body.classList.contains('linear-reference-active-v919')")
  page.screenshot(path='/tmp/linear-form-mobile.png',full_page=True)
- print('PASS: mobile product name and services visible; width additions retain Espelho services, new Ripa saves optional blank width at 8 retail/7 wholesale and calculator shows Padrão; services stay independent')
+ page.set_viewport_size({'width':1280,'height':900})
+ assert page.locator('#linearStandardWidthV925').is_visible()
+ page.evaluate("window.regraLinearSelecionadaV381=()=>cadRegrasLinearLerV381()[0];linearReferenceCalcV919();")
+ assert page.locator('#linearStandardWidthV925').is_hidden()
+ assert page.locator('#largura').is_visible() and page.locator('#largura').input_value()=='20'
+ assert page.locator('#largura').get_attribute('type')=='number'
+ page.evaluate("window.modoMedida='m3';document.body.classList.remove('modo-linear-real');linearReferenceCalcV919();")
+ assert page.locator('#linearStandardWidthV925').is_hidden()
+ assert page.locator('#largura').is_visible()
+ print('PASS: mobile product name and services visible; width additions retain Espelho services, new Ripa saves optional blank width at 8 retail/7 wholesale and calculator width field shows Padrão; services stay independent')
  browser.close()

@@ -61,3 +61,11 @@ O formato persistido de Padrão reaproveita os preços fixos existentes, com lar
 A calculadora identifica o produto fixo com Padrão no seletor e no aviso, e não pede largura. Um valor de largura remanescente do produto anterior não interfere no preço nem é gravado como medida do produto Padrão. Serviços e larguras numéricas dos demais produtos não são alterados.
 
 Validação: build de 39 scripts; nove arquivos de testes pertinentes aprovados; teste real extraído do lançamento offline confirmou Rodapé padrão R$8/m, 3m × 2 peças = R$48, largura gravada zero mesmo com 20cm remanescentes no input. Chromium isolado em 390px confirmou cadastro novo sem largura, atacado7/varejo8, leitura dos preços fixos e aviso Padrão, preservando os serviços separados de Espelho e Ripa. Nenhum registro Firebase real foi alterado.
+
+## Padrão no campo Largura V925
+
+Padrão passa a ser exibido dentro do campo Largura da calculadora, como leitura fixa. Removido o sufixo automático do seletor Tipo e ocultada a frase anterior abaixo dele. O nome e o código do produto permanecem no seletor.
+
+A apresentação usa um campo de texto somente leitura separado do input numérico existente. O input numérico não muda de tipo, valor ou listeners, e não é usado como medida para produto padrão. Ao selecionar um produto com medidas, o campo numérico reaparece normalmente; em m³ ele também retorna. Preços, metros, serviços e gravação dos itens não foram alterados.
+
+Validação: build 40 scripts; sete arquivos de testes pertinentes aprovados. Chromium isolado do formulário/calculadora confirmou Padrão visível no campo Largura a 390px e 1280px, input numérico oculto sem perder seu valor, e restauração do input numérico ao trocar para produto proporcional e para m³. Sem dados Firebase reais. O mecanismo V924 identifica e disponibiliza esta atualização automaticamente na prévia.

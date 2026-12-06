@@ -23,10 +23,17 @@ function linearReferenceReadV919(row){
 function linearReferenceCurrentRateV919(rule,width){
  if(!linearWidthEnabledV921(rule))return Number(rule?.precoVarejo??rule?.preco??0);try{return linearReferencePairV919(rule,width).retail;}catch{return 0;}
 }
+function linearStandardWidthV925(fixed){
+ const key='linear-standard-width-v925';if(document.body.classList.contains(key)!==fixed)document.body.classList.toggle(key,fixed);
+ const field=$('largura');let display=document.getElementById('linearStandardWidthV925');
+ if(fixed&&!display&&field){display=document.createElement('input');display.id='linearStandardWidthV925';display.type='text';display.value='Padrão';display.readOnly=true;display.tabIndex=-1;display.setAttribute('aria-label','Largura padrão');field.insertAdjacentElement('afterend',display);}
+ if(display)display.hidden=!fixed;
+ const label=document.querySelector?.('.largura-lancar-row>div:first-child>label');if(label&&(modoMedida==='linear'||label.textContent==='Largura')){const text=fixed?'Largura':'Largura (cm)';if(label.textContent!==text)label.textContent=text;}
+}
 function linearReferenceCalcV919(){
- if(modoMedida!=='linear'){if(document.body.classList.contains('linear-reference-active-v919'))document.body.classList.remove('linear-reference-active-v919');return;}
- const rule=regraLinearSelecionadaV381(),ref=rule?.referenciaLinearV919,on=linearWidthEnabledV921(rule);if(document.body.classList.contains('linear-reference-active-v919')!==on)document.body.classList.toggle('linear-reference-active-v919',on);
- let hint=document.getElementById('linearRefCalcHintV919');if(!hint){hint=document.createElement('p');hint.id='linearRefCalcHintV919';$('campoTipoLinear')?.append(hint);}hint.hidden=!rule;if(!rule)return;if(!on){const text='Padrão · preço por metro, sem variação de largura.';if(hint.textContent!==text)hint.textContent=text;return;}
+ if(modoMedida!=='linear'){linearStandardWidthV925(false);if(document.body.classList.contains('linear-reference-active-v919'))document.body.classList.remove('linear-reference-active-v919');return;}
+ const rule=regraLinearSelecionadaV381(),ref=rule?.referenciaLinearV919,on=linearWidthEnabledV921(rule);linearStandardWidthV925(!!rule&&!on);if(document.body.classList.contains('linear-reference-active-v919')!==on)document.body.classList.toggle('linear-reference-active-v919',on);
+ let hint=document.getElementById('linearRefCalcHintV919');if(!hint){hint=document.createElement('p');hint.id='linearRefCalcHintV919';$('campoTipoLinear')?.append(hint);}hint.hidden=!rule;if(!rule)return;if(!on){hint.hidden=true;return;}
  const price=linearReferenceCurrentRateV919(rule,$('largura').value),source=linearWidthSourceV921(rule,$('largura').value),message=(source?'Largura-base: '+source.widthCm+' cm · '+moeda(source.retail)+'/m. ':'Largura-base: '+ref.widthCm+' cm. ')+(price>0?'Preço nesta largura: '+moeda(price)+'/m.':'Informe a largura para calcular o valor proporcional.');if(hint.textContent!==message)hint.textContent=message;
  const label=$('precoTipoLinear'),text=price>0?moeda(price)+'/m':'Informe a largura';if(label&&label.textContent!==text)label.textContent=text;
 }
