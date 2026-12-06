@@ -33,5 +33,5 @@ export function linearReferenceScaleV919(rule,factor){
  const ref=linearReferenceValidV919(rule?.referenciaLinearV919);if(!ref)return {};if(!Number.isFinite(factor)||factor<=0)throw Error('Reajuste linear inválido.');return {referenciaLinearV919:{...ref,retailPieceCents:Math.round(ref.retailPieceCents*factor),wholesalePieceCents:Math.round(ref.wholesalePieceCents*factor)}};
 }
 export function linearValidateCatalogRulesV921(rules){
- const names=new Map();for(const rule of rules){const key=String(rule.tipo||'').trim().toLocaleLowerCase('pt-BR');const previous=names.get(key);if(previous&&(linearWidthEnabledV921(previous)||linearWidthEnabledV921(rule)))throw Error('Use um nome diferente em Produto e serviços para cada produto. Cadastre as larguras do mesmo produto em + Nova largura.');names.set(key,rule);}return rules;
+ const names=new Map();for(const rule of rules){const key=String(rule.tipo||'').trim().toLocaleLowerCase('pt-BR');const previous=names.get(key);if(previous&&(linearWidthEnabledV921(previous)||linearWidthEnabledV921(rule)))throw Error('Use um nome diferente para cada produto. Cadastre as larguras do mesmo produto em + Nova largura.');names.set(key,rule);}return rules;
 }

@@ -6,7 +6,7 @@ raw=(root/'public/index.html').read_text()
 app=json.loads(re.search(r'const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")',raw)[1])
 html=re.sub(r'<script\b[^>]*>[\s\S]*?</script>','',app,flags=re.I)
 helper=(root/'public/linear-reference.mjs').read_text().replace('export ','')+'\n'+(root/'ui/linear-reference.js').read_text()
-a=app.index('function cadRegraLinearAdicionarV381(');b=app.index('function cadRegrasLinearLerV381(',a)
+a=app.index('function cadRegraLinearAdicionarV381(');b=app.index("$('btnAddRegraLinearV381')",a)
 script="const $=id=>document.getElementById(id);const moeda=n=>Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});\n"+helper+'\n'+app[a:b]
 with sync_playwright() as p:
  browser=p.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
@@ -17,8 +17,15 @@ with sync_playwright() as p:
  assert row.locator('[data-width-cm]').is_visible()
  row.locator('[data-width-cm]').fill('10');row.locator('[data-width-wholesale]').fill('14');row.locator('[data-width-retail]').fill('15')
  assert row.locator('[data-add-width]').inner_text()=='+ Nova largura'
- assert row.locator('details').is_visible()
- assert not row.locator('.cad-linear-tipo-v381').is_visible()
+ assert row.locator('details').count()==0
+ assert row.locator('.cad-linear-tipo-v381').is_visible()
+ row.locator('.cad-linear-tipo-v381').fill('Espelho')
+ assert row.locator('.cad-linear-encaixe-ativo').is_visible()
+ assert row.locator('.cad-linear-friso-ativo').is_visible()
+ row.locator('.cad-linear-encaixe-ativo').check()
+ row.locator('.cad-linear-encaixe-pct').fill('5')
+ row.locator('.cad-linear-friso-ativo').check()
+ row.locator('.cad-linear-friso-pct').fill('7')
  assert not row.locator('.cad-linear-varejo-v381').is_visible()
  row.locator('[data-add-width]').click()
  assert row.locator('[data-width-cm]').count()==2
@@ -27,6 +34,20 @@ with sync_playwright() as p:
  saved=page.evaluate('linearReferenceReadV919(document.querySelector("#cadRegrasLinearListaV381 .cad-regra-linear-v381"))')
  assert saved['largurasLinearV921'][0]['retail']==15
  assert saved['largurasLinearV921'][1]['retail']==30
+ assert row.locator('.cad-linear-encaixe-ativo').is_checked()
+ assert row.locator('.cad-linear-encaixe-pct').input_value()=='5'
+ page.evaluate('cadRegraLinearAdicionarV381({})')
+ second=page.locator('#cadRegrasLinearListaV381 .cad-regra-linear-v381').last
+ assert second.locator('.cad-linear-tipo-v381').is_visible()
+ assert second.locator('.cad-linear-encaixe-ativo').is_visible()
+ assert not second.locator('.cad-linear-encaixe-ativo').is_checked()
+ assert not second.locator('.cad-linear-friso-ativo').is_checked()
+ second.locator('.cad-linear-tipo-v381').fill('Ripa')
+ second.locator('[data-width-cm]').fill('10');second.locator('[data-width-retail]').fill('8')
+ rules=page.evaluate('cadRegrasLinearLerV381()')
+ assert rules[0]['tipo']=='Espelho' and rules[0]['encaixeAtivo'] and rules[0]['encaixePercentual']==5
+ assert rules[0]['frisoAtivo'] and rules[0]['frisoPercentual']==7 and len(rules[0]['largurasLinearV921'])==2
+ assert rules[1]['tipo']=='Ripa' and not rules[1]['encaixeAtivo'] and not rules[1]['frisoAtivo']
  page.screenshot(path='/tmp/linear-form-mobile.png',full_page=True)
- print('PASS: rendered served catalog form at 390px with width rows, wholesale/retail, add width and persisted 10cm/15 and 20cm/30; no length/piece-price fields')
+ print('PASS: mobile product name and services visible; width additions retain Espelho services, new Ripa starts unchecked; actual catalog reader preserves separate settings')
  browser.close()

@@ -1,8 +1,9 @@
 function linearReferenceFormV919(row,data){
  const retail=row.querySelector('.cad-linear-varejo-v381'),wholesale=row.querySelector('.cad-linear-atacado-v381'),type=row.querySelector('.cad-linear-tipo-v381'),code=row.querySelector('.cad-linear-codigo-v381'),services=row.querySelector('.linear-service-fields');
- const optional=document.createElement('details');optional.style.gridColumn='1/-1';const summary=document.createElement('summary');summary.textContent='Produto e serviços (opcional)'+(data.tipo?' · '+data.tipo:'');optional.append(summary);row.insertBefore(optional,row.firstChild);
- optional.append(type.parentElement,code.parentElement,services);retail.parentElement.hidden=true;wholesale.parentElement.hidden=true;type.value=String(data.tipo||data.produto||'Metro linear');
- const box=document.createElement('div');box.className='linear-ref-v919';box.innerHTML='<div data-linear-widths></div><button type="button" class="btn btn-secondary" data-add-width>+ Nova largura</button><small>Preços por metro linear. Outras larguras usam a proporção da largura cadastrada mais próxima.</small><p data-width-status></p>';row.insertBefore(box,optional);
+ // LINEAR_PRODUCT_SERVICES_V922: one visible product header and service setup per product.
+ const header=document.createElement('div');header.className='linear-product-header-v922';row.insertBefore(header,row.firstChild);header.append(type.parentElement,code.parentElement);retail.parentElement.hidden=true;wholesale.parentElement.hidden=true;type.value=String(data.tipo||data.produto||'');
+ services.classList.add('linear-product-services-v922');row.insertBefore(services,header.nextSibling);
+ const box=document.createElement('div');box.className='linear-ref-v919';box.innerHTML='<div data-linear-widths></div><button type="button" class="btn btn-secondary" data-add-width>+ Nova largura</button><small>Preços por metro linear. Outras larguras usam a proporção da largura cadastrada mais próxima.</small><p data-width-status></p>';row.insertBefore(box,services);
  const ref=data.referenciaLinearV919;const saved=linearWidthsValidV921(data.largurasLinearV921);const initial=saved||[ref?.enabled?{widthCm:ref.widthCm,retail:ref.retailPieceCents/100/ref.lengthM,wholesale:(ref.wholesalePieceCents||0)/100/ref.lengthM}:{widthCm:'',retail:data.precoVarejo??data.preco??'',wholesale:data.precoAtacado||''}];row.__linearLegacyV921=!saved&&!ref?.enabled&&!!String(data.tipo||data.produto||'').trim();
  const list=box.querySelector('[data-linear-widths]'),status=box.querySelector('[data-width-status]');
  const sync=()=>{const first=list.firstElementChild;if(first){retail.value=first.querySelector('[data-width-retail]').value;wholesale.value=first.querySelector('[data-width-wholesale]').value;}for(const node of list.children)node.querySelector('[data-remove-width]').disabled=list.children.length===1;};
@@ -11,6 +12,7 @@ function linearReferenceFormV919(row,data){
  if(row.__linearLegacyV921)status.textContent='Cadastro antigo: preço fixo por metro. Informe a largura para usar o preço proporcional.';
 }
 function linearReferenceReadV919(row){
+ const name=row.querySelector?.('.cad-linear-tipo-v381');if(name&&!String(name.value||'').trim())throw Error('Informe o tipo / produto, como Espelho.');
  const nodes=[...row.querySelectorAll('.linear-width-row-v921')],read=(node,key)=>node.querySelector('[data-width-'+key+']').value;
  if(row.__linearLegacyV921&&nodes.length===1&&!String(read(nodes[0],'cm')).trim())return {referenciaLinearV919:null,largurasLinearV921:null};
  const rows=nodes.map(node=>({widthCm:read(node,'cm'),retail:read(node,'retail'),wholesale:read(node,'wholesale')||0}));
