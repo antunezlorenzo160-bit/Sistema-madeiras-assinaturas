@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
+const source=readFileSync(new URL('../public/plataforma/app.mjs',import.meta.url),'utf8'),a=source.indexOf("$('total-companies').textContent="),b=source.indexOf('  companyManagement.render(state);',a),snippet=source.slice(a,b);
+function overview(state){const fields=Object.fromEntries(['total-companies','total-active','total-monthly'].map(id=>[id,{}])),before=JSON.stringify(state);vm.runInNewContext(snippet,{state,$:id=>fields[id],money:n=>n});assert.equal(JSON.stringify(state),before);return Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.textContent]));}
+for(const company of [{id:'owner',ownerExempt:true},{id:'legacy-key',empresaId:'owner',ownerExempt:true}])test('overview excludes owner-exempt company from both paying indicators, preserves company count: '+company.id,()=>{
+ const values=overview({companies:[company,{id:'customer'},{id:'third'},{id:'fourth'},{id:'fifth'}],plans:[{id:'plan',interval:'monthly',amountCents:100}],subscriptions:[{empresaId:'owner',planId:'plan',status:'active'},{empresaId:'customer',planId:'plan',status:'active'}]});assert.equal(values['total-companies'],5);assert.equal(values['total-active'],1);assert.equal(values['total-monthly'],100);
+});
+test('non-exempt monthly and annual subscriptions retain original monthly-equivalent pricing; trial and canceled are excluded',()=>{
+ const values=overview({companies:[{id:'a',ownerExempt:false},{id:'b'}],plans:[{id:'m',interval:'monthly',amountCents:100},{id:'y',interval:'yearly',amountCents:1200}],subscriptions:[{empresaId:'a',status:'active',planId:'m'},{empresaId:'b',status:'active',planId:'y'},{empresaId:'a',status:'trial',planId:'m'},{empresaId:'b',status:'canceled',planId:'y'}]});assert.equal(values['total-active'],2);assert.equal(values['total-monthly'],200);
+});
