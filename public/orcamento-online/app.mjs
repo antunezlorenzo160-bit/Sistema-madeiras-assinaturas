@@ -16,15 +16,15 @@ function selectModeProducts(){
 }
 
 function typeChoices(){const wood=selected();if(!wood)return;const old=$('type').value,choices=wood.tipoCadastro==='m3'?m3TypeChoicesV829(wood.bitolas,Number($('thickness').value)):wood.tipoCadastro==='linear'?wood.regrasLinear.map(row=>row.tipo).filter(Boolean):[];$('type').replaceChildren(...choices.map(value=>new Option(value,value)));if(choices.includes(old))$('type').value=old;$('type-label').hidden=!choices.length;$('type').required=choices.length>0;extras();}
-function inputRow(){return {mode,productId:$('product').value,volume:$('volume').value,bulkMethod:$('bulk-method').value,bulkWidth:$('bulk-width').value,bulkLength:$('bulk-length').value,bulkHeight:$('bulk-height').value,quantity:$('quantity').value,length:$('length').value,width:$('width').value,thickness:$('thickness').value,type:$('type').value,cmdp:$('cmdp').checked,endireitamento:$('endireitamento').checked,aplainamento:$('aplainamento').checked,encaixe:$('encaixe').checked,friso:$('friso').checked};}
+function inputRow(){return {mode,productId:$('product').value,volume:$('volume').value,bulkMethod:$('bulk-method').value,bulkWidth:$('bulk-width').value,bulkLength:$('bulk-length').value,bulkHeight:$('bulk-height').value,quantity:$('quantity').value,length:$('length').value,width:$('width').value,thickness:$('thickness').value,type:$('type').value,endireitamento:$('endireitamento').checked,aplainamento:$('aplainamento').checked,encaixe:$('encaixe').checked,friso:$('friso').checked};}
 function preview(){if(!catalog||pending){$('item-preview').textContent='';return;}try{const row=publicQuote([inputRow()],catalog.products,catalog.services).items[0];$('item-preview').textContent='Este item: '+money(row.centavos)+' · Madeira: '+money(row.centavosMaterial)+' · Serviços: '+money(row.centavosServicos)+(row.compensarPerda?' · CMDP: '+row.comprimento+' m informado → '+row.comprimentoCobrado+' m calculado':'');}catch{$('item-preview').textContent='Preencha as medidas para ver o valor deste item.';}}
 function extras(reset=false){
  const wood=selected();if(!wood)return;const kind=wood.tipoCadastro,rates=catalog.services||{},rule=wood.regrasLinear.find(row=>row.tipo===$('type').value);
  for(const [id,label,percent,available,visible]of [['endireitamento','end',rates.endireitamento,rates.endireitamento!==null&&rates.endireitamento!==undefined,kind==='m3'&&mode!=='m3fechado'],['aplainamento','apl',rates.aplainamento,rates.aplainamento!==null&&rates.aplainamento!==undefined,kind==='m3'&&mode!=='m3fechado'],['encaixe','enc',rule?.encaixePercentual,rule?.encaixeAtivo===true,kind==='linear'],['friso','friso',rule?.frisoPercentual,rule?.frisoAtivo===true,kind==='linear']]){
   $(label+'-label').hidden=!visible;$(id).disabled=!!pending||!visible||!available;if(reset||!visible||!available)$(id).checked=false;$(label+'-rate').textContent=available?'(+'+Number(percent).toLocaleString('pt-BR')+'%)':'(consulte a madeireira)';
  }
- const allowed=['m3','m2','linear'].includes(kind)&&mode!=='m3fechado'&&wood.compensacaoPerdaAtiva;$('cmdp').disabled=!!pending||!allowed;if(reset)$('cmdp').checked=allowed;else if(!allowed)$('cmdp').checked=false;
- $('cmdp-state').textContent=allowed?'Você pode marcar ou desmarcar. Quando marcado, o cálculo usa o próximo múltiplo de 0,50 m.':'CMDP não está habilitado pela madeireira para este produto.';preview();
+ const allowed=['m3','m2','linear'].includes(kind)&&mode!=='m3fechado'&&wood.compensacaoPerdaAtiva;
+ $('cmdp-state').textContent=allowed?'CMDP aplicado conforme a configuração da madeireira: o cálculo usa o próximo múltiplo de 0,50 m. Essa regra não pode ser alterada pelo cliente.':'CMDP não está habilitado pela madeireira para este produto.';preview();
 }
 function volumeFields(){
  const bulk=mode==='granel',closed=mode==='m3fechado',byDimensions=bulk&&$('bulk-method').value==='dimensions';$('volume-fields').hidden=!bulk&&!closed;$('bulk-method-label').hidden=!bulk;
@@ -58,7 +58,7 @@ $('exit').onclick=()=>{
  if(history.length>1)history.back();else window.close();
 };
 $('bulk-method').onchange=volumeFields;for(const id of ['volume','bulk-width','bulk-length','bulk-height'])$(id).oninput=preview;
-$('product').onchange=productChanged;$('thickness').oninput=typeChoices;for(const id of ['width','length','quantity'])$(id).oninput=preview;$('type').onchange=()=>extras();for(const id of ['cmdp','endireitamento','aplainamento','encaixe','friso'])$(id).onchange=preview;
+$('product').onchange=productChanged;$('thickness').oninput=typeChoices;for(const id of ['width','length','quantity'])$(id).oninput=preview;$('type').onchange=()=>extras();for(const id of ['endireitamento','aplainamento','encaixe','friso'])$(id).onchange=preview;
 $('add-form').onsubmit=event=>{event.preventDefault();if(pending||!catalog)return;try{const input=inputRow();publicQuote([...items,input],catalog.products,catalog.services);items.push(input);$('quantity').value='1';render();status('Item adicionado. Você pode incluir outras madeiras e medidas.');}catch(error){status(error.message);}};
 $('interest').onclick=()=>{$('contact').hidden=false;$('contact').scrollIntoView({behavior:'smooth'});$('name').focus({preventScroll:true});};
 $('reload').onclick=async()=>{if(busy)return;if(pending){status('Tente enviar novamente a solicitação pendente antes de mudar os dados.');return;}await load();};

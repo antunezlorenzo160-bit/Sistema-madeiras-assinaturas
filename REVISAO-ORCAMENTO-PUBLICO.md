@@ -55,3 +55,11 @@ Os produtos são filtrados pela modalidade. O carrinho permanece com as peças d
 Granel admite volume informado ou largura × comprimento × altura da pilha, todos em metros. O catálogo precisa ter um produto a granel selecionado pelo administrador. Fechado reutiliza os produtos por m³, pede volume fechado e medidas de referência (espessura e comprimento obrigatórios, largura opcional), sem contagem fictícia de peças. Esses modos não recebem serviços nem CMDP, conforme o cálculo privado existente. Volume e método ficam registrados no CRM, preservando as validações originais ao preparar o orçamento.
 
 12 testes públicos aprovados, incluindo granel por dimensões/volume, fechado, preços por unidade correta, rejeição de modalidades incompatíveis e envio de carrinho misto sem alterar estoque/pedidos. Testes CRM, ponte e build também conferidos. A fixture visual foi atualizada para o seletor, mas o bloqueio do Chromium permanece: falta conferir a tela no celular.
+
+## CMDP definido somente pela madeireira — V918
+
+Conforme correção solicitada pelo usuário, o público não pode ativar ou desativar o CMDP. A caixa de seleção e o envio dessa escolha foram removidos. Permanecem a explicação e os comprimentos informado/calculado quando a regra é aplicada. O cálculo segue o cadastro do produto e a modalidade; granel, fechado e unidade continuam sem CMDP.
+
+O servidor ignora tentativas de alterar CMDP pelo payload (inclusive clientes antigos que ainda enviam cmdp:true/false), usando exclusivamente a configuração da madeireira. Uma estimativa anterior sem compensação que ainda não foi enviada precisa ser revisada caso o valor calculado pela regra atual seja diferente; reenvio de solicitação já recebida mantém a idempotência e o registro original.
+
+13 testes públicos aprovados, incluindo ativação/desativação forjada rejeitada pelo cálculo canônico e a conferência do total antes de criar a oportunidade. Controle removido da HTML e referências JS conferidas. Não houve alterações no CMDP da calculadora privada nem nos cadastros reais. Link e seleções da empresa preservados; apenas prévia.

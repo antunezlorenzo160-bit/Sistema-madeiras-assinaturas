@@ -39,8 +39,7 @@ export function publicQuote(items,woods,serviceInput={}){
   const choices=tipoMedida==='m3'?m3TypeChoicesV829(wood.bitolas,thickness):[];if(choices.length&&!choices.includes(bitType))throw Error('Escolha o tipo cadastrado para esta espessura.');
   if(tipoMedida==='m3'&&wood.bitolas.length&&!m3BitolaForType(wood.bitolas,thickness,bitType))throw Error('Escolha uma espessura e tipo cadastrados.');
   for(const flag of ['cmdp','endireitamento','aplainamento','encaixe','friso'])if(input[flag]!==undefined&&typeof input[flag]!=='boolean')throw Error('Confira as opções de serviços e CMDP.');
-  const canCompensate=!closed&&['m3','m2','linear'].includes(tipoMedida),cmdp=input.cmdp===undefined?canCompensate&&wood.compensacaoPerdaAtiva:input.cmdp;
-  if(cmdp&&(!wood.compensacaoPerdaAtiva||!canCompensate))throw Error('CMDP não está disponível para este produto.');
+  const canCompensate=!closed&&['m3','m2','linear'].includes(tipoMedida),cmdp=canCompensate&&wood.compensacaoPerdaAtiva;
   if((input.endireitamento||input.aplainamento)&&(tipoMedida!=='m3'||closed)||(input.encaixe||input.friso)&&tipoMedida!=='linear')throw Error('Serviço não disponível para esta unidade.');
   if(input.endireitamento&&services.endireitamento===null||input.aplainamento&&services.aplainamento===null)throw Error('Consulte a madeireira sobre este serviço.');
   const linearRule=tipoMedida==='linear'?wood.regrasLinear.find(rule=>rule.tipo===product):null;
