@@ -53,3 +53,15 @@
 
 /previa-linear-v919.html
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/orcamento-online/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/public-quote.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/linear-reference.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/document-pricing.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate

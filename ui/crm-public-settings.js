@@ -16,7 +16,7 @@ window.__smPublicQuoteSettings=async function(){
   const code=add('textarea','',area);code.readOnly=true;code.rows=3;code.setAttribute('aria-label','Código do botão para o site');code.value='<a href="'+url+'" target="_blank" rel="noopener noreferrer">Faça seu orçamento</a>';
  }
  try{
-  const data=await request({action:'read'});status.textContent=data.canManage?'Publique somente produtos e preços de varejo que deseja mostrar ao público. Não serão exibidos estoque, custos ou preços de atacado.':'O administrador da empresa escolhe os produtos e o responsável. Você pode copiar o link ativo.';
+  const data=await request({action:'read'});status.textContent=data.canManage?'Publique os produtos que deseja mostrar ao público. Os preços seguem os limites de varejo e atacado configurados pela empresa. Estoque e custos não serão exibidos.':'O administrador da empresa escolhe os produtos e o responsável. Você pode copiar o link ativo.';
   if(data.canManage){
    const name=field('Nome público da madeireira','text',data.config?.name||'');name.maxLength=160;
    const enabled=field('Ativar orçamento público','checkbox');enabled.checked=data.config?.enabled===true;enabled.style.width='auto';
