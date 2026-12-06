@@ -1,11 +1,13 @@
 // Cache only the public application shell and its modules, never company/API data.
-const CACHE = 'sm-offline-current-release-8';
+const RELEASE = '413e90f056a1c9583651';
+const CACHE = 'sm-offline-current-release-' + RELEASE;
 const SDK = 'https://www.gstatic.com/firebasejs/12.2.1/';
 const CORE = ['/', '/toras.mjs', ...['firebase-app.js','firebase-auth.js','firebase-firestore.js'].map(file => SDK + file)];
 async function prepareCore(force = false) {
   const cache = await caches.open(CACHE);
   await Promise.all(CORE.map(async url => {
     if (!force && await cache.match(url)) return;
+    if(!force&&url.startsWith(SDK)&&typeof caches.match==='function'){const previous=await caches.match(url);if(previous?.ok){await cache.put(url,previous);return;}}
     const response = await fetch(new Request(new URL(url, self.location.origin).href, {cache:'no-store'}));
     if (!response.ok || response.type === 'opaque') throw Error('offline-asset-unavailable');
     await cache.put(url, response.clone());
@@ -20,9 +22,11 @@ self.addEventListener('activate', event => {
     await prepareCore();
     for (const key of await caches.keys()) if (key.startsWith('sm-offline-') && key !== CACHE) await caches.delete(key);
     await self.clients.claim();
+    if(self.clients.matchAll)for(const client of await self.clients.matchAll({type:'window',includeUncontrolled:true}))client.postMessage({type:'SM_RELEASE_AVAILABLE',release:RELEASE});
   })());
 });
 self.addEventListener('message', event => {
+  if(event.data?.type==='SM_RELEASE_STATUS'){event.ports[0]?.postMessage({type:'SM_RELEASE_STATUS',release:RELEASE});return;}
   if (event.data?.type !== 'SM_PREPARE_OFFLINE') return;
   event.waitUntil(prepareCore(event.data.force === true).then(
     () => event.ports[0]?.postMessage({ok:true,revision:5}),
