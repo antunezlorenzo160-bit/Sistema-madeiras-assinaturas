@@ -51,3 +51,13 @@ Substitui a apresentação recolhida de V921. Cada produto em m/linear começa c
 Serviços continuam independentes por produto. Não há ativação automática pelo texto Espelho: o vendedor escolhe os serviços para esse produto. Nova largura reutiliza as opções do produto; Novo produto começa com encaixe/friso desmarcados e percentuais zero, usando a rotina original. A edição de um produto existente mantém suas opções e taxas. Não foi alterada a cobrança, preço proporcional, estoque, sincronização ou digitação da calculadora.
 
 Validação: build com 39 scripts e sete arquivos de testes pertinentes aprovados. Chromium em viewport 390px conferiu os campos visíveis sem details, Espelho com serviços 5%/7%, manutenção ao adicionar largura e novo produto Ripa sem serviços. O leitor real do cadastro preservou as duas larguras e os serviços separados nos dois produtos. O teste é isolado do formulário, sem login real/Firebase.
+
+## Largura opcional / produto Padrão V923
+
+Uma única linha com largura vazia passa a representar Padrão, com preços fixos de atacado e varejo por metro. Vale também para produto novo; não é mais restrito a cadastros antigos. O campo indica opcional e tem placeholder Padrão. Preços continuam obrigatórios/validados. Para produtos com várias linhas, todas as larguras devem ser preenchidas; não há mistura implícita de um padrão sem medida com referências numéricas no mesmo produto.
+
+O formato persistido de Padrão reaproveita os preços fixos existentes, com largurasLinearV921 e referenciaLinearV919 nulos. Assim, sincronização, estoque e tabelas de varejo/atacado mantêm suas estruturas anteriores. Produtos numéricos continuam proporcionais e exigindo largura na calculadora.
+
+A calculadora identifica o produto fixo com Padrão no seletor e no aviso, e não pede largura. Um valor de largura remanescente do produto anterior não interfere no preço nem é gravado como medida do produto Padrão. Serviços e larguras numéricas dos demais produtos não são alterados.
+
+Validação: build de 39 scripts; nove arquivos de testes pertinentes aprovados; teste real extraído do lançamento offline confirmou Rodapé padrão R$8/m, 3m × 2 peças = R$48, largura gravada zero mesmo com 20cm remanescentes no input. Chromium isolado em 390px confirmou cadastro novo sem largura, atacado7/varejo8, leitura dos preços fixos e aviso Padrão, preservando os serviços separados de Espelho e Ripa. Nenhum registro Firebase real foi alterado.

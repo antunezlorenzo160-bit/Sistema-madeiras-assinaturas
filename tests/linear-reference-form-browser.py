@@ -43,11 +43,16 @@ with sync_playwright() as p:
  assert not second.locator('.cad-linear-encaixe-ativo').is_checked()
  assert not second.locator('.cad-linear-friso-ativo').is_checked()
  second.locator('.cad-linear-tipo-v381').fill('Ripa')
- second.locator('[data-width-cm]').fill('10');second.locator('[data-width-retail]').fill('8')
+ second.locator('[data-width-wholesale]').fill('7');second.locator('[data-width-retail]').fill('8')
  rules=page.evaluate('cadRegrasLinearLerV381()')
  assert rules[0]['tipo']=='Espelho' and rules[0]['encaixeAtivo'] and rules[0]['encaixePercentual']==5
  assert rules[0]['frisoAtivo'] and rules[0]['frisoPercentual']==7 and len(rules[0]['largurasLinearV921'])==2
  assert rules[1]['tipo']=='Ripa' and not rules[1]['encaixeAtivo'] and not rules[1]['frisoAtivo']
+ assert rules[1]['largurasLinearV921'] is None and rules[1]['referenciaLinearV919'] is None
+ assert rules[1]['precoVarejo']==8 and rules[1]['precoAtacado']==7
+ page.evaluate("window.modoMedida='linear';window.regraLinearSelecionadaV381=()=>cadRegrasLinearLerV381()[1];document.getElementById('largura').value='20';linearReferenceCalcV919();")
+ assert page.locator('#linearRefCalcHintV919').inner_text().startswith('Padrão')
+ assert not page.evaluate("document.body.classList.contains('linear-reference-active-v919')")
  page.screenshot(path='/tmp/linear-form-mobile.png',full_page=True)
- print('PASS: mobile product name and services visible; width additions retain Espelho services, new Ripa starts unchecked; actual catalog reader preserves separate settings')
+ print('PASS: mobile product name and services visible; width additions retain Espelho services, new Ripa saves optional blank width at 8 retail/7 wholesale and calculator shows Padrão; services stay independent')
  browser.close()
