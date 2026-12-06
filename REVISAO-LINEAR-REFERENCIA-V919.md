@@ -23,3 +23,12 @@ Estoque e custo de produtos lineares com largura conhecida ficam separados por l
 Pendente: conferência visual no PC/celular e teste no aparelho real. O teste de navegador foi impedido pelo ambiente ao abrir socket local (PermissionError); não há comprovação de latência no Android. A integração do preço proporcional com o simulador público não faz parte desta etapa, conforme a pausa solicitada pelo usuário.
 
 Prévia: https://deploy-preview-12--famous-marigold-4e370d.netlify.app
+
+
+## Entrada direta da prévia V920
+
+O usuário abriu o link da prévia e ainda recebeu fotos sem o novo bloco. A causa no aparelho permanece não confirmada. O HTML obtido por HTTP do endereço da PR12 contém LINEAR_REFERENCE_V919 e o campo, enquanto a imagem mostra o texto antigo. Não atribuir isso somente a cache, nem pedir limpeza de armazenamento.
+
+O build agora gera /previa-linear-v919.html, uma cópia idêntica do aplicativo final, no mesmo domínio. Essa navegação não faz parte das rotas / e /index.html atendidas pelo fallback do service worker. Mantém autenticação, empresa, permissões, armazenamento e caminhos relativos existentes. Não faz migrações nem apaga dados. O arquivo só é gerado na prévia; em produção é removido. Recebe Cache-Control de revalidação. O build recusa gerar a entrada se o formulário atualizado não estiver no aplicativo final.
+
+Validação: build completo com 39 scripts; testes da entrada idêntica/recusa de build antigo/produção desabilitada, referência linear, lançamento e sincronização aprovados. Teste Chromium isolado do formulário extraído do HTML servido, a 390 px, exibiu a largura de referência e calculou R$15/m para 10cm × 1m por R$15. Este teste cobre a renderização do formulário; não usa login real nem valida toda a aplicação com Firebase.

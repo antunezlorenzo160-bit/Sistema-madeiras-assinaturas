@@ -49,3 +49,7 @@
   Referrer-Policy: no-referrer
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
+
+
+/previa-linear-v919.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
