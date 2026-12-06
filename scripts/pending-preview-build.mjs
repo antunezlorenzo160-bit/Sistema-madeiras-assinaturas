@@ -317,6 +317,8 @@ export function applyPendingPreview(html){
  app=app.replace('</head>','<style id="preview-layout-v710">'+read('ui/preview-layout.css')+'\n'+read('ui/stock-charts.css')+'\n'+read('ui/reports.css')+'\n'+read('ui/load-transport.css')+'\n'+read('ui/stock-purchase.css')+'</style></head>');
  app=applyDirectedLoadListingV926(app);
  app=applyClosedOrderLoadV930(app);
+ // Closed-volume rows keep their length visible when the mobile grid hides its column.
+ replace('<td>${medidaFechada}</td><td>${compOrcamento(x)}</td>','<td>${medidaFechada}<span class="orc-m3-medi-cmdp-screen"> · ${compOrcamento(x)}</span></td><td>${compOrcamento(x)}</td>');
  app=applyUnitWoodV910(app);
  app=applyUnitCalculatorV912(app);
  app=applyLinearReferenceV919(app);
