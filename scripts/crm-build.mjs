@@ -13,7 +13,7 @@ export function applyCrmV913(app,{enabled=true}={}){
  const pure=read('public/crm.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('public/crm-store.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','');
  replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-budget-recovery.js')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm-public-settings.js')+'\n'+read('ui/crm.js')+'\nfunction calcPreview(){');
  area('async function guardarOrcamentoAtual(){','async function abrirOrcamentoGuardado(',s=>{
-  s=s.replace('  const reservaDigitada=',"  let crmDeliveryDate='';try{crmDeliveryDate=window.__smCRM?.budgetDeliveryDate?.(true)||'';}catch(error){return alert(error.message); }\n  const reservaDigitada=");
+  s=s.replace('  const reservaDigitada=',"  let crmDeliveryDate='';try{crmDeliveryDate=window.__smCRM?.budgetDeliveryDate?.()||'';}catch(error){return alert(error.message); }\n  const reservaDigitada=");
   s=s.replace("status:'pendente',criadoEm:Date.now(),itens:itensSalvos", "status:'pendente',criadoEm:Date.now(),itens:itensSalvos,...(crmDeliveryDate?{dataEntrega:crmDeliveryDate}:{})");
   for(const name of ['atualizado','obj']){const needle=`enfileirarOffline(COL.orcamentosGuardados,id,{...${name},atualizadoEm:agora});`;if(!s.includes(needle))throw Error('CRM: gravação de orçamento ausente '+name);s=s.replace(needle,needle+"\n      try{window.__smCRM?.onBudgetSaved(id,empresaV456);}catch(error){console.warn('crm_link_pending',error.message);}");}
   const missing="    alert('Não consegui localizar o pedido original para atualizar. Nada foi duplicado. Feche e abra o pedido novamente.');";

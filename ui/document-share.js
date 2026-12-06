@@ -118,7 +118,7 @@ function documentoCompartilhadoDados(button){
     return {...item,valor:item.valorMaterial??item.valor};
   });
   const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
-  return {tipo,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:dataEntregaBR(saved?order.dataEntrega:window.__smCRM?.budgetDeliveryDate?.(true)),
+  return {tipo,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:dataEntregaBR(saved?order.dataEntrega:window.__smCRM?.budgetDeliveryDate?.())||'a combinar',
     itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>{
       const servicos=servicosPorGrupo.get(chaveAgrupamentoItem(item));
       return {...documentoCompartilhadoItem(item,true),pacotes:packetCounts.get(chaveAgrupamentoItem(item))?packetCounts.get(chaveAgrupamentoItem(item)).toLocaleString('pt-BR')+' pk':'',valorComServicos:servicos?moeda(item.valor+servicos):''};

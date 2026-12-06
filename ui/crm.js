@@ -54,7 +54,7 @@ function mountCrmV913(){
   const value=field(form,row?.document?'Valor do orçamento vinculado (R$)':'Valor estimado (R$)','number',row?.estimatedCents?((row.estimatedCents)/100).toFixed(2):'');value.min='0';value.step='.01';value.placeholder='Opcional — atualizado ao guardar o orçamento';value.readOnly=Boolean(row?.document);
   const assignee=field(form,'Responsável','select');assignee.add(new Option('Escolha o responsável',''));for(const person of state.assignees)assignee.add(new Option(person.name,person.uid));assignee.value=row?.assigneeUid||identity().uid;assignee.required=true;
   const nextAction=field(form,'Próxima ação','text',row?.nextAction||'Responder ao cliente'),nextDate=field(form,'Data da próxima ação','date',row?.nextDate||crmToday());nextAction.maxLength=240;nextAction.required=!row||row.status==='aberta';nextDate.required=nextAction.required;
-  const delivery=field(form,'Previsão de entrega','date',row?.document?.deliveryDate||row?.deliveryDate||'');delivery.readOnly=Boolean(row?.document?.deliveryDate);
+  const delivery=field(form,'Previsão de entrega (opcional)','date',row?.document?.deliveryDate||row?.deliveryDate||'');delivery.readOnly=Boolean(row?.document?.deliveryDate);
   const notes=field(form,'Observações (opcional)','textarea',row?.notes||'');notes.maxLength=3000;notes.rows=3;
   const actions=add(form,'div',null,'crm-dialog-actions');cancel(dialog,actions);const save=button(actions,'Salvar atendimento',null,true);save.type='submit';
   form.onsubmit=event=>{event.preventDefault();try{
@@ -161,8 +161,8 @@ function mountCrmV913(){
   }
  }
  window.__smCRM={
-  budgetDeliveryDate(required=false){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(required&&!crmDate(date))throw Error('Preencha a previsão de entrega no atendimento do Funil de Vendas.');return date;},
-  renderBudgetDelivery(){const node=el('crmBudgetDelivery');if(!node)return;const date=this.budgetDeliveryDate();node.hidden=!date;node.textContent=date?'Previsão de entrega: '+date.split('-').reverse().join('/'):'';},
+  budgetDeliveryDate(){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(date&&!crmDate(date))throw Error('Confira a previsão de entrega ou deixe a data vazia para combinar depois.');return date;},
+  renderBudgetDelivery(){const node=el('crmBudgetDelivery');if(!node)return;const date=this.budgetDeliveryDate();node.hidden=false;node.textContent=date?'Previsão de entrega: '+date.split('-').reverse().join('/'):'Entrega: a combinar';},
   onBudgetSaved(id,company){if(!store||company!==store.companyId)return;try{const draft=store.snapshot().draft;if(!draft)return;const document=core.documents().find(row=>row.id===id);if(!document)return;store.enqueue('link',draft.opportunityId,{documentId:id,localDocument:document});store.setDraft(null);this.renderBudgetDelivery();schedule();}catch(error){status('Orçamento salvo. O vínculo com o CRM precisa de revisão: '+error.message);}},
   onDocumentChanged(id,company){if(!store||company!==store.companyId)return;setTimeout(async()=>{try{await store.flush();await store.syncDocument(id);render();}catch(error){status('Documento preservado; atualização do CRM pendente. '+error.message);}},500);},
   onBusinessQueueChanged(){if(!store||!navigator.onLine)return;const pending=store.snapshot().pending;if(pending.some(entry=>!entry.blocked&&(entry.command.type!=='link'||!core.documentPending(entry.command.documentId))))schedule();},render,refresh,getStore:()=>ensure()
