@@ -121,7 +121,7 @@ function previewDocumentValueV710(){
  const others=destination==='orcamento'?orcamento:carregamentos.filter(i=>i.grupoCargaId===sessaoCargaAtual&&i.cargaStatus==='montagem');
  const candidate={id:'price-preview-only',madeiraId:wood.id,tipoMedida:kind,largura:width,espessura:thickness,comprimento:length,quantidade:quantity,volume:v>0?v:0,volumeReal:v>0?v:0,preco:Number($('precoM3')?.value||0),produto:kind==='linear'?regraLinearSelecionadaV381()?.tipo||'':wood.produto||'',estadoMadeira:modoMedida==='m3fechado'&&$('chkVerdeFechado')?.checked?'verde':'seca'};
  if(kind==='linear'&&String($('quantidade')?.value??'').trim()===''){candidate.comprimento=0;candidate.quantidade=0;candidate.linearTotalV744=true;}
- if(kind==='linear'&&regraLinearSelecionadaV381()?.referenciaLinearV919?.enabled){try{linearReferencePairV919(regraLinearSelecionadaV381(),width);}catch{return;}}
+ if(kind==='linear'&&linearWidthEnabledV921(regraLinearSelecionadaV381())){try{linearReferencePairV919(regraLinearSelecionadaV381(),width);}catch{return;}}
  const attached=attachPriceV710(candidate,others);if(!attached.autoPriceV1)return;
  const price=applyDocumentPrices([...others,attached],{lastOnly:true})[0];
  if(kind==='m3'){

@@ -14,9 +14,19 @@ with sync_playwright() as p:
  page.set_content(html,wait_until='domcontentloaded');page.add_script_tag(content=script)
  page.evaluate("document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='cadastro'));document.getElementById('cadRegrasLinearBoxV381').style.display='block';cadRegraLinearAdicionarV381({});")
  row=page.locator('#cadRegrasLinearListaV381 .cad-regra-linear-v381').last
- assert row.locator('[data-ref=width]').is_visible()
- row.locator('[data-ref=width]').fill('10');row.locator('[data-ref=length]').fill('1');row.locator('[data-ref=retail]').fill('15')
- assert '15,00' in row.locator('[data-ref-status]').inner_text()
+ assert row.locator('[data-width-cm]').is_visible()
+ row.locator('[data-width-cm]').fill('10');row.locator('[data-width-wholesale]').fill('14');row.locator('[data-width-retail]').fill('15')
+ assert row.locator('[data-add-width]').inner_text()=='+ Nova largura'
+ assert row.locator('details').is_visible()
+ assert not row.locator('.cad-linear-tipo-v381').is_visible()
+ assert not row.locator('.cad-linear-varejo-v381').is_visible()
+ row.locator('[data-add-width]').click()
+ assert row.locator('[data-width-cm]').count()==2
+ row.locator('[data-width-cm]').last.fill('20');row.locator('[data-width-retail]').last.fill('30')
+ assert row.locator('[data-ref=length]').count()==0
+ saved=page.evaluate('linearReferenceReadV919(document.querySelector("#cadRegrasLinearListaV381 .cad-regra-linear-v381"))')
+ assert saved['largurasLinearV921'][0]['retail']==15
+ assert saved['largurasLinearV921'][1]['retail']==30
  page.screenshot(path='/tmp/linear-form-mobile.png',full_page=True)
- print('PASS: rendered served catalog form at 390px with visible reference width and 15/m calculated rate')
+ print('PASS: rendered served catalog form at 390px with width rows, wholesale/retail, add width and persisted 10cm/15 and 20cm/30; no length/piece-price fields')
  browser.close()

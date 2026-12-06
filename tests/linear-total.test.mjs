@@ -102,3 +102,8 @@ test('actual offline linear launch scales width and length, keeps reference snap
 test('linear metres with known widths never consume another width or legacy unknown-width stock',()=>{
  const request={...total(5),largura:20};assert.equal(linearMatchV744({...total(),largura:20},request),true);assert.equal(linearMatchV744({...total(),largura:10},request),false);assert.equal(linearMatchV744(total(),request),false);
 });
+test('actual offline launch uses the saved width table and records width/rate snapshots without extra network work',async()=>{
+ const s=compiledContext(),rule={tipo:'Cemalha',largurasLinearV921:[{widthCm:10,retail:15,wholesale:14},{widthCm:20,retail:30,wholesale:28}]};s.c.regraLinearSelecionadaV381=()=>rule;
+ const a=app.indexOf('async function lancar(){'),b=app.indexOf('// O número digitado adiciona pacotes',a);vm.runInContext(app.slice(a,b),s.c);s.fields.comprimento.value='3';s.fields.quantidade.value='2';await s.c.lancar();assert.equal(s.queue.length,0);assert.match(s.alerts.pop(),/largura/);
+ s.fields.largura.value='20';await s.c.lancar();assert.equal(s.c.orcamento[0].valor,180);assert.equal(s.c.orcamento[0].preco,30);assert.equal(s.c.orcamento[0].largura,20);assert.equal(s.c.orcamento[0].volume,6);assert.equal(s.queue.length,1);assert.equal(s.c.orcamento[0].linearWidthsV921.length,2);rule.largurasLinearV921[1].retail=50;assert.equal(s.c.orcamento[0].linearWidthsV921[1].retail,30);assert.equal(s.c.orcamento[0].valor,180);
+});
