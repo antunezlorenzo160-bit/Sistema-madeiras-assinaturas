@@ -319,6 +319,10 @@ export function applyPendingPreview(html){
  app=applyClosedOrderLoadV930(app);
  // Closed-volume rows keep their length visible when the mobile grid hides its column.
  replace('<td>${medidaFechada}</td><td>${compOrcamento(x)}</td>','<td>${medidaFechada}<span class="orc-m3-medi-cmdp-screen"> · ${compOrcamento(x)}</span></td><td>${compOrcamento(x)}</td>');
+ // Native disclosure keeps the customer search visible and preserves the live form nodes.
+ replace('<h2>Cadastro de clientes</h2><p class="note">','<h2>Cadastro de clientes</h2><details id="clienteCadastroCamposV932"><summary style="cursor:pointer;padding:12px 0;font-weight:700;color:var(--accent)">Cadastrar / editar cliente</summary><p class="note">');
+ replace('</form><div id="clienteStatusV492"','</form></details><div id="clienteStatusV492"');
+ replace('clienteEditV492=c.id;for(const[k]of camposClientesV492)','clienteEditV492=c.id;document.getElementById("clienteCadastroCamposV932").open=true;for(const[k]of camposClientesV492)');
  app=applyUnitWoodV910(app);
  app=applyUnitCalculatorV912(app);
  app=applyLinearReferenceV919(app);
