@@ -1,3 +1,4 @@
+import {applyClosedOrderLoadV930} from './closed-order-load-build.mjs';
 import {applyDirectedLoadListingV926} from './directed-load-listing-build.mjs';
 import {appReleaseArtifactsV924} from './app-release-build.mjs';
 import {linearReferencePreviewEntryV920} from './linear-reference-entry-build.mjs';
@@ -315,6 +316,7 @@ export function applyPendingPreview(html){
  replace("return `<section class=\"v585-subtotais-especies\"><h3>Totais físicos e subtotal por espécie</h3><div class=\"v585-subtotais-grade\">${cards}</div></section>`;","return `<details class=\"v585-subtotais-especies v714-subtotais-recolher\"><summary>Totais físicos e subtotal por espécie</summary><div class=\"v585-subtotais-grade\">${cards}</div></details>`;");
  app=app.replace('</head>','<style id="preview-layout-v710">'+read('ui/preview-layout.css')+'\n'+read('ui/stock-charts.css')+'\n'+read('ui/reports.css')+'\n'+read('ui/load-transport.css')+'\n'+read('ui/stock-purchase.css')+'</style></head>');
  app=applyDirectedLoadListingV926(app);
+ app=applyClosedOrderLoadV930(app);
  app=applyUnitWoodV910(app);
  app=applyUnitCalculatorV912(app);
  app=applyLinearReferenceV919(app);

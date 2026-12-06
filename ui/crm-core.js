@@ -40,6 +40,16 @@ window.__smCrmCoreV913={
   if(suggested&&select){select.value=suggested;select.dispatchEvent(new Event('change',{bubbles:true}));}
 
  },
+ closedLoadItems(row){
+  if(!this.identity().write||row.companyId!==empresaV456||row.status!=='aberta'||!row.document||!this.canReadOrders())return [];
+  const order=orcamentosGuardados.find(record=>String(record.id)===String(row.document.id)&&!record.excluido&&(!record.empresaId||record.empresaId===empresaV456));
+  if(!order||order.status!=='confirmado')return [];
+  return pedidoProducaoDados(order).itens.flatMap((item,index)=>item.vendaFechadaM3===true&&(item.tipoMedida||item.tipoCadastro||'m3')==='m3'?[{index,name:String(item.madeira||item.especie||'Madeira'),volume:Number(item.volumeFechado||item.volume),thickness:Number(item.espessura),length:Number(item.comprimento||item.comp)}]:[]);
+ },
+ prepareLoad(row,index){
+  if(!this.closedLoadItems(row).some(item=>item.index===index))throw Error('Vincule um pedido confirmado desta empresa para preparar a carga.');
+  prepareClosedOrderLoadV930(row.document.id,index);
+ },
  openDocument(id){
   if(!parent.__smEmployeeCan('orders'))throw Error('Sem permissão de consultar Pedidos.');
   const record=orcamentosGuardados.find(row=>String(row.id)===String(id)&&!row.excluido);if(!record)throw Error('Documento não está disponível no aparelho. Sincronize os pedidos.');

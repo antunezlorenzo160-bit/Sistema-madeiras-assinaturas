@@ -45,3 +45,9 @@ test('unit load batch deducts only matching bitola/grade in chosen warehouse, an
 test('insufficient 1ª cannot borrow any quantity from 2ª and aborts the entire unit load',async()=>{
  const s=setup(2),wood={id:'unit1',nome:'Palanque',tipoCadastro:'unidade',especie:'Eucalipto',produto:'Palanque',bitolaUnidadeV910:'10cm',qualidade:'1ª',preco:30};s.items.forEach(row=>Object.assign(row,unitEntryV912(wood,2)));s.c.estoque1Lancamentos=[{...unitEntryV912(wood,1),id:'stock'},{...unitEntryV912({...wood,id:'unit2',qualidade:'2ª'},100),id:'other'}];const before=JSON.stringify(s.c.estoque1Lancamentos);await assert.rejects(()=>s.c.commitLoadBatchV833('group',s.items,100,'Owner'),/ESTOQUE_INSUFICIENTE/);assert.equal(JSON.stringify(s.c.estoque1Lancamentos),before);assert.equal(s.calls.commits,0);
 });
+test('physical pieces prepared from a closed-volume order keep their source through guarded deduction and retry',async()=>{
+ const s=setup(3),origin={pedidoId:'closed-order',itemIndex:0,clientePedido:'Cliente',volumePedido:5};s.items.forEach(row=>row.pedidoOrigemCargaV930={...origin});
+ await s.c.commitLoadBatchV833('group',s.items,100,'Owner');assert.equal(s.c.estoque1Lancamentos[0].quantidade,5);assert.equal(s.c.movimentos.length,3);assert(s.c.carregamentos.every(row=>row.pedidoOrigemCargaV930.pedidoId==='closed-order'&&!row.producaoPendenteV388));
+ const stored=JSON.parse(s.values.get('carregamentos_lancamentos_v1'));assert(stored.every(row=>row.pedidoOrigemCargaV930.volumePedido===5&&row.cargaBaixadaEm===100));
+ await s.c.commitLoadBatchV833('group',s.items,100,'Owner');assert.equal(s.c.estoque1Lancamentos[0].quantidade,5);assert.equal(s.c.movimentos.length,3);
+});
