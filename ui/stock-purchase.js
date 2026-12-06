@@ -22,7 +22,7 @@ function purchaseUnitLabelV755(){
 }
 function purchaseLineTextV755(line){
  const kind=line.tipoMedida,unit=purchaseUnitSymbolV755(kind);
- const detail=kind==='granel'?'A granel':kind==='linear'?(line.produto+' · '+(line.linearTotalV744===true?'Metragem total':line.comprimento+' m · '+line.quantidade+' peças')):kind==='m2'?(line.largura+' cm · '+line.comprimento+' m · '+line.quantidade+' peças'+(line.purchasePacketsV755?' · '+line.purchasePacketsV755+' pacote(s)':'')):line.espessura+' × '+line.largura+' cm · '+line.comprimento+' m · '+(line.lastroM3V825===true?String(line.lastrosV826||1)+' Lstr':line.quantidade+' peças');
+ const detail=kind==='granel'?'A granel':kind==='linear'?(line.produto+' · '+(Number(line.largura)>0?line.largura+' cm · ':'')+(line.linearTotalV744===true?'Metragem total':line.comprimento+' m · '+line.quantidade+' peças')):kind==='m2'?(line.largura+' cm · '+line.comprimento+' m · '+line.quantidade+' peças'+(line.purchasePacketsV755?' · '+line.purchasePacketsV755+' pacote(s)':'')):line.espessura+' × '+line.largura+' cm · '+line.comprimento+' m · '+(line.lastroM3V825===true?String(line.lastrosV826||1)+' Lstr':line.quantidade+' peças');
  return (line.tipoBitolaV829?line.tipoBitolaV829+' · ':'')+detail+' · '+num4(line.volume)+' '+unit+' · '+(line.unitCents===null?'Custo não informado':finMoneyV722(line.unitCents)+'/'+unit);
 }
 function stockPurchaseVisibilityV728(){

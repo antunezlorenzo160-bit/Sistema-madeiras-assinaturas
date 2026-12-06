@@ -1,0 +1,25 @@
+import {readFileSync} from 'node:fs';
+export function applyLinearReferenceV919(app){
+ if(app.includes('// LINEAR_REFERENCE_V919'))return app;
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');const replace=(a,b)=>{if(!app.includes(a))throw Error('Referência linear: trecho ausente '+a.slice(0,100));app=app.replace(a,()=>b);};
+ replace('function calcPreview(){','// LINEAR_REFERENCE_V919\n'+read('ui/linear-reference.js')+'\nfunction calcPreview(){');
+ replace('function calcPreviewBaseV710(){','function calcPreviewBaseV710(){\n linearReferenceCalcV919();');
+ const normal="frisoPercentual:Number(r?.frisoPercentual||0)";app=app.replaceAll(normal,normal+",...(r?.referenciaLinearV919?{referenciaLinearV919:r.referenciaLinearV919}:{})");
+ replace('  lista.appendChild(row);return row;\n}\nfunction cadRegrasLinearLerV381(){','  linearReferenceFormV919(row,dados);lista.appendChild(row);return row;\n}\nfunction cadRegrasLinearLerV381(){');
+ replace("return [...document.querySelectorAll('#cadRegrasLinearListaV381 .cad-regra-linear-v381')].map(row=>({", "return [...document.querySelectorAll('#cadRegrasLinearListaV381 .cad-regra-linear-v381')].map(row=>linearReferenceRuleV919({referenciaLinearV919:linearReferenceReadV919(row),");
+ replace("  const regrasLinear=cadastroTipo==='linear'?cadRegrasLinearLerV381():[];", "  let regrasLinear=[];try{regrasLinear=cadastroTipo==='linear'?cadRegrasLinearLerV381():[];}catch(error){return alert(error.message);}");
+ const price="Number(regraLinearV381?.precoVarejo??regraLinearV381?.preco??0)";replace(price,"linearReferenceCurrentRateV919(regraLinearV381,$('largura').value)");
+ replace("const regra=regraLinearSelecionadaV381(),p=Number(regra?.precoVarejo??regra?.preco??0);", "const regra=regraLinearSelecionadaV381(),p=linearReferenceCurrentRateV919(regra,$('largura').value);");
+ replace("  if(modoMedida==='linear'&&!regraLinearSelecionadaV381())return alert('Selecione o tipo / produto.');", "  if(modoMedida==='linear'&&!regraLinearSelecionadaV381())return alert('Selecione o tipo / produto.');\n  if(modoMedida==='linear'&&regraLinearSelecionadaV381()?.referenciaLinearV919?.enabled){try{linearReferencePairV919(regraLinearSelecionadaV381(),$('largura').value);}catch(error){return alert(error.message);}}");
+ replace("largura:(modoMedida==='linear'||modoMedida==='granel')?0:l", "largura:modoMedida==='linear'?(regraLinearV381?.referenciaLinearV919?.enabled?l:0):modoMedida==='granel'?0:l");
+ replace("  if(modoMedida==='linear')Object.assign(item,linearEntryV744($('comprimento').value,$('quantidade').value));", "  if(modoMedida==='linear'){Object.assign(item,linearEntryV744($('comprimento').value,$('quantidade').value));if(regraLinearV381?.referenciaLinearV919?.enabled)item.linearReferenceV919=structuredClone(regraLinearV381.referenciaLinearV919);}");
+ replace('m.regrasLinear=m.regrasLinear.map(r=>({...r,preco:', 'm.regrasLinear=m.regrasLinear.map(r=>({...r,...linearReferenceScaleV919(r,fator),preco:');
+ replace('m.preco=Number(m.regrasLinear[0]?.precoVarejo||m.preco||0);','m.regrasLinear=m.regrasLinear.map(linearReferenceRuleV919);m.preco=Number(m.regrasLinear[0]?.precoVarejo||m.preco||0);');
+ replace('Cada tipo pode ter seu próprio preço por metro. Na Calculadora m/linear, o vendedor escolhe a espécie e depois o tipo.', 'Cadastre uma largura, comprimento e preço por peça de referência para ajustar proporcionalmente. Tipos antigos continuam com preço fixo por metro até ativar a referência.');
+ replace("  const fator=1+(pct/100);", "  const fator=1+(pct/100);\n  try{for(const m of lista){if(m.tipoCadastro==='linear')for(const r of m.regrasLinear||[])linearReferenceRuleV919({...r,...linearReferenceScaleV919(r,fator)});}}catch(error){return alert(error.message);}");
+ replace("if(tipo==='linear')return limparCampoMensagemV409(i.produto||i.tipoLinear||'Produto');", "if(tipo==='linear')return limparCampoMensagemV409(i.produto||i.tipoLinear||'Produto')+(Number(i.largura)>0?' · '+numeroCurtoV410(i.largura)+' cm':'');");
+ replace("if(tipo==='linear')medidas=comprimento;", "if(tipo==='linear')medidas=(Number(i.largura)>0?numeroCurtoV410(i.largura)+'cm × ':'')+comprimento;");
+ replace("esc(x.produto||'')+'</small></td><td>'+linearPieceTextV744(x)","esc(x.produto||'')+(Number(x.largura)>0?' · '+esc(x.largura)+' cm':'')+'</small></td><td>'+linearPieceTextV744(x)");
+ replace('</head>','<style id="linear-reference-style-v919">.linear-ref-v919{grid-column:1/-1;padding:12px;border:1px solid var(--line);border-radius:9px}.linear-ref-check{display:flex;gap:8px;align-items:center}.linear-ref-check input{width:auto!important}.linear-ref-v919 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.linear-ref-v919 [data-ref-fields][hidden]{display:none!important}.linear-ref-v919 small{display:block;margin-top:9px;line-height:1.5}body.modo-linear-real.linear-reference-active-v919 .largura-lancar-row{display:block!important}body.modo-linear-real.linear-reference-active-v919 .largura-lancar-row>div:first-child{display:block!important}#linearRefCalcHintV919{font-size:13px;line-height:1.4}</style></head>');
+ return app;
+}

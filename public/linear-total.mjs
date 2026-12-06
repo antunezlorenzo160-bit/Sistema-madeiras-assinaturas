@@ -15,7 +15,8 @@ export function linearMatchV744(stock,request){
  if(!isLinearTotalV744(request)||(stock.tipoMedida||stock.tipoCadastro)!=='linear')return false;
  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
  const wood=stock.madeiraId&&request.madeiraId&&String(stock.madeiraId)===String(request.madeiraId)||norm(stock.madeira)&&norm(stock.madeira)===norm(request.madeira);
- return Boolean(wood&&norm(stock.produto||stock.tipoLinear)===norm(request.produto||request.tipoLinear));
+ const widths=[stock.largura,request.largura].map(v=>Number(v||0)),sameWidth=Math.abs(widths[0]-widths[1])<1e-8;
+ return Boolean(wood&&sameWidth&&norm(stock.produto||stock.tipoLinear)===norm(request.produto||request.tipoLinear));
 }
 export function linearRemainderV744(previous,next){
  if(isLastroM3V825(previous))return {...next,lastroM3V825:true,lastrosV826:Number(previous.lastrosV826||1)*Number(next.volume||0)/Number(previous.volume),quantidade:0,volumeReal:Number(next.volume||0)};

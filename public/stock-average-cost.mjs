@@ -53,7 +53,7 @@ export function projectWeightedStockCosts({purchases,movements,stock,openingPoli
   p.events.push({id:row.id,type,quantity,at:at||0,value,missingReason,conference:row.tipo==='ajuste'&&(row.ajusteConferenciaV391===true||row.ajusteConferenciaV390===true),loadId:type==='saida'?row.grupoCargaId:null});
  }
  for(const [id,line] of byMovement)if(!seen.has(id))invalidate(pool(line.costKey),'Falta o movimento de entrada de uma compra registrada. Aguarde a sincronização ou confira essa entrada.');
- const familyKey=key=>{const parts=JSON.parse(key);return JSON.stringify(parts.slice(0,parts[1]==='linear'?4:3));},families=new Map();
+ const familyKey=key=>{const parts=JSON.parse(key);return JSON.stringify(parts.slice(0,parts[1]==='linear'?(parts.length>4?5:4):3));},families=new Map();
  const known=p=>!p.invalid&&!p.unknown&&p.qty>0;
  const contribution=p=>known(p)?{qty:BigInt(p.qty),value:p.value}:{qty:0n,value:0n};
  const updateFamily=(p,previous)=>{

@@ -4,7 +4,7 @@ const purchaseUuidV728=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-
 export function purchaseVolumeUnits(value){const n=Number(value),units=Math.round(n*1e9);if(!Number.isFinite(n)||n<0||!Number.isSafeInteger(units))throw Error('Volume de compra inválido.');return units;}
 export function stockCostKey(item){
  const kind=item.tipoMedida||item.tipoCadastro||'m3';if(!['m3','granel','m2','linear'].includes(kind)||!item.madeiraId)return null;
- if(kind==='linear'){const product=String(item.produto||'').trim();return product?JSON.stringify([item.madeiraId,kind,'seca',product]):null;}
+ if(kind==='linear'){const product=String(item.produto||'').trim();return product?JSON.stringify([item.madeiraId,kind,'seca',product,...(Number(item.largura)>0?[Number(item.largura).toFixed(6)]:[])]):null;}
  if(kind==='m2')return JSON.stringify([item.madeiraId,kind,'seca',Number(item.largura||0).toFixed(6),Number(item.comprimento||0).toFixed(6)]);
  const num=k=>Number(item[k]||0).toFixed(6),green=item.estadoMadeira==='verde'||item.origemMadeira==='verde'||item.origemMovimentacao==='Mad. verde';
  return JSON.stringify([item.madeiraId,kind,green?'verde':'seca',...(item.lastroM3V825===true?['lastro']:[]),...(kind==='granel'?[]:['espessura','largura','comprimento'].map(num))]);
@@ -66,9 +66,9 @@ export function normalizeStockPurchase(input,{opening=false}={}){
   }
   if(kind!=='m3'&&(item.estadoMadeira!=='seca'||secagemDias!==0))throw Error('Madeira verde por compra é informada em m³.');
   if(kind==='m2'&&(!physical.largura||!physical.comprimento||!Number.isSafeInteger(physical.quantidade)||!physical.quantidade))throw Error('Confira largura, comprimento e peças da compra em m².');
-  if(kind==='linear'&&(physical.largura!==0||physical.espessura!==0||(item.linearTotalV744===true?(physical.comprimento!==0||physical.quantidade!==0):(!physical.comprimento||!Number.isSafeInteger(physical.quantidade)||!physical.quantidade))))throw Error('Confira a metragem ou as peças da compra linear.');
+  if(kind==='linear'&&(physical.largura>2000||physical.espessura!==0||(item.linearTotalV744===true?(physical.comprimento!==0||physical.quantidade!==0):(!physical.comprimento||!Number.isSafeInteger(physical.quantidade)||!physical.quantidade))))throw Error('Confira a metragem ou as peças da compra linear.');
   const expected=purchasePhysicalQuantityV755({...physical,tipoMedida:kind,...extra});
-  if(!(expected>0)||item.tipoMedida==='m3'&&((item.lastroM3V825===true?physical.quantidade!==0:(!Number.isSafeInteger(physical.quantidade)||!physical.quantidade))||!physical.largura||!physical.espessura||!physical.comprimento)||item.tipoMedida==='granel'&&(physical.largura!==0||physical.espessura!==0||physical.comprimento!==0||physical.quantidade!==physical.volume||item.estadoMadeira==='verde')||Math.abs(physical.volume-expected)>1e-8)throw Error('O volume não corresponde às medidas da compra.');
+  if(!(expected>0)||item.tipoMedida==='m3'&&((item.lastroM3V825===true?physical.quantidade!==0:(!Number.isSafeInteger(physical.quantidade)||!physical.quantidade))||!physical.largura||!physical.espessura||!physical.comprimento)||item.tipoMedida==='granel'&&(physical.largura>2000||physical.espessura!==0||physical.comprimento!==0||physical.quantidade!==physical.volume||item.estadoMadeira==='verde')||Math.abs(physical.volume-expected)>1e-8)throw Error('O volume não corresponde às medidas da compra.');
   const units=purchaseVolumeUnits(expected),amountCents=Number((BigInt(units)*BigInt(unitCents||0)+500000000n)/1000000000n);if(!opening&&!amountCents)throw Error('O valor de cada item precisa ser de pelo menos um centavo.');goodsCents+=amountCents;
   return {id:item.id,madeiraId:item.madeiraId,tipoMedida:item.tipoMedida,...physical,volume:units/1e9,quantidade:item.tipoMedida==='granel'?units/1e9:physical.quantidade,estadoMadeira:item.estadoMadeira,secagemDias,unitCents,amountCents:unitCents===null?null:amountCents,...extra};
  });

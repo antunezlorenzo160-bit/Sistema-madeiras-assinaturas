@@ -36,7 +36,7 @@ test('promissory pricing accepts fractional wood quantities and saved total meas
  assert.equal(pricing.totalCents,21500);
  assert.deepEqual(items.map(item=>item.quantidade),['2,5 pç','1,5 pç','','']);
  assert.deepEqual(items.map(item=>item.volume),['0,75 m²','0,5 m³','20 m','0,25 m³']);
- assert.equal(items[2].medidas,'Metragem total');
+ assert.equal(items[2].medidas,'Metragem total · 20 cm');
  assert.throws(()=>orderCommercialV767({...order,itens:[{...line,quantidade:0,volume:0}]},true),/item 1 \(Pinus\)/);
 });
 
@@ -57,3 +57,4 @@ test('copy percentages save atomically for load and included order without chang
  const fresh=await readOrderDocument(s.db,s.identity,{loadId:'load-1'},now);const changed={...payload,operationId:'14643a02-2a32-4450-a11b-abf7ceda6535',revision:fresh.bundle.revision};await assert.rejects(()=>saveOrderDocument(s.db,s.identity,changed,now),/outro aparelho/);assert.equal(s.writes.length,writes);
 });
 test('invalid copy percentages cannot partially update load or attachment configuration',async()=>{const s=setup();await saveOrderDocument(s.db,s.identity,request(await load(s)),now);const r=await readOrderDocument(s.db,s.identity,{loadId:'load-1'},now),keys=orderCopyKeysV771(r.bundle,[s.records.get(loadPath)]),count=s.writes.length,payload={companyId:'tenant',operationId:op2,action:'copy',loadId:'load-1',revision:r.bundle.revision,signature:r.copySignature,percentages:keys.map(key=>({key,percent:101}))};await assert.rejects(()=>saveOrderDocument(s.db,s.identity,payload,now),/entre 0 e 100/);assert.equal(s.writes.length,count);assert.equal(s.records.get(loadPath).copiaComercialPercentualV400,undefined);});
+

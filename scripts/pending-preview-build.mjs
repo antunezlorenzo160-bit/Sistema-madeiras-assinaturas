@@ -1,3 +1,4 @@
+import {applyLinearReferenceV919} from './linear-reference-build.mjs';
 import {applyCrmV913} from './crm-build.mjs';
 import {applyUnitCalculatorV912,applyUnitReceiptOuterV912} from './unit-calculator-build.mjs';
 import {applyUnitWoodV910} from './unit-wood-build.mjs';
@@ -74,7 +75,7 @@ export function applyPendingPreview(html){
         if(Number(m[campo])>0)m[campo]=Math.round((Number(m[campo])*fator+Number.EPSILON)*100)/100;
       }
     }`);
- const pure=['public/document-pricing.mjs','public/compact-load-tables.mjs','public/compact-documents.mjs','public/sheet-item-totals.mjs','public/stock-charts.mjs','public/company-finance.mjs','public/load-transport.mjs','public/load-sales.mjs','public/minimum-profit.mjs','public/purchase-payments.mjs','public/sale-receipts.mjs','public/cash-book.mjs','public/stock-purchase.mjs','public/initial-stock.mjs','public/opening-stock-cost.mjs','public/finance-reconciliation.mjs','public/shared-trips.mjs','public/linear-total.mjs','public/log-purchase.mjs','public/log-labour.mjs','public/order-document.mjs','public/order-copy.mjs'].map(p=>read(p).replace(/^import .*;\n/gm,'').replaceAll('export ','')).join('\n');
+ const pure=['public/linear-reference.mjs','public/document-pricing.mjs','public/compact-load-tables.mjs','public/compact-documents.mjs','public/sheet-item-totals.mjs','public/stock-charts.mjs','public/company-finance.mjs','public/load-transport.mjs','public/load-sales.mjs','public/minimum-profit.mjs','public/purchase-payments.mjs','public/sale-receipts.mjs','public/cash-book.mjs','public/stock-purchase.mjs','public/initial-stock.mjs','public/opening-stock-cost.mjs','public/finance-reconciliation.mjs','public/shared-trips.mjs','public/linear-total.mjs','public/log-purchase.mjs','public/log-labour.mjs','public/order-document.mjs','public/order-copy.mjs'].map(p=>read(p).replace(/^import .*;\n/gm,'').replaceAll('export ','')).join('\n');
  const helpers=read('ui/load-production-delivery.js')+'\n'+read('ui/preview-pricing.js')+'\n'+read('ui/compact-print-settings.js')+'\n'+read('ui/sheet-totals.js')+'\n'+read('ui/history-paint.js')+'\nsetTimeout(()=>startHistoryPaintV802(document,window),0);\n'+read('ui/stock-charts.js')+'\n'+read('ui/company-finance.js')+'\n'+read('ui/reports.js')+'\n'+read('ui/load-transport.js')+'\n'+read('ui/stock-purchase.js')+'\n'+read('ui/shared-trips.js')+'\n'+read('ui/log-purchase.js')+'\n'+read('ui/log-labour.js')+'\n'+read('ui/purchase-payments.js')+'\n'+read('ui/cash.js')+'\n'+read('ui/sale-receipts.js')+'\n'+read('ui/initial-debt.js')+'\n'+read('ui/desktop-dashboard.js')+'\n'+read('ui/delivery-receipt.js')+'\n'+read('ui/order-document.js');
  replace('function calcPreview(){','// PENDING_PREVIEW_V710\n'+pure+'\n'+helpers+'\nfunction calcPreview(){');
  app=app.replace('function calcPreview(){', 'function calcPreview(){calcPreviewBaseV710();stockPurchaseVisibilityV728();document.getElementById("pricePreviewV710")?.remove();previewDocumentValueV710();}\nfunction calcPreviewBaseV710(){');
@@ -312,6 +313,7 @@ export function applyPendingPreview(html){
  app=app.replace('</head>','<style id="preview-layout-v710">'+read('ui/preview-layout.css')+'\n'+read('ui/stock-charts.css')+'\n'+read('ui/reports.css')+'\n'+read('ui/load-transport.css')+'\n'+read('ui/stock-purchase.css')+'</style></head>');
  app=applyUnitWoodV910(app);
  app=applyUnitCalculatorV912(app);
+ app=applyLinearReferenceV919(app);
  app=applyCrmV913(app,{enabled:financePreviewContext(process.env.CONTEXT)});
  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));
 }

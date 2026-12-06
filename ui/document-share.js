@@ -60,7 +60,7 @@ function documentoCompartilhadoItem(item,priced){
   const produto=tipo==='granel'?nomeGranelV385(item):pcItemNome(item);
   const dimensions=[];
   if(tipo==='m3'&&Number(item.espessura)>0)dimensions.push(numCm(item.espessura));
-  if((tipo==='m3'||tipo==='m2')&&Number(item.largura)>0)dimensions.push(numCm(item.largura));
+  if(['m3','m2','linear'].includes(tipo)&&Number(item.largura)>0)dimensions.push(numCm(item.largura));
   const comprimento=Number(item.comprimento)>0?numCompOrc(item.comprimento)+' m':'';
   const medidas=tipo==='unidade'?String(item.bitolaUnidadeV910||'Unidade'):tipo==='granel'?'A granel':[
     dimensions.length?dimensions.join(' × ')+' cm':'',

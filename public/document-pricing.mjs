@@ -1,3 +1,4 @@
+import {linearReferencePairV919} from './linear-reference.mjs';
 // Prices are snapshotted per document. Existing documents without opt-in metadata stay unchanged.
 export function normalizePricePolicy(value={}){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Configuração inválida.');
@@ -39,7 +40,7 @@ export function catalogPricePair(item,catalog){
  if(item.estadoMadeira==='verde')return {retail:n(item.preco),wholesale:0,locked:true};
  if(type==='unidade')return {retail:n(item.preco||m.preco),wholesale:0,locked:true};
  if(type==='linear'){
-  const r=(m.regrasLinear||[]).find(r=>String(r.tipo||'')===String(item.produto||''));return {retail:retail(r||m),wholesale:wholesale(r||m)};
+  const r=(m.regrasLinear||[]).find(r=>String(r.tipo||'')===String(item.produto||''));const proportional=linearReferencePairV919(r,item.largura);if(proportional)return proportional;return {retail:retail(r||m),wholesale:wholesale(r||m)};
  }
  if(type==='m2'){
   const matchesLength=r=>{const text=String(r.comprimentoRegra||'').trim().toLowerCase();if(!text)return Number(item.comprimento||0)>=Number(r.acimaDe||0);const match=text.match(/(\d+(?:[.,]\d+)?)/);if(!match)return false;const limit=Number(match[1].replace(',','.'));return /acima|maior|>=/.test(text)?Number(item.comprimento||0)>=limit:Math.abs(Number(item.comprimento||0)-limit)<1e-6;};

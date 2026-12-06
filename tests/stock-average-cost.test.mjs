@@ -139,3 +139,7 @@ test('m² and linear costs follow physical units and keep products and units sep
  assert.equal(weightedCostForLoad([{...physical(other),quantidade:0,volume:10,grupoCargaId:'other-sale'}],projection).costCents,20000);
  assert.notEqual(stockCostKey(physical(metre)),stockCostKey(physical(other)));assert.notEqual(stockCostKey(physical(area)),stockCostKey(physical()));
 });
+test('linear widths have separate cost families and never borrow another width or unknown legacy width',()=>{
+ const narrow={tipoMedida:'linear',produto:'Rodapé',largura:10,espessura:0,comprimento:1,quantidade:10},a=buy('linear10',10,10000,8,narrow),out=move('out20','saida',1,10,{...narrow,largura:20,quantidade:1,grupoCargaId:'wide'});
+ const projection=projectWeightedStockCosts({purchases:[a.receipt],movements:[a.row,out],stock:[{...physical(narrow),volume:10}]});assert.equal(weightedCostForLoad([{...physical({...narrow,largura:20}),grupoCargaId:'wide',quantidade:1,volume:1}],projection).costCents,null);
+});

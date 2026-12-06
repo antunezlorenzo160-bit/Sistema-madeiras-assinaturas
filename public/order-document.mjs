@@ -62,8 +62,8 @@ export function orderPromissoriaItems(order,values){
  return order.itens.map((item,index)=>{
   const {kind,byVolume,total,volume}=orderLineUnitsV767(item,true),{grossCents,grossParts}=values.lines[index];
   const especie=String(item.especie||item.madeira||'').split(/\s+(?:—|–|·)\s+/)[0].trim()||'Madeira';
-  const dimensoes=[kind==='m3'?item.espessura:null,['m3','m2'].includes(kind)?item.largura:null].filter(v=>Number(v)>0);
-  const medidas=kind==='unidade'?[item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' · '):kind==='granel'?'A granel':kind==='linear'&&byVolume?'Metragem total':[
+  const dimensoes=[kind==='m3'?item.espessura:null,['m3','m2','linear'].includes(kind)?item.largura:null].filter(v=>Number(v)>0);
+  const medidas=kind==='unidade'?[item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' · '):kind==='granel'?'A granel':kind==='linear'&&byVolume?'Metragem total'+(Number(item.largura)>0?' · '+number(item.largura,2)+' cm':''):[
     dimensoes.length?dimensoes.map(v=>number(v,2)).join(' × ')+' cm':'',
     Number(item.comprimento)>0?number(item.comprimento,3)+' m':''
   ].filter(Boolean).join(' · ');
