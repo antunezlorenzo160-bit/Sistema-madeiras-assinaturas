@@ -45,3 +45,13 @@ Há explicações recolhíveis, prévia do valor antes de adicionar e decomposi�
 O total vinculado no CRM também passa a reconhecer os serviços nativos de m³ em orçamentos salvos e agrupados, sem cobrar novamente serviços já contidos em uma estimativa pública marcada. A revisão privada remove a marca de estimativa pública ao reaplicar seus cálculos. Não foram modificados documentos financeiros, estoque ou pagamentos por ferramentas.
 
 Validação: 10 testes públicos e 16 testes CRM aprovados, incluindo CMDP ligado/desligado, serviços sem composição, percentuais adulterados ignorados, mudança de percentual, perfil linear e soma sem duplicação no orçamento agrupado. Ponte de recotação, seleção de madeira, URL pública e build também conferidos. A validação visual continua pendente por bloqueio do Chromium neste ambiente; testar a nova página no celular. Configurações existentes e link foram preservados. Somente prévia.
+
+## Modalidades — V917
+
+Por orientação do usuário, há um seletor simples Como deseja calcular? dentro do formulário, sem painel fixo nem retrátil. Oferece m³ Madeira, m² Área, metro linear, m³ Granel, m³ Fechado e Unidade. Toras foi expressamente deixado de fora.
+
+Os produtos são filtrados pela modalidade. O carrinho permanece com as peças das outras modalidades ao trocar de opção. Quando a empresa não publicou produtos compatíveis, a tela informa essa condição e permite escolher outra modalidade, sem inventar preços ou expor catálogo privado.
+
+Granel admite volume informado ou largura × comprimento × altura da pilha, todos em metros. O catálogo precisa ter um produto a granel selecionado pelo administrador. Fechado reutiliza os produtos por m³, pede volume fechado e medidas de referência (espessura e comprimento obrigatórios, largura opcional), sem contagem fictícia de peças. Esses modos não recebem serviços nem CMDP, conforme o cálculo privado existente. Volume e método ficam registrados no CRM, preservando as validações originais ao preparar o orçamento.
+
+12 testes públicos aprovados, incluindo granel por dimensões/volume, fechado, preços por unidade correta, rejeição de modalidades incompatíveis e envio de carrinho misto sem alterar estoque/pedidos. Testes CRM, ponte e build também conferidos. A fixture visual foi atualizada para o seletor, mas o bloqueio do Chromium permanece: falta conferir a tela no celular.

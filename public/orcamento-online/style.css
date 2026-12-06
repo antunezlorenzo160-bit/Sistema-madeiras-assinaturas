@@ -3,3 +3,5 @@
 fieldset{border:1px solid #c4d4c9;border-radius:10px;padding:14px;margin:16px 0}legend{font-weight:700}details{margin:14px 0}summary{cursor:pointer;font-weight:650}details p{line-height:1.5}#item-preview{padding:12px;background:#edf3ee;border-radius:8px;line-height:1.5}#cmdp-state{font-size:14px;color:#45614e}
 
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.actions button{margin:0}
+
+#mode-note{font-size:14px;color:#45614e}#mode-empty{color:#6b4d19}
