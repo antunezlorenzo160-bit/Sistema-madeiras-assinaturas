@@ -91,3 +91,11 @@ test('an explicit CRM customer identifies its existing legacy order and payments
  const conflict=project('crm','crm2',{contact:{clientId:'b',name:other.nome,phone:other.telefone},document:{id:'legacy'}});
  const disputed=view([...clients,old,crm,conflict,receipt('legacy')],other,{complete:true,today});assert.equal(disputed.confirmed.length,0);assert.equal(disputed.possible.length,4);assert.equal(disputed.summary.receivableCents,0);
 });
+test('ownership revoked between lookup and transaction cannot reuse a legacy admin role to bypass source permissions',async()=>{
+ const s=dbFixture();
+ s.db.before=()=>{
+  s.records.set('empresas/tenant',{ownerUid:'new-owner'});
+  s.records.set('membros/owner',{empresaId:'tenant',ativo:true,papel:'admin',permissionsVersion:2,permissoes:{clients:{read:true,write:true},orders:{read:true,write:false}}});
+ };
+ await assert.rejects(link(s.db,owner,{companyId:'tenant',source:'orders',recordId:'old-order',clientId:'client1',revision:0}),/Sem permissão/);assert.equal(s.writes.length,0);
+});
