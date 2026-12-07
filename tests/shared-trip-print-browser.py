@@ -11,14 +11,14 @@ with sync_playwright() as p,tempfile.TemporaryDirectory() as temp:
  assert page.locator('tbody tr').count()==221;assert '50' in page.locator('tbody tr').first.inner_text();assert page.locator('.trip-columns').first.evaluate('e=>getComputedStyle(e).columnCount')=='2'
  for paper in ['A4','Letter']:
   pdf=page.pdf(format=paper,print_background=True,prefer_css_page_size=paper=='A4');doc=fitz.open(stream=pdf,filetype='pdf');text='\n'.join(pg.get_text() for pg in doc);assert len(doc)==planned,(paper,len(doc),planned)
-  for expected in ['Madeireira teste','Romaneio geral da viagem','Cliente A','Cliente B','Garrote','Cedrinho','6,0480','220','Página 1 de']:
+  for expected in ['Madeireira teste','Romaneio geral da viagem','Cliente A','Cliente B','Garrote','Cedrinho','6,0480','220','Página 1 de','Área de face:','Metros lineares:','Peso estimado:']:
    assert expected.lower() in text.lower(),(paper,expected)
   assert '987654321' not in text;assert 'R$' not in text
   for pg in doc:
    for word in pg.get_text('words'):
     assert word[0]>=0 and word[2]<=pg.rect.width+1 and word[1]>=0 and word[3]<=pg.rect.height+1,(paper,word)
  # Regression: a short trip with five species/thickness blocks and a taller logo header.
- def piece(wood,e,w,length,q=1):return {'madeira':wood,'espessura':e,'largura':w,'comprimento':length,'quantidade':q,'physicalM3':e/100*w/100*length*q}
+ def piece(wood,e,w,length,q=1):return {'madeira':wood,'espessura':e,'largura':w,'comprimento':length,'quantidade':q,'physicalM3':e/100*w/100*length*q,'pesoReferenciaV420':{'kgM3':700}}
  loads=[]
  for customer,items in [('Cliente Cedrinho',[piece('Cedrinho',2.5,30,6,100)]),('Cliente Garrote',[piece('Garrote',2.8,10+n,2+n%3,n+1) for n in range(20)]),('Cliente Garapeira',[piece('Garapeira',2.5,4,n+1,n+1) for n in range(7)]+[piece('Garapeira',5,3,3,1),piece('Garapeira',4,10,4,4),piece('Garapeira',4,12,4,5)])]:
   loads.append({'customer':customer,'physicalM3':sum(i['physicalM3'] for i in items),'items':items})
@@ -30,7 +30,7 @@ with sync_playwright() as p,tempfile.TemporaryDirectory() as temp:
   page=browser.new_page(viewport={'width':width,'height':900});page.route('**/*',lambda route:route.abort());page.set_content(short_html);page.emulate_media(media='print');assert page.locator('.trip-page').count()==1;assert page.locator('tbody tr').count()==31
   for paper in ['A4','Letter']:
    pdf=page.pdf(format=paper,print_background=True,prefer_css_page_size=paper=='A4');doc=fitz.open(stream=pdf,filetype='pdf');assert len(doc)==1,(width,paper,len(doc));text=doc[0].get_text()
-   for expected in ['Cliente Cedrinho','Cliente Garrote','Cliente Garapeira','Página 1 de 1','Volume total:']:assert expected in text,(width,paper,expected)
+   for expected in ['Cliente Cedrinho','Cliente Garrote','Cliente Garapeira','Página 1 de 1','Volume total:','Área de face:','Metros lineares:','Peso estimado:']:assert expected in text,(width,paper,expected)
    for word in doc[0].get_text('words'):assert word[0]>=0 and word[2]<=doc[0].rect.width+1 and word[1]>=0 and word[3]<=doc[0].rect.height+1,(width,paper,word)
   page.close()
  browser.close()

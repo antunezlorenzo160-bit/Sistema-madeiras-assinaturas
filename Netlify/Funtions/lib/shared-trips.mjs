@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {financeOwnerContext,financeCollectionPath} from './finance-access.mjs';
 import {PlatformError} from './platform.mjs';
-import {normalizeSharedTrip,allocateTripCosts} from '../../../public/shared-trips.mjs';
+import {normalizeSharedTrip,allocateTripCosts,sharedTripPhysicalTotals} from '../../../public/shared-trips.mjs';
 import {loadPhysicalM3,reviewLoadSaleDuplicates} from '../../../public/load-sales.mjs';
 import {stockChartDate} from '../../../public/stock-charts.mjs';
 import {transportRecordKeys} from './load-transport.mjs';
@@ -90,7 +90,7 @@ export async function sharedTripReport(db,identity,id,now=Date.now()){
   return {loadId:load.loadId,customer:load.customer,physicalM3:load.physicalM3,amountCents,costCents,exclusiveCents,sharedCents:load.amountCents,resultCents:costCents===null?null:amountCents-costCents-exclusiveCents-load.amountCents,pendingReason:load.missing?load.reason:!sale?'Aguardando baixa completa do carregamento.':sale.status==='pending-review'?'Confira a possível duplicidade de venda no Financeiro.':sale.status==='cancelled'?'Esta carga foi marcada fora das vendas.':sale.source.costPendingReason||null,items:load.items.map(i=>({madeira:i.madeira||i.especie||i.produto||'',produto:i.produto||'',...(i.lastroM3V825===true?{lastroM3V825:true,lastrosV826:Number(i.lastrosV826||0)}:{}),...(i.vendaFechadaM3===true?{vendaFechadaM3:true}:{}),quantidade:i.quantidade,espessura:i.espessura,largura:i.largura,comprimento:i.comprimento,physicalM3:loadPhysicalM3([i])}))};
  }));
  const latest=await financeOwnerContext(db,identity,undefined,false,now);checkCompany(latest,context.empresaId);
- return {...latest,trip,needsReview:loads.some(l=>l.missing),loads:rows,total:{revenueCents:pendingRevenue?null:revenue,costCents:pending?null:cost,exclusiveCents:exclusive,sharedCents:trip.status==='active'?trip.totalCents:0,resultCents:pending?null:revenue-cost-exclusive-(trip.status==='active'?trip.totalCents:0)}};
+ return {...latest,trip,needsReview:loads.some(l=>l.missing),loads:rows,physicalTotals:sharedTripPhysicalTotals(loads),total:{revenueCents:pendingRevenue?null:revenue,costCents:pending?null:cost,exclusiveCents:exclusive,sharedCents:trip.status==='active'?trip.totalCents:0,resultCents:pending?null:revenue-cost-exclusive-(trip.status==='active'?trip.totalCents:0)}};
 }
 export async function sharedTripCandidates(db,identity,loadIds,now=Date.now()){
  if(!Array.isArray(loadIds)||loadIds.length<2||loadIds.length>20||new Set(loadIds).size!==loadIds.length||loadIds.some(id=>typeof id!=='string'||!id||id.length>180||/[\u0000-\u001f]/.test(id)))throw new PlatformError(400,'Selecione de 2 a 20 carregamentos diferentes.');

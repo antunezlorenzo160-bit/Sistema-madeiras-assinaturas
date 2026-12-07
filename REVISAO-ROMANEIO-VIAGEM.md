@@ -15,3 +15,11 @@ Somente prévia da PR 12. Pedidos, estoque, vendas, despesas e registros já gua
 Após a captura enviada pelo usuário, a distribuição em grid foi substituída por colunas nativas balanceadas de impressão. Os wrappers intermediários não criam mais caixas independentes, e cada página lógica permanece junta quando cabe na folha. Fonte, dados e agrupamento foram preservados.
 
 A regressão em Chromium cobre também um romaneio curto com 31 linhas de medidas, três clientes, cinco blocos de espécie/espessura e cabeçalho alto com logotipo. Ele permanece em uma única folha física em A4 e Carta, partindo de janelas de 390 e 1280 pixels. O teste longo de 221 linhas continua com a paginação correta, sem perda ou texto fora da folha.
+
+## Área de face, peso estimado e metros lineares da viagem
+
+O cabeçalho agora apresenta os três totais da carga inteira, sem adicionar colunas por peça. A área de face usa largura em metros × comprimento × quantidade real; os metros lineares usam comprimento × quantidade real. O peso estimado usa volume físico × densidade já registrada na referência congelada do item. Não consulta preços nem busca densidade por nomes semelhantes, e não preenche referências ausentes automaticamente.
+
+O relatório autenticado calcula essas métricas com os itens originais da empresa ativa e retorna somente os agregados, sem expor as referências de peso individuais. O documento aproveita esse resultado; para relatórios antigos ainda em memória, calcula apenas o que estiver disponível. Quantidades técnicas de volume fechado e lastros não são convertidas em peças para inventar área ou metros lineares. Totais sem dados ficam Não informado; totais com parte dos itens conhecidos ficam identificados como parciais.
+
+Build de 40 scripts e 56 testes aprovados. Testes cobrem conversão de cm, soma antes do arredondamento, densidades diferentes por item, informações ausentes, volume fechado/lastros, imutabilidade, relatório real com banco simulado e preservação dos totais financeiros. PDFs reais em A4/Carta validam os novos rótulos e mantêm o caso curto com 31 linhas e três clientes em uma folha, com logotipo, em janelas de celular e PC. Nenhum dado real foi alterado.
