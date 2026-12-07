@@ -92,8 +92,9 @@ export function chMatchV938(record,client,resolved){
  if(owners?.size>1&&owners.has(client.id))return {confirmed:false,reason:'Identificações divergentes nos documentos vinculados'};
  const c=record.contact||{},doc=chDocV938(client.documento),phone=crmPhone(client.telefone),otherDoc=chDocV938(c.document),otherPhone=crmPhone(c.phone);
  if(doc&&otherDoc&&doc!==otherDoc)return null;
- if(phone&&otherPhone&&phone!==otherPhone&&!(doc&&doc===otherDoc))return null;
  const sameName=chNameV938(client.nome)&&chNameV938(client.nome)===chNameV938(c.name);
+ if(phone&&otherPhone&&phone!==otherPhone&&!(doc&&doc===otherDoc))return sameName?{confirmed:false,reason:'Mesmo nome, telefone diferente — conferir'}:null;
+ if(phone&&phone===otherPhone&&!sameName)return {confirmed:false,reason:'Mesmo telefone, nome diferente — conferir'};
  if(doc&&doc===otherDoc||phone&&phone===otherPhone&&sameName||sameName)return {confirmed:false,reason:owners?.size>1?'Identificações divergentes':otherPhone?'Telefone / nome — conferir':'Somente nome — conferir'};
  return null;
 }
@@ -146,5 +147,6 @@ export function chClientViewV938(input,client,{today=crmToday(),complete=false,f
   accounts.push(account);
  }
  const sort=(a,b)=>(b.at||b.signedAt||b.createdAt||0)-(a.at||a.signedAt||a.createdAt||0)||a.key.localeCompare(b.key);
- return {confirmed:confirmed.sort(sort),possible:possible.sort(sort),accounts:finance?accounts:[],summary:finance?summary:null,complete};
+ const unlinkedFinancialCount=possible.filter(r=>['orders','loads','finance','receipts','notes'].includes(r.source)).length;
+ return {confirmed:confirmed.sort(sort),possible:possible.sort(sort),accounts:finance?accounts:[],summary:finance?summary:null,unlinkedFinancialCount,complete};
 }

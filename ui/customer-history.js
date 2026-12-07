@@ -32,7 +32,7 @@ function mountCustomerHistoryV938(){
  }
  async function bind(record,client,activeLink=true){
   if(client.virtual)return;
-  if(!confirm((activeLink?'Confirmar que este registro pertence a ':'Retirar a associação de consulta com ')+client.nome+'?\n'+identityText(client)))return;
+  if(!confirm((activeLink?'Confirmar que este registro pertence a ':'Retirar a associação de consulta com ')+client.nome+'?\n'+identityText(client)+(record.contact?.phone?'\nTelefone no registro antigo: '+record.contact.phone:'')+'\nIsto vincula a consulta; não registra outra venda nem outro pagamento.'))return;
   try{
    const old=rows.find(r=>r.source==='links'&&r.targetKey===record.key),result=await request({action:'link',source:record.source,recordId:record.id,clientId:client.id,revision:old?.revision||0,active:activeLink});
    rows=rows.filter(r=>r.key!==result.row.key);rows.push(result.row);render();status('Vínculo da consulta atualizado. O documento original foi preservado.');
@@ -44,6 +44,7 @@ function mountCustomerHistoryV938(){
   if(r.source==='loads')add(card,'p',r.rows.length+' linha(s) na carga');
   if(r.source==='deliveries'&&r.signedAt)add(card,'p','Entrega assinada por '+(r.signedName||'recebedor')+' · '+new Date(r.signedAt).toLocaleString('pt-BR'));
   if(r.nextAction)add(card,'p',r.nextAction+(r.nextDate?' · '+r.nextDate:''));
+  if(possible)add(card,'p','Cliente no registro: '+(r.contact?.name||'Não informado')+' · WhatsApp: '+(r.contact?.phone||'Não cadastrado')+(r.contact?.document?' · CPF/CNPJ: '+r.contact.document:''));
   add(card,'small',r.match.reason);const actions=add(card,'div',null,'ch-actions');button(actions,'Ver detalhes',()=>detail(r));
   if(!client.virtual&&context?.writable.includes(r.source)&&r.source!=='loads'){
    if(possible){const b=button(actions,'Confirmar cliente deste registro',()=>bind(r,client));b.dataset.historyWrite='1';}
@@ -56,8 +57,16 @@ function mountCustomerHistoryV938(){
   const view=chClientViewV938(rows,client,{complete:complete(),finance:context?.finance===true});
   if(!complete())add(card,'p','Consulta parcial: os totais e o histórico ainda podem mudar. Continue a consulta para conferir todos os registros.','ch-review');
   if(finishedAt)add(card,'p','Consultado em '+new Date(finishedAt).toLocaleString('pt-BR')+'. Use Atualizar para conferir novas alterações.');
+  let reviewPanel=null;
+  if(view.possible.length){
+   const notice=add(card,'div',null,'ch-record ch-review');
+   add(notice,'strong','Há registros antigos para conferir');
+   add(notice,'p','Encontramos '+view.possible.length+' registro(s) com nome ou telefone semelhante. Confirme os que pertencem a este cliente para incluir a venda e os pagamentos já registrados.');
+   if(view.unlinkedFinancialCount)add(notice,'p','Os saldos mostram somente vínculos confirmados. Um valor zerado não significa que este cliente nunca comprou ou pagou.');
+   button(notice,'Conferir histórico antigo ('+view.possible.length+')',()=>{if(reviewPanel){reviewPanel.open=true;reviewPanel.scrollIntoView({block:'start',behavior:'smooth'});}});
+  }
   if(view.summary){
-   const grid=add(card,'div',null,'ch-stats');for(const [label,value]of [['Recebido registrado',view.summary.paidCents],['Saldo a receber',view.summary.receivableCents],['Desse saldo, em atraso',view.summary.overdueCents],['Contas a pagar a este cliente',view.summary.payableCents]]){const stat=add(grid,'div',label,'ch-stat');add(stat,'strong',money(value));}
+   const grid=add(card,'div',null,'ch-stats');for(const [label,value]of [['Recebido registrado',view.summary.paidCents],['Saldo a receber',view.summary.receivableCents],['Desse saldo, em atraso',view.summary.overdueCents],['Contas a pagar a este cliente',view.summary.payableCents]]){const stat=add(grid,'div',label,'ch-stat');add(stat,'strong',!view.accounts.length&&view.unlinkedFinancialCount?'A conferir':money(value));}
    if(view.summary.unknownCount)add(card,'p',view.summary.unknownCount+' conta(s) precisam de conferência e não entraram nos saldos.','ch-review');
    const accounts=add(card,'details');add(accounts,'summary','Pagamentos, parcelas e saldos ('+view.accounts.length+')');
    for(const account of view.accounts){const block=add(accounts,'div',null,'ch-record');add(block,'strong',(account.type==='purchase'?'Conta a pagar':'Venda')+' · '+money(account.amountCents));add(block,'p',account.issue||'Recebido: '+money(account.paidCents)+' · Saldo: '+money(account.balanceCents)+' · Em atraso: '+money(account.overdueCents));for(const p of account.installments||[])add(block,'p','Parcela '+p.number+' · '+p.dueDate+' · Saldo '+money(p.remaining));for(const p of account.payments)add(block,'p',(p.voidedAt?'Estornado':'Pago')+' · '+p.date+' · '+money(p.amountCents));}
@@ -66,7 +75,7 @@ function mountCustomerHistoryV938(){
   function paintHistory(){history.replaceChildren();const list=view.confirmed.filter(r=>!filter.value||r.source===filter.value);add(history,'h3','Histórico confirmado ('+list.length+')');for(const r of list.slice(0,historyLimit))recordCard(history,r,client);if(list.length>historyLimit)button(history,'Mostrar mais registros',()=>{historyLimit+=40;paintHistory();});if(!list.length)add(history,'p','Nenhum registro confirmado nesta consulta.');}
   filter.onchange=()=>{historyLimit=40;paintHistory();};paintHistory();
   if(client.virtual)add(card,'p','Este é um contato antigo sem cadastro. Cadastre ou selecione o cliente correto em Clientes para confirmar os vínculos.');
-  if(view.possible.length){const review=add(card,'details');add(review,'summary','Registros para conferir ('+view.possible.length+')');add(review,'p','Estes registros têm nome ou contato semelhante, mas não possuem vínculo seguro com este cadastro. Não entram nos saldos.');for(const r of view.possible.slice(0,historyLimit))recordCard(review,r,client,true);if(view.possible.length>historyLimit)button(review,'Mostrar mais para conferir',()=>{historyLimit+=40;render();});}
+  if(view.possible.length){const review=add(card,'details');reviewPanel=review;add(review,'summary','Registros para conferir ('+view.possible.length+')');add(review,'p','Estes registros têm nome ou contato semelhante, mas não possuem vínculo seguro com este cadastro. Não entram nos saldos.');for(const r of view.possible.slice(0,historyLimit))recordCard(review,r,client,true);if(view.possible.length>historyLimit)button(review,'Mostrar mais para conferir',()=>{historyLimit+=40;render();});}
  }
  async function refresh(){
   if(running)return;if(stamp(session())!==bound)reset();const run=++version;running=true;paused=false;el('chPauseV938').hidden=false;el('chRefreshV938').disabled=true;

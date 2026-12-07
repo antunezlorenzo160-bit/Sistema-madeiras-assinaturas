@@ -55,6 +55,25 @@ with tempfile.TemporaryDirectory() as tmp:
     state=page.request.post('http://127.0.0.1:3078/state',data='{}').json()
     assert all('/consultaClientesPreviaV938/' in x for x in state['writes'])
     assert dict(state['records'])['empresas/tenant/dados/sm2_orcamentos_guardados/registros/legacy']['status']=='pendente'
+    # A paid legacy sale with a changed phone is visible for review, then settles
+    # through the already recorded receipt after a single note association.
+    page.get_by_label('Buscar por nome, WhatsApp ou CPF/CNPJ').fill('Cliente de teste pago')
+    page.locator('.ch-result').click()
+    assert page.locator('.ch-stat strong').all_text_contents()==['A conferir']*4
+    page.get_by_role('button',name='Conferir histórico antigo (3)',exact=True).click()
+    review=page.locator('details').filter(has=page.locator('summary').filter(has_text='Registros para conferir'))
+    assert review.get_attribute('open') is not None
+    note=review.locator('.ch-record').filter(has=page.locator('strong').filter(has_text='Promissórias'))
+    assert note.get_by_text('Mesmo nome, telefone diferente — conferir',exact=True).is_visible()
+    note.get_by_role('button',name='Confirmar cliente deste registro').click()
+    page.wait_for_function("document.querySelector('.ch-stat strong').textContent.includes('2.500')")
+    assert page.locator('.ch-stat strong').all_text_contents()==['R$\u00a02.500,00','R$\u00a00,00','R$\u00a00,00','R$\u00a00,00']
+    assert page.get_by_text('Pagamentos, parcelas e saldos (1)',exact=True).is_visible()
+    after=page.request.post('http://127.0.0.1:3078/state',data='{}').json()
+    before=dict(state['records']);current=dict(after['records'])
+    for key,value in before.items():
+     if '/consultaClientesPreviaV938/' not in key: assert current[key]==value,key
+    assert all('/consultaClientesPreviaV938/' in key for key in after['writes'])
     context.set_offline(True);page.evaluate("window.dispatchEvent(new Event('offline'))")
     assert page.get_by_text('Sem conexão. Os registros desta consulta podem estar desatualizados.',exact=True).is_visible()
     page.evaluate("empresaV456='other';__smCustomerHistoryV938.render()")

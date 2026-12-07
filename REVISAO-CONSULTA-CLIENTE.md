@@ -13,3 +13,15 @@ Validação: build completo e sintaxe de 40 scripts; 11 testes próprios de iden
 Três suítes antigas de funcionários falham também no build anterior sem este módulo: employee-navigation (fixture sem document.querySelector), employee-load-access (fixture sem closedOrderLoadMetaV930 e comparação integral de HTML gerado) e employees (comparação de HTML gerado). Falhas reproduzidas sem a aplicação do novo builder; não foram mascaradas ou alteradas nesta entrega.
 
 Somente prévia PR12. Não foram consultados nem alterados registros reais do Firebase. A conferência no aparelho do usuário ainda é necessária para os dados reais, inclusive registros legados sem identificação suficiente.
+
+## Histórico antigo com telefone alterado — V939
+
+Corrigida a exclusão de candidatos com mesmo nome e telefone diferente: esses documentos agora aparecem para conferência, sem vinculação automática e sem somar seus valores. Também é possível conferir nomes antigos diferentes com o mesmo telefone; CPF/CNPJ conflitante continua impedindo a sugestão. O cartão mostra nome e WhatsApp do registro antigo, e a confirmação compara os dados atuais com os do documento.
+
+A tela destaca “Conferir histórico antigo” antes dos saldos. Quando há documentos financeiros para conferir e ainda não há contas vinculadas, os quatro indicadores mostram “A conferir”, evitando interpretar zero como ausência de compra ou pagamento. Contas já vinculadas continuam apresentando os saldos confirmados com aviso sobre o histórico restante.
+
+O responsável com e-mail confirmado e permissão para alterar Clientes também pode confirmar o vínculo de uma promissória antiga. Essa associação grava somente metadados de consulta com revisão e auditoria; o documento original, a venda, os recebimentos e o caixa ficam intactos. O vínculo aproveita as identificações oficiais de pedido/carga/conta para reconhecer o pagamento existente. A empresa da promissória é conferida estritamente dentro da transação.
+
+Validação da correção: 17 testes de domínio/serviço e 2 testes da UI real em DOM simulado aprovados. O cenário usa o fluxo real de “Confirmar pago” sobre banco fictício: pedido antigo por R$ 2.500,00, promissória assinada, recebimento confirmado, cadastro posterior com telefone diferente; antes do vínculo os indicadores mostram “A conferir”, e depois aparecem R$ 2.500,00 recebidos, saldo e atraso zerados, com uma única conta. Confirmar/retirar o vínculo não altera documentos nem pagamentos. Testes cobrem homônimos, CPF divergente, outras empresas, funcionário somente leitura e proprietário sem e-mail confirmado. O banco simulado agora respeita as projeções select do Firestore, inclusive campos aninhados. Regressões de CRM, build CRM e recebimentos aprovadas; build completo com 40 scripts aprovado.
+
+O teste Chromium foi ampliado para o mesmo cenário em 390/1280, mas nesta sessão a execução foi bloqueada pelo sandbox antes de abrir o navegador (crashpad/setsockopt). A confirmação visual no aparelho continua pendente. Nenhum dado real do cliente foi lido ou alterado por ferramentas: a correção disponibiliza a conferência na própria consulta.
