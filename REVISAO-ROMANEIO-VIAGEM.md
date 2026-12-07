@@ -9,3 +9,9 @@ O documento reutiliza a paginação compacta em duas colunas. Repete cabeçalho,
 Validação: build completo e sintaxe de 40 scripts aprovados; 53 testes aprovados em quatro arquivos, incluindo agrupamento sem cruzar clientes, medidas distintas, métricas decimais, lastros, dados sem quantidade, entrada imutável, paginação longa, cabeçalho, espera do logotipo, troca de empresa e o fluxo de viagens/financeiro existente. Chromium gerou PDFs reais em A4 e Carta com 221 linhas agrupadas em quatro páginas: nome da empresa, os dois clientes, última medida e 6,0480 m³ preservados; nenhum texto fora da folha e nenhum custo privado impresso. Dados apenas fictícios, sem acesso ao Firebase real.
 
 Somente prévia da PR 12. Pedidos, estoque, vendas, despesas e registros já guardados não foram alterados. A quantidade de páginas de uma viagem real depende da variedade de medidas e do tamanho dos dados do cabeçalho.
+
+## Ajuste da quebra de página
+
+Após a captura enviada pelo usuário, a distribuição em grid foi substituída por colunas nativas balanceadas de impressão. Os wrappers intermediários não criam mais caixas independentes, e cada página lógica permanece junta quando cabe na folha. Fonte, dados e agrupamento foram preservados.
+
+A regressão em Chromium cobre também um romaneio curto com 31 linhas de medidas, três clientes, cinco blocos de espécie/espessura e cabeçalho alto com logotipo. Ele permanece em uma única folha física em A4 e Carta, partindo de janelas de 390 e 1280 pixels. O teste longo de 221 linhas continua com a paginação correta, sem perda ou texto fora da folha.
