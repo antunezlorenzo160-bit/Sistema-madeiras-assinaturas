@@ -153,3 +153,12 @@ test('CRM consultation projects only identity references and never returns funne
  assert(!JSON.stringify(result).includes('Notas privadas'));assert(!JSON.stringify(result).includes('Produto procurado'));assert(!JSON.stringify(result).includes('Ligar amanhã'));
  assert.deepEqual(s.records.get(source),crm);assert.equal(s.writes.length,0);
 });
+test('customer consultation translates stored situation codes without changing their business meaning',async()=>{
+ const {chStatusLabelV943:label,chDateLabelV943:date,chTimestampLabelV943:timestamp}=await import('../public/customer-history.mjs');
+ assert.equal(label('deliveries','signed'),'Assinado');assert.equal(label('notes','signed'),'Assinada');
+ assert.equal(label('finance','active'),'Ativo');assert.equal(label('finance','pending-review'),'Aguardando conferência');
+ assert.equal(label('notes','pending'),'Aguardando assinatura');assert.equal(label('notes','revoked'),'Revogada');assert.equal(label('notes','cancelled'),'Cancelada');
+ assert.equal(label('orders','pendente'),'Orçamento em preparação');assert.equal(label('orders','confirmado'),'Pedido confirmado');assert.equal(label('orders','entregue'),'Entregue');
+ assert.equal(label('loads','aguardando_conferencia'),'Aguardando conferência');assert.equal(label('finance','future-internal-code'),'Situação a conferir');assert.equal(label('finance',''),'');
+ assert.equal(date('2026-12-06'),'06/12/2026');assert.equal(date('2026-02-31'),'Data a conferir');assert.equal(date(''),'');assert.equal(timestamp(1e25),'Data a conferir');
+});

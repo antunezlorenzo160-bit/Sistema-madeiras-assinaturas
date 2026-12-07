@@ -13,7 +13,7 @@ class Element{
  constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.className='';this.value='';this.ownText='';this.attributes={};this.open=false;this.classList={contains:c=>this.className.split(' ').includes(c),add:c=>{this.className+=' '+c;}};}
  set textContent(v){this.ownText=String(v);this.children=[];}get textContent(){return this.ownText+this.children.map(c=>c.textContent).join('');}
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.ownText='';this.children=[...nodes];}
- setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
+ showModal(){this.open=true;}close(){this.open=false;}remove(){}setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
 }
 const walk=node=>[node,...node.children.flatMap(walk)];
 async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false,streamFailsInitially=false}={}){
@@ -133,4 +133,24 @@ test('balances remain marked as loading during a partial first copy even when on
  const stats=s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
  assert.deepEqual(stats,['Carregando','Carregando','Carregando','Carregando']);
  assert(s.tree.some(n=>n.textContent.startsWith('Consulta parcial:')));assert.equal(s.writes.length,0);
+});
+test('cards, details and installments use Portuguese labels and Brazilian dates while raw records stay intact',async()=>{
+ const s=await setup({cacheMap:new Map(),linked:true});
+ s.watch.put('empresas/tenant/dados/sm2_entrega_assinaturas/registros/comprovante1',{orderId:'paid-order',status:'signed',signedAt:Date.UTC(2026,11,6,15),signedName:'Cliente de teste pago'});
+ await s.window.__smCustomerHistoryV938.refresh();
+ const cards=s.tree.filter(n=>n.tag==='article'),delivery=cards.find(n=>n.children.some(c=>c.tag==='strong'&&c.textContent==='Comprovantes de entrega')),finance=cards.find(n=>n.children.some(c=>c.tag==='strong'&&c.textContent==='Financeiro'));
+ assert(delivery.textContent.includes('Assinado'));assert(!delivery.textContent.includes('signed'));assert(finance.textContent.includes('Ativo'));assert(!finance.textContent.includes('active'));
+ assert(finance.textContent.includes('06/12/2026'));assert(!finance.textContent.includes('2026-12-06'));
+ walk(delivery).find(n=>n.tag==='button'&&n.textContent==='Ver detalhes').onclick();
+ const dialog=s.context.document.body.children.at(-1);assert(dialog.textContent.includes('Situação: Assinado'));assert(!dialog.textContent.includes('signed'));assert(dialog.open);
+ const account=s.tree.find(n=>n.tag==='details'&&n.children.some(c=>c.tag==='summary'&&c.textContent==='Pagamentos, parcelas e saldos (1)'));
+ assert(account.textContent.includes('30/12/2026'));assert(account.textContent.includes('06/12/2026'));assert(!account.textContent.includes('2026-12-'));
+ assert.equal(s.records.get('empresas/tenant/dados/sm2_entrega_assinaturas/registros/comprovante1').status,'signed');assert.equal(s.writes.length,0);
+});
+test('browser connection and timeout explanations are shown in Portuguese',async()=>{
+ const s=await setup({linked:true});
+ s.context.fetch=async()=>{throw Object.assign(Error('The operation was aborted due to timeout'),{name:'TimeoutError'});};
+ await s.window.__smCustomerHistoryV938.refresh();assert.match(s.node('chStatusV938').textContent,/A consulta demorou para responder/);assert(!s.node('chStatusV938').textContent.includes('operation'));
+ s.context.fetch=async()=>{throw Error('Failed to fetch');};await s.window.__smCustomerHistoryV938.refresh();
+ assert.match(s.node('chStatusV938').textContent,/Não foi possível conectar ao servidor/);assert(!s.node('chStatusV938').textContent.includes('Failed'));
 });

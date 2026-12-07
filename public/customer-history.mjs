@@ -4,6 +4,45 @@ import {completedLoadSale,reviewLoadSaleDuplicates} from './load-sales.mjs';
 import {saleReceivedCentsV807} from './sale-receipts.mjs';
 import {purchasePaidCentsV757} from './purchase-payments.mjs';
 export const CH_LABELS_V938=Object.freeze({orders:'Orçamentos e pedidos',loads:'Carregamentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
+const chSituacoesPtV943=Object.freeze({
+ active:'Ativo',ativo:'Ativo',pending:'Pendente',pendente:'Pendente',
+ signed:'Assinado',assinado:'Assinado',expired:'Prazo expirado',expirado:'Prazo expirado',
+ cancelled:'Cancelado',canceled:'Cancelado',cancelado:'Cancelado',revoked:'Revogado',revogado:'Revogado',
+ paid:'Pago',pago:'Pago',unpaid:'Aguardando pagamento',partial:'Pagamento parcial',
+ confirmed:'Confirmado',confirmado:'Confirmado',delivered:'Entregue',entregue:'Entregue',
+ draft:'Rascunho',rascunho:'Rascunho',issued:'Emitido',emitido:'Emitido',
+ voided:'Estornado',estornado:'Estornado',deleted:'Excluído',excluido:'Excluído',
+ pending_review:'Aguardando conferência',aguardando_conferencia:'Aguardando conferência',
+ montagem:'Em montagem',em_montagem:'Em montagem',em_producao:'Em produção',
+ baixado:'Baixado do estoque',completed:'Concluído',concluido:'Concluído',closed:'Fechado',fechado:'Fechado',
+ archived:'Arquivado',arquivado:'Arquivado',aberta:'Aberta',concluida:'Concluída',perdida:'Perdida'
+});
+export function chStatusLabelV943(source,value){
+ const key=String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/[\s-]+/g,'_');
+ if(!key)return '';
+ if(source==='orders'&&key==='pendente')return 'Orçamento em preparação';
+ if(source==='orders'&&['confirmed','confirmado'].includes(key))return 'Pedido confirmado';
+ if(['notes','deliveries'].includes(source)&&['pending','pendente'].includes(key))return 'Aguardando assinatura';
+ if(source==='notes'){
+  const feminine={signed:'Assinada',assinado:'Assinada',cancelled:'Cancelada',canceled:'Cancelada',cancelado:'Cancelada',revoked:'Revogada',revogado:'Revogada',paid:'Paga',pago:'Paga',issued:'Emitida',emitido:'Emitida'};
+  if(feminine[key])return feminine[key];
+ }
+ return chSituacoesPtV943[key]||'Situação a conferir';
+}
+export function chDateLabelV943(value){
+ if(!value)return '';
+ const match=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!match)return 'Data a conferir';
+ const parsed=new Date(String(value)+'T12:00:00Z');
+ if(!Number.isFinite(+parsed)||parsed.toISOString().slice(0,10)!==String(value))return 'Data a conferir';
+ return match[3]+'/'+match[2]+'/'+match[1];
+}
+export function chTimestampLabelV943(value,dateOnly=false){
+ if(!value)return '';
+ const date=new Date(Number(value));
+ if(!Number.isFinite(+date))return 'Data a conferir';
+ return dateOnly?date.toLocaleDateString('pt-BR'):date.toLocaleString('pt-BR');
+}
 export const chNameV938=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
 export const chDigitsV938=v=>String(v||'').replace(/\D/g,'');
 export const chDocV938=v=>{const n=chDigitsV938(v);return [11,14].includes(n.length)?n:'';};
