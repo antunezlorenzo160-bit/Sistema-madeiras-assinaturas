@@ -34,7 +34,8 @@ const fields={
  loadConfigs:['loadId','include','resolution','manualEntryId','updatedAt'],
  bundles:['loadId','orders','updatedAt','createdAt','empresaId'],
  links:['source','recordId','clientId','active','revision','actorName','updatedAt'],
- crm:['contact','companyId','document','quoteSource','status','stage','interest','estimatedCents','assigneeName','assigneeUid','nextAction','nextDate','notes','loss','updatedAt','createdAt']
+ // Read only the identity links needed by existing customer associations.
+ crm:['contact','companyId','document.id','quoteSource.id']
 };
 export async function readCustomerHistoryV938(db,identity,input){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);

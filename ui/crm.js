@@ -94,9 +94,22 @@ function mountCrmV913(){
  async function history(id){
   const {dialog,message}=modal('Histórico do atendimento');message.textContent='Carregando histórico…';cancel(dialog,dialog);
   try{const result=await ensure().history(id);if(!dialog.open)return;message.textContent=result.offline?'Sem conexão. Mostrando o histórico salvo neste aparelho e alterações pendentes.':'';
-   const labels=CRM_ACTIVITY_LABELS;
-   for(const event of result.rows){const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);add(block,'p',(event.from?CRM_STAGES[event.from]+' → ':'')+CRM_STAGES[event.to]);add(block,'p','Responsável: '+(event.assigneeName||event.assigneeUid));if(event.nextAction)add(block,'p','Próxima ação: '+event.nextAction+' · '+event.nextDate);if(event.type==='reopen'&&event.quoteSourceId)add(block,'p','Proposta anterior: '+money(event.previousEstimatedCents)+' · Valor atualizado: '+money(event.estimatedCents));if(event.loss)add(block,'p','Motivo: '+CRM_LOSSES[event.loss.reason]+(event.loss.detail?' — '+event.loss.detail:''));if(event.confirmedAt)add(block,'p','Pedido confirmado no sistema: '+new Date(event.confirmedAt).toLocaleString('pt-BR'));if(event.deliveredAt)add(block,'p','Entrega registrada: '+new Date(event.deliveredAt).toLocaleString('pt-BR'));if(event.pending)add(block,'p','Pendente de sincronização','crm-pending');const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',()=>core.openDocument(documentId));}
-   if(!result.rows.length)add(dialog,'p','Nenhum registro disponível neste aparelho.');
+   const labels=CRM_ACTIVITY_LABELS,events=crmProcessHistoryV940(result.rows);
+   const value=(change,item)=>{if(item===''||item==null)return 'Não informado';if(change.field==='estimatedCents')return money(item);if(change.field==='stage')return CRM_STAGES[item]||item;if(change.field==='status')return ({aberta:'Aberta',perdida:'Perdida',concluida:'Concluída'})[item]||item;if(change.field==='loss.reason')return CRM_LOSSES[item]||item;if(change.field.endsWith('At'))return item?new Date(item).toLocaleString('pt-BR'):'Não informado';return String(item);};
+   for(const event of events){
+    const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);
+    if(Array.isArray(event.changes)&&event.changes.length){for(const change of event.changes)add(block,'p',change.label+': '+value(change,change.before)+' → '+value(change,change.after));}
+    else{
+     if(event.from!==event.to)add(block,'p',(event.from?CRM_STAGES[event.from]+' → ':'')+CRM_STAGES[event.to]);
+     if(event.previousAssigneeUid!==event.assigneeUid)add(block,'p','Responsável: '+(event.assigneeName||event.assigneeUid));
+     if(event.type==='reopen'&&event.quoteSourceId)add(block,'p','Proposta anterior: '+money(event.previousEstimatedCents)+' · Valor atualizado: '+money(event.estimatedCents));
+     if(event.loss)add(block,'p','Motivo: '+CRM_LOSSES[event.loss.reason]+(event.loss.detail?' — '+event.loss.detail:''));
+    }
+    if(event.pending)add(block,'p','Pendente de sincronização','crm-pending');
+    const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',()=>core.openDocument(documentId));
+   }
+   if(!events.length)add(dialog,'p','Nenhuma alteração de processo registrada.');
+
   }catch(error){message.textContent=error.message;}
  }
  async function conflict(id){

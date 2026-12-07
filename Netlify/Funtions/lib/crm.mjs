@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {employeeCan} from '../../../public/employee-permissions.mjs';
-import {crmId,crmReduce,crmApplyDocument,crmDocumentProjection,crmToday,crmPhone} from '../../../public/crm.mjs';
+import {crmId,crmReduce,crmApplyDocument,crmDocumentProjection,crmToday,crmPhone,crmProcessChangesV940} from '../../../public/crm.mjs';
 import {resolveCompanyMemberRole} from './company-session.mjs';
 import {billingAccessRef,billingAccessState} from './billing-access.mjs';
 import {PlatformError} from './platform.mjs';
@@ -29,9 +29,9 @@ const signature=doc=>digest(Object.fromEntries(Object.entries(doc).filter(([key]
 export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}={}){
  const command=input.command;if(!['create','edit','move','sent','start','lost','reopen','link','unlink'].includes(command?.type)||command.type==='link'&&!crmId(command.documentId))throw new PlatformError(400,'Ação ou documento inválido.');if(!uuid(command?.id)||!uuid(command?.opportunityId)||!Number.isSafeInteger(command.expectedRevision)||command.expectedRevision<0)throw new PlatformError(400,'Operação do CRM inválida.');
  return db.runTransaction(async tx=>{
-  const ctx=await crmContext(db,identity,input.companyId,{write:true,read:r=>tx.get(r),now}),ref=db.doc(crmCollection(ctx.companyId,preview)+'/'+command.opportunityId),eventRef=db.doc(ref.path+'/historico/'+command.id);
-  const [saved,event]=await Promise.all([tx.get(ref),tx.get(eventRef)]),current=data(saved),hash=digest(command);
-  if(event.exists){if(event.data().commandHash!==hash)throw new PlatformError(409,'Identificador de operação já utilizado.');return {companyId:ctx.companyId,row:current,duplicate:true};}
+  const ctx=await crmContext(db,identity,input.companyId,{write:true,read:r=>tx.get(r),now}),ref=db.doc(crmCollection(ctx.companyId,preview)+'/'+command.opportunityId),eventRef=db.doc(ref.path+'/historico/'+command.id),operationRef=db.doc(ref.path+'/operacoes/'+command.id);
+  const [saved,event,operation]=await Promise.all([tx.get(ref),tx.get(eventRef),tx.get(operationRef)]),current=data(saved),hash=digest(command);
+  if(event.exists||operation.exists){if((event.exists?event:operation).data().commandHash!==hash)throw new PlatformError(409,'Identificador de operação já utilizado.');return {companyId:ctx.companyId,row:current,duplicate:true};}
   if((current?.revision||0)!==command.expectedRevision)throw new PlatformError(409,'O atendimento mudou em outro aparelho. Atualize e revise a alteração.');
   let assignee=null,client=null,document=null;
   const assigneeUid=command.fields?.assigneeUid||current?.assigneeUid;
@@ -66,7 +66,9 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
   let previousIndex=null;if(previousId&&previousId!==nextId)previousIndex=data(await tx.get(indexRef(db,ctx.companyId,previousId,preview)));
   if(previousId&&previousId!==nextId&&previousIndex?.opportunityId===command.opportunityId)tx.delete(indexRef(db,ctx.companyId,previousId,preview));
   if(nextId&&command.type==='link')tx.set(indexRef(db,ctx.companyId,nextId,preview),{opportunityId:command.opportunityId,companyId:ctx.companyId});
-  tx.set(ref,result.row);tx.create(eventRef,{...result.event,companyId:ctx.companyId,commandHash:hash});
+  tx.set(ref,result.row);
+  if(command.type==='create'||result.event.changes.length)tx.create(eventRef,{...result.event,companyId:ctx.companyId,commandHash:hash});
+  else tx.create(operationRef,{commandHash:hash,at:result.row.updatedAt});
   return {companyId:ctx.companyId,row:result.row};
  });
 }
@@ -79,8 +81,10 @@ export async function syncCrmDocument(db,identity,input,{preview=true,now=Date.n
   let document;try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,current.document.id);}catch{return {companyId:ctx.companyId,row:current,documentUnavailable:true};}
   const hash=signature(document);if(current.documentSignature===hash)return {companyId:ctx.companyId,row:current};
   const at=Math.max(now,current.updatedAt+1),row={...crmApplyDocument(current,document,crmToday(now)),documentSignature:hash,revision:current.revision+1,updatedAt:at},id='sync_'+digest([hash,current.revision]);
+  const changes=crmProcessChangesV940(current,row);
+  if(!changes.length){const quiet={...row,revision:current.revision,updatedAt:current.updatedAt,lastActivity:current.lastActivity||null};tx.set(ref,quiet);return {companyId:ctx.companyId,row:quiet};}
   row.lastActivity={type:'document-sync',at,actorName:'Sistema — documento original',from:current.stage,to:row.stage};
-  tx.set(ref,row);tx.create(db.doc(ref.path+'/historico/'+id),{id,type:'document-sync',at,actorUid:'system',actorName:'Sistema — documento original',from:current.stage,to:row.stage,status:row.status,assigneeUid:row.assigneeUid,assigneeName:row.assigneeName,previousAssigneeUid:current.assigneeUid,loss:row.loss||null,documentId:document.id,confirmedAt:document.confirmedAt,deliveredAt:document.deliveredAt,companyId:ctx.companyId});
+  tx.set(ref,row);tx.create(db.doc(ref.path+'/historico/'+id),{id,type:'document-sync',changes,at,actorUid:'system',actorName:'Sistema — documento original',from:current.stage,to:row.stage,status:row.status,assigneeUid:row.assigneeUid,assigneeName:row.assigneeName,previousAssigneeUid:current.assigneeUid,loss:row.loss||null,documentId:document.id,confirmedAt:document.confirmedAt,deliveredAt:document.deliveredAt,companyId:ctx.companyId});
   return {companyId:ctx.companyId,row};
  });
 }

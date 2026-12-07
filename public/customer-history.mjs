@@ -3,7 +3,7 @@ import {orderCommercialV767} from './order-document.mjs';
 import {completedLoadSale,reviewLoadSaleDuplicates} from './load-sales.mjs';
 import {saleReceivedCentsV807} from './sale-receipts.mjs';
 import {purchasePaidCentsV757} from './purchase-payments.mjs';
-export const CH_LABELS_V938=Object.freeze({orders:'Orçamentos e pedidos',loads:'Carregamentos',crm:'Atendimentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
+export const CH_LABELS_V938=Object.freeze({orders:'Orçamentos e pedidos',loads:'Carregamentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
 export const chNameV938=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
 export const chDigitsV938=v=>String(v||'').replace(/\D/g,'');
 export const chDocV938=v=>{const n=chDigitsV938(v);return [11,14].includes(n.length)?n:'';};
@@ -60,6 +60,7 @@ export function chProfilesV938(records,localClients=[]){
  for(const r of records.filter(r=>r.source==='clients'))map.set(r.id,{...r.client,archived:r.client.excluded});
  const knownNames=new Set([...map.values()].map(c=>chNameV938(c.nome))),knownDocs=new Set([...map.values()].map(c=>chDocV938(c.documento)).filter(Boolean));
  for(const r of records){
+  if(r.source==='crm')continue;
   const c=r.contact;if(!c?.name)continue;
   if(c.clientId&&!map.has(c.clientId))map.set(c.clientId,{id:c.clientId,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,archived:true});
   if(!c.clientId&&!knownNames.has(chNameV938(c.name))&&!(chDocV938(c.document)&&knownDocs.has(chDocV938(c.document)))){const key='contato:'+JSON.stringify([chNameV938(c.name),c.phone,c.document]);if(!map.has(key))map.set(key,{id:key,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,virtual:true});}
@@ -104,7 +105,8 @@ export function chSearchV938(profiles,query){
 }
 export function chClientViewV938(input,client,{today=crmToday(),complete=false,finance=true}={}){
  const records=chRecordsV938(input),profiles=chProfilesV938(input),links=input.filter(r=>r.source==='links'),resolved=chResolveV938(records,profiles,links,complete),confirmed=[],possible=[];
- for(const r of records){const match=chMatchV938(r,client,resolved);if(match)(match.confirmed?confirmed:possible).push({...r,match});}
+ // CRM links retain the customer's confirmed document identity, but belong only to the sales funnel.
+ for(const r of records){if(r.source==='crm')continue;const match=chMatchV938(r,client,resolved);if(match)(match.confirmed?confirmed:possible).push({...r,match});}
  const buckets=new Map();for(const r of confirmed){if(!r.accountId||!['orders','loads','finance','receipts','notes'].includes(r.source))continue;if(!buckets.has(r.accountId))buckets.set(r.accountId,[]);buckets.get(r.accountId).push(r);}
  const recordByKey=new Map(records.map(r=>[r.key,r])),financialAccountIds=new Set(records.filter(r=>['receipts','notes','finance'].includes(r.source)).map(r=>r.accountId)),directed=records.filter(r=>r.source==='loads'&&r.parents?.some(k=>k.startsWith('orders:'))),directedIds=new Set(directed.map(r=>r.id)),ambiguousAccounts=new Set();
  for(const load of directed)if(financialAccountIds.has(load.accountId)){

@@ -40,6 +40,22 @@ export function crmApplyDocument(row,document,today){
  if(target==='entregue'){next.status='concluida';next.nextAction='';next.nextDate='';}
  return crmRequireAction(next);
 }
+// Compare business facts only. Refresh timestamps and technical revisions are not process changes.
+export function crmProcessChangesV940(before,after){
+ if(!before)return [];
+ const fields=[
+  ['contact.clientId','Cadastro do cliente'],['contact.name','Cliente'],['contact.phone','WhatsApp'],
+  ['interest','Interesse'],['estimatedCents','Valor estimado'],['assigneeUid','Responsável'],
+  ['stage','Etapa'],['status','Situação'],['nextAction','Próxima ação'],['nextDate','Data da próxima ação'],
+  ['deliveryDate','Previsão de entrega'],['notes','Observações'],['loss.reason','Motivo da perda'],['loss.detail','Descrição da perda'],
+  ['document.id','Documento vinculado'],['document.status','Situação do documento'],['document.customer','Cliente do documento'],
+  ['document.phone','WhatsApp do documento'],['document.confirmedAt','Confirmação do pedido'],['document.deliveredAt','Entrega registrada'],
+  ['document.deliveryDate','Entrega prevista no documento'],['quoteSource.id','Proposta anterior'],['sentAt','Envio confirmado em']
+ ];
+ const get=(row,key)=>{let value=row;for(const part of key.split('.'))value=value?.[part];return value??'';};
+ return fields.flatMap(([field,label])=>{const previous=get(before,field),next=get(after,field);return previous===next?[]:[{field,label,before:field==='assigneeUid'?(before.assigneeName||previous):previous,after:field==='assigneeUid'?(after.assigneeName||next):next}];});
+}
+export function crmProcessHistoryV940(rows){return rows.filter(event=>!Array.isArray(event.changes)||event.changes.length>0||event.type==='create');}
 export function crmReduce(current,command,{companyId,actor,assignee,client,document,now=Date.now()}={}){
  const type=command.type,today=crmToday(now);let next;
  if(type==='create'){
@@ -80,10 +96,11 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
  if(client){next.contact={clientId:client.id,name:client.nome,phone:crmPhone(client.telefone)};}
  if(assignee){next.assigneeUid=assignee.uid;next.assigneeName=assignee.name;}
  if(document&&next.document?.id===document.id)next=crmApplyDocument(next,document,today);
- next.lastActivity=crmActivitySummary({type,at:now,actorName:actor.name,from:current?.stage||null,to:next.stage});
+ const changes=crmProcessChangesV940(current,next);
+ next.lastActivity=current&&!changes.length?(current.lastActivity||null):crmActivitySummary({type,at:now,actorName:actor.name,from:current?.stage||null,to:next.stage});
  next.updatedAt=now;next.revision=(current?.revision||0)+1;
  crmRequireAction(next);
- return {row:next,event:{id:command.id,type,at:now,actorUid:actor.uid,actorName:actor.name,from:current?.stage||null,to:next.stage,status:next.status,assigneeUid:next.assigneeUid,assigneeName:next.assigneeName||'',previousAssigneeUid:current?.assigneeUid||null,loss:next.loss||null,documentId:next.document?.id||null,previousDocumentId:current?.document?.id||current?.quoteSource?.id||null,nextAction:next.nextAction,nextDate:next.nextDate,estimatedCents:next.estimatedCents,previousLoss:current?.loss||null,previousEstimatedCents:current?.estimatedCents??null,quoteSourceId:next.quoteSource?.id||null,confirmedAt:document?.confirmedAt||0,deliveredAt:document?.deliveredAt||0}};
+ return {row:next,event:{id:command.id,type,changes,at:now,actorUid:actor.uid,actorName:actor.name,from:current?.stage||null,to:next.stage,status:next.status,assigneeUid:next.assigneeUid,assigneeName:next.assigneeName||'',previousAssigneeUid:current?.assigneeUid||null,loss:next.loss||null,documentId:next.document?.id||null,previousDocumentId:current?.document?.id||current?.quoteSource?.id||null,nextAction:next.nextAction,nextDate:next.nextDate,estimatedCents:next.estimatedCents,previousLoss:current?.loss||null,previousEstimatedCents:current?.estimatedCents??null,quoteSourceId:next.quoteSource?.id||null,confirmedAt:document?.confirmedAt||0,deliveredAt:document?.deliveredAt||0}};
 }
 export const CRM_ACTIVITY_LABELS=Object.freeze({
  create:'Atendimento criado',edit:'Dados atualizados',move:'Etapa alterada',sent:'Envio confirmado',

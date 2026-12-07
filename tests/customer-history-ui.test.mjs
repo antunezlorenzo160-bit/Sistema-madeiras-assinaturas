@@ -21,6 +21,7 @@ async function setup({readonly=false}={}){
  fixture.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',{cliente:client.nome,telefone:'5511999990001',status:'confirmado',itens:[{tipoMedida:'unidade',quantidade:1,valor:2500}]});
  fixture.records.set('promissoriasAssinaturaPrevia/paid-note',{empresaId:'tenant',orderId:'paid-order',status:'signed',document});
  const owner={uid:'owner',emailVerified:true};await orderReceiptAction(fixture.db,owner,{action:'order-paid',orderId:'paid-order',parcela:1,amountCents:250000,date:'2026-12-06',acknowledged:true},Date.UTC(2026,11,6,15),async()=>document);
+ fixture.records.set('empresas/tenant/crmPreviaV913/only-funnel',{companyId:'tenant',contact:{name:client.nome,phone:'5511999990001'},document:{id:'paid-order'},interest:'Contato exclusivo do funil',notes:'Não listar na consulta'});
  fixture.writes.length=0;const original=structuredClone([...fixture.records]),nodes=new Map(),confirmations=[],identity=readonly?{uid:'seller',emailVerified:true}:owner;
  const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
  node('consultaClientesV938').className='tab active';
@@ -34,6 +35,7 @@ async function setup({readonly=false}={}){
 }
 test('UI highlights unlinked paid history instead of four definitive zero balances; note confirmation reuses the payment',async()=>{
  const s=await setup(),stats=()=>s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
+ assert(!s.tree.some(n=>n.tag==='option'&&n.value==='crm'));assert(!s.tree.some(n=>n.tag==='strong'&&n.textContent==='Atendimentos'));assert(!s.node('chCustomerV938').textContent.includes('Não listar na consulta'));
  assert.deepEqual(stats(),['A conferir','A conferir','A conferir','A conferir']);
  const open=s.tree.find(n=>n.tag==='button'&&n.textContent==='Conferir histórico antigo (3)');assert(open);open.onclick();
  const review=s.tree.find(n=>n.tag==='details'&&n.children.some(c=>c.tag==='summary'&&c.textContent.startsWith('Registros para conferir')));assert(review.open);assert(review.scrolled);

@@ -83,9 +83,9 @@ test('payables and cash movements remain separate from the customer receivable',
 test('an explicit CRM customer identifies its existing legacy order and payments through the official document link',()=>{
  const old=order('legacy',{clienteIdV938:null}),crm=project('crm','crm1',{contact:{clientId:'a',name:client.nome,phone:client.telefone},document:{id:'legacy'},status:'aberta',stage:'confirmado'});
  const v=view([...clients,old,crm,receipt('legacy')],client,{complete:true,today});
- assert.equal(v.possible.length,0);assert.equal(v.confirmed.length,3);assert.equal(v.summary.receivableCents,10000);
+ assert.equal(v.possible.length,0);assert.equal(v.confirmed.length,2);assert.equal(v.summary.receivableCents,10000);
  const conflict=project('crm','crm2',{contact:{clientId:'b',name:other.nome,phone:other.telefone},document:{id:'legacy'}});
- const disputed=view([...clients,old,crm,conflict,receipt('legacy')],other,{complete:true,today});assert.equal(disputed.confirmed.length,0);assert.equal(disputed.possible.length,4);assert.equal(disputed.summary.receivableCents,0);
+ const disputed=view([...clients,old,crm,conflict,receipt('legacy')],other,{complete:true,today});assert.equal(disputed.confirmed.length,0);assert.equal(disputed.possible.length,2);assert.equal(disputed.summary.receivableCents,0);
 });
 test('ownership revoked between lookup and transaction cannot reuse a legacy admin role to bypass source permissions',async()=>{
  const s=dbFixture();
@@ -131,4 +131,25 @@ test('old note associations reject another tenant, unverified owner and employee
  const s=dbFixture();s.records.set('promissoriasAssinaturaPrevia/foreign-note',{empresaId:'other',document:{snapshot:{cliente:{nome:'Cliente'},total:250000}}});
  const input={companyId:'tenant',source:'notes',recordId:'foreign-note',clientId:'client1',revision:0};
  await assert.rejects(link(s.db,owner,input));await assert.rejects(link(s.db,{...owner,emailVerified:false},input));await assert.rejects(link(s.db,{uid:'seller',emailVerified:true},input));assert.equal(s.writes.length,0);
+});
+test('CRM stays out of customer history, review counts, filters and contact search while keeping confirmed financial links',()=>{
+ const bound=project('links','crm-link',{source:'crm',recordId:'crm-legacy',clientId:'a',active:true,revision:1});
+ const crm=project('crm','crm-legacy',{contact:{name:client.nome,phone:client.telefone},document:{id:'paid-old'},interest:'Atendimento do funil',notes:'Observação exclusiva do funil'});
+ const old=order('paid-old',{clienteIdV938:null});
+ const paid=receipt('paid-old',{settlement:{mode:'cash',payments:[payment(10000)]}});
+ const rows=[...clients,crm,bound,old,paid];
+ const v=view(rows,client,{today,complete:true});assert.equal(v.confirmed.length,2);assert.equal(v.possible.length,0);assert.equal(v.summary.paidCents,10000);assert.equal(v.summary.receivableCents,0);assert.equal(v.accounts.length,1);
+ const crmOnly=project('crm','crm-only',{contact:{name:'Contato exclusivo do funil',phone:'5511999991111'}});
+ assert(!profiles([...clients,crmOnly]).some(c=>c.nome==='Contato exclusivo do funil'));
+ const unbound=view([...clients,crmOnly,project('crm','same-name',{contact:{name:client.nome,phone:client.telefone}})],client,{complete:true});
+ assert.equal(unbound.confirmed.length,0);assert.equal(unbound.possible.length,0);
+});
+test('CRM consultation projects only identity references and never returns funnel notes or actions',async()=>{
+ const s=dbFixture(),source='empresas/tenant/crmPreviaV913/atendimento';
+ const crm={companyId:'tenant',contact:{clientId:'client1',name:'Cliente'},document:{id:'old-order'},notes:'Notas privadas do atendimento',interest:'Produto procurado',nextAction:'Ligar amanhã',estimatedCents:50000};
+ s.records.set(source,crm);
+ const result=await read(s.db,owner,{companyId:'tenant',action:'page',source:'crm'});
+ assert.equal(result.rows[0].contact.clientId,'client1');assert.deepEqual(result.rows[0].parents,['orders:old-order']);
+ assert(!JSON.stringify(result).includes('Notas privadas'));assert(!JSON.stringify(result).includes('Produto procurado'));assert(!JSON.stringify(result).includes('Ligar amanhã'));
+ assert.deepEqual(s.records.get(source),crm);assert.equal(s.writes.length,0);
 });
