@@ -144,3 +144,19 @@ test('incremental CRM updates expose only the identity mask, matching initial re
  assert(!JSON.stringify(delta).includes('Interesse privado'));assert(!JSON.stringify(delta).includes('Observações do funil'));assert(!JSON.stringify(delta).includes('Ligação privada'));
  assert.equal(delta.rows[0].contact.clientId,'client1');assert.deepEqual(delta.rows[0].parents,['orders:order']);
 });
+test('native SDK constructor resolves the real non-enumerable CommonJS v1 getter under Node ESM',async()=>{
+ const {mkdtemp,writeFile,rm}=await import('node:fs/promises'),{tmpdir}=await import('node:os'),{join}=await import('node:path'),{pathToFileURL}=await import('node:url');
+ const {historyFirestoreClientV942}=await import('../Netlify/Funtions/lib/customer-history-sync.mjs');
+ const directory=await mkdtemp(join(tmpdir(),'history-sdk-'));
+ try{
+  const file=join(directory,'firestore.cjs');
+  await writeFile(join(directory,'v1.cjs'),"class FirestoreClient{constructor(options){this.options=options;}};module.exports=Object.assign(FirestoreClient,{FirestoreClient});");
+  await writeFile(file,"class Firestore{};module.exports=Firestore;Object.defineProperty(module.exports,'v1',{get:()=>require('./v1.cjs')});");
+  const sdk=await import(pathToFileURL(file).href);
+  assert.equal(sdk.v1,undefined,'Node ESM does not expose the SDK lazy getter as a named export');
+  const Client=historyFirestoreClientV942(sdk),client=new Client({projectId:'synthetic'});
+  assert.equal(client.options.projectId,'synthetic');assert.equal(Client,sdk.default.v1.FirestoreClient);
+  assert.equal(historyFirestoreClientV942({v1:{FirestoreClient:Client}}),Client,'bundled named namespace remains supported');
+  assert.throws(()=>historyFirestoreClientV942({}),/iniciar a atualização/);
+ }finally{await rm(directory,{recursive:true,force:true});}
+});

@@ -16,7 +16,7 @@ class Element{
  setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
 }
 const walk=node=>[node,...node.children.flatMap(walk)];
-async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false}={}){
+async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false,streamFailsInitially=false}={}){
  const fixture=backend?.fixture||customerHistoryDb(),owner={uid:'owner',emailVerified:true};
  const client={nome:'Cliente de teste pago',telefone:'5548999990002'},document={numeroPedido:'24680',snapshot:{cliente:{nome:client.nome,telefone:'5511999990001'},total:250000},vencimento:'2026-12-30',parcelas:[{numero:1,centavos:250000,vencimento:'2026-12-30'}]};
  if(!backend){
@@ -28,6 +28,7 @@ async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoR
  fixture.writes.length=0;
  }
  const watch=backend?.watch||(cacheMap?customerHistoryWatchFixture(fixture):null),serviceOptions=watch?{secret:'ui-cache-secret',streamFactory:watch.streamFactory}:{};
+ if(streamFailsInitially)serviceOptions.streamFactory=async()=>{throw Error('Falha ao iniciar SDK');};
  const original=structuredClone([...fixture.records]),nodes=new Map(),confirmations=[],identity=readonly?{uid:'seller',emailVerified:true}:owner;
  const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
  node('consultaClientesV938').className='tab active';
@@ -38,7 +39,7 @@ async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoR
  const choose=()=>{node('chSearchV938').value=client.nome;node('chSearchV938').oninput();
  const choose=walk(node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result'));assert(choose);choose.onclick();};
  if(select)choose();
- return {...fixture,fixture,backend:{fixture,watch},watch,context,choose,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
+ return {...fixture,fixture,backend:{fixture,watch},watch,serviceOptions,context,choose,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
 }
 test('UI highlights unlinked paid history instead of four definitive zero balances; note confirmation reuses the payment',async()=>{
  const s=await setup(),stats=()=>s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
@@ -113,4 +114,23 @@ test('persistent financial data is never hydrated in a new session without onlin
  const cacheMap=new Map(),first=await setup({cacheMap,linked:true}),next=await setup({cacheMap,autoRefresh:false,backend:first.backend});
  next.context.navigator.onLine=false;await assert.rejects(next.window.__smCustomerHistoryV938.open(),/Conecte à internet/);
  assert.equal(next.window.__smCustomerHistoryV938.snapshot().rows.length,0);assert.equal(next.node('chCustomerV938').textContent,'');assert.equal(cacheMap.size,1);
+});
+test('initial sync failure shows loading balances rather than zero and retry recovers the existing payment without new writes',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true,streamFailsInitially:true,select:false});s.choose();await settled(s);
+ assert.equal(cacheMap.size,0);assert.equal(s.window.__smCustomerHistoryV938.snapshot().done.length,0);
+ const stats=()=>s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
+ assert.deepEqual(stats(),['Carregando','Carregando','Carregando','Carregando']);
+ assert(s.tree.some(n=>n.textContent==='A consulta ainda não terminou. Use Continuar consulta para tentar novamente.'));
+ assert.equal(s.node('chRefreshV938').textContent,'Continuar consulta');assert(s.tree.some(n=>n.textContent==='Carregando histórico…'));assert(s.tree.some(n=>n.textContent==='Carregando pagamentos, parcelas e saldos…'));assert(!s.tree.some(n=>n.textContent==='Nenhum registro confirmado nesta consulta.'));
+ const readBefore=s.queryReads.length;s.serviceOptions.streamFactory=s.watch.streamFactory;
+ await s.window.__smCustomerHistoryV938.refresh();
+ assert.deepEqual(stats(),['R$ 2.500,00','R$ 0,00','R$ 0,00','R$ 0,00']);assert.equal(cacheMap.size,1);assert.equal(s.writes.length,0);
+ assert.equal(s.queryReads.filter(q=>q.path==='empresas/tenant/dados/sm2_clientes/registros').length,readBefore,'retry should continue the already loaded source rather than throw the first pages away');
+});
+test('balances remain marked as loading during a partial first copy even when one account is already available',async()=>{
+ const s=await setup({cacheMap:new Map(),linked:true}),snapshot=s.window.__smCustomerHistoryV938.snapshot();
+ delete snapshot.states.receipts;s.window.__smCustomerHistoryV938.render();
+ const stats=s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
+ assert.deepEqual(stats,['Carregando','Carregando','Carregando','Carregando']);
+ assert(s.tree.some(n=>n.textContent.startsWith('Consulta parcial:')));assert.equal(s.writes.length,0);
 });

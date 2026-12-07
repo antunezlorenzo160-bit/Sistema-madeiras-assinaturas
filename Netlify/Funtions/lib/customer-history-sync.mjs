@@ -42,13 +42,21 @@ export function decodeHistoryFirestoreValueV941(value){
  if(value.referenceValue)return value.referenceValue;
  return null;
 }
+// The Firestore SDK exposes v1 through a lazy, non-enumerable CommonJS
+// getter. Node ESM does not necessarily synthesize that named export.
+export function historyFirestoreClientV942(sdk){
+ const v1=sdk?.v1||sdk?.default?.v1;
+ const Client=v1?.FirestoreClient||(typeof v1==='function'?v1:null);
+ if(typeof Client!=='function')throw new PlatformError(503,'Não foi possível iniciar a atualização da consulta. Tente novamente.');
+ return Client;
+}
 let clientPromise;
 async function productionHistoryStreamV941(){
  if(!clientPromise)clientPromise=(async()=>{
-  const {v1}=await import('@google-cloud/firestore');
+  const sdk=await import('@google-cloud/firestore'),FirestoreClient=historyFirestoreClientV942(sdk);
   const account=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON||'{}');
   if(account.project_id!=='estoque-madeiras-cc4d7')throw new PlatformError(503,'Projeto da consulta indisponível.');
-  return new v1.FirestoreClient({projectId:account.project_id,credentials:{client_email:account.client_email,private_key:account.private_key}});
+  return new FirestoreClient({projectId:account.project_id,credentials:{client_email:account.client_email,private_key:account.private_key}});
  })().catch(error=>{clientPromise=null;throw error;});
  const client=await clientPromise;return client.listen({timeout:12000,otherArgs:{headers:{'google-cloud-resource-prefix':'projects/estoque-madeiras-cc4d7/databases/(default)','x-goog-request-params':'database=projects%2Festoque-madeiras-cc4d7%2Fdatabases%2F(default)'}}});
 }
