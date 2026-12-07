@@ -20,7 +20,7 @@ export function readHistoryCheckpointV941(ctx,source,token,secret,now=Date.now()
  const [payload,mac,extra]=token.split('.'),expected=createHmac('sha256',secret).update(payload||'').digest(),supplied=Buffer.from(mac||'','base64url');
  if(extra||expected.length!==supplied.length||!timingSafeEqual(expected,supplied))throw new PlatformError(400,'Ponto de atualização inválido.');
  let result;try{result=JSON.parse(Buffer.from(payload,'base64url'));}catch{throw new PlatformError(400,'Ponto de atualização inválido.');}
- if(result.v!==CH_SYNC_VERSION||result.scope!==binding(ctx)||result.source!==source)throw new PlatformError(403,'O ponto de atualização pertence a outra sessão ou permissão.');
+ if(result.v!==CH_SYNC_VERSION||![binding(ctx),...(ctx.cacheAliases||[]).filter(a=>a.sources.includes(source)).map(a=>binding({...ctx,fingerprint:a.fingerprint}))].includes(result.scope)||result.source!==source)throw new PlatformError(403,'O ponto de atualização pertence a outra sessão ou permissão.');
  if(!Number.isSafeInteger(result.issuedAt)||result.issuedAt>now+60000||now-result.issuedAt>7*86400000)return null;
  if(result.kind==='read'&&stamp(result.readTime))return {...result,readTime:stamp(result.readTime)};
  if(result.kind==='resume'&&typeof result.resumeToken==='string'&&result.resumeToken.length>0&&result.resumeToken.length<10000&&/^[A-Za-z0-9+/=]+$/.test(result.resumeToken))return result;

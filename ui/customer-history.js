@@ -33,6 +33,18 @@ function mountCustomerHistoryV938(){
   const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';add(dialog,'h3',CH_LABELS_V938[record.source]||'Registro');add(dialog,'p',record.contact?.name||'Cliente vinculado pelo documento');
   for(const [label,value]of [['Referência',record.reference||record.id],['Situação',chStatusLabelV943(record.source,record.status)],['Etapa',record.stage&&CRM_STAGES[record.stage]],['Valor',record.amountCents!=null?money(record.amountCents):''],['Data',chDateLabelV943(record.date)],['Criado em',record.createdAt?chTimestampLabelV943(record.createdAt):''],['Confirmado em',record.confirmedAt?chTimestampLabelV943(record.confirmedAt):''],['Entregue em',record.deliveredAt?chTimestampLabelV943(record.deliveredAt):''],['Entrega prevista',chDateLabelV943(record.deliveryDate)],['Assinatura',record.signedAt?chTimestampLabelV943(record.signedAt)+' · '+(record.signedName||''):''],['Interesse',record.interest],['Responsável',record.assignee],['Próxima ação',record.nextAction],['Data da próxima ação',chDateLabelV943(record.nextDate)],['Observações',record.notes],['Motivo da perda',record.loss?.detail||record.loss?.reason]])if(value)add(dialog,'p',label+': '+value);
   for(const payment of record.settlement?.payments||[])add(dialog,'p',(payment.voidedAt?'Recebimento estornado':'Pagamento registrado')+' · '+chDateLabelV943(payment.date)+' · '+money(payment.amountCents));
+  if(['logPurchases','logLabour'].includes(record.source)){
+   const decimal=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:4}):'A conferir';
+   add(dialog,'p','Total: '+decimal(record.totalQuantity)+' tora(s) · '+decimal(record.totalVolume)+' m³');
+   if(record.source==='logPurchases')for(const [label,value,included]of [['Frete',record.freightCents,record.freightIncluded],['Outras despesas',record.otherCents,record.otherIncluded]])if(value!=null)add(dialog,'p',label+': '+money(value)+(included?' · Já incluído no preço':' · Acrescentado ao custo'));
+   for(const line of record.lines){
+    const block=add(dialog,'div',null,'ch-record');add(block,'strong',line.especie||'Espécie não informada');
+    add(block,'p',decimal(line.quantidade)+' tora(s) · Diâmetro '+decimal(line.diametro)+' cm · Comprimento '+decimal(line.comprimento)+' m');
+    if(record.source==='logPurchases')add(block,'p',decimal(line.volume)+' m³ · '+money(line.unitCents)+'/m³ · Valor '+money(line.amountCents));
+    else add(block,'p','Mão de obra: '+money(Number.isFinite(line.precoMaoObra)?Math.round(line.precoMaoObra*100):null)+'/m³');
+    if(line.formula)add(block,'p','Cálculo: '+(line.formula==='cilindrica'?'Cilíndrico':line.formula==='diametro_quadrado'?'Diâmetro ao quadrado':'A conferir'));
+   }
+  }
   if(record.source==='orders')button(dialog,'Abrir pedido / orçamento',()=>{try{window.__smCrmCoreV913.openDocument(record.id);dialog.close();}catch(e){add(dialog,'p',e.message);}});
   if(record.source==='loads')button(dialog,'Abrir carregamento',()=>{abrirInicioDestinoV492('carregamentos');window.abrirCarregamentoV408?.(record.id);dialog.close();});
   button(dialog,'Fechar',()=>dialog.close());dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
@@ -72,15 +84,15 @@ function mountCustomerHistoryV938(){
   if(view.possible.length){
    const notice=add(card,'div',null,'ch-record ch-review');
    add(notice,'strong','Há registros antigos para conferir');
-   add(notice,'p','Encontramos '+view.possible.length+' registro(s) com nome ou telefone semelhante. Confirme os que pertencem a este cliente para incluir a venda e os pagamentos já registrados.');
+   add(notice,'p','Encontramos '+view.possible.length+' registro(s) com nome ou telefone semelhante. Confirme os que pertencem a este cliente para incluir as compras, vendas e pagamentos já registrados.');
    if(view.unlinkedFinancialCount)add(notice,'p','Os saldos mostram somente vínculos confirmados. Um valor zerado não significa que este cliente nunca comprou ou pagou.');
    button(notice,'Conferir histórico antigo ('+view.possible.length+')',()=>{if(reviewPanel){reviewPanel.open=true;reviewPanel.scrollIntoView({block:'start',behavior:'smooth'});}});
   }
   if(view.summary){
-   const grid=add(card,'div',null,'ch-stats');for(const [label,value]of [['Recebido registrado',view.summary.paidCents],['Saldo a receber',view.summary.receivableCents],['Desse saldo, em atraso',view.summary.overdueCents],['Contas a pagar a este cliente',view.summary.payableCents]]){const stat=add(grid,'div',label,'ch-stat');add(stat,'strong',!complete()?'Carregando':!view.accounts.length&&view.unlinkedFinancialCount?'A conferir':money(value));}
+   const grid=add(card,'div',null,'ch-stats');for(const [label,value]of [['Recebido registrado',view.summary.paidCents],['Saldo a receber',view.summary.receivableCents],['Desse saldo, em atraso',view.summary.overdueCents],['Saldo a pagar',view.summary.payableCents],...(view.accounts.some(a=>a.type==='purchase')?[['Pago registrado',view.summary.outgoingPaidCents],['Do saldo a pagar, em atraso',view.summary.payableOverdueCents]]:[])]){const stat=add(grid,'div',label,'ch-stat');add(stat,'strong',!complete()?'Carregando':!view.accounts.length&&view.unlinkedFinancialCount?'A conferir':money(value));}
    if(view.summary.unknownCount)add(card,'p',view.summary.unknownCount+' conta(s) precisam de conferência e não entraram nos saldos.','ch-review');
    const accounts=add(card,'details');add(accounts,'summary',complete()?'Pagamentos, parcelas e saldos ('+view.accounts.length+')':'Carregando pagamentos, parcelas e saldos…');
-   for(const account of view.accounts){const block=add(accounts,'div',null,'ch-record');add(block,'strong',(account.type==='purchase'?'Conta a pagar':'Venda')+' · '+money(account.amountCents));add(block,'p',account.issue||'Recebido: '+money(account.paidCents)+' · Saldo: '+money(account.balanceCents)+' · Em atraso: '+money(account.overdueCents));for(const p of account.installments||[])add(block,'p','Parcela '+p.number+' · '+chDateLabelV943(p.dueDate)+' · Saldo '+money(p.remaining));for(const p of account.payments)add(block,'p',(p.voidedAt?'Estornado':'Pago')+' · '+chDateLabelV943(p.date)+' · '+money(p.amountCents));}
+   for(const account of view.accounts){const block=add(accounts,'div',null,'ch-record');add(block,'strong',(account.type==='purchase'?'Conta a pagar':'Venda')+' · '+money(account.amountCents));add(block,'p',account.issue||(account.type==='purchase'?'Pago: ':'Recebido: ')+money(account.paidCents)+' · Saldo: '+money(account.balanceCents)+' · Em atraso: '+money(account.overdueCents));for(const p of account.installments||[])add(block,'p','Parcela '+p.number+' · '+chDateLabelV943(p.dueDate)+' · Saldo '+money(p.remaining));for(const p of account.payments)add(block,'p',(p.voidedAt?'Estornado':'Pago')+' · '+chDateLabelV943(p.date)+' · '+money(p.amountCents));}
   }else add(card,'p','O histórico financeiro segue as permissões da conta. Esta conta pode consultar os registros operacionais liberados.');
   const filter=add(card,'select');filter.setAttribute('aria-label','Tipo de registro');filter.add(new Option('Todos os registros',''));for(const [key,label]of Object.entries(CH_LABELS_V938))filter.add(new Option(label,key));const history=add(card,'div');
   function paintHistory(){history.replaceChildren();const list=view.confirmed.filter(r=>!filter.value||r.source===filter.value);add(history,'h3',complete()?'Histórico confirmado ('+list.length+')':list.length?'Histórico parcial ('+list.length+')':'Carregando histórico…');for(const r of list.slice(0,historyLimit))recordCard(history,r,client);if(list.length>historyLimit)button(history,'Mostrar mais registros',()=>{historyLimit+=40;paintHistory();});if(!list.length)add(history,'p',complete()?'Nenhum registro confirmado nesta consulta.':'Os registros aparecerão quando a consulta for conferida.');}
@@ -98,8 +110,12 @@ function mountCustomerHistoryV938(){
    if(hydratedKey!==cacheKey){
     const key=cacheKey;hydratedKey=key;
     try{
-     const snapshot=await cache.get(key);if(ticket!==version||key!==cacheKey)return;
-     if(chCacheValidV941(snapshot,s,context)){rows=snapshot.rows;states=snapshot.states;finishedAt=snapshot.syncedAt;freshness='cached';}
+     let snapshot=await cache.get(key),migrated=false;if(ticket!==version||key!==cacheKey)return;
+     if(!snapshot)for(const alias of context.cacheAliases||[]){
+      const legacyContext={...context,...alias},old=await cache.get(chCacheKeyV941(s,legacyContext));if(ticket!==version||key!==cacheKey)return;
+      if(chCacheValidV941(old,s,legacyContext)){snapshot={...old,fingerprint:context.fingerprint};migrated=true;break;}
+     }
+     if(chCacheValidV941(snapshot,s,context)||migrated){rows=snapshot.rows;states=snapshot.states;finishedAt=snapshot.syncedAt;freshness='cached';}
      else if(snapshot)await cache.delete(key);
     }catch(error){cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    }
