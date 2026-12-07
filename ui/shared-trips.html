@@ -2,10 +2,12 @@
  <summary>🚚 Viagens com vários clientes</summary>
  <button type="button" class="btn btn-secondary" data-trip-back-list>← Voltar à lista de carregamentos</button>
  <p class="note">Reúna os carregamentos individuais em uma viagem para o mesmo destino. Cada cliente mantém seu documento e sua baixa. Os gastos compartilhados são registrados uma vez e divididos pelo volume físico em m³.</p>
+ <div id="tripConsultV937">
  <div class="fin-form-grid"><label>Cargas e viagens de<input type="date" id="tripFromV741"></label><label>Até<input type="date" id="tripToV741"></label></div>
  <button type="button" class="btn btn-secondary" id="tripListV741">Consultar cargas e viagens</button>
  <div id="tripSavedV741"></div>
- <form id="tripFormV741">
+ </div>
+ <form id="tripFormV741" hidden>
   <h4 id="tripTitleV741">Nova viagem compartilhada</h4>
   <div class="fin-form-grid">
    <label>Data dos gastos<input type="date" id="tripDateV741" required></label>
@@ -30,6 +32,6 @@
   <div class="fin-actions"><button type="submit" class="btn btn-primary" id="tripSaveV741" disabled>Salvar viagem e rateio</button><button type="button" class="btn btn-secondary" id="tripNewV741">Nova viagem</button><button type="button" class="btn btn-danger" id="tripCancelV741" hidden>Cancelar esta viagem</button></div>
  </form>
  <p class="note" role="status" id="tripStatusV741"></p>
- <div id="tripReportV741"></div>
+ <div id="tripReportV741" hidden></div>
  <button type="button" class="btn btn-secondary" id="tripPrintV741" hidden>Romaneio geral / PDF da viagem</button>
 </details>
