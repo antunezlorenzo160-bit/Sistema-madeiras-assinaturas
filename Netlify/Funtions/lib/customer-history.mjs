@@ -1,0 +1,73 @@
+import {createHash} from 'node:crypto';
+import {companySession} from './company-session.mjs';
+import {billingAccessRef,billingAccessState} from './billing-access.mjs';
+import {employeeCan} from '../../../public/employee-permissions.mjs';
+import {chProjectV938,chContactV938} from '../../../public/customer-history.mjs';
+import {financeCollectionPath} from './finance-access.mjs';
+import {loadSaleKeys} from './load-sales.mjs';
+import {PlatformError} from './platform.mjs';
+const valid=v=>typeof v==='string'&&/^[-\w]{1,180}$/.test(v);
+const data=s=>s.exists?s.data():null;
+export async function customerHistoryContextV938(db,identity,companyId){
+ if(!valid(companyId))throw new PlatformError(400,'Empresa inválida.');
+ const ctx=await companySession(db,identity);if(ctx.empresaId!==companyId)throw new PlatformError(403,'A empresa ativa mudou.');
+ const policy=await billingAccessRef(db,companyId).get(),access=billingAccessState(data(policy),Date.now());
+ if(!employeeCan(ctx.member,'clients')||!access.read)throw new PlatformError(403,'Sem permissão para consultar clientes.');
+ const finance=ctx.roleContext.isCompanyOwner&&identity.emailVerified===true,orders=employeeCan(ctx.member,'orders'),loads=ctx.roleContext.isCompanyOwner&&employeeCan(ctx.member,'loads'),crm=employeeCan(ctx.member,'crm');
+ const sources=['clients',...(orders?['orders','deliveries']:[]),...(loads?['loads','bundles']:[]),...(crm?['crm']:[]),...(finance?['finance','receipts','notes','cash','loadConfigs']:[]),'links'];
+ const writable=sources.filter(s=>access.write&&employeeCan(ctx.member,'clients',true)&&(s==='orders'?employeeCan(ctx.member,'orders',true):s==='crm'?employeeCan(ctx.member,'crm',true):['loads','finance','cash'].includes(s)?ctx.roleContext.isCompanyOwner:false));
+ return {...ctx,companyId,sources,finance,writable,fingerprint:JSON.stringify([companyId,identity.uid,sources,finance,writable])};
+}
+function pathFor(db,company,source){
+ const base='empresas/'+company+'/',finance=financeCollectionPath(company);
+ return ({clients:base+'dados/sm2_clientes/registros',orders:base+'dados/sm2_orcamentos_guardados/registros',loads:base+'dados/sm2_carregamentos/registros',deliveries:base+'dados/sm2_entrega_assinaturas/registros',crm:base+'crmPreviaV913',bundles:base+'documentosCargaPedidosV767',finance,receipts:finance+'VendasRecebimentos',notes:'promissoriasAssinaturaPrevia',cash:finance+'CaixaMovimentos',loadConfigs:finance+'VendasCarga',links:base+'consultaClientesPreviaV938'})[source];
+}
+const fields={
+ clients:['nome','telefone','documento','cidade','uf','email','logradouro','numero','bairro','cep','complemento','enderecoEntrega','observacoes','excluido','empresaId'],
+ orders:['clienteIdV938','clienteId','customerId','dadosCliente','clienteDados','contato','cliente','telefone','documento','itens','desconto','frete','outras','status','criadoEm','atualizadoEm','confirmadoEm','entregueEm','dataEntrega','numeroPedido','observacoes','assinaturaStatus','assinadoEm','assinadoNome','excluido','empresaId'],
+ loads:['clienteIdV938','dadosClienteCargaV407','compradorDestino','grupoCargaId','producaoPendenteV388','pedidoOrigemCargaV930','madeiraId','madeira','tipoMedida','tipoCadastro','produto','quantidade','volume','largura','espessura','comprimento','valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','endireitamento','aplainamento','encaixe','friso','cargaBaixadaEm','cargaFechadaEm','cargaStatus','cargaArquivadaInconsistenteEm','atualizadoEm','financeiroOriginalV403','lastroM3V825','lastrosV826','vendaFechadaM3','empresaId'],
+ notes:['empresaId','orderId','loadId','createdAt','signedAt','status','document.numeroPedido','document.snapshot.cliente','document.snapshot.total','document.snapshot.totalPedidos','document.vencimento','document.parcelas'],
+ deliveries:['orderId','signedAt','signedName','status','empresaId'],
+ finance:['clienteIdV938','clienteId','partner','type','description','reference','amountCents','date','status','settlement','source.type','source.orderId','source.loadId','source.separateConfirmed','updatedAt','createdAt','empresaId'],
+ receipts:['loadId','orderId','amountCents','settlement','updatedAt','createdAt','empresaId'],
+ cash:['clienteIdV938','clienteId','partner','direction','description','reference','amountCents','date','status','source.entryId','source.orderId','source.loadId','source.type','updatedAt','createdAt','empresaId'],
+ loadConfigs:['loadId','include','resolution','manualEntryId','updatedAt'],
+ bundles:['loadId','orders','updatedAt','createdAt','empresaId'],
+ links:['source','recordId','clientId','active','revision','actorName','updatedAt'],
+ crm:['contact','companyId','document','quoteSource','status','stage','interest','estimatedCents','assigneeName','assigneeUid','nextAction','nextDate','notes','loss','updatedAt','createdAt']
+};
+export async function readCustomerHistoryV938(db,identity,input){
+ const ctx=await customerHistoryContextV938(db,identity,input.companyId);
+ if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint};
+ if(input.action!=='page'||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
+ if(input.cursor&&!valid(input.cursor))throw new PlatformError(400,'Página inválida.');
+ let query=db.collection(pathFor(db,ctx.companyId,input.source));
+ if(input.source==='notes')query=query.where('empresaId','==',ctx.companyId);
+ query=query.select(...fields[input.source]).orderBy('__name__');if(input.cursor)query=query.startAfter(input.cursor);
+ const limit=input.source==='orders'?35:100,snapshot=await query.limit(limit+1).get(),docs=snapshot.docs.slice(0,limit);
+ const rows=docs.flatMap(doc=>{
+  const row=doc.data();if(input.source==='links'&&!ctx.sources.includes(row.source))return [];if(row.empresaId&&row.empresaId!==ctx.companyId||row.companyId&&row.companyId!==ctx.companyId)return [];
+  const group=row.grupoCargaId||'legado-'+doc.id,saleId=input.source==='orders'?loadSaleKeys('order-sale:'+doc.id).entryId:input.source==='loads'?loadSaleKeys(group).entryId:input.source==='notes'&&(row.orderId||row.loadId)?loadSaleKeys(row.orderId?'order-sale:'+row.orderId:row.loadId||'').entryId:null;
+  return [chProjectV938(input.source,doc.id,row,{finance:ctx.finance,saleId})];
+ });
+ const latest=await customerHistoryContextV938(db,identity,input.companyId);if(latest.fingerprint!==ctx.fingerprint)throw new PlatformError(403,'As permissões mudaram. Reabra a consulta.');
+ return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,rows,nextCursor:snapshot.docs.length>limit?docs.at(-1).id:null};
+}
+export async function linkCustomerHistoryV938(db,identity,input){
+ const ctx=await customerHistoryContextV938(db,identity,input.companyId);
+ if(!ctx.writable.includes(input.source)||!valid(input.recordId)||!valid(input.clientId)||!Number.isSafeInteger(input.revision)||input.revision<0)throw new PlatformError(403,'Vínculo indisponível.');
+ // A carga reúne várias linhas: sua identidade vem do cadastro da carga ou do pedido original.
+ if(input.source==='loads')throw new PlatformError(400,'Confira o cliente no cadastro do carregamento original.');
+ const key=createHash('sha256').update(input.source+':'+input.recordId).digest('hex'),ref=db.doc(pathFor(db,ctx.companyId,'links')+'/'+key);
+ return db.runTransaction(async tx=>{
+  const [member,company,policy,source,client,previous]=await Promise.all([tx.get(db.doc('membros/'+identity.uid)),tx.get(db.doc('empresas/'+ctx.companyId)),tx.get(billingAccessRef(db,ctx.companyId)),tx.get(db.doc(pathFor(db,ctx.companyId,input.source)+'/'+input.recordId)),tx.get(db.doc(pathFor(db,ctx.companyId,'clients')+'/'+input.clientId)),tx.get(ref)]);
+  const m=data(member),c=data(company),access=billingAccessState(data(policy),Date.now()),owner=c&&Object.hasOwn(c,'ownerUid')?c.ownerUid===identity.uid:m?.papel==='admin';
+  if(m?.ativo!==true||m.empresaId!==ctx.companyId||!access.write||!employeeCan({...m,papel:owner?'admin':m.papel==='admin'?'employee':m.papel},'clients',true)||['finance','cash','loads'].includes(input.source)&&(!owner||!identity.emailVerified)||!owner&&!employeeCan(m,input.source==='crm'?'crm':'orders',true))throw new PlatformError(403,'Sem permissão de alterar o vínculo.');
+  const row=data(source),customer=data(client),old=data(previous);if(!row||!customer||customer.excluido||customer.empresaId&&customer.empresaId!==ctx.companyId||row.empresaId&&row.empresaId!==ctx.companyId||row.companyId&&row.companyId!==ctx.companyId)throw new PlatformError(404,'Registro ou cliente indisponível.');
+  if(chContactV938(row).clientId&&chContactV938(row).clientId!==input.clientId)throw new PlatformError(409,'O registro já possui outro cliente. Confira o documento original.');
+  const active=input.active!==false;if(old?.clientId===input.clientId&&old.active===active)return {row:chProjectV938('links',key,old),duplicate:true};
+  if((old?.revision||0)!==input.revision)throw new PlatformError(409,'O vínculo mudou. Atualize a consulta.');
+  const next={source:input.source,recordId:input.recordId,clientId:input.clientId,active,revision:input.revision+1,actorUid:identity.uid,actorName:ctx.member.nome||identity.email||identity.uid,updatedAt:Date.now()};
+  tx.set(ref,next);tx.create(db.doc(ref.path+'/historico/'+next.revision),{previous:old||null,next});return {row:chProjectV938('links',key,next)};
+ });
+}

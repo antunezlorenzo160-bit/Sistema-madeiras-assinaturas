@@ -1,0 +1,151 @@
+import {crmPhone,crmToday} from './crm.mjs';
+import {orderCommercialV767} from './order-document.mjs';
+import {completedLoadSale,reviewLoadSaleDuplicates} from './load-sales.mjs';
+import {saleReceivedCentsV807} from './sale-receipts.mjs';
+import {purchasePaidCentsV757} from './purchase-payments.mjs';
+export const CH_LABELS_V938=Object.freeze({orders:'Orçamentos e pedidos',loads:'Carregamentos',crm:'Atendimentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
+export const chNameV938=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');
+export const chDigitsV938=v=>String(v||'').replace(/\D/g,'');
+export const chDocV938=v=>{const n=chDigitsV938(v);return [11,14].includes(n.length)?n:'';};
+export const chTextV938=(v,n=240)=>typeof v==='string'?v.slice(0,n):'';
+export function chContactV938(row){
+ const c=row.contact||row.dadosClienteCargaV407||row.dadosCliente||row.clienteDados||row.contato||row.document?.snapshot?.cliente||{};
+ return {clientId:chTextV938(row.clienteIdV938||row.clienteId||row.customerId||c.clientId||c.clienteIdV938||c.clienteId,180)||null,
+ name:chTextV938(c.name||c.nome||row.cliente||row.nomeCliente||row.clienteNome||row.compradorDestino||row.partner,180),
+ phone:crmPhone(c.phone||c.telefone||row.telefone||''),document:chDocV938(c.documento||c.cpfCnpj||row.documento),city:chTextV938(c.cidade||row.cidade,100)};
+}
+const chCentsV938=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+const chDateV938=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';
+const chAtV938=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0;};
+export function chProjectV938(source,id,row,{finance=true,saleId=null}={}){
+ const contact=chContactV938(row),base={source,id,key:source+':'+id,contact,at:chAtV938(row.atualizadoEm||row.updatedAt||row.criadoEm||row.createdAt),parents:[],status:chTextV938(row.status||row.cargaStatus,60)};
+ if(source==='clients')return {...base,client:{id,nome:chTextV938(row.nome,180),telefone:crmPhone(row.telefone),documento:chDocV938(row.documento),cidade:chTextV938(row.cidade,100),uf:chTextV938(row.uf,2),email:chTextV938(row.email,160),logradouro:chTextV938(row.logradouro,180),numero:chTextV938(row.numero,30),bairro:chTextV938(row.bairro,100),cep:chTextV938(row.cep,12),complemento:chTextV938(row.complemento,100),enderecoEntrega:chTextV938(row.enderecoEntrega,250),observacoes:chTextV938(row.observacoes,500),excluded:row.excluido===true}};
+ if(source==='orders'){
+  let amountCents=null;try{amountCents=orderCommercialV767({...row,status:'confirmado'},true).totalCents;}catch{}
+  return {...base,accountId:saleId,amountCents,reference:chTextV938(row.numeroPedido||row.numero||id,180),createdAt:chAtV938(row.criadoEm),confirmedAt:chAtV938(row.confirmadoEm),deliveredAt:chAtV938(row.entregueEm||row.entregaRegistradaEm),deliveryDate:chDateV938(row.dataEntrega),signatureStatus:chTextV938(row.assinaturaStatus,40),signedAt:chAtV938(row.assinadoEm),signedName:chTextV938(row.assinadoNome||row.nomeRecebedor,160),notes:chTextV938(row.observacoes||row.obs,3000),excluded:row.excluido===true};
+ }
+ if(source==='loads'){
+  const entityId=chTextV938(row.grupoCargaId,180)||'legado-'+id,parents=[row.producaoPendenteV388?.pedidoId,row.pedidoOrigemCargaV930?.pedidoId].filter(Boolean).map(x=>'orders:'+x),fields=['id','madeiraId','madeira','tipoMedida','tipoCadastro','produto','quantidade','volume','largura','espessura','comprimento','valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','endireitamento','aplainamento','encaixe','friso','cargaBaixadaEm','cargaFechadaEm','cargaStatus','cargaArquivadaInconsistenteEm','atualizadoEm','compradorDestino','dadosClienteCargaV407','financeiroOriginalV403','lastroM3V825','lastrosV826','vendaFechadaM3'];
+  const physical=Object.fromEntries(fields.filter(k=>row[k]!==undefined).map(k=>[k,row[k]]));physical.id=id;
+  if(!finance)for(const k of ['valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','financeiroOriginalV403'])delete physical[k];
+  return {...base,key:'loadRows:'+id,entityId,accountId:saleId,parents,row:physical};
+ }
+ if(source==='crm')return {...base,parents:[row.document?.id,row.quoteSource?.id].filter(Boolean).map(x=>'orders:'+x),stage:chTextV938(row.stage,50),interest:chTextV938(row.interest,240),amountCents:chCentsV938(row.estimatedCents),assignee:chTextV938(row.assigneeName||row.assigneeUid,180),nextAction:chTextV938(row.nextAction,240),nextDate:chDateV938(row.nextDate),notes:chTextV938(row.notes,3000),loss:row.loss?{reason:chTextV938(row.loss.reason,50),detail:chTextV938(row.loss.detail,1000)}:null};
+ if(source==='deliveries')return {...base,parents:row.orderId?['orders:'+row.orderId]:[],orderId:row.orderId||null,signedAt:chAtV938(row.signedAt),signedName:chTextV938(row.signedName,180),status:chTextV938(row.status,40)};
+ if(source==='notes'){
+  const d=row.document||{},orderId=chTextV938(row.orderId,180),loadId=chTextV938(row.loadId,180);
+  return {...base,accountId:saleId,parents:[orderId?'orders:'+orderId:null,loadId?'loads:'+loadId:null].filter(Boolean),orderId,loadId,reference:chTextV938(d.numeroPedido,80),amountCents:chCentsV938(d.snapshot?.total),combined:Number(d.snapshot?.totalPedidos)>0,dueDate:chDateV938(d.vencimento),signedAt:chAtV938(row.signedAt),installments:(d.parcelas||[]).slice(0,12).map(p=>({number:p.numero,amountCents:chCentsV938(p.centavos),dueDate:chDateV938(p.vencimento)}))};
+ }
+ if(source==='links')return {...base,targetKey:chTextV938(row.source,40)+':'+chTextV938(row.recordId,180),clientId:chTextV938(row.clientId,180),active:row.active===true,revision:Number(row.revision)||0,actor:chTextV938(row.actorName,180)};
+ if(source==='loadConfigs')return {...base,loadId:chTextV938(row.loadId,180),include:row.include!==false,resolution:chTextV938(row.resolution,30),manualEntryId:chTextV938(row.manualEntry?.id||row.manualEntryId,180)};
+ if(source==='bundles')return {...base,parents:[row.loadId?'loads:'+row.loadId:null,...(row.orders||[]).map(o=>'orders:'+(o.orderId||o.id))].filter(Boolean),loadId:row.loadId||null,orderIds:(row.orders||[]).map(o=>o.orderId||o.id).filter(Boolean)};
+ const refs=row.source||{},orderId=chTextV938(refs.orderId||row.orderId,180),loadId=chTextV938(refs.loadId||row.loadId,180),accountId=source==='cash'?chTextV938(refs.entryId,180):id;
+ const settlement=row.settlement?{mode:chTextV938(row.settlement.mode,40),dueDate:chDateV938(row.settlement.dueDate),payments:(row.settlement.payments||[]).slice(0,201).map(p=>({id:p.id,date:p.date,amountCents:p.amountCents,voidedAt:chAtV938(p.voidedAt),createdAt:chAtV938(p.createdAt),source:p.source?{type:chTextV938(p.source.type,40),parcela:p.source.parcela}:null}))}:null;
+ return {...base,accountId:accountId||null,parents:[orderId?'orders:'+orderId:null,loadId?'loads:'+loadId:null].filter(Boolean),orderId,loadId,type:chTextV938(row.type||row.direction,50),description:chTextV938(row.description,500),reference:chTextV938(row.reference,180),amountCents:chCentsV938(row.amountCents),date:chDateV938(row.date),settlement,signature:chTextV938(row.signature||refs.signature,80),sourceType:chTextV938(refs.type,50),separateConfirmed:refs.separateConfirmed===true};
+}
+export function chRecordsV938(input){
+ const records=input.filter(r=>!['clients','links','loadConfigs','loads'].includes(r.source)),groups=new Map(),configs=new Map(input.filter(r=>r.source==='loadConfigs').map(r=>[r.loadId,r]));
+ for(const r of input.filter(r=>r.source==='loads')){
+  if(!groups.has(r.entityId))groups.set(r.entityId,{source:'loads',id:r.entityId,key:'loads:'+r.entityId,accountId:r.accountId,contact:r.contact,contacts:[],at:0,parents:[],rows:[],status:'',amountCents:null});
+  const g=groups.get(r.entityId);g.rows.push(r.row);g.contacts.push(r.contact);g.parents.push(...r.parents);if(r.at>=g.at){g.contact=r.contact;g.at=r.at;g.status=r.status;}
+ }
+ for(const g of groups.values()){
+  g.parents=[...new Set(g.parents)];try{const sale=completedLoadSale(g.rows);if(sale){g.amountCents=sale.amountCents;g.date=sale.date;g.completed=true;}}catch(error){g.issue=error.message;}
+  g.excluded=configs.get(g.id)?.include===false;g.config=configs.get(g.id)||null;records.push(g);
+ }
+ return records;
+}
+export function chProfilesV938(records,localClients=[]){
+ const map=new Map(localClients.map(c=>[String(c.id),{...c,nome:c.nome||c.name,telefone:c.telefone||c.phone,documento:c.documento||'',archived:false}]));
+ for(const r of records.filter(r=>r.source==='clients'))map.set(r.id,{...r.client,archived:r.client.excluded});
+ const knownNames=new Set([...map.values()].map(c=>chNameV938(c.nome))),knownDocs=new Set([...map.values()].map(c=>chDocV938(c.documento)).filter(Boolean));
+ for(const r of records){
+  const c=r.contact;if(!c?.name)continue;
+  if(c.clientId&&!map.has(c.clientId))map.set(c.clientId,{id:c.clientId,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,archived:true});
+  if(!c.clientId&&!knownNames.has(chNameV938(c.name))&&!(chDocV938(c.document)&&knownDocs.has(chDocV938(c.document)))){const key='contato:'+JSON.stringify([chNameV938(c.name),c.phone,c.document]);if(!map.has(key))map.set(key,{id:key,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,virtual:true});}
+ }
+ return [...map.values()].filter(c=>c.nome);
+}
+export function chResolveV938(records,profiles,links=[],catalogComplete=true){
+ const owners=new Map(),reason=new Map(),byDoc=new Map(),accounts=new Map(),manual=new Map(links.filter(l=>l.active).map(l=>[l.targetKey,l]));
+ for(const c of profiles.filter(c=>!c.virtual)){const doc=chDocV938(c.documento);if(doc){if(!byDoc.has(doc))byDoc.set(doc,new Set());byDoc.get(doc).add(c.id);}}
+ for(const r of records){
+  const ids=new Set((r.contacts||[r.contact]).map(c=>c?.clientId).filter(Boolean));let set=ids;
+  if(!set.size&&manual.has(r.key)){set=new Set([manual.get(r.key).clientId]);reason.set(r.key,'Vínculo conferido');}
+  if(!set.size&&catalogComplete){const doc=chDocV938(r.contact?.document),found=byDoc.get(doc);if(found?.size===1){set=new Set(found);reason.set(r.key,'CPF / CNPJ');}}
+  if(set.size){owners.set(r.key,set);if(!reason.has(r.key))reason.set(r.key,'Cadastro vinculado');}
+  if(r.accountId){if(!accounts.has(r.accountId))accounts.set(r.accountId,[]);accounts.get(r.accountId).push(r);}
+ }
+ for(let pass=0;pass<12;pass++){
+  let changed=false;
+  for(const bucket of accounts.values()){
+   const set=new Set(bucket.flatMap(r=>[...(owners.get(r.key)||[])]));if(!set.size)continue;
+   for(const r of bucket){const old=owners.get(r.key);if(!old||[...set].some(id=>!old.has(id))){owners.set(r.key,new Set(set));reason.set(r.key,'Documento vinculado');changed=true;}}
+  }
+  for(const r of records){
+   const set=new Set((r.parents||[]).flatMap(key=>[...(owners.get(key)||[])]));if(set.size){const old=owners.get(r.key)||new Set(),next=new Set([...old,...set]);if(next.size!==old.size){owners.set(r.key,next);reason.set(r.key,'Documento vinculado');changed=true;}}
+  }
+  if(!changed)break;
+ }
+ return {owners,reason,manual};
+}
+export function chMatchV938(record,client,resolved){
+ const owners=resolved.owners.get(record.key);if(owners?.size===1)return owners.has(client.id)?{confirmed:true,reason:resolved.reason.get(record.key)}:null;
+ const c=record.contact||{},doc=chDocV938(client.documento),phone=crmPhone(client.telefone),otherDoc=chDocV938(c.document),otherPhone=crmPhone(c.phone);
+ if(doc&&otherDoc&&doc!==otherDoc)return null;
+ if(phone&&otherPhone&&phone!==otherPhone&&!(doc&&doc===otherDoc))return null;
+ const sameName=chNameV938(client.nome)&&chNameV938(client.nome)===chNameV938(c.name);
+ if(doc&&doc===otherDoc||phone&&phone===otherPhone&&sameName||sameName)return {confirmed:false,reason:owners?.size>1?'Identificações divergentes':otherPhone?'Telefone / nome — conferir':'Somente nome — conferir'};
+ return null;
+}
+export function chSearchV938(profiles,query){
+ const q=chNameV938(query),digits=chDigitsV938(query);if(!q)return [];
+ return profiles.filter(c=>chNameV938(c.nome).includes(q)||digits.length>=3&&[c.telefone,c.documento].some(v=>chDigitsV938(v).includes(digits))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+}
+export function chClientViewV938(input,client,{today=crmToday(),complete=false,finance=true}={}){
+ const records=chRecordsV938(input),profiles=chProfilesV938(input),links=input.filter(r=>r.source==='links'),resolved=chResolveV938(records,profiles,links,complete),confirmed=[],possible=[];
+ for(const r of records){const match=chMatchV938(r,client,resolved);if(match)(match.confirmed?confirmed:possible).push({...r,match});}
+ const buckets=new Map();for(const r of confirmed){if(!r.accountId||!['orders','loads','finance','receipts','notes'].includes(r.source))continue;if(!buckets.has(r.accountId))buckets.set(r.accountId,[]);buckets.get(r.accountId).push(r);}
+ const recordByKey=new Map(records.map(r=>[r.key,r])),financialAccountIds=new Set(records.filter(r=>['receipts','notes','finance'].includes(r.source)).map(r=>r.accountId)),directed=records.filter(r=>r.source==='loads'&&r.parents?.some(k=>k.startsWith('orders:'))),directedIds=new Set(directed.map(r=>r.id)),ambiguousAccounts=new Set();
+ for(const load of directed)if(financialAccountIds.has(load.accountId)){
+  ambiguousAccounts.add(load.accountId);for(const parent of load.parents){const order=recordByKey.get(parent);if(order?.accountId)ambiguousAccounts.add(order.accountId);}
+ }
+ const summary={paidCents:0,receivableCents:0,overdueCents:0,payableCents:0,unknownCount:0},accounts=[];
+ const reviewed=reviewLoadSaleDuplicates(records.flatMap(r=>r.source==='finance'?[{id:r.accountId,type:r.type,status:r.status,date:r.date,amountCents:r.amountCents,...(r.sourceType?{source:{type:r.sourceType}}:{})}]:r.source==='loads'&&r.completed&&!r.excluded?[{id:r.accountId,type:'sale',status:'active',date:r.date,amountCents:r.amountCents,source:{type:'load-sale',separateConfirmed:r.config?.resolution==='separate'}}]:[]));
+ const duplicateIds=new Set(reviewed.filter(r=>r.status==='pending-review').map(r=>r.id));
+ for(const [id,bucket]of buckets){
+  const receipt=bucket.find(r=>r.source==='receipts'),entry=bucket.find(r=>r.source==='finance'),order=bucket.find(r=>r.source==='orders'),load=bucket.find(r=>r.source==='loads'),notes=bucket.filter(r=>r.source==='notes'&&!['cancelled','cancelado','revoked','revogado'].includes(r.status)).sort((a,b)=>b.at-a.at),note=notes[0],base=entry||order||load||note||receipt;
+  if(load&&directedIds.has(load.id)&&!ambiguousAccounts.has(id))continue;
+  if(!base||order?.excluded||load?.excluded||['cancelled','cancelado','excluido'].includes(base.status))continue;
+  if(order&&!['confirmado','entregue'].includes(order.status)&&!entry&&!receipt)continue;
+  if(load&&!load.completed&&!entry&&!receipt)continue;
+  if(entry&&!['sale','purchase'].includes(entry.type))continue;
+  const amountCents=entry?.amountCents??order?.amountCents??load?.amountCents??note?.amountCents??receipt?.amountCents,settlement=receipt?.settlement||entry?.settlement;
+  const account={id,recordKey:base.key,type:entry?.type==='purchase'?'purchase':'sale',amountCents,paidCents:null,balanceCents:null,overdueCents:null,payments:settlement?.payments||[],dueDate:settlement?.dueDate||note?.dueDate||'',issue:''};
+  try{
+   if(ambiguousAccounts.has(id))throw Error('Recebimento ou promissória na carga vinculada a pedido: confira a composição para evitar duplicidade.');
+   if(!Number.isSafeInteger(amountCents))throw Error('Valor indisponível.');
+   if(duplicateIds.has(id))throw Error('Possível duplicidade com venda manual. Confira no financeiro.');
+   if(note?.combined)throw Error('Promissória com pedidos anexados: confira a composição no documento original.');
+   if(notes.length>1)throw Error('Há mais de uma promissória para a mesma venda. Confira os documentos.');
+   if(note&&note.amountCents!==amountCents)throw Error('O valor da promissória difere da venda. Confira o documento.');
+   if(receipt&&receipt.amountCents!==amountCents)throw Error('O valor da venda mudou. Confira os recebimentos.');
+   if(!settlement&&!note)throw Error('Condição de pagamento ainda não registrada.');
+   account.paidCents=(account.type==='purchase'?purchasePaidCentsV757:saleReceivedCentsV807)({amountCents,settlement},today);
+   account.balanceCents=amountCents-account.paidCents;
+   const installments=note?.installments?.length?note.installments:note?.dueDate?[{number:1,amountCents,dueDate:note.dueDate}]:[];
+   if(installments.length){
+    if(installments.some(p=>!Number.isSafeInteger(p.amountCents)||!p.dueDate)||installments.reduce((sum,p)=>sum+p.amountCents,0)!==amountCents)throw Error('Parcelas não conferem com o total.');
+    const used=new Set();let pool=account.paidCents;const rows=installments.map(p=>{const direct=account.payments.filter(x=>!x.voidedAt&&x.date<=today&&x.source?.parcela===p.number).reduce((sum,x)=>sum+x.amountCents,0);if(used.has(p.number)||direct>p.amountCents)throw Error('Confira a distribuição dos pagamentos nas parcelas.');used.add(p.number);pool-=direct;return {...p,remaining:p.amountCents-direct};});
+    if(pool<0)throw Error('Confira os pagamentos das parcelas.');
+    for(const p of rows){const paid=Math.min(pool,p.remaining);p.remaining-=paid;pool-=paid;}
+    account.installments=rows;account.overdueCents=rows.filter(p=>p.dueDate<today).reduce((sum,p)=>sum+p.remaining,0);
+   }else account.overdueCents=account.dueDate&&account.dueDate<today?account.balanceCents:0;
+   if(account.balanceCents&&!account.dueDate&&!installments.length)throw Error('Saldo registrado sem vencimento. Confira a condição de pagamento.');
+   if(account.type==='sale'){summary.paidCents+=account.paidCents;summary.receivableCents+=account.balanceCents;summary.overdueCents+=account.overdueCents;}else summary.payableCents+=account.balanceCents;
+  }catch(error){account.issue=error.message;summary.unknownCount++;account.balanceCents=null;account.overdueCents=null;}
+  accounts.push(account);
+ }
+ const sort=(a,b)=>(b.at||b.signedAt||b.createdAt||0)-(a.at||a.signedAt||a.createdAt||0)||a.key.localeCompare(b.key);
+ return {confirmed:confirmed.sort(sort),possible:possible.sort(sort),accounts:finance?accounts:[],summary:finance?summary:null,complete};
+}
