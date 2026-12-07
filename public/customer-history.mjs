@@ -76,21 +76,20 @@ export function chResolveV938(records,profiles,links=[],catalogComplete=true){
   if(set.size){owners.set(r.key,set);if(!reason.has(r.key))reason.set(r.key,'Cadastro vinculado');}
   if(r.accountId){if(!accounts.has(r.accountId))accounts.set(r.accountId,[]);accounts.get(r.accountId).push(r);}
  }
- for(let pass=0;pass<12;pass++){
-  let changed=false;
-  for(const bucket of accounts.values()){
-   const set=new Set(bucket.flatMap(r=>[...(owners.get(r.key)||[])]));if(!set.size)continue;
-   for(const r of bucket){const old=owners.get(r.key);if(!old||[...set].some(id=>!old.has(id))){owners.set(r.key,new Set(set));reason.set(r.key,'Documento vinculado');changed=true;}}
-  }
-  for(const r of records){
-   const set=new Set((r.parents||[]).flatMap(key=>[...(owners.get(key)||[])]));if(set.size){const old=owners.get(r.key)||new Set(),next=new Set([...old,...set]);if(next.size!==old.size){owners.set(r.key,next);reason.set(r.key,'Documento vinculado');changed=true;}}
-  }
-  if(!changed)break;
+ const graph=new Map(),connect=(a,b)=>{if(!graph.has(a))graph.set(a,new Set());if(!graph.has(b))graph.set(b,new Set());graph.get(a).add(b);graph.get(b).add(a);};
+ for(const r of records){if(!graph.has(r.key))graph.set(r.key,new Set());for(const parent of r.parents||[])connect(r.key,parent);if(r.accountId)connect(r.key,'@account:'+r.accountId);}
+ const visited=new Set();
+ for(const key of graph.keys()){
+  if(visited.has(key))continue;
+  const component=[],ids=new Set(),pending=[key];visited.add(key);
+  while(pending.length){const current=pending.pop();component.push(current);for(const id of owners.get(current)||[])ids.add(id);for(const next of graph.get(current)||[])if(!visited.has(next)){visited.add(next);pending.push(next);}}
+  if(ids.size)for(const member of component){owners.set(member,new Set(ids));if(!reason.has(member))reason.set(member,'Documento vinculado');}
  }
  return {owners,reason,manual};
 }
 export function chMatchV938(record,client,resolved){
  const owners=resolved.owners.get(record.key);if(owners?.size===1)return owners.has(client.id)?{confirmed:true,reason:resolved.reason.get(record.key)}:null;
+ if(owners?.size>1&&owners.has(client.id))return {confirmed:false,reason:'Identificações divergentes nos documentos vinculados'};
  const c=record.contact||{},doc=chDocV938(client.documento),phone=crmPhone(client.telefone),otherDoc=chDocV938(c.document),otherPhone=crmPhone(c.phone);
  if(doc&&otherDoc&&doc!==otherDoc)return null;
  if(phone&&otherPhone&&phone!==otherPhone&&!(doc&&doc===otherDoc))return null;

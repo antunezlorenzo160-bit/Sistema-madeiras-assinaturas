@@ -84,3 +84,10 @@ test('payables and cash movements remain separate from the customer receivable',
  const cash=project('cash','cash1',{clienteIdV938:'a',partner:client.nome,direction:'in',amountCents:10000,status:'active'});
  const v=view([...clients,order('one'),receipt('one'),row,cash],client,{complete:true,today});assert.equal(v.summary.payableCents,3000);assert.equal(v.summary.receivableCents,10000);assert.equal(v.summary.paidCents,0);assert(v.confirmed.some(r=>r.source==='cash'));
 });
+test('an explicit CRM customer identifies its existing legacy order and payments through the official document link',()=>{
+ const old=order('legacy',{clienteIdV938:null}),crm=project('crm','crm1',{contact:{clientId:'a',name:client.nome,phone:client.telefone},document:{id:'legacy'},status:'aberta',stage:'confirmado'});
+ const v=view([...clients,old,crm,receipt('legacy')],client,{complete:true,today});
+ assert.equal(v.possible.length,0);assert.equal(v.confirmed.length,3);assert.equal(v.summary.receivableCents,10000);
+ const conflict=project('crm','crm2',{contact:{clientId:'b',name:other.nome,phone:other.telefone},document:{id:'legacy'}});
+ const disputed=view([...clients,old,crm,conflict,receipt('legacy')],other,{complete:true,today});assert.equal(disputed.confirmed.length,0);assert.equal(disputed.possible.length,4);assert.equal(disputed.summary.receivableCents,0);
+});
