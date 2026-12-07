@@ -27,6 +27,26 @@ async function tripListV741(){
   tripElV741('tripSavedV741').innerHTML='<h4>Viagens salvas</h4>'+result.trips.map(t=>'<button type="button" class="btn btn-secondary" data-trip-open="'+esc(t.id)+'">'+esc(t.date+' · '+t.destination)+(t.status==='cancelled'?' · Cancelada':'')+'</button>').join('');tripCandidatesV741(selected);tripMessageV741('Consulta concluída. Gastos por cliente são mantidos separados dos gastos comuns.');
  }catch(e){tripMessageV741(e.message+' Os campos preenchidos foram preservados.');}finally{s.busy=false;tripFieldsV741();}
 }
+let tripPrintJobV936=null;
+async function tripPrintDocumentV936(){
+ if(tripPrintJobV936?.preparing)return;
+ const report=tripStateV741.report;if(!report||report.needsReview||report.trip.status!=='active')return;
+ try{tripScopeV741();}catch(error){tripMessageV741(error.message);return;}
+ tripPrintJobV936?.cleanup();
+ const company=empresaV456,frame=document.createElement('iframe'),job={frame,preparing:true,cleanup:null};
+ frame.id='tripPrintFrameV936';frame.title='Impressão do romaneio da viagem';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;frame.style.cssText='position:fixed;left:-10000px;top:0;width:210mm;height:297mm;border:0;pointer-events:none';
+ job.cleanup=()=>{frame.remove();if(tripPrintJobV936===job)tripPrintJobV936=null;};tripPrintJobV936=job;
+ try{
+  tripMessageV741('Preparando o romaneio para impressão…');
+  document.body.appendChild(frame);const target=frame.contentWindow,doc=target.document;
+  doc.open();doc.write(sharedTripDocument(report,{companyHtml:documentoEmpresaHtmlV421('romaneio')}));doc.close();
+  await Promise.all([...doc.images].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});})));
+  await doc.fonts?.ready;
+  tripScopeV741();if(company!==empresaV456||tripStateV741.report!==report)throw Error('A viagem mudou. Confira o relatório antes de gerar o PDF novamente.');
+  target.addEventListener('afterprint',job.cleanup,{once:true});
+  tripMessageV741('Romaneio pronto para imprimir ou salvar como PDF.');target.focus();target.print();job.preparing=false;
+ }catch(error){job.cleanup();tripMessageV741('Não foi possível abrir a impressão: '+error.message);}
+}
 function tripReportV741(report){
  const s=tripStateV741;s.report=report;const money=n=>n===null?'Pendente':finMoneyV722(n),line=(label,value)=>'<div class="fin-sale-line-v735"><span>'+label+'</span><strong>'+money(value)+'</strong></div>';
  const volume=report.loads.reduce((total,load)=>total+Number(load.physicalM3||0),0);
@@ -54,7 +74,7 @@ setTimeout(()=>{
  root.addEventListener('toggle',()=>{if(root.open&&!tripStateV741.loaded)tripListV741();});tripElV741('tripListV741').onclick=tripListV741;tripElV741('tripNewV741').onclick=()=>{if(!tripStateV741.busy){tripFillV741();tripMessageV741('Nova viagem. As viagens salvas continuam preservadas.');}};
  tripElV741('tripFormV741').onsubmit=e=>{e.preventDefault();tripSaveV741();};tripElV741('tripCancelV741').onclick=()=>tripSaveV741(true);
  for(const event of ['input','change'])tripElV741('tripFormV741').addEventListener(event,()=>{tripStateV741.dirty=true;tripStateV741.report=null;tripElV741('tripPrintV741').hidden=true;tripElV741('tripReportV741').innerHTML='';tripPreviewV741();});root.addEventListener('click',e=>{const b=e.target.closest('[data-trip-open]');if(b)tripOpenV741(b.dataset.tripOpen);});
- tripElV741('tripPrintV741').onclick=async()=>{if(!tripStateV741.report||tripStateV741.report.needsReview||tripStateV741.report.trip.status!=='active')return;try{tripScopeV741();}catch(error){tripMessageV741(error.message);return;}const pop=window.open('','_blank');if(!pop){tripMessageV741('Permita abrir a janela do romaneio para imprimir ou salvar PDF.');return;}pop.opener=null;pop.document.open();pop.document.write(sharedTripDocument(tripStateV741.report,{companyHtml:documentoEmpresaHtmlV421('romaneio')}));pop.document.close();await Promise.all([...pop.document.images].map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});})));await pop.document.fonts?.ready;if(!pop.closed){pop.focus();pop.print();}};
+ tripElV741('tripPrintV741').onclick=tripPrintDocumentV936;
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-shared-trips]'))openSharedTripsV741();if(e.target.closest('[data-trip-back-list]'))tripBackToListV742();const link=e.target.closest('[data-open-trip-id]');if(link&&finOwnerV722()){openSharedTripsV741();tripOpenV741(link.dataset.openTripId);}});
 },0);
 

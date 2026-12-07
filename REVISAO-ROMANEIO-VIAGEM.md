@@ -23,3 +23,11 @@ O cabeçalho agora apresenta os três totais da carga inteira, sem adicionar col
 O relatório autenticado calcula essas métricas com os itens originais da empresa ativa e retorna somente os agregados, sem expor as referências de peso individuais. O documento aproveita esse resultado; para relatórios antigos ainda em memória, calcula apenas o que estiver disponível. Quantidades técnicas de volume fechado e lastros não são convertidas em peças para inventar área ou metros lineares. Totais sem dados ficam Não informado; totais com parte dos itens conhecidos ficam identificados como parciais.
 
 Build de 40 scripts e 56 testes aprovados. Testes cobrem conversão de cm, soma antes do arredondamento, densidades diferentes por item, informações ausentes, volume fechado/lastros, imutabilidade, relatório real com banco simulado e preservação dos totais financeiros. PDFs reais em A4/Carta validam os novos rótulos e mantêm o caso curto com 31 linhas e três clientes em uma folha, com logotipo, em janelas de celular e PC. Nenhum dado real foi alterado.
+
+## Impressão direta sem aba de documento intermediária
+
+O botão antes abria uma nova janela com o HTML do romaneio e depois chamava a impressão. Essa janela visível foi substituída por um iframe fora da área da tela, dedicado somente à impressão. O documento, os totais e o formato de papel não mudaram. A área oculta espera imagens e fontes, chama a impressão uma vez e é removida ao finalizar. Uma nova tentativa também remove uma área anterior que o navegador não tenha sinalizado como encerrada. Cliques repetidos durante a preparação são ignorados.
+
+Empresa, autorização e relatório são revalidados antes de imprimir. Se a viagem mudar durante a preparação, a impressão é cancelada e a área removida. Nenhum fluxo de promissória, pedido, estoque, entrega ou cobrança é chamado.
+
+Build de 40 scripts e 57 testes aprovados. Chromium com o botão compilado, em 390 e 1280 pixels: nenhuma nova aba, navegação ou documento visível; uma chamada por clique, conteúdo do romaneio correto, limpeza e nova tentativa. O diálogo nativo foi simulado nesse teste; o uso real da tela de impressão do Android deve ser conferido no aparelho. Os PDFs gerados continuam usando o mesmo HTML já validado em A4 e Carta.
