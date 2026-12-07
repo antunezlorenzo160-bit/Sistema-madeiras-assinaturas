@@ -2,23 +2,29 @@ function mountCustomerHistoryV938(){
  const panel=document.getElementById('consultaClientesV938');if(!panel)return;
  const el=id=>document.getElementById(id),add=(p,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;p.append(n);return n;},money=c=>c==null?'A conferir':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),button=(p,text,fn)=>{const b=add(p,'button',text,'btn btn-secondary');b.type='button';b.onclick=fn;return b;};
  const session=()=>({uid:authV456.currentUser?.uid||'',companyId:empresaV456,read:parent.__smEmployeeCan('clients'),role:JSON.stringify(parent.__smEmployeeMember?.()||{})});
- let bound='',context=null,rows=[],done=[],cursor={},selected='',running=false,paused=false,version=0,finishedAt=0,resultLimit=25,historyLimit=40;
+ let bound='',context=null,rows=[],states={},work={},selected='',running=false,paused=false,version=0,finishedAt=0,resultLimit=25,historyLimit=40,freshness='empty',cacheKey='',hydratedKey='',booting=null,cacheWarning='';
+ const cache=createChCacheStorageV941();let viewMemo=null;
  const stamp=s=>JSON.stringify([s.uid,s.companyId,s.read,s.role]),active=()=>panel.classList.contains('active'),status=t=>el('chStatusV938').textContent=t;
- function reset(){version++;bound=stamp(session());context=null;rows=[];done=[];cursor={};selected='';finishedAt=0;el('chCustomerV938').replaceChildren();el('chResultsV938').replaceChildren();}
+ function reset(purge=false){
+  const oldKey=cacheKey;if(purge&&oldKey)cache.delete(oldKey).catch(()=>{});
+  version++;viewMemo=null;bound=stamp(session());context=null;rows=[];states={};work={};selected='';finishedAt=0;freshness='empty';cacheKey='';hydratedKey='';booting=null;running=false;cacheWarning='';
+  el('chRefreshV938').disabled=false;el('chRefreshV938').textContent='Consultar histórico';el('chPauseV938').hidden=true;
+  el('chCustomerV938').replaceChildren();el('chResultsV938').replaceChildren();
+ }
  async function request(body){
-  const s=session();if(!s.read||!s.uid||!navigator.onLine)throw Error('Sem conexão. A consulta disponível neste aparelho pode estar desatualizada.');
+  const s=session();if(!s.read||!s.uid)throw Error('Entre com uma conta autorizada para consultar clientes.');if(!navigator.onLine)throw Error(context?'Sem conexão. A consulta guardada pode estar desatualizada.':'Conecte à internet para liberar a consulta guardada desta conta.');
   const response=await fetch('/.netlify/functions/company-customer-history',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await authV456.currentUser.getIdToken()},body:JSON.stringify({...body,companyId:s.companyId}),signal:AbortSignal.timeout(25000)}),result=await response.json();
   if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra a consulta.');}
-  if(!response.ok){if([401,403].includes(response.status)){reset();}throw Error(result.error||'Não foi possível consultar os registros.');}return result;
+  if(!response.ok){if([401,403].includes(response.status)){reset(true);status(result.error||'Entre novamente para consultar.');}const error=Error(result.error||'Não foi possível consultar os registros.');error.status=response.status;throw error;}return result;
  }
- function complete(){return !!context&&context.sources.every(s=>done.includes(s));}
+ function complete(){return !!context&&context.sources.every(source=>states[source]?.complete);}
  function profiles(){let local=[];try{local=listaClientesV492();}catch{}return chProfilesV938(rows,local);}
  function identityText(c){return [c.telefone?'WhatsApp: '+c.telefone:'WhatsApp não cadastrado',c.documento?'CPF/CNPJ: '+c.documento:'CPF/CNPJ não cadastrado',c.cidade,c.virtual?'Contato antigo — sem cadastro':'Cadastro: '+c.id.slice(0,12),c.archived?'Cadastro arquivado':''].filter(Boolean).join(' · ');}
  function renderResults(){
   const host=el('chResultsV938');host.replaceChildren();const q=el('chSearchV938').value,all=profiles(),results=chSearchV938(all,q);
   if(!q.trim()){add(host,'p','Digite o nome, telefone ou documento do cliente.');return;}
   add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
-  for(const c of results.slice(0,resultLimit)){const b=button(host,c.nome,()=>{selected=c.id;historyLimit=40;render();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));add(b,'small',identityText(c));}
+  for(const c of results.slice(0,resultLimit)){const b=button(host,c.nome,()=>{selected=c.id;historyLimit=40;render();if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));add(b,'small',identityText(c));}
   if(results.length>resultLimit)button(host,'Mostrar mais clientes',()=>{resultLimit+=25;renderResults();});
  }
  function detail(record){
@@ -46,15 +52,18 @@ function mountCustomerHistoryV938(){
   if(possible)add(card,'p','Cliente no registro: '+(r.contact?.name||'Não informado')+' · WhatsApp: '+(r.contact?.phone||'Não cadastrado')+(r.contact?.document?' · CPF/CNPJ: '+r.contact.document:''));
   add(card,'small',r.match.reason);const actions=add(card,'div',null,'ch-actions');button(actions,'Ver detalhes',()=>detail(r));
   if(!client.virtual&&context?.writable.includes(r.source)&&r.source!=='loads'){
-   if(possible){const b=button(actions,'Confirmar cliente deste registro',()=>bind(r,client));b.dataset.historyWrite='1';}
-   const link=rows.find(l=>l.source==='links'&&l.active&&l.targetKey===r.key&&l.clientId===client.id);if(link){const b=button(actions,'Retirar vínculo da consulta',()=>bind(r,client,false));b.dataset.historyWrite='1';}
+   if(possible){const b=button(actions,'Confirmar cliente deste registro',()=>bind(r,client));b.dataset.historyWrite='1';b.disabled=running;}
+   const link=rows.find(l=>l.source==='links'&&l.active&&l.targetKey===r.key&&l.clientId===client.id);if(link){const b=button(actions,'Retirar vínculo da consulta',()=>bind(r,client,false));b.dataset.historyWrite='1';b.disabled=running;}
   }
  }
  function render(){
   if(stamp(session())!==bound){reset();return;}renderResults();const host=el('chCustomerV938');host.replaceChildren();const client=profiles().find(c=>c.id===selected);if(!client)return;
   const card=add(host,'div',null,'card');add(card,'h2',client.nome);add(card,'p',identityText(client));const address=[client.logradouro,client.numero,client.complemento,client.bairro,client.cidade,client.uf,client.cep].filter(Boolean).join(' · ');if(address)add(card,'p','Endereço: '+address);if(client.enderecoEntrega)add(card,'p','Endereço de entrega: '+client.enderecoEntrega);if(client.email)add(card,'p','E-mail: '+client.email);if(client.observacoes)add(card,'p',client.observacoes);
-  const view=chClientViewV938(rows,client,{complete:complete(),finance:context?.finance===true});
+  const viewKey=JSON.stringify([client.id,client.nome,client.telefone,client.documento,crmToday(),complete(),context?.finance===true]);
+  if(!viewMemo||viewMemo.rows!==rows||viewMemo.key!==viewKey)viewMemo={rows,key:viewKey,value:chClientViewV938(rows,client,{complete:complete(),finance:context?.finance===true})};
+  const view=viewMemo.value;
   if(!complete())add(card,'p','Consulta parcial: os totais e o histórico ainda podem mudar. Continue a consulta para conferir todos os registros.','ch-review');
+  if(complete()&&freshness!=='current')add(card,'p',freshness==='checking'?'Mostrando a consulta guardada enquanto conferimos as novidades.':'Dados da última consulta, ainda não conferidos com o servidor.','ch-review');
   if(finishedAt)add(card,'p','Consultado em '+new Date(finishedAt).toLocaleString('pt-BR')+'. Use Atualizar para conferir novas alterações.');
   let reviewPanel=null;
   if(view.possible.length){
@@ -76,28 +85,85 @@ function mountCustomerHistoryV938(){
   if(client.virtual)add(card,'p','Este é um contato antigo sem cadastro. Cadastre ou selecione o cliente correto em Clientes para confirmar os vínculos.');
   if(view.possible.length){const review=add(card,'details');reviewPanel=review;add(review,'summary','Registros para conferir ('+view.possible.length+')');add(review,'p','Estes registros têm nome ou contato semelhante, mas não possuem vínculo seguro com este cadastro. Não entram nos saldos.');for(const r of view.possible.slice(0,historyLimit))recordCard(review,r,client,true);if(view.possible.length>historyLimit)button(review,'Mostrar mais para conferir',()=>{historyLimit+=40;render();});}
  }
- async function refresh(){
-  if(running)return;if(stamp(session())!==bound)reset();const run=++version;running=true;paused=false;el('chPauseV938').hidden=false;el('chRefreshV938').disabled=true;
-  try{
-   const next=await request({action:'context'});if(run!==version)return;
-   if(!context||next.fingerprint!==context.fingerprint||complete()){rows=[];cursor={};done=[];finishedAt=0;}context=next;
-   for(const source of context.sources){
-    if(done.includes(source))continue;
-    do{
-     if(paused||run!==version)return;status('Consultando '+(CH_LABELS_V938[source]||source)+'… '+rows.length+' registros reunidos.');
-     const result=await request({action:'page',source,cursor:cursor[source]||null});if(run!==version)return;
-     if(result.fingerprint!==context.fingerprint){reset();throw Error('As permissões mudaram. Consulte novamente.');}
-     const map=new Map(rows.map(r=>[r.key,r]));for(const r of result.rows)map.set(r.key,r);rows=[...map.values()];cursor[source]=result.nextCursor;if(!result.nextCursor)done.push(source);render();
-    }while(cursor[source]);
+ async function authorize(){
+  if(booting)return booting;
+  const ticket=version,s=session();
+  const job=(async()=>{
+   const next=await request({action:'context'});if(ticket!==version)return;
+   if(context&&next.fingerprint!==context.fingerprint){rows=[];states={};work={};finishedAt=0;selected='';}
+   context=next;cacheKey=chCacheKeyV941(s,context);
+   if(hydratedKey!==cacheKey){
+    const key=cacheKey;hydratedKey=key;
+    try{
+     const snapshot=await cache.get(key);if(ticket!==version||key!==cacheKey)return;
+     if(chCacheValidV941(snapshot,s,context)){rows=snapshot.rows;states=snapshot.states;finishedAt=snapshot.syncedAt;freshness='cached';}
+     else if(snapshot)await cache.delete(key);
+    }catch(error){cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    }
-   finishedAt=Date.now();render();status('Consulta concluída. '+rows.length+' registros consultados nas áreas permitidas.');
-  }catch(error){status(error.message+' A consulta está incompleta.');}
-  finally{running=false;el('chPauseV938').hidden=true;el('chRefreshV938').disabled=false;el('chRefreshV938').textContent=complete()?'Atualizar registros':'Continuar consulta';}
+   try{render();}catch(error){if(freshness!=='cached')throw error;await cache.delete(cacheKey).catch(()=>{});rows=[];states={};finishedAt=0;freshness='empty';render();}
+   if(!running){status(complete()?'Consulta guardada disponível. Escolha o cliente para conferir somente as novidades.':'Pesquise e escolha o cliente. A primeira consulta prepara os registros neste aparelho.');el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Consultar histórico';}
+  })();
+  booting=job;try{return await job;}finally{if(booting===job)booting=null;}
  }
- el('chSearchV938').oninput=()=>{resultLimit=25;renderResults();};el('chRefreshV938').onclick=refresh;el('chPauseV938').onclick=()=>{paused=true;status('Consulta pausada. Os resultados são parciais.');};
- reset();new MutationObserver(()=>{if(!active())return;if(stamp(session())!==bound)reset();render();if(!context&&!running&&navigator.onLine&&session().read)refresh();}).observe(panel,{attributes:true,attributeFilter:['class']});
+ function checkRun(run){
+  if(run!==version){const error=Error('A sessão mudou.');error.cancelled=true;throw error;}
+  if(paused){const error=Error('Consulta pausada. Os dados guardados foram preservados.');error.paused=true;throw error;}
+ }
+ async function deltaRequest(body){try{return await request(body);}catch(error){if(error.status===400)return {resetRequired:true,reason:'invalid-checkpoint'};throw error;}}
+ async function readSource(source,run){
+  let previous=states[source]?.complete?{rows:rows.filter(row=>row.source===source),...states[source]}:null;
+  if(previous?.checkpoint){
+   status('Verificando novidades de '+(CH_LABELS_V938[source]||'vínculos')+'…');
+   const delta=await deltaRequest({action:'delta',source,checkpoint:previous.checkpoint,knownCount:previous.seenIds.length});checkRun(run);
+   if(!delta.resetRequired&&delta.fingerprint!==context.fingerprint)throw Error('As permissões mudaram. Consulte novamente.');
+   if(!delta.resetRequired){try{return {...chMergeDeltaV941(source,previous,delta),unchanged:delta.rows.length===0&&delta.removedIds.length===0};}catch(error){if(!error.resetRequired)throw error;}}
+  }
+  for(let attempt=0;attempt<2;attempt++){
+   const stage=work[source]||(work[source]={rows:[],seenIds:[],cursor:null,checkpoint:null,pagesDone:false});
+   status((finishedAt?'Conferindo a cópia de ':'Preparando a primeira consulta de ')+(CH_LABELS_V938[source]||'vínculos')+'…');
+   while(!stage.pagesDone){
+    checkRun(run);
+    const page=await request({action:'page',source,cursor:stage.cursor});checkRun(run);
+    if(page.fingerprint!==context.fingerprint)throw Error('As permissões mudaram. Consulte novamente.');
+    if(!stage.cursor)stage.checkpoint=page.baselineCheckpoint||null;
+    stage.rows.push(...page.rows);stage.seenIds.push(...(page.seenIds||page.rows.map(row=>row.id)));stage.cursor=page.nextCursor;stage.pagesDone=!page.nextCursor;
+   }
+   const baseline={rows:[...new Map(stage.rows.map(row=>[row.id,row])).values()],seenIds:[...new Set(stage.seenIds)]};
+   if(!stage.checkpoint){delete work[source];return {rows:baseline.rows,state:{complete:true,checkpoint:null,seenIds:baseline.seenIds}};}
+   const delta=await deltaRequest({action:'delta',source,checkpoint:stage.checkpoint,knownCount:baseline.seenIds.length});checkRun(run);
+   if(!delta.resetRequired&&delta.fingerprint!==context.fingerprint)throw Error('As permissões mudaram. Consulte novamente.');
+   if(!delta.resetRequired){
+    try{const result=chMergeDeltaV941(source,baseline,delta);delete work[source];return result;}catch(error){if(!error.resetRequired)throw error;}
+   }
+   delete work[source];
+  }
+  throw Error('Não foi possível concluir a conferência desta área. A cópia anterior foi preservada.');
+ }
+ async function refresh(){
+  if(running)return;if(booting){await booting.catch(()=>{});if(running)return;}if(stamp(session())!==bound)reset();const run=++version;running=true;paused=false;el('chPauseV938').hidden=false;el('chRefreshV938').disabled=true;
+  try{
+   await authorize();checkRun(run);freshness='checking';render();
+   for(const source of context.sources){
+    checkRun(run);const next=await readSource(source,run);checkRun(run);
+    if(!next.unchanged)rows=[...rows.filter(row=>row.source!==source),...next.rows];states[source]=next.state;if(!next.unchanged)render();
+   }
+   finishedAt=Date.now();freshness='current';render();
+   const saved={version:CH_CACHE_VERSION_V941,companyId:session().companyId,uid:session().uid,fingerprint:context.fingerprint,rows,states,syncedAt:finishedAt};
+   try{const key=cacheKey;checkRun(run);await cache.set(key,saved);checkRun(run);}catch(error){if(error.cancelled||error.paused)throw error;cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
+   status('Consulta atualizada.'+(context.sources.every(source=>states[source].checkpoint)?' Nas próximas pesquisas, serão conferidas somente as novidades.':' Algumas áreas precisam de conferência completa ao atualizar.')+(cacheWarning?' '+cacheWarning:''));
+  }catch(error){
+   if(run===version){freshness=complete()?'cached':'empty';status(error.message+(complete()?' A consulta guardada pode estar desatualizada.':' A consulta ainda está incompleta.'));}
+  }finally{
+   if(run===version){running=false;el('chPauseV938').hidden=true;el('chRefreshV938').disabled=false;el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Continuar consulta';render();}
+  }
+ }
+ el('chSearchV938').oninput=()=>{resultLimit=25;renderResults();};
+ el('chRefreshV938').onclick=refresh;
+ el('chPauseV938').onclick=()=>{paused=true;status('Consulta pausada. Os dados guardados foram preservados.');};
+ reset();
+ new MutationObserver(()=>{if(!active())return;if(stamp(session())!==bound)reset();render();if(!running)authorize().catch(error=>status(error.message));}).observe(panel,{attributes:true,attributeFilter:['class']});
  setInterval(()=>{if(stamp(session())!==bound)reset();},2000);
- window.addEventListener('offline',()=>status('Sem conexão. Os registros desta consulta podem estar desatualizados.'));
- window.__smCustomerHistoryV938={refresh,render,snapshot:()=>({rows,context,done,selected})};
+ window.addEventListener('offline',()=>{freshness=complete()?'cached':'empty';render();status('Sem conexão. Os registros desta consulta podem estar desatualizados.');});
+ window.__smCustomerHistoryV938={refresh,render,open:authorize,snapshot:()=>({rows,context,done:Object.keys(states).filter(source=>states[source].complete),states,selected,finishedAt,freshness,running})};
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountCustomerHistoryV938,{once:true});else mountCustomerHistoryV938();

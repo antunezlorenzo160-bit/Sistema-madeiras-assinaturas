@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import * as history from '../public/customer-history.mjs';
-import {CRM_STAGES} from '../public/crm.mjs';
+import * as caching from '../public/customer-history-cache.mjs';
+import {CRM_STAGES,crmToday} from '../public/crm.mjs';
 import {readCustomerHistoryV938,linkCustomerHistoryV938} from '../Netlify/Funtions/lib/customer-history.mjs';
 import {orderReceiptAction} from '../Netlify/Funtions/lib/order-receipts.mjs';
 import {customerHistoryDb} from './fixtures/customer-history-db.mjs';
+import {customerHistoryWatchFixture} from './fixtures/customer-history-watch.mjs';
 class Element{
  constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.className='';this.value='';this.ownText='';this.attributes={};this.open=false;this.classList={contains:c=>this.className.split(' ').includes(c),add:c=>{this.className+=' '+c;}};}
  set textContent(v){this.ownText=String(v);this.children=[];}get textContent(){return this.ownText+this.children.map(c=>c.textContent).join('');}
@@ -14,24 +16,29 @@ class Element{
  setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
 }
 const walk=node=>[node,...node.children.flatMap(walk)];
-async function setup({readonly=false}={}){
- const fixture=customerHistoryDb();
+async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false}={}){
+ const fixture=backend?.fixture||customerHistoryDb(),owner={uid:'owner',emailVerified:true};
  const client={nome:'Cliente de teste pago',telefone:'5548999990002'},document={numeroPedido:'24680',snapshot:{cliente:{nome:client.nome,telefone:'5511999990001'},total:250000},vencimento:'2026-12-30',parcelas:[{numero:1,centavos:250000,vencimento:'2026-12-30'}]};
+ if(!backend){
  fixture.records.set('empresas/tenant/dados/sm2_clientes/registros/client1',client);
- fixture.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',{cliente:client.nome,telefone:'5511999990001',status:'confirmado',itens:[{tipoMedida:'unidade',quantidade:1,valor:2500}]});
+ fixture.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',{...(linked?{clienteIdV938:'client1'}:{}),cliente:client.nome,telefone:'5511999990001',status:'confirmado',itens:[{tipoMedida:'unidade',quantidade:1,valor:2500}]});
  fixture.records.set('promissoriasAssinaturaPrevia/paid-note',{empresaId:'tenant',orderId:'paid-order',status:'signed',document});
- const owner={uid:'owner',emailVerified:true};await orderReceiptAction(fixture.db,owner,{action:'order-paid',orderId:'paid-order',parcela:1,amountCents:250000,date:'2026-12-06',acknowledged:true},Date.UTC(2026,11,6,15),async()=>document);
- fixture.records.set('empresas/tenant/crmPreviaV913/only-funnel',{companyId:'tenant',contact:{name:client.nome,phone:'5511999990001'},document:{id:'paid-order'},interest:'Contato exclusivo do funil',notes:'Não listar na consulta'});
- fixture.writes.length=0;const original=structuredClone([...fixture.records]),nodes=new Map(),confirmations=[],identity=readonly?{uid:'seller',emailVerified:true}:owner;
+ await orderReceiptAction(fixture.db,owner,{action:'order-paid',orderId:'paid-order',parcela:1,amountCents:250000,date:'2026-12-06',acknowledged:true},Date.UTC(2026,11,6,15),async()=>document);
+ fixture.records.set('empresas/tenant/crmPreviaV913/only-funnel',{companyId:'tenant',contact:{...(linked?{clientId:'client1'}:{}),name:client.nome,phone:'5511999990001'},document:{id:'paid-order'},interest:'Contato exclusivo do funil',notes:'Não listar na consulta'});
+ fixture.writes.length=0;
+ }
+ const watch=backend?.watch||(cacheMap?customerHistoryWatchFixture(fixture):null),serviceOptions=watch?{secret:'ui-cache-secret',streamFactory:watch.streamFactory}:{};
+ const original=structuredClone([...fixture.records]),nodes=new Map(),confirmations=[],identity=readonly?{uid:'seller',emailVerified:true}:owner;
  const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
  node('consultaClientesV938').className='tab active';
  const window={addEventListener(){}};
- const context={...history,CRM_STAGES,Date,Intl,JSON,Boolean,Map,Set,Number,String,AbortSignal,console,window,document:{getElementById:node,readyState:'complete',createElement:tag=>new Element(tag),body:new Element('body')},navigator:{onLine:true},parent:{__smEmployeeCan:()=>true,__smEmployeeMember:()=>({uid:identity.uid})},empresaV456:'tenant',authV456:{currentUser:{uid:identity.uid,getIdToken:async()=>identity.uid}},listaClientesV492:()=>[],MutationObserver:class{observe(){}},setInterval(){},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},confirm:text=>{confirmations.push(text);return true;},fetch:async(url,options)=>{const input=JSON.parse(options.body);try{const result=await(input.action==='link'?linkCustomerHistoryV938:readCustomerHistoryV938)(fixture.db,identity,input);return {ok:true,json:async()=>result};}catch(error){return {ok:false,status:error.status||500,json:async()=>({error:error.message})};}}};
+ const context={...history,...caching,...(cacheMap?{createChCacheStorageV941:()=>({get:async key=>structuredClone(cacheMap.get(key)),set:async(key,value)=>{if(storageFail)throw Error('Quota cheia');cacheMap.set(key,structuredClone(value));},delete:async key=>cacheMap.delete(key)})}:{}),CRM_STAGES,crmToday,Date,Intl,JSON,Boolean,Map,Set,Number,String,AbortSignal,console,window,document:{getElementById:node,readyState:'complete',createElement:tag=>new Element(tag),body:new Element('body')},navigator:{onLine:true},parent:{__smEmployeeCan:()=>true,__smEmployeeMember:()=>({uid:identity.uid})},empresaV456:'tenant',authV456:{currentUser:{uid:identity.uid,getIdToken:async()=>identity.uid}},listaClientesV492:()=>[{id:'client1',...client}],MutationObserver:class{observe(){}},setInterval(){},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},confirm:text=>{confirmations.push(text);return true;},fetch:async(url,options)=>{const input=JSON.parse(options.body);try{const result=await(input.action==='link'?linkCustomerHistoryV938:readCustomerHistoryV938)(fixture.db,identity,input,serviceOptions);return {ok:true,json:async()=>result};}catch(error){return {ok:false,status:error.status||500,json:async()=>({error:error.message})};}}};
  vm.createContext(context);vm.runInContext(readFileSync(new URL('../ui/customer-history.js',import.meta.url),'utf8'),context);
- await window.__smCustomerHistoryV938.refresh();
- node('chSearchV938').value=client.nome;node('chSearchV938').oninput();
- const choose=walk(node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result'));assert(choose);choose.onclick();
- return {...fixture,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
+ if(autoRefresh)await window.__smCustomerHistoryV938.refresh();
+ const choose=()=>{node('chSearchV938').value=client.nome;node('chSearchV938').oninput();
+ const choose=walk(node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result'));assert(choose);choose.onclick();};
+ if(select)choose();
+ return {...fixture,fixture,backend:{fixture,watch},watch,context,choose,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
 }
 test('UI highlights unlinked paid history instead of four definitive zero balances; note confirmation reuses the payment',async()=>{
  const s=await setup(),stats=()=>s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
@@ -49,4 +56,61 @@ test('UI highlights unlinked paid history instead of four definitive zero balanc
 test('read-only employee sees old history warning but no financial balances or binding action',async()=>{
  const s=await setup({readonly:true});assert(s.tree.some(n=>n.textContent==='Há registros antigos para conferir'));assert(!s.tree.some(n=>n.className==='ch-stat'));
  assert(!s.tree.some(n=>n.tag==='button'&&n.textContent==='Confirmar cliente deste registro'));assert.equal(s.writes.length,0);
+});
+const settled=async s=>{for(let n=0;n<1000&&s.window.__smCustomerHistoryV938.snapshot().running;n++)await new Promise(resolve=>setImmediate(resolve));assert.equal(s.window.__smCustomerHistoryV938.snapshot().running,false);};
+test('opening the tab never scans company records; first selection prepares the copy and reload immediately uses it',async()=>{
+ const cacheMap=new Map(),first=await setup({cacheMap,autoRefresh:false,linked:true});
+ await first.window.__smCustomerHistoryV938.open();
+ assert.equal(first.queryReads.length,0);assert.equal(first.watch.requests.length,0);assert.match(first.node('chStatusV938').textContent,/primeira consulta/);
+ first.choose();await settled(first);assert.equal(cacheMap.size,1);assert.equal(first.window.__smCustomerHistoryV938.snapshot().freshness,'current');
+ const reads=first.queryReads.length,second=await setup({cacheMap,autoRefresh:false,backend:first.backend});
+ await second.window.__smCustomerHistoryV938.open();
+ assert.equal(second.queryReads.length,reads);assert.equal(second.window.__smCustomerHistoryV938.snapshot().freshness,'cached');assert(second.window.__smCustomerHistoryV938.snapshot().rows.length>0);
+ const watches=second.watch.requests.length;second.choose();await settled(second);
+ assert.equal(second.queryReads.length,reads,'reopening must not reread source collections');
+ assert(second.watch.requests.length>watches);assert(second.watch.requests.slice(watches).every(request=>request.addTarget.resumeToken));
+ const received=second.tree.find(n=>n.className==='ch-stat').textContent;assert(received.includes('2.500,00'));
+});
+test('cached customer payment corrections and physical deletions update without a new company scan',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true}),reads=s.queryReads.length;
+ const receiptPath=[...s.records.keys()].find(path=>path.includes('VendasRecebimentos/')&&!path.split('VendasRecebimentos/')[1].includes('/'));
+ const receipt=structuredClone(s.records.get(receiptPath));receipt.settlement.payments[0].voidedAt=Date.UTC(2026,11,7,15);s.watch.put(receiptPath,receipt);
+ s.watch.remove('empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order');
+ await s.window.__smCustomerHistoryV938.refresh();
+ assert.equal(s.queryReads.length,reads);
+ const snapshot=s.window.__smCustomerHistoryV938.snapshot();assert(!snapshot.rows.some(r=>r.source==='orders'&&r.id==='paid-order'));
+ const stats=s.tree.filter(n=>n.className==='ch-stat');assert(stats[0].textContent.includes('0,00'));assert(stats[1].textContent.includes('2.500,00'));
+ assert.equal(snapshot.freshness,'current');assert(s.writes.length===0);
+ const stored=[...cacheMap.values()][0];assert(!stored.rows.some(r=>r.source==='orders'&&r.id==='paid-order'));
+});
+test('a failed update keeps the last complete saved copy and labels displayed results as unverified',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true}),before=structuredClone([...cacheMap]);
+ s.watch.failOnce();await s.window.__smCustomerHistoryV938.refresh();
+ assert.deepEqual([...cacheMap],before);assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'cached');assert.match(s.node('chStatusV938').textContent,/desatualizada/);
+ assert(s.tree.some(n=>n.textContent==='Dados da última consulta, ainda não conferidos com o servidor.'));
+});
+test('permission revocation purges the active financial cache before it can be displayed again',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true});assert.equal(cacheMap.size,1);
+ s.records.set('membros/owner',{ativo:false,empresaId:'tenant'});await s.window.__smCustomerHistoryV938.refresh();
+ assert.equal(s.window.__smCustomerHistoryV938.snapshot().rows.length,0);assert.equal(s.node('chCustomerV938').textContent,'');assert.equal(cacheMap.size,0);assert.equal(s.node('chRefreshV938').disabled,false);
+});
+test('expired native cursor rebuilds one source instead of discarding all cached company records',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true}),reads=s.queryReads.length;
+ s.watch.resetOnce();await s.window.__smCustomerHistoryV938.refresh();
+ assert.equal(s.queryReads.length,reads+1);assert.equal(s.queryReads.at(-1).path,'empresas/tenant/dados/sm2_clientes/registros');assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'current');
+});
+test('storage quota failure does not erase the working consultation or report that persistence succeeded',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true,storageFail:true});
+ assert.equal(cacheMap.size,0);assert(s.window.__smCustomerHistoryV938.snapshot().rows.length>0);assert.match(s.node('chStatusV938').textContent,/Não foi possível guardar/);
+});
+test('pausing an update keeps the complete stored snapshot and lets the user continue later',async()=>{
+ const cacheMap=new Map(),s=await setup({cacheMap,linked:true}),before=structuredClone([...cacheMap]);
+ const updating=s.window.__smCustomerHistoryV938.refresh();s.node('chPauseV938').onclick();await updating;
+ assert.deepEqual([...cacheMap],before);assert.match(s.node('chStatusV938').textContent,/pausada/);assert.equal(s.window.__smCustomerHistoryV938.snapshot().running,false);
+ await s.window.__smCustomerHistoryV938.refresh();assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'current');
+});
+test('persistent financial data is never hydrated in a new session without online permission validation',async()=>{
+ const cacheMap=new Map(),first=await setup({cacheMap,linked:true}),next=await setup({cacheMap,autoRefresh:false,backend:first.backend});
+ next.context.navigator.onLine=false;await assert.rejects(next.window.__smCustomerHistoryV938.open(),/Conecte à internet/);
+ assert.equal(next.window.__smCustomerHistoryV938.snapshot().rows.length,0);assert.equal(next.node('chCustomerV938').textContent,'');assert.equal(cacheMap.size,1);
 });

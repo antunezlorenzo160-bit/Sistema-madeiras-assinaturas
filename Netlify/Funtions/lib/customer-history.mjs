@@ -1,3 +1,5 @@
+import {FINANCE_PREVIEW} from './finance-context.mjs';
+import {historySyncSecretV941,historyBaselineCheckpointV941,readHistoryCheckpointV941,signHistoryCheckpointV941,listenHistoryDeltaV941} from './customer-history-sync.mjs';
 import {createHash} from 'node:crypto';
 import {companySession} from './company-session.mjs';
 import {billingAccessRef,billingAccessState} from './billing-access.mjs';
@@ -16,7 +18,7 @@ export async function customerHistoryContextV938(db,identity,companyId){
  const finance=ctx.roleContext.isCompanyOwner&&identity.emailVerified===true,orders=employeeCan(ctx.member,'orders'),loads=ctx.roleContext.isCompanyOwner&&employeeCan(ctx.member,'loads'),crm=employeeCan(ctx.member,'crm');
  const sources=['clients',...(orders?['orders','deliveries']:[]),...(loads?['loads','bundles']:[]),...(crm?['crm']:[]),...(finance?['finance','receipts','notes','cash','loadConfigs']:[]),'links'];
  const writable=sources.filter(s=>access.write&&employeeCan(ctx.member,'clients',true)&&(s==='orders'?employeeCan(ctx.member,'orders',true):s==='crm'?employeeCan(ctx.member,'crm',true):['loads','finance','cash','notes'].includes(s)?ctx.roleContext.isCompanyOwner:false));
- return {...ctx,companyId,sources,finance,writable,fingerprint:JSON.stringify([companyId,identity.uid,sources,finance,writable])};
+ return {...ctx,companyId,sources,finance,writable,fingerprint:JSON.stringify([companyId,identity.uid,sources,finance,writable,'history-cache-v941',FINANCE_PREVIEW])};
 }
 function pathFor(db,company,source){
  const base='empresas/'+company+'/',finance=financeCollectionPath(company);
@@ -37,22 +39,42 @@ const fields={
  // Read only the identity links needed by existing customer associations.
  crm:['contact','companyId','document.id','quoteSource.id']
 };
-export async function readCustomerHistoryV938(db,identity,input){
+function historyProjectRowV941(ctx,source,id,row){
+ if(source==='links'&&!ctx.sources.includes(row.source)||row.empresaId&&row.empresaId!==ctx.companyId||row.companyId&&row.companyId!==ctx.companyId)return null;
+ // Watch returns full documents internally; apply the exact same field mask
+ // as the paged read before projecting any delta into the browser cache.
+ const masked={};
+ for(const path of fields[source]){
+  const parts=path.split('.');let value=row;for(const key of parts)value=value?.[key];if(value===undefined)continue;
+  let target=masked;for(const key of parts.slice(0,-1))target=target[key]??={};target[parts.at(-1)]=value;
+ }
+ row=masked;
+ const group=row.grupoCargaId||'legado-'+id,saleId=source==='orders'?loadSaleKeys('order-sale:'+id).entryId:source==='loads'?loadSaleKeys(group).entryId:source==='notes'&&(row.orderId||row.loadId)?loadSaleKeys(row.orderId?'order-sale:'+row.orderId:row.loadId).entryId:null;
+ return chProjectV938(source,id,row,{finance:ctx.finance,saleId});
+}
+export async function readCustomerHistoryV938(db,identity,input,options={}){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);
  if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint};
- if(input.action!=='page'||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
+ if(!['page','delta'].includes(input.action)||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
+ const secret=options.secret??historySyncSecretV941();
+ if(input.action==='delta'){
+  const checkpoint=readHistoryCheckpointV941(ctx,input.source,input.checkpoint,secret);
+  if(!checkpoint)return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,resetRequired:true,reason:'expired'};
+  const delta=await listenHistoryDeltaV941({path:pathFor(db,ctx.companyId,input.source),company:ctx.companyId,checkpoint,knownCount:input.knownCount,streamFactory:options.streamFactory});
+  const latest=await customerHistoryContextV938(db,identity,input.companyId);if(latest.fingerprint!==ctx.fingerprint)throw new PlatformError(403,'As permissões mudaram. Reabra a consulta.');
+  if(delta.resetRequired)return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,...delta};
+  const rows=[],removedIds=[...delta.removedIds];
+  for(const item of delta.rows){const row=historyProjectRowV941(ctx,input.source,item.id,item.row);if(row)rows.push(row);else removedIds.push(item.id);}
+  return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,rows,removedIds,seenUpserts:delta.rows.map(r=>r.id),seenRemoved:delta.removedIds,expectedCount:delta.filterCount,checkpoint:signHistoryCheckpointV941(ctx,input.source,delta.state,secret)};
+ }
  if(input.cursor&&!valid(input.cursor))throw new PlatformError(400,'Página inválida.');
  let query=db.collection(pathFor(db,ctx.companyId,input.source));
  if(input.source==='notes')query=query.where('empresaId','==',ctx.companyId);
  query=query.select(...fields[input.source]).orderBy('__name__');if(input.cursor)query=query.startAfter(input.cursor);
  const limit=input.source==='orders'?35:100,snapshot=await query.limit(limit+1).get(),docs=snapshot.docs.slice(0,limit);
- const rows=docs.flatMap(doc=>{
-  const row=doc.data();if(input.source==='links'&&!ctx.sources.includes(row.source))return [];if(row.empresaId&&row.empresaId!==ctx.companyId||row.companyId&&row.companyId!==ctx.companyId)return [];
-  const group=row.grupoCargaId||'legado-'+doc.id,saleId=input.source==='orders'?loadSaleKeys('order-sale:'+doc.id).entryId:input.source==='loads'?loadSaleKeys(group).entryId:input.source==='notes'&&(row.orderId||row.loadId)?loadSaleKeys(row.orderId?'order-sale:'+row.orderId:row.loadId||'').entryId:null;
-  return [chProjectV938(input.source,doc.id,row,{finance:ctx.finance,saleId})];
- });
+ const rows=docs.flatMap(doc=>{const row=historyProjectRowV941(ctx,input.source,doc.id,doc.data());return row?[row]:[];});
  const latest=await customerHistoryContextV938(db,identity,input.companyId);if(latest.fingerprint!==ctx.fingerprint)throw new PlatformError(403,'As permissões mudaram. Reabra a consulta.');
- return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,rows,nextCursor:snapshot.docs.length>limit?docs.at(-1).id:null};
+ return {companyId:ctx.companyId,fingerprint:ctx.fingerprint,rows,seenIds:docs.map(d=>d.id),baselineCheckpoint:!input.cursor?historyBaselineCheckpointV941(ctx,input.source,snapshot.readTime,secret):null,nextCursor:snapshot.docs.length>limit?docs.at(-1).id:null};
 }
 export async function linkCustomerHistoryV938(db,identity,input){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);

@@ -7,7 +7,7 @@ raw=(root/'public/index.html').read_text()
 app=json.loads(re.search(r'const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")',raw)[1])
 styles=''.join(re.findall(r'<style\b[^>]*>[\s\S]*?</style>',app[:app.index('</head>')]))
 source=''
-for file in ['public/company-finance.mjs','public/purchase-payments.mjs','public/sale-receipts.mjs','public/load-sales.mjs','public/order-document.mjs','public/crm.mjs','public/customer-history.mjs','ui/customer-history.js']:
+for file in ['public/company-finance.mjs','public/purchase-payments.mjs','public/sale-receipts.mjs','public/load-sales.mjs','public/order-document.mjs','public/crm.mjs','public/customer-history.mjs','public/customer-history-cache.mjs','ui/customer-history.js']:
  source+=re.sub(r'^import .*;\n','',(root/file).read_text(),flags=re.M).replace('export ','')+'\n'
 setup=r'''
 let empresaV456='tenant';window.fixtureUid=new URLSearchParams(location.search).get('uid')||'owner';
@@ -29,10 +29,11 @@ with tempfile.TemporaryDirectory() as tmp:
      try:page.goto('http://127.0.0.1:3078/');break
      except Exception:page.wait_for_timeout(100)
     page.evaluate("document.getElementById('consultaClientesV938').classList.add('active')")
+    page.locator('#chRefreshV938').click()
     page.wait_for_timeout(500)
     assert not errors,errors
-    page.wait_for_function("document.getElementById('chStatusV938').textContent.includes('concluída') || document.getElementById('chStatusV938').textContent.includes('incompleta')")
-    assert 'concluída' in page.locator('#chStatusV938').inner_text(), (page.locator('#chStatusV938').inner_text(),errors)
+    page.wait_for_function("document.getElementById('chStatusV938').textContent.includes('Consulta atualizada.') || document.getElementById('chStatusV938').textContent.includes('incompleta')")
+    assert 'Consulta atualizada.' in page.locator('#chStatusV938').inner_text(), (page.locator('#chStatusV938').inner_text(),errors)
     assert page.request.post('http://127.0.0.1:3078/state',data='{}').json()['writes']==[]
     page.get_by_label('Buscar por nome, WhatsApp ou CPF/CNPJ').fill('cliente ja')
     assert page.locator('.ch-result').count()==2
@@ -86,7 +87,8 @@ with tempfile.TemporaryDirectory() as tmp:
      server=subprocess.Popen(['node','tests/fixtures/customer-history-http.mjs',str(file)],cwd=root,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
    context=browser.new_context(viewport={'width':390,'height':1000});page=context.new_page();page.goto('http://127.0.0.1:3078/?uid=seller')
    page.evaluate("document.getElementById('consultaClientesV938').classList.add('active')")
-   page.wait_for_function("document.getElementById('chStatusV938').textContent.includes('concluída')")
+   page.locator('#chRefreshV938').click()
+   page.wait_for_function("document.getElementById('chStatusV938').textContent.includes('Consulta atualizada.')")
    page.get_by_label('Buscar por nome, WhatsApp ou CPF/CNPJ').fill('49999991234');page.locator('.ch-result').click()
    assert page.locator('.ch-stats').count()==0
    assert page.get_by_role('button',name='Confirmar cliente deste registro').count()==0

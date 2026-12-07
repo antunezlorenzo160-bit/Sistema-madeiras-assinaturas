@@ -6,7 +6,7 @@ export function applyCustomerHistoryV938(app,{enabled=true}={}){
  replace('<button class="pc-nav-btn" data-pcnav="cadastro">','<button class="pc-nav-btn" data-pcnav="consultaClientesV938"><span class="pc-nav-icon">👤</span>Consulta do cliente</button><button class="pc-nav-btn" data-pcnav="cadastro">');
  app=app.replace(/<button\b[^>]*data-inicio-destino="clientes"[^>]*>/,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="consultaClientesV938"><strong>Consulta do cliente</strong><span>Histórico, entregas e pagamentos</span></button>'+match);
  replace('<section id="cadastro" class="tab">',read('ui/customer-history.html')+'\n<section id="cadastro" class="tab">');
- replace('function calcPreview(){',read('public/customer-history.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/customer-history.js')+'\nfunction calcPreview(){');
+ replace('function calcPreview(){',read('public/customer-history-cache.mjs').replaceAll('export ','')+'\n'+read('public/customer-history.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/customer-history.js')+'\nfunction calcPreview(){');
  replace('</head>','<style id="customer-history-v938">'+read('ui/customer-history.css')+'</style></head>');
  replace("({crmV913:'crm',clientes:'clients'","({consultaClientesV938:'clients',crmV913:'crm',clientes:'clients'");
  replace(" if(control.closest('#crmV913,.crm-dialog'))"," if(control.closest('#consultaClientesV938,.customer-history-dialog'))return parent.__smEmployeeCan('clients',control.dataset.historyWrite==='1');\n if(control.closest('#crmV913,.crm-dialog'))");

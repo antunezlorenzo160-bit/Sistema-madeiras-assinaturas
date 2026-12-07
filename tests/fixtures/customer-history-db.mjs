@@ -8,10 +8,10 @@ function selectedFields(row,fields){
  return result;
 }
 export function customerHistoryDb(seed=fixtureCrmSeed()){
- const fixture=fakeCrmDb(seed),base=fixture.db.collection;
+ const fixture=fakeCrmDb(seed),base=fixture.db.collection;fixture.queryReads=[];
  const decorate=(query,fields=null)=>{
   const result={...query,select:(...next)=>decorate(query,next),get:async()=>{
-   const snapshot=await query.get();return {...snapshot,docs:snapshot.docs.map(doc=>fields?{...doc,data:()=>selectedFields(doc.data(),fields)}:doc)};
+   fixture.queryReads.push({path:query.path,fields});const snapshot=await query.get();return {...snapshot,...(fixture.readTime?{readTime:fixture.readTime}:{}),docs:snapshot.docs.map(doc=>fields?{...doc,data:()=>selectedFields(doc.data(),fields)}:doc)};
   }};
   for(const key of ['where','orderBy','limit','startAfter'])result[key]=(...args)=>decorate(query[key](...args),fields);
   return result;
