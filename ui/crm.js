@@ -100,15 +100,15 @@ function mountCrmV913(){
     const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);
     if(Array.isArray(event.changes)&&event.changes.length){
      const concluded=event.changes.some(c=>c.field==='status'&&c.after==='concluida'||c.field==='stage'&&c.after==='entregue');
-     const empty=item=>item===''||item==null;
+     const empty=(change,item)=>item===''||item==null||change.field.endsWith('At')&&Number(item)===0;
      for(const change of event.changes){
-      if(empty(change.before)&&empty(change.after))continue;
+      if(empty(change,change.before)&&empty(change,change.after))continue;
       let text;
-      if(empty(change.after)){
+      if(empty(change,change.after)){
        if(concluded&&change.field==='nextAction')text='Acompanhamento encerrado. Ação anterior: '+value(change,change.before)+'.';
        else if(concluded&&change.field==='nextDate')text='Agendamento encerrado com a conclusão do atendimento. Data anterior: '+value(change,change.before)+'.';
        else text=change.label+': informação removida (antes: '+value(change,change.before)+').';
-      }else text=change.label+': '+(empty(change.before)?'':value(change,change.before)+' → ')+value(change,change.after);
+      }else text=change.label+': '+(empty(change,change.before)?'':value(change,change.before)+' → ')+value(change,change.after);
       add(block,'p',text);
      }
     }

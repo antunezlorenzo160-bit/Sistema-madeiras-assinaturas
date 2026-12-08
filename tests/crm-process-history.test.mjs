@@ -73,3 +73,19 @@ test('offline no-op followed by a real edit flushes in order even when the first
  drop=true;await store.flush();assert.equal(store.snapshot().pending.length,2);await store.flush();
  assert.equal(store.snapshot().pending.length,0);assert.equal(store.snapshot().rows[0].revision,3);assert.equal(store.snapshot().rows[0].notes,'Alteração real depois de salvar igual');assert.equal((await s.history()).rows.length,2);
 });
+
+test('history treats the original document zero timestamp as absent while preserving zero currency changes',async()=>{
+ const {readFileSync}=await import('node:fs'),{default:vm}=await import('node:vm');
+ const {crmDocumentProjection,CRM_ACTIVITY_LABELS,CRM_STAGES,CRM_LOSSES}=await import('../public/crm.mjs');
+ const base={status:'confirmado',itens:[{valor:100}]},previous=crmDocumentProjection('quote',base),delivered=crmDocumentProjection('quote',{...base,status:'entregue',entregueEm:now});
+ assert.equal(previous.deliveredAt,0);
+ const changes=crmProcessChangesV940({document:previous,estimatedCents:100},{document:delivered,estimatedCents:0});
+ changes.push({field:'document.confirmedAt',label:'Confirmação do pedido',before:'0',after:now});
+ const rows=[{id:'real-delivery',type:'document-sync',at:now,actorName:'Sistema',changes}],original=JSON.stringify(rows),texts=[];
+ const source=readFileSync(new URL('../ui/crm.js',import.meta.url),'utf8'),start=source.indexOf(' async function history(id){'),end=source.indexOf(' async function conflict(id){',start);
+ const ctx={Date,String,Number,Array,CRM_ACTIVITY_LABELS,CRM_STAGES,CRM_LOSSES,crmProcessHistoryV940,money:n=>'R$ '+n,modal:()=>({dialog:{open:true},message:{}}),cancel(){},add:(parent,tag,text)=>{if(text!=null)texts.push(text);return {};},core:{canReadOrders:()=>false},ensure:()=>({history:async()=>({rows})})};
+ vm.createContext(ctx);vm.runInContext(source.slice(start,end)+'\nthis.run=history;',ctx);await ctx.run('id');
+ const delivery=texts.find(t=>t.startsWith('Entrega registrada:'));assert(delivery);assert(!delivery.includes('Não informado'));assert(!delivery.includes('→'));assert(!delivery.includes('1970'));
+ const confirmation=texts.find(t=>t.startsWith('Confirmação do pedido:'));assert(confirmation&&!confirmation.includes('→'));
+ assert(texts.includes('Valor estimado: R$ 100 → R$ 0'));assert.equal(JSON.stringify(rows),original);
+});
