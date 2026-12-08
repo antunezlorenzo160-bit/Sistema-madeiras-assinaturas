@@ -109,7 +109,7 @@ function mountCrmV913(){
     if(Number(item.volume)>0)add(block,'p','Medida total registrada: '+number(item.volume)+' '+(kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³'));
     if(item.vendaFechadaM3)add(block,'p','Volume fechado');
     if(item.valor!==undefined)add(block,'p','Valor registrado da linha: '+money(Math.round(Number(item.valor)*100)));
-    for(const [flag,key,label]of [['endireitamento','precoEndireitamento','Endireitamento'],['aplainamento','precoAplainamento','Aplainamento'],['encaixe','encaixePercentual','Encaixe'],['friso','frisoPercentual','Friso']])if(item[flag])add(block,'p',label+(item[key]!==undefined?': '+number(item[key])+'%':''));
+    for(const [flag,key,label]of [['endireitamento','precoEndireitamento','Endireitamento'],['aplainamento','precoAplainamento','Aplainamento'],['encaixe','encaixePercentual','Encaixe'],['friso','frisoPercentual','Friso']])if(item[flag])add(block,'p',label+(item[key]!==undefined?': +'+number(item[key])+'%':''));
    }
    add(dialog,'p','Cópia da proposta preservada para consulta.');
   }catch(error){message.textContent=error.message;}
