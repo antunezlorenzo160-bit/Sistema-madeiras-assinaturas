@@ -113,3 +113,11 @@ O servidor preserva cópias das peças, medidas, quantidades, valores, desconto 
 Histórico oferece Ver proposta preservada e Ver última proposta preservada. A leitura das peças é sob demanda, exige acesso atual ao CRM e à consulta de pedidos e permanece restrita à empresa e ao atendimento. A lista do funil e os eventos não carregam centenas de peças. A cópia continua acessível quando o documento original é excluído; não recria venda, estoque ou pagamento. Custos privados, imagens de assinatura e campos técnicos são excluídos da cópia.
 
 Validação: transações e exclusões em banco simulado, desistência, troca de documentos sem somar valores, cópias imutáveis, revisão de peças sem mudança de valor, leitura por empresa/permissões, falha atômica, recuperação do valor anterior e exibição da cópia sem abrir o documento de origem. Nenhum dado Firebase real foi lido ou alterado pelas ferramentas. Consulta da cópia exige conexão; o histórico já guardado segue o funcionamento offline anterior.
+
+### Painel fixo e rolagem por coluna do CRM — V955
+
+O CRM ocupa a área disponível abaixo do cabeçalho do sistema, respeitando o menu lateral quando visível. Os botões e filtros ficam em um painel compacto de largura completa. Cada etapa mantém título e total visíveis e ganha uma área própria para rolar os cartões, por mouse, toque ou teclado. As colunas têm largura mínima para leitura; telas menores permitem navegar horizontalmente entre elas, sem comprimir os cartões.
+
+Atualizações do CRM e Mostrar mais preservam a posição de cada coluna e a posição horizontal do funil. Uma mudança nos filtros reinicia a posição dos resultados. Ao sair do CRM, as regras de tela fixa são removidas; outras páginas mantêm sua navegação. A disposição se adapta à largura e à altura disponível.
+
+Validação: montagem completa, regressões de CRM e verificação em DOM simulado das cinco áreas independentes, títulos fora da rolagem, preservação/reset das posições, alinhamento com o cabeçalho e limpeza do modo fixo ao sair. O Chromium automatizado continuou indisponível no ambiente; a disposição visual deve ser conferida na prévia. Não há alteração em dados, cálculos, vínculos ou permissões.

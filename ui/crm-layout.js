@@ -1,0 +1,25 @@
+// Keep the CRM controls in place; each stage owns its vertical scroll area.
+function mountCrmLayoutV955(){
+ const panel=document.getElementById('crmV913');if(!panel)return;
+ let frame=0;
+ const update=()=>{
+  frame=0;const active=panel.classList.contains('active'),body=document.body,root=document.documentElement;
+  if(active&&!body.classList.contains('crm-fixed-v955'))window.scrollTo(0,0);
+  body.classList.toggle('crm-fixed-v955',active);root.classList.toggle('crm-fixed-v955',active);
+  if(!active)return;
+  const header=document.querySelector('body>header')||document.querySelector('header'),top=Math.max(0,header?.getBoundingClientRect().bottom||0);
+  let left=0;for(const selector of ['#menuLateralV525','.pc-sidebar']){
+   const nav=document.querySelector(selector);if(!nav||getComputedStyle(nav).display==='none')continue;
+   const rect=nav.getBoundingClientRect();if(rect.width>0&&rect.height>0&&rect.left<=1&&rect.right<innerWidth*.6)left=Math.max(left,rect.right);
+  }
+  root.style.setProperty('--crm-top-v955',Math.ceil(top)+'px');root.style.setProperty('--crm-left-v955',Math.ceil(left)+'px');
+ };
+ const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
+ new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['class']});
+ if(typeof ResizeObserver!=='undefined'){
+  const observer=new ResizeObserver(schedule),header=document.querySelector('body>header')||document.querySelector('header');if(header)observer.observe(header);
+  for(const selector of ['#menuLateralV525','.pc-sidebar']){const nav=document.querySelector(selector);if(nav)observer.observe(nav);}
+ }
+ window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);schedule();
+}
+setTimeout(mountCrmLayoutV955,0);
