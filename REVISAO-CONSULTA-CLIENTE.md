@@ -103,3 +103,13 @@ Desvincular o orçamento ou pedido agora zera o valor do atendimento, além de r
 Cartões antigos cuja última alteração foi Desvincular documento, sem documento ou proposta anterior vinculados, também deixam de mostrar e somar o valor retido. Essa correção de exibição não reescreve registros antigos em lote. A próxima alteração legítima no processo mantém o valor corrigido e registra a diferença; uma nova estimativa informada manualmente continua válida.
 
 Verificações: desvinculação de atendimentos abertos, perdidos e concluídos, preservação de documentos, liberação do vínculo único, registro da alteração de valor, compatibilidade de propostas anteriores e correção dos valores antigos sem mutação da fonte. Compilação completa e regressões de CRM, histórico e orçamento.
+
+### Propostas preservadas no histórico e última proposta no cartão — V953
+
+A decisão anterior de zerar o cartão ao desvincular foi substituída: o cartão mantém o valor da última proposta. Quando outro documento é vinculado, seu valor substitui o anterior; não há soma das duas propostas. A identificação Última proposta distingue o valor sem vínculo ativo. Valores zerados pela versão anterior podem ser recuperados do evento exato de desvinculação, sem gravar uma migração em lote.
+
+O servidor preserva cópias das peças, medidas, quantidades, valores, desconto e acréscimo em uma coleção do próprio atendimento, independente do orçamento/pedido original. As versões são identificadas pelo conteúdo, não são sobrescritas pelo aplicativo e os eventos de vínculo, desistência e desvinculação apontam para a cópia correspondente. Mudanças nas peças, mesmo com total igual, preservam uma nova versão. Propostas existentes ainda disponíveis são preservadas na reconciliação; documentos excluídos antes de qualquer cópia não podem ser reconstruídos.
+
+Histórico oferece Ver proposta preservada e Ver última proposta preservada. A leitura das peças é sob demanda, exige acesso atual ao CRM e à consulta de pedidos e permanece restrita à empresa e ao atendimento. A lista do funil e os eventos não carregam centenas de peças. A cópia continua acessível quando o documento original é excluído; não recria venda, estoque ou pagamento. Custos privados, imagens de assinatura e campos técnicos são excluídos da cópia.
+
+Validação: transações e exclusões em banco simulado, desistência, troca de documentos sem somar valores, cópias imutáveis, revisão de peças sem mudança de valor, leitura por empresa/permissões, falha atômica, recuperação do valor anterior e exibição da cópia sem abrir o documento de origem. Nenhum dado Firebase real foi lido ou alterado pelas ferramentas. Consulta da cópia exige conexão; o histórico já guardado segue o funcionamento offline anterior.

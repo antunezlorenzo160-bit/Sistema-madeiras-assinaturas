@@ -56,7 +56,7 @@ export function crmProcessChangesV940(before,after){
  return fields.flatMap(([field,label])=>{const previous=get(before,field),next=get(after,field);return previous===next?[]:[{field,label,before:field==='assigneeUid'?(before.assigneeName||previous):previous,after:field==='assigneeUid'?(after.assigneeName||next):next}];});
 }
 export function crmProcessHistoryV940(rows){return rows.filter(event=>!Array.isArray(event.changes)||event.changes.length>0||event.type==='create');}
-export function crmDetachedValueV952(row){return row&&!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?{...row,estimatedCents:0}:row;}
+export function crmDetachedValueV952(row){return row;}
 export function crmReduce(current,command,{companyId,actor,assignee,client,document,now=Date.now()}={}){
  const type=command.type,today=crmToday(now);let next;
  if(type==='create'){
@@ -91,7 +91,7 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
    next=crmApplyDocument(next,document,today);next.quoteSource=null;
   }else if(type==='unlink'){
    if(!current.document&&!current.quoteSource)throw Error('Este atendimento não tem documento vinculado.');
-   next.document=null;next.quoteSource=null;next.requotedAt=null;next.sentAt=null;next.estimatedCents=0;if(current.status==='aberta')next.stage='novo';
+   next.document=null;next.quoteSource=null;next.requotedAt=null;next.sentAt=null;if(current.status==='aberta')next.stage='novo';
   }else throw Error('Ação do CRM inválida.');
  }
  if(client){next.contact={clientId:client.id,name:client.nome,phone:crmPhone(client.telefone)};}

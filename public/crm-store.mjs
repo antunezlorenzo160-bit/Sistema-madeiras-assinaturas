@@ -68,6 +68,7 @@ export function createCrmStore({storage,identity,request,newId=()=>crypto.random
   snapshot(){active();return {...state,rows:projection(),serverRows:state.rows,busy,lastError};},enqueue,flush,refresh,syncDocument,
   setReferences({clients,assignees}){persist({...state,clients:clients||state.clients,assignees:assignees||state.assignees});},
   setDraft(id){if(id&&!projection().some(row=>row.id===id&&row.status==='aberta'))throw Error('Atendimento indisponível.');persist({...state,draft:id?{opportunityId:id,companyId:initial.companyId}:null});},
+  async proposal(id,archiveId){return (await call({action:'proposal',opportunityId:id,archiveId})).proposal;},
   async history(id){let rows,offline=false,error='';try{rows=await fetchAll('history',{opportunityId:id});persist({...state,histories:{...state.histories,[id]:rows}});}catch(cause){active();rows=state.histories?.[id]||[];offline=true;error=cause.message;}return {rows:[...rows,...state.pending.filter(entry=>entry.command.opportunityId===id).map(entry=>({...entry.event,pending:true}))].sort((a,b)=>b.at-a.at),offline,error};},
   discardPending(id){persist({...state,pending:state.pending.filter(entry=>entry.command.opportunityId!==id)});},
   active,companyId:initial.companyId,uid:initial.uid

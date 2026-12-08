@@ -3,7 +3,7 @@ function mountCrmV913(){
  const panel=document.getElementById('crmV913');if(!panel)return;
  const core=window.__smCrmCoreV913,el=id=>document.getElementById(id),money=cents=>Number(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
- const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar'].includes(label))node.dataset.crmRead='1';return node;};
+ const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar','Ver proposta preservada','Ver última proposta preservada','Fechar'].includes(label))node.dataset.crmRead='1';return node;};
  let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const visibleLimits={};
  const identity=()=>core.identity();
  const active=()=>panel.classList.contains('active');
@@ -91,11 +91,35 @@ function mountCrmV913(){
  function startBudget(id){
   try{const row=rowFor(id),draft=ensure().snapshot().draft;core.checkStart(id,draft?.opportunityId);command('start',id,{nextAction:'Preparar e enviar o orçamento',nextDate:row.nextDate||crmToday()});store.setDraft(id);core.startBudget(row,draft?.opportunityId);window.__smCRM.renderBudgetDelivery();}catch(error){errorBox(error);}
  }
+ async function preservedProposalV953(id,pointer){
+  const {dialog,message}=modal('Proposta preservada');message.textContent='Carregando a cópia…';cancel(dialog,dialog);
+  try{
+   const archive=await ensure().proposal(id,pointer.id);if(!dialog.open)return;const proposal=archive.snapshot;
+   message.textContent='Cópia preservada em '+new Date(archive.capturedAt).toLocaleString('pt-BR');
+   add(dialog,'h4',proposal.customer);add(dialog,'p','Valor total da proposta: '+money(proposal.totalCents));
+   if(proposal.discountPercent)add(dialog,'p','Desconto: '+Number(proposal.discountPercent).toLocaleString('pt-BR')+'%');
+   if(proposal.surcharge){const extra=proposal.surcharge;add(dialog,'p','Acréscimo: '+(extra.tipo==='percentual'?Number(extra.percentual).toLocaleString('pt-BR')+'%':money(extra.centavos))+(extra.descricao?' · '+extra.descricao:''));}
+   const number=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4});
+   for(const item of proposal.items){
+    const block=add(dialog,'div',null,'crm-history');add(block,'strong',[item.madeira||item.especie||'Produto',item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' · '));
+    const kind=item.tipoMedida||item.tipoCadastro||'m3';
+    if(Number(item.quantidade)>0)add(block,'p','Quantidade: '+number(item.quantidade)+(kind==='unidade'?' un.':' pç'));
+    if(Number(item.pacotes)>0)add(block,'p','Pacotes: '+number(item.pacotes));
+    const measures=[Number(item.espessura)>0?'Espessura: '+number(item.espessura)+' cm':'',Number(item.largura)>0?'Largura: '+number(item.largura)+' cm':'',Number(item.comprimento)>0?'Comprimento: '+number(item.comprimento)+' m':''].filter(Boolean);if(measures.length)add(block,'p',measures.join(' · '));
+    if(Number(item.volume)>0)add(block,'p','Medida total registrada: '+number(item.volume)+' '+(kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³'));
+    if(item.vendaFechadaM3)add(block,'p','Volume fechado');
+    if(item.valor!==undefined)add(block,'p','Valor registrado da linha: '+money(Math.round(Number(item.valor)*100)));
+    for(const [flag,key,label]of [['endireitamento','precoEndireitamento','Endireitamento'],['aplainamento','precoAplainamento','Aplainamento'],['encaixe','encaixePercentual','Encaixe'],['friso','frisoPercentual','Friso']])if(item[flag])add(block,'p',label+(item[key]!==undefined?': '+number(item[key])+'%':''));
+   }
+   add(dialog,'p','Cópia da proposta preservada para consulta.');
+  }catch(error){message.textContent=error.message;}
+ }
  async function history(id){
   const {dialog,message}=modal('Histórico do atendimento');message.textContent='Carregando histórico…';cancel(dialog,dialog);
   try{const result=await ensure().history(id);if(!dialog.open)return;message.textContent=result.offline?'Sem conexão. Mostrando o histórico salvo neste aparelho e alterações pendentes.':'';
    const labels=CRM_ACTIVITY_LABELS,events=crmProcessHistoryV940(result.rows);
    const value=(change,item)=>{if(item===''||item==null)return 'Não informado';if(['nextDate','deliveryDate','document.deliveryDate'].includes(change.field)&&/^\d{4}-\d{2}-\d{2}$/.test(String(item)))return String(item).split('-').reverse().join('/');if(change.field==='estimatedCents')return money(item);if(change.field==='stage')return CRM_STAGES[item]||item;if(change.field==='document.status')return ({pendente:'Orçamento em preparação',confirmado:'Pedido confirmado',entregue:'Entregue',cancelado:'Cancelado'})[item]||item;if(change.field==='status')return ({aberta:'Aberta',perdida:'Perdida',concluida:'Concluída'})[item]||item;if(change.field==='loss.reason')return CRM_LOSSES[item]||item;if(change.field.endsWith('At'))return item?new Date(item).toLocaleString('pt-BR'):'Não informado';return String(item);};
+   const latest=typeof rowFor==='function'?rowFor(id)?.proposalArchiveV953:null;if(latest&&core.canReadOrders())button(dialog,'Ver última proposta preservada',()=>preservedProposalV953(id,latest));
    for(const event of events){
     const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);
     if(Array.isArray(event.changes)&&event.changes.length){
@@ -118,6 +142,7 @@ function mountCrmV913(){
      if(event.type==='reopen'&&event.quoteSourceId)add(block,'p','Proposta anterior: '+money(event.previousEstimatedCents)+' · Valor atualizado: '+money(event.estimatedCents));
      if(event.loss)add(block,'p','Motivo: '+CRM_LOSSES[event.loss.reason]+(event.loss.detail?' — '+event.loss.detail:''));
     }
+    if(event.proposalArchiveV953&&core.canReadOrders())button(block,'Ver proposta preservada',()=>preservedProposalV953(id,event.proposalArchiveV953));
     if(event.pending)add(block,'p','Pendente de sincronização','crm-pending');
     const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',()=>core.openDocument(documentId));
    }
@@ -151,7 +176,7 @@ function mountCrmV913(){
    if(el('crmStageV913').value&&el('crmStageV913').value!==stage)continue;
    const rows=filtered.filter(row=>row.stage===stage).sort((a,b)=>a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt),column=add(board,'section',null,'crm-column');add(column,'h3',label);const count=(lost||situation==='all')?rows.length:totals[stage].count,cents=(lost||situation==='all')?rows.reduce((sum,row)=>sum+row.estimatedCents,0):totals[stage].cents;add(column,'p',count+' atendimento(s) · '+money(cents),'crm-stage-total');
    const limit=visibleLimits[stage]||20;for(const row of rows.slice(0,limit)){
-    const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(column,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Valor a definir':money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
+    const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(column,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
     if(row.source==='site'){add(card,'p','Origem: orçamento pelo site');const publicActions=add(card,'div',null,'crm-actions');const view=button(publicActions,'Ver peças solicitadas',()=>{const {dialog}=modal('Peças solicitadas pelo site');for(const item of row.publicQuote?.items||[]){add(dialog,'h4',item.madeira);add(dialog,'p',(item.vendaFechadaM3||item.tipoMedida==='granel'?(item.vendaFechadaM3?'Volume fechado: ':'A granel: ')+Number(item.volume).toLocaleString('pt-BR',{maximumFractionDigits:4})+' m³':item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç'))+(item.espessura?' · '+item.espessura+' cm esp.':'')+(item.largura?' · '+item.largura+' cm larg.':'')+(item.comprimento?' · '+item.comprimento+' m':'')+' · '+money(item.centavos));if(item.compensarPerda)add(dialog,'p','CMDP: '+item.comprimento+' m informado → '+item.comprimentoCobrado+' m calculado');for(const [flag,label]of [['endireitamento','Endireitamento'],['aplainamento','Aplainamento'],['encaixe','Encaixe'],['friso','Friso']])if(item[flag])add(dialog,'p',label+' solicitado');}add(dialog,'p','Estimativa recebida: '+money(row.publicQuote?.totalCents||0));
      const loadItems=core.closedLoadItems?.(row)||[];
      if(loadItems.length){add(dialog,'p','Prepare a carga lançando as medidas e quantidades reais das peças na calculadora.');for(const item of loadItems){const label=loadItems.length===1?'Preparar carga':'Preparar carga — '+item.name+' · '+item.volume+' m³';button(dialog,label,()=>{try{core.prepareLoad(row,item.index);dialog.close();}catch(error){errorBox(error);}},true);}}
