@@ -21,6 +21,8 @@ function show(data){
   const info=document.querySelector('#info');
   if(data.nome)append(info,'p',data.nome);
   if(data.cliente)append(info,'p','Cliente: '+data.cliente);
+  if(data.clienteDetalhes)append(info,'p',data.clienteDetalhes);
+  if(data.acrescimoDescricao)append(info,'p','Descrição do acréscimo: '+data.acrescimoDescricao);
   if(data.entrega||data.tipo!=='resumo')append(info,'p','Entrega: '+(data.entrega||'a combinar'));
   const content=document.querySelector('#content');
   if(data.totais.length||data.totaisProdutos?.length){

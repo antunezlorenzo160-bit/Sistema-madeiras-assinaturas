@@ -110,7 +110,8 @@ function documentoCompartilhadoDados(button){
   const rows=(saved?order.itens||[]:orcamento).map(aplicarCobrancaOrcamento);
   if(!rows.length)throw Error('Nenhum item para compartilhar.');
   const desconto=saved?order.desconto:$('orcDesconto').value;
-  const total=totaisOrcItens(rows,desconto);
+  const extras=saved?order:budgetExtraSnapshotV950();
+  const total=totaisOrcItens(rows,desconto,extras.acrescimoV950);
   const servicosPorGrupo=new Map(),packetCounts=documentoCompartilhadoMapaPacotesV905(rows);
   const materiais=rows.map(item=>{
     const chave=chaveAgrupamentoItem(item);
@@ -118,7 +119,7 @@ function documentoCompartilhadoDados(button){
     return {...item,valor:item.valorMaterial??item.valor};
   });
   const tipo=saved?(order.status==='pendente'?'orcamento-salvo':'pedido'):'orcamento';
-  return {tipo,nome,totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:dataEntregaBR(saved?order.dataEntrega:window.__smCRM?.budgetDeliveryDate?.())||'a combinar',
+  return {tipo,nome,clienteDetalhes:budgetContactLinesV950(extras.dadosCliente||extras.clienteDados).join(' · '),acrescimoDescricao:extras.acrescimoV950?.descricao||'',totaisProdutos:documentoCompartilhadoTotaisProdutosV907(rows),cliente:saved?nomeClientePedido(order):$('orcCliente').value.trim(),entrega:dataEntregaBR(saved?order.dataEntrega:window.__smCRM?.budgetDeliveryDate?.())||'a combinar',
     itens:ordenarGruposPorEspecie(agruparItensMedida(materiais)).map(item=>{
       const servicos=servicosPorGrupo.get(chaveAgrupamentoItem(item));
       return {...documentoCompartilhadoItem(item,true),pacotes:packetCounts.get(chaveAgrupamentoItem(item))?packetCounts.get(chaveAgrupamentoItem(item)).toLocaleString('pt-BR')+' pk':'',valorComServicos:servicos?moeda(item.valor+servicos):''};
@@ -126,6 +127,7 @@ function documentoCompartilhadoDados(button){
     totais:[{rotulo:'Volume total',valor:metricas(rows)},...documentoCompartilhadoTotalPacotesV905(rows),{rotulo:'Subtotal',valor:moeda(total.subtotal)},
       ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
       ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),
+      ...(total.acrescimo?[{rotulo:'Acréscimo',valor:moeda(total.acrescimo)}]:[]),
       {rotulo:'Total',valor:moeda(total.total)}]
   };
 }

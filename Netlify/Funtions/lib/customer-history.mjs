@@ -31,7 +31,7 @@ function pathFor(db,company,source){
 }
 const fields={
  clients:['nome','telefone','documento','cidade','uf','email','logradouro','numero','bairro','cep','complemento','enderecoEntrega','observacoes','excluido','empresaId'],
- orders:['clienteIdV938','clienteId','customerId','dadosCliente','clienteDados','contato','cliente','telefone','documento','itens','desconto','frete','outras','status','criadoEm','atualizadoEm','confirmadoEm','entregueEm','dataEntrega','numeroPedido','observacoes','assinaturaStatus','assinadoEm','assinadoNome','excluido','empresaId'],
+ orders:['clienteIdV938','clienteId','customerId','dadosCliente','clienteDados','contato','cliente','telefone','documento','itens','desconto','acrescimoV950','frete','outras','status','criadoEm','atualizadoEm','confirmadoEm','entregueEm','dataEntrega','numeroPedido','observacoes','assinaturaStatus','assinadoEm','assinadoNome','excluido','empresaId'],
  loads:['clienteIdV938','dadosClienteCargaV407','compradorDestino','grupoCargaId','producaoPendenteV388','pedidoOrigemCargaV930','madeiraId','madeira','tipoMedida','tipoCadastro','produto','quantidade','volume','largura','espessura','comprimento','valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','endireitamento','aplainamento','encaixe','friso','cargaBaixadaEm','cargaFechadaEm','cargaStatus','cargaArquivadaInconsistenteEm','atualizadoEm','financeiroOriginalV403','lastroM3V825','lastrosV826','vendaFechadaM3','empresaId'],
  notes:['empresaId','orderId','loadId','createdAt','signedAt','status','document.numeroPedido','document.snapshot.cliente','document.snapshot.total','document.snapshot.totalPedidos','document.vencimento','document.parcelas'],
  deliveries:['orderId','signedAt','signedName','status','empresaId'],

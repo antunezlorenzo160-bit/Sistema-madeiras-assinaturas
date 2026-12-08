@@ -1,4 +1,4 @@
-import {orderCommercialV767} from './order-document.mjs';
+import {orderCommercialV767,orderSurchargeV950} from './order-document.mjs';
 export const CRM_STAGES=Object.freeze({novo:'Novo atendimento',preparacao:'Orçamento em preparação',enviado:'Orçamento enviado',confirmado:'Pedido confirmado',entregue:'Entregue'});
 export const CRM_LOSSES=Object.freeze({preco:'Preço',prazo:'Prazo de entrega',madeira:'Falta de madeira',concorrente:'Fechou com concorrente',sem_resposta:'Parou de responder',desistencia:'Desistência',outro:'Outro'});
 export const crmId=value=>typeof value==='string'&&/^[-\w]{1,128}$/.test(value);
@@ -25,7 +25,7 @@ export function crmDocumentValue(document){
   return orderCommercialV767({...document,status:'confirmado',itens},true).totalCents;
  }
  let total=0;for(const item of document.itens){const value=item.valor!==undefined?Number(item.valor):Number(item.valorMaterial)+Number(item.valorEndireitamento||0)+Number(item.valorAplainamento||0);if(!Number.isFinite(value)||value<0)throw Error('Confira os valores do orçamento.');total+=value;}
- const cents=Math.round(total*(1-discount/100)*100);if(!Number.isSafeInteger(cents)||cents<0||cents>100000000000000)throw Error('Valor do orçamento acima do limite.');return cents;
+ const grossCents=Math.round(total*100),cents=grossCents-Math.round(grossCents*discount/100)+orderSurchargeV950(document).centavos;if(!Number.isSafeInteger(cents)||cents<0||cents>100000000000000)throw Error('Valor do orçamento acima do limite.');return cents;
 }
 export function crmDocumentProjection(id,document){
  if(!crmId(id)||!['pendente','confirmado','entregue'].includes(document?.status)||document.excluido)throw Error('Orçamento ou pedido indisponível.');

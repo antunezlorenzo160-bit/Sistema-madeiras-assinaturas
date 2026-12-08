@@ -111,7 +111,7 @@ async function readOrderPricing(db,tx,empresaId,orderId,document){
   catch(error){throw new PlatformError(409,error.message);}
   const {snapshot}=document;
   if(!orderCustomerIdentifiedV768(name)||orderCustomerNameV767(name)!==orderCustomerNameV767(snapshot.cliente.nome)||
-    snapshot.total!==pricing.totalCents||snapshot.totalPedidos!==0||snapshot.calc.frete!==0||snapshot.calc.outras!==0||
+    snapshot.total!==pricing.totalCents||snapshot.totalPedidos!==0||snapshot.calc.frete!==0||snapshot.calc.outras!==(pricing.surchargeCents||0)/100||
     Math.round(snapshot.calc.subtotal*100)!==pricing.subtotalCents||Math.round(snapshot.calc.desconto*100)!==pricing.discountCents)
     throw new PlatformError(409,'Os dados do pedido mudaram. Abra o pedido novamente antes de gerar a promissória.');
   return {order,pricing};
@@ -421,3 +421,4 @@ export default async function handler(req){
     return json(200,result);
   }catch(error){return failure(error);}
 }
+

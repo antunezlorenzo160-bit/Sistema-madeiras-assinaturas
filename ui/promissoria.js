@@ -52,7 +52,7 @@ function promissoriaSnapshotPedido(order){
   cliente.telefone=cliente.telefone||order.telefone||'';
   if(!orderCustomerIdentifiedV768(cliente.nome)||!empresa.nome?.trim())throw Error('Confira o nome do cliente e da empresa no cadastro.');
   if(pedido.totalCents<=0)throw Error('O valor total da promissória precisa ser maior que zero.');
-  return {origem:'pedido',cliente,empresa,produtos:orderPromissoriaItems(order,pedido),calc:{subtotal:pedido.subtotalCents/100,desconto:pedido.discountCents/100,frete:0,outras:0},totalPedidos:0,total:pedido.totalCents,transporte:''};
+  return {origem:'pedido',cliente,empresa,produtos:orderPromissoriaItems(order,pedido),calc:{subtotal:pedido.subtotalCents/100,desconto:pedido.discountCents/100,frete:0,outras:(pedido.surchargeCents||0)/100},totalPedidos:0,total:pedido.totalCents,transporte:''};
 }
 
 function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=false){

@@ -23,6 +23,11 @@ export function orderLineUnitsV767(item,forPromissory=false){
 function rates(item,flag,key,value){if(!item[flag])return 0;if(item[key]!==undefined)return finite(item[key],'o serviço');const base=Number(item.valorMaterial);if(base>0&&item[value]!==undefined)return finite(item[value],'o serviço')/base*100;throw Error('O serviço do pedido está sem percentual salvo. Confira o pedido antes de importar.');}
 // Largest remainder keeps the sum of rounded lines equal to the document total.
 function centsParts(values,total=Math.round(values.reduce((s,n)=>s+n,0))){const result=values.map(Math.floor),delta=total-result.reduce((s,n)=>s+n,0);if(delta<0||delta>values.length)throw Error('Valores do pedido precisam de conferência.');const indexes=values.map((v,i)=>({i,rest:v-result[i]})).sort((a,b)=>b.rest-a.rest||a.i-b.i);for(let i=0;i<delta;i++)result[indexes[i].i]++;return result;}
+export function orderSurchargeV950(order){
+ const value=order?.acrescimoV950;if(value==null)return {centavos:0,descricao:''};
+ if(typeof value!=='object'||Array.isArray(value)||!Number.isSafeInteger(value.centavos)||value.centavos<0||value.centavos>100000000000000||typeof value.descricao!=='string'||value.descricao.length>300)throw Error('Confira o acréscimo do orçamento e use até duas casas decimais.');
+ return {centavos:value.centavos,descricao:value.descricao.trim()};
+}
 export function orderCommercialV767(order,forPromissory=false){
  if(!order||order.status!=='confirmado'||order.excluido===true||!Array.isArray(order.itens)||!order.itens.length||order.itens.length>400)throw Error('Escolha um pedido confirmado que ainda aguarda entrega.');
  const raw=order.itens.map((item,index)=>{
@@ -40,12 +45,13 @@ export function orderCommercialV767(order,forPromissory=false){
  });
  const discount=finite(order.desconto,'o desconto');if(discount>100)throw Error('Desconto inválido no pedido.');const flattened=raw.flat().map(n=>n*100),gross=centsParts(flattened),sum=gross.reduce((s,n)=>s+n,0),discountCents=Math.round(sum*discount/100),net=centsParts(gross.map(n=>sum?n*(sum-discountCents)/sum:0),sum-discountCents);
  if(!Number.isSafeInteger(sum)||sum>100000000000000)throw Error('Valor do pedido acima do limite.');
- return {subtotalCents:sum,discountCents,totalCents:sum-discountCents,lines:raw.map((_,i)=>({grossCents:gross.slice(i*5,i*5+5).reduce((s,n)=>s+n,0),grossParts:gross.slice(i*5,i*5+5),parts:net.slice(i*5,i*5+5)}))};
+ const surcharge=orderSurchargeV950(order);if(!Number.isSafeInteger(sum-discountCents+surcharge.centavos)||sum-discountCents+surcharge.centavos>100000000000000)throw Error('Valor do pedido acima do limite.');
+ return {subtotalCents:sum,discountCents,...(surcharge.centavos?{surchargeCents:surcharge.centavos,surchargeDescription:surcharge.descricao}:{}),totalCents:sum-discountCents+surcharge.centavos,lines:raw.map((_,i)=>({grossCents:gross.slice(i*5,i*5+5).reduce((s,n)=>s+n,0),grossParts:gross.slice(i*5,i*5+5),parts:net.slice(i*5,i*5+5)}))};
 }
 
 export function orderDocumentV767(order){
  const values=orderCommercialV767(order);
- return {orderId:order.id,customer:orderCustomerLabelV768(order),subtotalCents:values.subtotalCents,discountCents:values.discountCents,totalCents:values.totalCents,lines:order.itens.map((item,index)=>{
+ return {orderId:order.id,customer:orderCustomerLabelV768(order),subtotalCents:values.subtotalCents,discountCents:values.discountCents,...(values.surchargeCents?{surchargeCents:values.surchargeCents,surchargeDescription:values.surchargeDescription}:{}),totalCents:values.totalCents,lines:order.itens.map((item,index)=>{
   const fields=['madeira','especie','produto','tipoLinear','codigoProduto','qualidade','tipoMedida','tipoCadastro','bitolaUnidadeV910','quantidade','volume','comprimento','largura','espessura','linearTotalV744','vendaFechadaM3','lastroM3V825','lastrosV826','tipoBitolaV829','compensarPerda','comprimentoCobrado','preco','madeiraId','estadoMadeira'],kind=item.tipoMedida||item.tipoCadastro||'m3';
   const services=orderLineServicesV767(item,kind);
   return {...Object.fromEntries(fields.filter(k=>item[k]!==undefined).map(k=>[k,item[k]])),parts:values.lines[index].parts,services};

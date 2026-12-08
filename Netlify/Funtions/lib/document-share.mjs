@@ -26,7 +26,7 @@ export function normalizeSharedDocument(input){
     if(!produto||!volume)throw new PlatformError(400,'Confira os totais por produto.');
     return {produto,volume,quantidade:text(row?.quantidade,40),pacotes:text(row?.pacotes,40)};
   });
-  return {tipo:input.tipo,nome,cliente,entrega,itens,totais,totaisProdutos};
+  return {tipo:input.tipo,nome,cliente,entrega,itens,totais,totaisProdutos,...(input.clienteDetalhes?{clienteDetalhes:text(input.clienteDetalhes,1200)}:{}),...(input.acrescimoDescricao?{acrescimoDescricao:text(input.acrescimoDescricao,300)}:{})};
 }
 
 export async function prepareSharedDocument(db,identity,input){
