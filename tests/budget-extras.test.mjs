@@ -48,3 +48,20 @@ test('half-cent discounts reconcile between live totals, saved pricing and CRM w
  const tiny={...order,desconto:50,itens:[{...item,valor:0.01}],acrescimoV950:{centavos:1,descricao:''}};
  assert.equal(orderCommercialV767(tiny,true).totalCents,1);assert.equal(crmDocumentValue(tiny),1);assert.equal(Math.round(ctx.totaisOrcItens(tiny.itens,tiny.desconto,tiny.acrescimoV950).total*100),1);
 });
+test('percentage surcharge recalculates after discount and services instead of trusting stored cents',async()=>{
+ const pct={...order,acrescimoV950:{tipo:'percentual',percentual:10,centavos:999999,descricao:'Peças especiais'}};
+ assert.equal(orderCommercialV767(pct,true).surchargeCents,900);assert.equal(orderCommercialV767(pct,true).totalCents,9900);assert.equal(crmDocumentValue(pct),9900);
+ const service={...pct,itens:[{...item,tipoMedida:'m3',volume:1,espessura:5,largura:20,comprimento:3,endireitamento:true,precoEndireitamento:10}]};assert.equal(orderCommercialV767(service,true).totalCents,10890);assert.equal(crmDocumentValue(service),10890);
+ assert.equal(orderCommercialV767({...pct,itens:[{...item,valor:200}]},true).totalCents,19800);
+ const snapshot=orderDocumentV767(pct);assert.equal(snapshot.surchargeCents,900);assert.equal(snapshot.lines[0].parts[0],9000);
+ const s=customerHistoryDb();s.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/percent-quote',pct);const paid=await orderReceiptAction(s.db,{uid:'owner',emailVerified:true},{action:'order-paid',orderId:'percent-quote',amountCents:9900,date:'2026-12-07',acknowledged:true},Date.UTC(2026,11,7,16));assert.equal(paid.paidCents,9900);
+ for(const percentual of [-1,100.01,NaN,Infinity,1.234,'10'])assert.throws(()=>orderSurchargeV950({acrescimoV950:{tipo:'percentual',percentual,descricao:''}},9000));
+ assert.equal(orderSurchargeV950({acrescimoV950:{tipo:'percentual',percentual:12.5,descricao:''}},1).centavos,0);assert.equal(orderSurchargeV950({acrescimoV950:{tipo:'percentual',percentual:50,descricao:''}},1).centavos,1);
+});
+test('percentage mode survives actual save and reopen, can be edited and changes the current shared total',async()=>{
+ const {ctx,node}=ui();node('orcCliente').value='Cliente de teste';node('orcDesconto').value='10';node('orcExtraTipoV951').value='percentual';node('orcExtraV950').value='12,50';node('orcExtraDescricaoV950').value='Por peças retas';
+ await ctx.guardarOrcamentoAtual();let saved=ctx.orcamentosGuardados[0];assert.equal(saved.acrescimoV950.tipo,'percentual');assert.equal(saved.acrescimoV950.percentual,12.5);assert.equal(orderCommercialV767({...saved,status:'confirmado'},true).totalCents,10125);
+ await ctx.abrirOrcamentoGuardado('new-quote');assert.equal(node('orcExtraTipoV951').value,'percentual');assert.equal(node('orcExtraV950').value,'12.5');assert.equal(node('orcExtraLabelV951').textContent,'Acréscimo (%)');
+ ctx.orcamento[0].valor=200;await ctx.guardarOrcamentoAtual();saved=ctx.orcamentosGuardados[0];assert.equal(ctx.orcamentosGuardados.length,1);assert.equal(orderCommercialV767({...saved,status:'confirmado'},true).totalCents,20250);
+ const app=JSON.parse(read('public/index.html').match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),a=app.indexOf('function totaisOrcItens('),b=app.indexOf('function dataHoraCurta(',a);vm.runInContext(app.slice(a,b),ctx);const totals=ctx.totaisOrcItens(saved.itens,saved.desconto,saved.acrescimoV950);assert.equal(totals.acrescimo,22.5);assert.equal(totals.total,202.5);
+});

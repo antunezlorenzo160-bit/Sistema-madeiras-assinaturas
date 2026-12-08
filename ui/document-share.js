@@ -127,7 +127,7 @@ function documentoCompartilhadoDados(button){
     totais:[{rotulo:'Volume total',valor:metricas(rows)},...documentoCompartilhadoTotalPacotesV905(rows),{rotulo:'Subtotal',valor:moeda(total.subtotal)},
       ...(total.servicos?[{rotulo:'Serviços',valor:moeda(total.servicos)}]:[]),
       ...(total.desconto?[{rotulo:'Desconto',valor:'− '+moeda(total.desconto)}]:[]),
-      ...(total.acrescimo?[{rotulo:'Acréscimo',valor:moeda(total.acrescimo)}]:[]),
+      ...(total.acrescimo?[{rotulo:'Acréscimo'+(extras.acrescimoV950?.tipo==='percentual'?' ('+Number(extras.acrescimoV950.percentual).toLocaleString('pt-BR')+'%)':''),valor:moeda(total.acrescimo)}]:[]),
       {rotulo:'Total',valor:moeda(total.total)}]
   };
 }

@@ -25,7 +25,7 @@ export function crmDocumentValue(document){
   return orderCommercialV767({...document,status:'confirmado',itens},true).totalCents;
  }
  let total=0;for(const item of document.itens){const value=item.valor!==undefined?Number(item.valor):Number(item.valorMaterial)+Number(item.valorEndireitamento||0)+Number(item.valorAplainamento||0);if(!Number.isFinite(value)||value<0)throw Error('Confira os valores do orçamento.');total+=value;}
- const grossCents=Math.round(total*100),cents=grossCents-Math.round(grossCents*discount/100)+orderSurchargeV950(document).centavos;if(!Number.isSafeInteger(cents)||cents<0||cents>100000000000000)throw Error('Valor do orçamento acima do limite.');return cents;
+ const grossCents=Math.round(total*100),cents=grossCents-Math.round(grossCents*discount/100)+orderSurchargeV950(document,grossCents-Math.round(grossCents*discount/100)).centavos;if(!Number.isSafeInteger(cents)||cents<0||cents>100000000000000)throw Error('Valor do orçamento acima do limite.');return cents;
 }
 export function crmDocumentProjection(id,document){
  if(!crmId(id)||!['pendente','confirmado','entregue'].includes(document?.status)||document.excluido)throw Error('Orçamento ou pedido indisponível.');
