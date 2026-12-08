@@ -2,12 +2,12 @@ function mountCustomerHistoryV938(){
  const panel=document.getElementById('consultaClientesV938');if(!panel)return;
  const el=id=>document.getElementById(id),add=(p,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;p.append(n);return n;},money=c=>c==null?'A conferir':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),button=(p,text,fn)=>{const b=add(p,'button',text,'btn btn-secondary');b.type='button';b.onclick=fn;return b;};
  const session=()=>({uid:authV456.currentUser?.uid||'',companyId:empresaV456,read:parent.__smEmployeeCan('clients'),role:JSON.stringify(parent.__smEmployeeMember?.()||{})});
- let bound='',context=null,rows=[],states={},work={},selected='',running=false,paused=false,version=0,finishedAt=0,resultLimit=25,historyLimit=40,freshness='empty',cacheKey='',hydratedKey='',booting=null,cacheWarning='';
+ let bound='',context=null,rows=[],states={},work={},selected='',resultsExpanded=true,running=false,paused=false,version=0,finishedAt=0,resultLimit=25,historyLimit=40,freshness='empty',cacheKey='',hydratedKey='',booting=null,cacheWarning='';
  const cache=createChCacheStorageV941();let viewMemo=null;
  const stamp=s=>JSON.stringify([s.uid,s.companyId,s.read,s.role]),active=()=>panel.classList.contains('active'),status=t=>el('chStatusV938').textContent=t;
  function reset(purge=false){
   const oldKey=cacheKey;if(purge&&oldKey)cache.delete(oldKey).catch(()=>{});
-  version++;viewMemo=null;bound=stamp(session());context=null;rows=[];states={};work={};selected='';finishedAt=0;freshness='empty';cacheKey='';hydratedKey='';booting=null;running=false;cacheWarning='';
+  version++;viewMemo=null;bound=stamp(session());context=null;rows=[];states={};work={};selected='';resultsExpanded=true;finishedAt=0;freshness='empty';cacheKey='';hydratedKey='';booting=null;running=false;cacheWarning='';
   el('chRefreshV938').disabled=false;el('chRefreshV938').textContent='Consultar histórico';el('chPauseV938').hidden=true;
   el('chCustomerV938').replaceChildren();el('chResultsV938').replaceChildren();
  }
@@ -25,9 +25,11 @@ function mountCustomerHistoryV938(){
  function renderResults(){
   const host=el('chResultsV938');host.replaceChildren();const q=el('chSearchV938').value,all=profiles(),results=chSearchV938(all,q);
   if(!q.trim()){add(host,'p','Digite o nome, telefone ou documento do cliente.');return;}
-  add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
-  for(const c of results.slice(0,resultLimit)){const b=button(host,c.nome,()=>{selected=c.id;historyLimit=40;render();if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));add(b,'small',identityText(c));}
-  if(results.length>resultLimit)button(host,'Mostrar mais clientes',()=>{resultLimit+=25;renderResults();});
+  const chosen=all.find(c=>c.id===selected),compact=!resultsExpanded&&chosen;
+  if(compact)button(host,'← Voltar aos clientes encontrados',()=>{resultsExpanded=true;renderResults();host.scrollIntoView({block:'start',behavior:'smooth'});});
+  else add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
+  for(const c of (compact?[chosen]:results.slice(0,resultLimit))){const b=button(host,c.nome,()=>{selected=c.id;resultsExpanded=false;historyLimit=40;render();host.scrollIntoView({block:'start',behavior:'smooth'});if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));b.setAttribute('aria-controls','chCustomerV938');add(b,'small',identityText(c));}
+  if(!compact&&results.length>resultLimit)button(host,'Mostrar mais clientes',()=>{resultLimit+=25;renderResults();});
  }
  function detail(record){
   const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';add(dialog,'h3',CH_LABELS_V938[record.source]||'Registro');add(dialog,'p',record.contact?.name||'Cliente vinculado pelo documento');
@@ -176,7 +178,7 @@ function mountCustomerHistoryV938(){
    if(run===version){running=false;el('chPauseV938').hidden=true;el('chRefreshV938').disabled=false;el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Continuar consulta';render();}
   }
  }
- el('chSearchV938').oninput=()=>{resultLimit=25;renderResults();};
+ el('chSearchV938').oninput=()=>{resultLimit=25;resultsExpanded=true;renderResults();};
  el('chRefreshV938').onclick=refresh;
  el('chPauseV938').onclick=()=>{paused=true;status('Consulta pausada. Os dados guardados foram preservados.');};
  reset();

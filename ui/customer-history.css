@@ -11,3 +11,5 @@
 .customer-history-dialog{box-sizing:border-box;width:min(680px,94vw);max-height:90dvh;overflow:auto;background:#18362a;color:#fff;border:1px solid #84998c;border-radius:16px;padding:20px}
 .customer-history-dialog::backdrop{background:#0009}
 .customer-history-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#chResultsV938{scroll-margin-top:210px}
