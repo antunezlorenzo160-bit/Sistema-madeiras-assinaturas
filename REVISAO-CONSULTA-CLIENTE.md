@@ -95,3 +95,11 @@ O seletor Tipo de acréscimo permite Valor em R$ ou Percentual (%). O percentual
 O tipo e o número informado ficam no rascunho e no pedido salvo; reabrir mantém a seleção. O resumo atual, o pedido/PDF e o link mostram o percentual junto ao valor calculado. Recebimentos, CRM, promissória e anexos usam o mesmo cálculo comercial; os anexos comerciais continuam congelando o valor do acréscimo do documento original. Descrição opcional preservada.
 
 Validação: oito casos de orçamento, incluindo guardar/editar/reabrir o modo percentual, alteração da base, beneficiamento/desconto, centavos, recebimento no banco simulado, rejeição de percentuais inválidos e compatibilidade com valor fixo. Regressões dos módulos de pedidos, consulta, CRM e compartilhamento e compilação completa. Nenhuma operação sobre registros Firebase reais foi executada pelas ferramentas.
+
+### Valor removido ao desvincular documento do CRM — V952
+
+Desvincular o orçamento ou pedido agora zera o valor do atendimento, além de retirar o vínculo. O cartão mostra Valor a definir e a quantia deixa de compor o total da etapa. A alteração de valor fica no histórico; o documento original e suas operações continuam preservados.
+
+Cartões antigos cuja última alteração foi Desvincular documento, sem documento ou proposta anterior vinculados, também deixam de mostrar e somar o valor retido. Essa correção de exibição não reescreve registros antigos em lote. A próxima alteração legítima no processo mantém o valor corrigido e registra a diferença; uma nova estimativa informada manualmente continua válida.
+
+Verificações: desvinculação de atendimentos abertos, perdidos e concluídos, preservação de documentos, liberação do vínculo único, registro da alteração de valor, compatibilidade de propostas anteriores e correção dos valores antigos sem mutação da fonte. Compilação completa e regressões de CRM, histórico e orçamento.

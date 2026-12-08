@@ -56,12 +56,13 @@ export function crmProcessChangesV940(before,after){
  return fields.flatMap(([field,label])=>{const previous=get(before,field),next=get(after,field);return previous===next?[]:[{field,label,before:field==='assigneeUid'?(before.assigneeName||previous):previous,after:field==='assigneeUid'?(after.assigneeName||next):next}];});
 }
 export function crmProcessHistoryV940(rows){return rows.filter(event=>!Array.isArray(event.changes)||event.changes.length>0||event.type==='create');}
+export function crmDetachedValueV952(row){return row&&!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?{...row,estimatedCents:0}:row;}
 export function crmReduce(current,command,{companyId,actor,assignee,client,document,now=Date.now()}={}){
  const type=command.type,today=crmToday(now);let next;
  if(type==='create'){
   if(current)throw Error('Atendimento já existe.');const fields=crmFields(command.fields);next={id:command.opportunityId,companyId,...fields,stage:'novo',status:'aberta',document:null,createdAt:now,revision:0};
  }else{
-  if(!current||current.companyId!==companyId)throw Error('Atendimento não pertence à empresa ativa.');next={...current};
+  if(!current||current.companyId!==companyId)throw Error('Atendimento não pertence à empresa ativa.');next={...crmDetachedValueV952(current)};
   if(type==='edit'){
    const fields=crmFields({...command.fields,deliveryDate:command.fields?.deliveryDate??current.deliveryDate});next={...next,...fields};if(current.document)next.estimatedCents=current.estimatedCents;
   }else if(type==='move'||type==='sent'||type==='start'){
@@ -90,7 +91,7 @@ export function crmReduce(current,command,{companyId,actor,assignee,client,docum
    next=crmApplyDocument(next,document,today);next.quoteSource=null;
   }else if(type==='unlink'){
    if(!current.document&&!current.quoteSource)throw Error('Este atendimento não tem documento vinculado.');
-   next.document=null;next.quoteSource=null;next.requotedAt=null;next.sentAt=null;if(current.status==='aberta')next.stage='novo';
+   next.document=null;next.quoteSource=null;next.requotedAt=null;next.sentAt=null;next.estimatedCents=0;if(current.status==='aberta')next.stage='novo';
   }else throw Error('Ação do CRM inválida.');
  }
  if(client){next.contact={clientId:client.id,name:client.nome,phone:crmPhone(client.telefone)};}
@@ -117,7 +118,7 @@ export function crmFilter(rows,{search='',stage='',assignee='',overdue=false,los
  const phones=value=>{const full=String(value||'').replace(/\D/g,'');const local=full.startsWith('55')&&[12,13].includes(full.length)?full.slice(2):full;return [full,local,...(local.length===11&&local[2]==='9'?[local.slice(0,2)+local.slice(3)]:[])];};
  return rows.filter(row=>(lost==='all'||(lost?row.status==='perdida':row.status!=='perdida'))&&(!stage||row.stage===stage)&&(!assignee||row.assigneeUid===assignee)&&(!overdue||crmOverdue(row,today))&&(!needle||normalize(row.contact.name).includes(needle)||phoneQuery&&phones(row.contact.phone).some(phone=>phone.includes(digits)||phones(digits).some(query=>query.length>=10&&phone===query))));
 }
-export function crmStageTotals(rows){return Object.fromEntries(Object.keys(CRM_STAGES).map(stage=>{const group=rows.filter(row=>row.stage===stage&&row.status!=='perdida');return [stage,{count:group.length,cents:group.reduce((sum,row)=>sum+row.estimatedCents,0)}];}));}
+export function crmStageTotals(rows){return Object.fromEntries(Object.keys(CRM_STAGES).map(stage=>{const group=rows.filter(row=>row.stage===stage&&row.status!=='perdida');return [stage,{count:group.length,cents:group.reduce((sum,row)=>sum+crmDetachedValueV952(row).estimatedCents,0)}];}));}
 
 // Prefill only an unambiguous registered species available in the calculator.
 export function crmSuggestedWood(interest,woods){
