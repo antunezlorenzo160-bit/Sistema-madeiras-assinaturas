@@ -2,9 +2,9 @@
 
 /* V955: a fixed workspace, with independent card scrolling in each stage. */
 @media screen{
- html.crm-fixed-v955:has(#crmV913.active),html.crm-fixed-v955 body.crm-fixed-v955:has(#crmV913.active){height:100dvh!important;min-height:0!important;overflow:hidden!important;touch-action:auto!important}
- html.crm-fixed-v955 body.crm-fixed-v955>main:has(>#crmV913.active){position:fixed!important;top:var(--crm-top-v955,110px)!important;left:var(--crm-left-v955,0px)!important;right:0!important;bottom:0!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:8px!important;box-sizing:border-box!important;overflow:hidden!important;display:block!important;flex:none!important}
- body.crm-fixed-v955 #crmV913.active{display:flex!important;flex-direction:column;gap:8px;height:100%;min-height:0;min-width:0;overflow:hidden}
+ html.crm-fixed-v955,html.crm-fixed-v955 body.crm-fixed-v955.crm-fixed-v955.crm-fixed-v955{height:100vh!important;height:100dvh!important;min-height:0!important;overflow:hidden!important;touch-action:auto!important}
+
+ body.crm-fixed-v955 #crmV913.active{position:fixed!important;top:calc(var(--crm-top-v955,110px) + 8px)!important;left:calc(var(--crm-left-v955,0px) + 8px)!important;right:8px!important;bottom:8px!important;display:flex!important;flex-direction:column;gap:8px;height:auto!important;max-height:none!important;min-height:0!important;min-width:0!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box;overflow:hidden}
  #crmV913 .crm-header{flex:0 0 auto;width:100%;max-width:none;box-sizing:border-box;padding:10px 12px;margin:0}
  #crmV913 .crm-header h2{font-size:18px;margin:0 0 5px}
  #crmV913 .crm-header>p{font-size:12px;line-height:1.3;margin:5px 0}

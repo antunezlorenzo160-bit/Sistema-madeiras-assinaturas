@@ -4,7 +4,7 @@ function mountCrmLayoutV955(){
  let frame=0;
  const update=()=>{
   frame=0;const active=panel.classList.contains('active'),body=document.body,root=document.documentElement;
-  if(active&&!body.classList.contains('crm-fixed-v955'))window.scrollTo(0,0);
+  if(active&&!body.classList.contains('crm-fixed-v955')){window.scrollTo(0,0);const main=panel.closest?.('main');if(main)main.scrollTop=0;}
   body.classList.toggle('crm-fixed-v955',active);root.classList.toggle('crm-fixed-v955',active);
   if(!active)return;
   const header=document.querySelector('body>header')||document.querySelector('header'),top=Math.max(0,header?.getBoundingClientRect().bottom||0);

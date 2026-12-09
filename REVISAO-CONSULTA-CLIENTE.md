@@ -121,3 +121,9 @@ O CRM ocupa a área disponível abaixo do cabeçalho do sistema, respeitando o m
 Atualizações do CRM e Mostrar mais preservam a posição de cada coluna e a posição horizontal do funil. Uma mudança nos filtros reinicia a posição dos resultados. Ao sair do CRM, as regras de tela fixa são removidas; outras páginas mantêm sua navegação. A disposição se adapta à largura e à altura disponível.
 
 Validação: montagem completa, regressões de CRM e verificação em DOM simulado das cinco áreas independentes, títulos fora da rolagem, preservação/reset das posições, alinhamento com o cabeçalho e limpeza do modo fixo ao sair. O Chromium automatizado continuou indisponível no ambiente; a disposição visual deve ser conferida na prévia. Não há alteração em dados, cálculos, vínculos ou permissões.
+
+### Correção do espaço acima do painel do CRM — V956
+
+A foto de validação mostrou espaço vazio acima do painel e pouca altura para os cartões. A área ativa do CRM agora se prende diretamente aos limites visíveis da tela, abaixo do cabeçalho e ao lado do menu, em vez de depender da posição e altura do elemento principal da página. A altura é definida pelos limites superior e inferior, sem o percentual herdado que podia reduzir o espaço útil. As regras dessa área não dependem de seletores :has(); a rolagem interna de cada coluna permanece igual. Ao entrar, também é reiniciada a posição do conteúdo principal anterior.
+
+Compilação completa e regressões aprovadas. Tentativa de navegador automatizado voltou a falhar na inicialização do Chromium por setsockopt: Operation not permitted; não houve confirmação visual automatizada. A disposição precisa ser conferida no computador da prévia.
