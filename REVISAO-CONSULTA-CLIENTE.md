@@ -135,3 +135,9 @@ A visualização por colunas foi substituída por um único cartão de largura c
 A área recebe uma altura explícita calculada com a parte visível da janela, em vez de depender de altura automática e distribuição de colunas. Somente o cartão aberto rola. A posição é mantida por atendimento durante atualizações e ao voltar para um cartão; mudanças nos filtros reiniciam a rolagem. O logo do cabeçalho é ocultado enquanto o CRM está aberto para liberar espaço e volta nas demais telas.
 
 Verificações em DOM simulado com o JavaScript real: 110 atendimentos acessíveis, somente um cartão renderizado, seletor/Anterior/Próximo, limites da navegação, filtros, lista vazia, preservação de rolagem e altura explícita da janela. Compilação completa e regressões do CRM aprovadas. Validação visual no computador da prévia ainda necessária devido à indisponibilidade do Chromium no ambiente.
+
+### Cartão selecionado cortado em faixa — V958
+
+Na conferência pelo usuário, o seletor já listava os atendimentos, mas a região do cartão ficava achatada e cortava o conteúdo. A área passa a receber uma altura em pixels medida entre sua posição real abaixo dos controles e o limite visível da janela. A organização interna usa três linhas de grade (etapa, resumo e conteúdo rolável), sem a sequência de bases flexíveis zeradas. A medição acompanha mudanças na janela, nos controles/filtros, no aviso de busca e a troca de cartão.
+
+Validação: teste do módulo real de dimensionamento com controles expandidos, redimensionamento da janela, substituição do cartão e saída do CRM; cinco regressões existentes do CRM e montagem completa aprovadas (40 scripts). O Chromium continua impedido de iniciar pelo ambiente (syscalls de socket bloqueadas); a exibição visual precisa ser conferida pelo usuário na prévia.
