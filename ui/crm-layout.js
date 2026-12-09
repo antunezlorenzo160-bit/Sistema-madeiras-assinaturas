@@ -4,10 +4,10 @@ function mountCrmLayoutV955(){
  let frame=0;
  const board=document.getElementById('crmBoardV913');
  const update=()=>{
-  frame=0;const active=panel.classList.contains('active'),body=document.body,root=document.documentElement;
+  frame=0;const active=panel.classList.contains('active')&&!(typeof window.matchMedia==='function'&&window.matchMedia('(max-width:900px)').matches),body=document.body,root=document.documentElement;
   if(active&&!body.classList.contains('crm-fixed-v955')){window.scrollTo(0,0);const main=panel.closest?.('main');if(main)main.scrollTop=0;}
   body.classList.toggle('crm-fixed-v955',active);root.classList.toggle('crm-fixed-v955',active);
-  if(!active)return;
+  if(!active){board?.style.removeProperty?.('height');return;}
   const header=document.querySelector('body>header')||document.querySelector('header'),top=Math.max(0,header?.getBoundingClientRect().bottom||0);
   let left=0;for(const selector of ['#menuLateralV525','.pc-sidebar']){
    const nav=document.querySelector(selector);if(!nav||getComputedStyle(nav).display==='none')continue;

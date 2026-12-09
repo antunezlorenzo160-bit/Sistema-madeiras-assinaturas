@@ -4,7 +4,7 @@ function mountCrmV913(){
  const core=window.__smCrmCoreV913,el=id=>document.getElementById(id),money=cents=>Number(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar','Ver proposta preservada','Ver última proposta preservada','Fechar'].includes(label))node.dataset.crmRead='1';return node;};
- let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;let selectedCardV957='',cardRowsV957=[],cardScrollV957={},cardFilterV957='',cardOwnerV957='';
+ let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const mobileCrmV959=()=>typeof window.matchMedia==='function'&&window.matchMedia('(max-width:900px)').matches;let selectedCardV957='',cardRowsV957=[],cardScrollV957={},cardFilterV957='',cardOwnerV957='';
  const identity=()=>core.identity();
  const active=()=>panel.classList.contains('active');
  const status=text=>{lastMessage=text;el('crmStatusV913').textContent=text;};
@@ -183,10 +183,12 @@ function mountCrmV913(){
   el('crmCardPickerLabelV957').textContent='Atendimento ('+cardRowsV957.length+')';el('crmCardPositionV957').textContent=cardRowsV957.length?(indexV957+1)+' de '+cardRowsV957.length:'0 de 0';
   el('crmCardPreviousV957').disabled=indexV957<=0;el('crmCardNextV957').disabled=indexV957<0||indexV957>=cardRowsV957.length-1;
   board.replaceChildren();
-  const column=add(board,'section',null,'crm-column');add(column,'h3',selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');add(column,'p',cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0)),'crm-stage-total');
+  const mobileV959=mobileCrmV959();
+  if(mobileV959){const details=panel.querySelector('.crm-more-filters-v957');if(details)details.open=true;}
+  const column=add(board,'section',null,'crm-column');add(column,'h3',mobileV959?(CRM_STAGES[el('crmStageV913').value]||'Atendimentos'):selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');add(column,'p',cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0)),'crm-stage-total');
   const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Cartão do atendimento selecionado');
   if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
-  for(const row of [selectedV957]){
+  for(const row of (mobileV959?cardRowsV957:[selectedV957])){
     const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(cardsV955,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
     if(row.source==='site'){add(card,'p','Origem: orçamento pelo site');const publicActions=add(card,'div',null,'crm-actions');const view=button(publicActions,'Ver peças solicitadas',()=>{const {dialog}=modal('Peças solicitadas pelo site');for(const item of row.publicQuote?.items||[]){add(dialog,'h4',item.madeira);add(dialog,'p',(item.vendaFechadaM3||item.tipoMedida==='granel'?(item.vendaFechadaM3?'Volume fechado: ':'A granel: ')+Number(item.volume).toLocaleString('pt-BR',{maximumFractionDigits:4})+' m³':item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç'))+(item.espessura?' · '+item.espessura+' cm esp.':'')+(item.largura?' · '+item.largura+' cm larg.':'')+(item.comprimento?' · '+item.comprimento+' m':'')+' · '+money(item.centavos));if(item.compensarPerda)add(dialog,'p','CMDP: '+item.comprimento+' m informado → '+item.comprimentoCobrado+' m calculado');for(const [flag,label]of [['endireitamento','Endireitamento'],['aplainamento','Aplainamento'],['encaixe','Encaixe'],['friso','Friso']])if(item[flag])add(dialog,'p',label+' solicitado');}add(dialog,'p','Estimativa recebida: '+money(row.publicQuote?.totalCents||0));
      const loadItems=core.closedLoadItems?.(row)||[];
@@ -221,7 +223,7 @@ function mountCrmV913(){
      const select=field(card,'Mover etapa','select');for(const [key,title]of Object.entries(CRM_STAGES))select.add(new Option(title,key));select.value=row.stage;select.disabled=!writable;select.onchange=()=>{const next=select.value;select.value=row.stage;movement(row.id,next);};
     }}
    }
-  cardsV955.scrollTop=cardScrollV957[selectedCardV957]||0;
+  if(!mobileV959)cardsV955.scrollTop=cardScrollV957[selectedCardV957]||0;
  }
  window.__smCRM={
   budgetDeliveryDate(){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(date&&!crmDate(date))throw Error('Confira a previsão de entrega ou deixe a data vazia para combinar depois.');return date;},
@@ -240,6 +242,7 @@ function mountCrmV913(){
  el('crmSearchV913').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);};for(const id of ['crmOwnerV913','crmStageV913','crmSituationV913','crmOverdueV913'])el(id).onchange=render;
  new MutationObserver(()=>{if(active()){render();refresh();}}).observe(panel,{attributes:true,attributeFilter:['class']});
  window.addEventListener('online',()=>{if(store){schedule();if(active())refresh();}});window.addEventListener('focus',()=>{if(active())refresh();});setInterval(()=>{if(active()&&!document.querySelector('.crm-dialog[open]'))refresh();},60000);
+ if(typeof window.matchMedia==='function')window.matchMedia('(max-width:900px)').addEventListener?.('change',()=>{if(active())render();});
  if(active()){render();refresh();}
 }
 setTimeout(mountCrmV913,0);
