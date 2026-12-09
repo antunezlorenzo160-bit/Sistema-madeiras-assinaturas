@@ -1,15 +1,21 @@
 <section id="crmV913" class="tab">
- <div class="card crm-header"><h2>CRM / Funil de vendas</h2><p>Acompanhe cada atendimento. Pedido, estoque, pagamento e entrega continuam no documento original.</p>
-  <div class="row-actions"><button type="button" class="btn btn-primary" id="crmNewV913">Novo atendimento</button><button type="button" class="btn btn-secondary" id="crmRefreshV913">Sincronizar CRM</button><button type="button" class="btn btn-secondary" id="crmPublicSiteV915" data-crm-read="1">Orçamento no site</button></div>
+ <div class="card crm-header">
+  <div class="crm-heading-v957"><h2>CRM / Funil de vendas</h2><div class="row-actions"><button type="button" class="btn btn-primary" id="crmNewV913">Novo atendimento</button><button type="button" class="btn btn-secondary" id="crmRefreshV913">Sincronizar CRM</button><button type="button" class="btn btn-secondary" id="crmPublicSiteV915" data-crm-read="1">Orçamento no site</button></div></div>
   <p id="crmStatusV913" role="status" aria-live="polite"></p>
-  <div class="crm-filters">
+  <div class="crm-primary-v957">
    <label>Buscar cliente ou WhatsApp<input id="crmSearchV913" type="search" placeholder="Nome ou número" autocomplete="off"></label>
-   <label>Responsável<select id="crmOwnerV913"><option value="">Todos</option></select></label>
    <label>Etapa<select id="crmStageV913"><option value="">Todas</option></select></label>
-   <label>Situação<select id="crmSituationV913"><option value="active">Funil</option><option value="lost">Perdidas</option><option value="all">Todos os atendimentos</option></select></label>
-   <label class="crm-check"><input type="checkbox" id="crmOverdueV913"> Próximos contatos atrasados</label>
+   <label><span id="crmCardPickerLabelV957">Atendimento</span><select id="crmCardPickerV957" data-crm-read="1" aria-controls="crmBoardV913"><option value="">Nenhum atendimento encontrado</option></select></label>
+  </div>
+  <div class="crm-navigation-v957">
+   <details class="crm-more-filters-v957"><summary>Mais filtros</summary><div class="crm-filters">
+    <label>Responsável<select id="crmOwnerV913"><option value="">Todos</option></select></label>
+    <label>Situação<select id="crmSituationV913"><option value="active">Funil</option><option value="lost">Perdidas</option><option value="all">Todos os atendimentos</option></select></label>
+    <label class="crm-check"><input type="checkbox" id="crmOverdueV913"> Próximos contatos atrasados</label>
+   </div></details>
+   <div class="crm-card-navigation-v957"><button type="button" class="btn btn-secondary" id="crmCardPreviousV957" data-crm-read="1">← Anterior</button><span id="crmCardPositionV957" role="status" aria-live="polite"></span><button type="button" class="btn btn-secondary" id="crmCardNextV957" data-crm-read="1">Próximo →</button></div>
   </div>
  </div>
  <div id="crmSearchHintV913" role="status" aria-live="polite"></div>
- <div id="crmBoardV913" class="crm-board" aria-label="Oportunidades por etapa"></div>
+ <div id="crmBoardV913" class="crm-board" aria-label="Atendimento selecionado"></div>
 </section>

@@ -127,3 +127,11 @@ Validação: montagem completa, regressões de CRM e verificação em DOM simula
 A foto de validação mostrou espaço vazio acima do painel e pouca altura para os cartões. A área ativa do CRM agora se prende diretamente aos limites visíveis da tela, abaixo do cabeçalho e ao lado do menu, em vez de depender da posição e altura do elemento principal da página. A altura é definida pelos limites superior e inferior, sem o percentual herdado que podia reduzir o espaço útil. As regras dessa área não dependem de seletores :has(); a rolagem interna de cada coluna permanece igual. Ao entrar, também é reiniciada a posição do conteúdo principal anterior.
 
 Compilação completa e regressões aprovadas. Tentativa de navegador automatizado voltou a falhar na inicialização do Chromium por setsockopt: Operation not permitted; não houve confirmação visual automatizada. A disposição precisa ser conferida no computador da prévia.
+
+### Painel único com um atendimento aberto — V957
+
+A visualização por colunas foi substituída por um único cartão de largura completa. Busca e etapa continuam visíveis; um seletor lista todos os atendimentos encontrados. Anterior/Próximo permitem navegar um de cada vez, com indicação da posição e quantidade. Responsável, situação e contatos atrasados ficam em Mais filtros, recolhido inicialmente. As ações do cartão e suas permissões permanecem as mesmas.
+
+A área recebe uma altura explícita calculada com a parte visível da janela, em vez de depender de altura automática e distribuição de colunas. Somente o cartão aberto rola. A posição é mantida por atendimento durante atualizações e ao voltar para um cartão; mudanças nos filtros reiniciam a rolagem. O logo do cabeçalho é ocultado enquanto o CRM está aberto para liberar espaço e volta nas demais telas.
+
+Verificações em DOM simulado com o JavaScript real: 110 atendimentos acessíveis, somente um cartão renderizado, seletor/Anterior/Próximo, limites da navegação, filtros, lista vazia, preservação de rolagem e altura explícita da janela. Compilação completa e regressões do CRM aprovadas. Validação visual no computador da prévia ainda necessária devido à indisponibilidade do Chromium no ambiente.

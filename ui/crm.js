@@ -4,7 +4,7 @@ function mountCrmV913(){
  const core=window.__smCrmCoreV913,el=id=>document.getElementById(id),money=cents=>Number(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar','Ver proposta preservada','Ver última proposta preservada','Fechar'].includes(label))node.dataset.crmRead='1';return node;};
- let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const visibleLimits={};let columnScrollV955={},columnFilterV955='';
+ let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;let selectedCardV957='',cardRowsV957=[],cardScrollV957={},cardFilterV957='',cardOwnerV957='';
  const identity=()=>core.identity();
  const active=()=>panel.classList.contains('active');
  const status=text=>{lastMessage=text;el('crmStatusV913').textContent=text;};
@@ -41,7 +41,7 @@ function mountCrmV913(){
  function errorBox(error){const {dialog}=modal('Confira o atendimento');add(dialog,'p',error.message||String(error));cancel(dialog,dialog);}
  function unchanged(row){if(row&&rowFor(row.id)?.revision!==row.revision)throw Error('Este atendimento mudou enquanto você preenchia. Seus campos foram preservados. Confira a versão atual antes de salvar.');}
  function rowFor(id){return crmDetachedValueV952(ensure().snapshot().rows.find(row=>row.id===id));}
- function command(type,id,data){const row=ensure().enqueue(type,id,data);schedule();return row;}
+ function command(type,id,data){const row=ensure().enqueue(type,id,data);if(type==='create')selectedCardV957=row.id;schedule();return row;}
  function editor(id){
   const state=ensure().snapshot(),row=id?rowFor(id):null,{dialog,message}=modal(id?'Editar atendimento':'Novo atendimento'),form=add(dialog,'form');
   const clients=core.clients().length?core.clients():state.clients;if(clients.length)store.setReferences({clients});
@@ -171,14 +171,22 @@ function mountCrmV913(){
    if(hidden>0){add(hint,'p',hidden+' atendimento(s) corresponde(m) à busca, mas está(ão) fora dos filtros selecionados.');const show=button(hint,'Mostrar todos os resultados da busca',()=>{el('crmOwnerV913').value='';el('crmStageV913').value='';el('crmSituationV913').value='all';el('crmOverdueV913').checked=false;render();});show.dataset.crmRead='1';}
    else if(!matches.length)add(hint,'p','Nenhum atendimento encontrado. Esta busca consulta atendimentos do CRM; para escolher um cliente cadastrado, use Novo atendimento.');
   }
-  const board=el('crmBoardV913'),filterV955=JSON.stringify([identity().companyId,identity().uid,el('crmSearchV913').value,el('crmOwnerV913').value,el('crmStageV913').value,situation,el('crmOverdueV913').checked]),sameFilterV955=filterV955===columnFilterV955,boardLeftV955=sameFilterV955?board.scrollLeft:0;
-  if(sameFilterV955){for(const list of board.querySelectorAll?.('.crm-column-cards')||[])columnScrollV955[list.dataset.crmStageScroll]=list.scrollTop;}else columnScrollV955={};
-  columnFilterV955=filterV955;board.replaceChildren();board.dataset.stageFiltered=String(Boolean(el('crmStageV913').value));
-  for(const [stage,label]of Object.entries(CRM_STAGES)){
-   if(el('crmStageV913').value&&el('crmStageV913').value!==stage)continue;
-   const rows=filtered.filter(row=>row.stage===stage).sort((a,b)=>a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt),column=add(board,'section',null,'crm-column');add(column,'h3',label);const count=(lost||situation==='all')?rows.length:totals[stage].count,cents=(lost||situation==='all')?rows.reduce((sum,row)=>sum+row.estimatedCents,0):totals[stage].cents;add(column,'p',count+' atendimento(s) · '+money(cents),'crm-stage-total');
-   const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmStageScroll=stage;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Cartões: '+label);
-   const limit=visibleLimits[stage]||20;for(const row of rows.slice(0,limit)){
+  const board=el('crmBoardV913'),ownerKeyV957=JSON.stringify([identity().companyId,identity().uid]),filterKeyV957=JSON.stringify([el('crmSearchV913').value,el('crmOwnerV913').value,el('crmStageV913').value,situation,el('crmOverdueV913').checked]);
+  if(ownerKeyV957!==cardOwnerV957){selectedCardV957='';cardScrollV957={};cardOwnerV957=ownerKeyV957;}
+  if(filterKeyV957===cardFilterV957){const previous=board.querySelector?.('.crm-column-cards');if(previous&&previous.dataset.crmCardId)cardScrollV957[previous.dataset.crmCardId]=previous.scrollTop;}else cardScrollV957={};
+  cardFilterV957=filterKeyV957;
+  const stageOrderV957=Object.keys(CRM_STAGES);
+  cardRowsV957=[...filtered].sort((a,b)=>stageOrderV957.indexOf(a.stage)-stageOrderV957.indexOf(b.stage)||(a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt)||a.id.localeCompare(b.id));
+  if(!cardRowsV957.some(row=>row.id===selectedCardV957))selectedCardV957=cardRowsV957[0]?.id||'';
+  const selectedV957=cardRowsV957.find(row=>row.id===selectedCardV957),indexV957=cardRowsV957.findIndex(row=>row.id===selectedCardV957),pickerV957=el('crmCardPickerV957');
+  options(pickerV957,cardRowsV957.map(row=>[row.id,[row.contact.name,row.interest,CRM_STAGES[row.stage],money(row.estimatedCents)].filter(Boolean).join(' · ')]),'Selecione um atendimento');pickerV957.value=selectedCardV957;pickerV957.disabled=!cardRowsV957.length;
+  el('crmCardPickerLabelV957').textContent='Atendimento ('+cardRowsV957.length+')';el('crmCardPositionV957').textContent=cardRowsV957.length?(indexV957+1)+' de '+cardRowsV957.length:'0 de 0';
+  el('crmCardPreviousV957').disabled=indexV957<=0;el('crmCardNextV957').disabled=indexV957<0||indexV957>=cardRowsV957.length-1;
+  board.replaceChildren();
+  const column=add(board,'section',null,'crm-column');add(column,'h3',selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');add(column,'p',cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0)),'crm-stage-total');
+  const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Cartão do atendimento selecionado');
+  if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
+  for(const row of [selectedV957]){
     const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(cardsV955,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
     if(row.source==='site'){add(card,'p','Origem: orçamento pelo site');const publicActions=add(card,'div',null,'crm-actions');const view=button(publicActions,'Ver peças solicitadas',()=>{const {dialog}=modal('Peças solicitadas pelo site');for(const item of row.publicQuote?.items||[]){add(dialog,'h4',item.madeira);add(dialog,'p',(item.vendaFechadaM3||item.tipoMedida==='granel'?(item.vendaFechadaM3?'Volume fechado: ':'A granel: ')+Number(item.volume).toLocaleString('pt-BR',{maximumFractionDigits:4})+' m³':item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç'))+(item.espessura?' · '+item.espessura+' cm esp.':'')+(item.largura?' · '+item.largura+' cm larg.':'')+(item.comprimento?' · '+item.comprimento+' m':'')+' · '+money(item.centavos));if(item.compensarPerda)add(dialog,'p','CMDP: '+item.comprimento+' m informado → '+item.comprimentoCobrado+' m calculado');for(const [flag,label]of [['endireitamento','Endireitamento'],['aplainamento','Aplainamento'],['encaixe','Encaixe'],['friso','Friso']])if(item[flag])add(dialog,'p',label+' solicitado');}add(dialog,'p','Estimativa recebida: '+money(row.publicQuote?.totalCents||0));
      const loadItems=core.closedLoadItems?.(row)||[];
@@ -213,11 +221,7 @@ function mountCrmV913(){
      const select=field(card,'Mover etapa','select');for(const [key,title]of Object.entries(CRM_STAGES))select.add(new Option(title,key));select.value=row.stage;select.disabled=!writable;select.onchange=()=>{const next=select.value;select.value=row.stage;movement(row.id,next);};
     }}
    }
-   if(rows.length>limit){const more=button(cardsV955,'Mostrar mais atendimentos',()=>{visibleLimits[stage]=limit+20;render();});more.dataset.crmRead='1';}
-   if(!rows.length)add(cardsV955,'p','Sem atendimentos neste filtro.');
-   cardsV955.scrollTop=columnScrollV955[stage]||0;
-  }
-  board.scrollLeft=boardLeftV955;
+  cardsV955.scrollTop=cardScrollV957[selectedCardV957]||0;
  }
  window.__smCRM={
   budgetDeliveryDate(){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(date&&!crmDate(date))throw Error('Confira a previsão de entrega ou deixe a data vazia para combinar depois.');return date;},
@@ -230,6 +234,9 @@ function mountCrmV913(){
  el('crmBoardV913').addEventListener('focusout',()=>{if(renderQueued)setTimeout(render,0);});
  el('crmPublicSiteV915').onclick=()=>window.__smPublicQuoteSettings();
  el('crmNewV913').onclick=()=>{try{editor();}catch(error){errorBox(error);}};el('crmRefreshV913').onclick=refresh;el('crmRefreshV913').dataset.crmRead='1';
+ el('crmCardPickerV957').onchange=()=>{selectedCardV957=el('crmCardPickerV957').value;render();};
+ function changeCardV957(offset){const index=cardRowsV957.findIndex(row=>row.id===selectedCardV957),next=cardRowsV957[index+offset];if(next){selectedCardV957=next.id;render();}}
+ el('crmCardPreviousV957').onclick=()=>changeCardV957(-1);el('crmCardNextV957').onclick=()=>changeCardV957(1);
  el('crmSearchV913').oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(render,120);};for(const id of ['crmOwnerV913','crmStageV913','crmSituationV913','crmOverdueV913'])el(id).onchange=render;
  new MutationObserver(()=>{if(active()){render();refresh();}}).observe(panel,{attributes:true,attributeFilter:['class']});
  window.addEventListener('online',()=>{if(store){schedule();if(active())refresh();}});window.addEventListener('focus',()=>{if(active())refresh();});setInterval(()=>{if(active()&&!document.querySelector('.crm-dialog[open]'))refresh();},60000);

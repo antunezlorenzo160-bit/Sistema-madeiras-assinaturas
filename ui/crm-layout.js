@@ -1,4 +1,4 @@
-// Keep the CRM controls in place; each stage owns its vertical scroll area.
+// One fixed workspace with one selected card and a bounded scroll area.
 function mountCrmLayoutV955(){
  const panel=document.getElementById('crmV913');if(!panel)return;
  let frame=0;
@@ -12,7 +12,7 @@ function mountCrmLayoutV955(){
    const nav=document.querySelector(selector);if(!nav||getComputedStyle(nav).display==='none')continue;
    const rect=nav.getBoundingClientRect();if(rect.width>0&&rect.height>0&&rect.left<=1&&rect.right<innerWidth*.6)left=Math.max(left,rect.right);
   }
-  root.style.setProperty('--crm-top-v955',Math.ceil(top)+'px');root.style.setProperty('--crm-left-v955',Math.ceil(left)+'px');
+  root.style.setProperty('--crm-top-v955',Math.ceil(top)+'px');root.style.setProperty('--crm-height-v957',Math.max(0,Math.floor((window.visualViewport?.height||innerHeight)-top-16))+'px');root.style.setProperty('--crm-left-v955',Math.ceil(left)+'px');
  };
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(update);};
  new MutationObserver(schedule).observe(panel,{attributes:true,attributeFilter:['class']});
