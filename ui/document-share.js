@@ -132,6 +132,19 @@ function documentoCompartilhadoDados(button){
   };
 }
 
+// Use only the phone belonging to the document being shared, never a previous contact.
+function documentoCompartilhadoWhatsAppV959(button){
+  if(button.dataset.shareDocument==='resumo')return '';
+  const saved=button.dataset.shareDocument==='pedido';
+  const id=button.closest('[id^="orcGuardado_"]')?.id.slice('orcGuardado_'.length);
+  const order=saved?orcamentosGuardados.find(row=>String(row.id)===id):null;
+  if(saved&&!order)return '';
+  const raw=saved?(order.telefone||order.dadosCliente?.telefone||order.clienteDados?.telefone||''):($('orcTelefone')?.value||'');
+  let digits=String(raw).replace(/\D/g,'');
+  if([10,11].includes(digits.length))digits='55'+digits;
+  return /^[1-9]\d{11,14}$/.test(digits)?digits:'';
+}
+
 async function abrirCompartilhamentoDocumento(button){
   if(document.querySelector('.share-document-dialog'))return;
   const dialog=document.createElement('dialog');
@@ -157,6 +170,7 @@ async function abrirCompartilhamentoDocumento(button){
     if(!user)throw Error('Entre no sistema para compartilhar.');
     flushLaunchPaintV831();
     const snapshot=documentoCompartilhadoDados(button);
+    const recipient=documentoCompartilhadoWhatsAppV959(button);
     const response=await fetch('/.netlify/functions/compartilhar-documento',{
       method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await user.getIdToken()},
       signal:AbortSignal.timeout(20000),body:JSON.stringify({action:'create',document:snapshot})
@@ -168,7 +182,8 @@ async function abrirCompartilhamentoDocumento(button){
     const url=new URL('/documento-compartilhado/',document.baseURI);
     url.hash=result.token;
     const title=snapshot.tipo==='resumo'?'Resumo dos lançamentos':snapshot.tipo==='pedido'?'Pedido':'Orçamento';
-    dialog.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(title+'\n\n👉 Abrir documento:\n'+url.href);
+    dialog.querySelector('a').href='https://wa.me/'+recipient+'?text='+encodeURIComponent(title+'\n\n👉 Abrir documento:\n'+url.href);
+    if(recipient){const note=document.createElement('p');note.textContent='Destinatário: '+recipient;dialog.querySelector('[data-share-ready]').prepend(note);}
     const input=dialog.querySelector('input');
     input.value=url.href;
     dialog.querySelector('[data-link-copy]').onclick=async()=>{
