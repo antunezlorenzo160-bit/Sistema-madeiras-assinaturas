@@ -4,7 +4,7 @@ function mountCrmV913(){
  const core=window.__smCrmCoreV913,el=id=>document.getElementById(id),money=cents=>Number(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const add=(parent,tag,text,cls)=>{const node=document.createElement(tag);if(text!==undefined&&text!==null)node.textContent=text;if(cls)node.className=cls;parent.append(node);return node;};
  const button=(parent,label,fn,primary=false)=>{const node=add(parent,'button',label,'btn btn-'+(primary?'primary':'secondary'));node.type='button';node.onclick=fn;if(['Histórico','Abrir orçamento','Ver documento','Abrir documento','Abrir orçamento / pedido','Revisar','Ver proposta preservada','Ver última proposta preservada','Fechar'].includes(label))node.dataset.crmRead='1';return node;};
- let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const mobileCrmV959=()=>typeof window.matchMedia==='function'&&window.matchMedia('(max-width:900px)').matches;let selectedCardV957='',cardRowsV957=[],cardScrollV957={},cardFilterV957='',cardOwnerV957='';
+ let store=null,timer=null,refreshing=false,searchTimer=null,lastMessage='',renderQueued=false;const mobileCrmV959=()=>true;let selectedCardV957='',cardRowsV957=[],cardScrollV957={},cardFilterV957='',cardOwnerV957='';
  const identity=()=>core.identity();
  const active=()=>panel.classList.contains('active');
  const status=text=>{lastMessage=text;el('crmStatusV913').textContent=text;};
@@ -186,7 +186,7 @@ function mountCrmV913(){
   const mobileV959=mobileCrmV959();
   if(mobileV959){const details=panel.querySelector('.crm-more-filters-v957');if(details)details.open=true;}
   const column=add(board,'section',null,'crm-column');add(column,'h3',mobileV959?(CRM_STAGES[el('crmStageV913').value]||'Atendimentos'):selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');add(column,'p',cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0)),'crm-stage-total');
-  const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Cartão do atendimento selecionado');
+  const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Lista de atendimentos');
   if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
   for(const row of (mobileV959?cardRowsV957:[selectedV957])){
     const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(cardsV955,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
