@@ -3,7 +3,17 @@ function mountCrmAgendaV960(){
  const core=window.__smCrmCoreV913,crm=window.__smCRM,header=document.querySelector('body>header')||document.querySelector('header');
  if(!core||!crm||!header)return;
  const make=(host,tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;host.append(n);return n;};
- const entry=make(header,'button','Agenda','btn btn-secondary crm-agenda-entry-v960');entry.type='button';entry.dataset.crmRead='1';entry.dataset.crmAgendaRead='1';
+ const entry=make(document.body,'button',null,'btn btn-secondary crm-agenda-entry-v960');
+ const bell='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>';
+ entry.innerHTML=bell;entry.title='Agenda e lembretes';
+ const badge=make(entry,'span',null,'crm-agenda-badge-v961');badge.setAttribute('aria-hidden','true');
+ const menu=document.getElementById('menuLateralV525'),menuEntry=menu?make(menu,'button',null,'inicio-atalho-v464 crm-agenda-menu-v961'):null;
+ let menuCount=null;
+ if(menuEntry){menuEntry.type='button';menuEntry.dataset.crmAgendaRead='1';menuEntry.dataset.crmRead='1';make(menuEntry,'strong','Agenda e lembretes');menuCount=make(menuEntry,'span','Próximos contatos');}
+ function positionBell(){entry.style.setProperty('--crm-agenda-top-v961',Math.max(8,Math.round(header.getBoundingClientRect?.().top||0)+8)+'px');}
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(positionBell).observe(header);
+ window.addEventListener('resize',positionBell);positionBell();
+ entry.type='button';entry.dataset.crmRead='1';entry.dataset.crmAgendaRead='1';
  let dialog=null,content=null,message=null,scope=null,busy=false,sessionKey='',snapshot=null,refreshed=0;
  const identity=()=>core.identity(),key=s=>s.companyId+'|'+s.uid;
  const date=value=>value.split('-').reverse().join('/');
@@ -14,10 +24,10 @@ function mountCrmAgendaV960(){
   try{snapshot=crm.getStore().snapshot();return {session,state:snapshot};}catch{snapshot=null;return null;}
  }
  function render(){
-  const data=read();entry.hidden=!data;
+  const data=read();entry.hidden=!data;if(menuEntry)menuEntry.hidden=!data;document.body.classList.toggle('crm-agenda-available-v961',Boolean(data));
   if(!data){dialog?.close();return;}
   const mine=crmAgenda(data.state.rows,{...data.session}),due=mine.overdue.length+mine.today.length;
-  entry.textContent='Agenda'+(due?' ('+due+')':'');entry.setAttribute('aria-label','Agenda: '+due+' lembrete(s) para hoje ou em atraso');
+  badge.textContent=due>99?'99+':String(due);badge.hidden=!due;if(menuCount)menuCount.textContent=due?due+' lembrete(s) para hoje ou em atraso':'Próximos contatos';entry.setAttribute('aria-label','Agenda: '+due+' lembrete(s) para hoje ou em atraso');
   if(!dialog?.open)return;
   const groups=crmAgenda(data.state.rows,{...data.session,all:scope.value==='all'});content.replaceChildren();
   message.textContent=(busy?'Atualizando agenda…':refreshed?'Atualizada às '+new Date(refreshed).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'Agenda dos atendimentos salvos neste aparelho. Use Atualizar agenda para conferir novos registros.')+(data.state.pending.length?' Há alterações aguardando sincronização.':'')+(!navigator.onLine?' Sem internet; os dados podem estar desatualizados.':'');
@@ -59,7 +69,7 @@ function mountCrmAgendaV960(){
   dialog.addEventListener('close',()=>{dialog.remove();dialog=null;content=null;message=null;scope=null;},{once:true});
   dialog.showModal();render();if(navigator.onLine&&(!refreshed||Date.now()-refreshed>60000))refresh();
  }
- entry.onclick=open;window.__smCrmAgendaV960={render,open};
+ entry.onclick=open;if(menuEntry)menuEntry.onclick=open;window.__smCrmAgendaV960={render,open};
  window.addEventListener('focus',render);document.addEventListener('visibilitychange',()=>{if(!document.hidden)render();});
  setInterval(()=>{if(!document.hidden)render();},60000);
  render();

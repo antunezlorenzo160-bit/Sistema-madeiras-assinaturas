@@ -153,3 +153,9 @@ Não há nova varredura automática do banco em segundo plano: o contador lê o 
 Esta entrega inclui agenda e contador internos. Notificações push com o sistema fechado NÃO estão habilitadas: ainda exigem implementação e configuração do serviço de envio, credenciais de aplicação e autorização do navegador. Essa limitação é informada na própria agenda; nenhuma permissão do aparelho é solicitada sem um serviço funcional.
 
 Validação: projeção isolada por empresa/responsável, atualização usando o reducer real do CRM, deduplicação, encerramento, virada do dia e UI real em DOM simulado (abertura, edição e perda de acesso), regressões CRM e build completo. Nenhum acesso por ferramentas aos dados reais do Firebase.
+
+### Sino e menu da agenda — V961
+
+O botão textual Agenda foi substituído por um sino de contorno com contador (oculto quando zero, 99+ acima de 99). No celular fica ao lado esquerdo do botão de menu, usando a mesma posição vertical; a primeira linha do cabeçalho reserva espaço para os dois. No computador o sino fica no canto do cabeçalho. Novo acesso Agenda e lembretes no menu lateral, com a mesma contagem. Ambos abrem a agenda existente, sem duplicar painel ou registros. Rótulo acessível, tooltip e áreas de toque de 44px. Os dois acessos são ocultados sem permissão CRM, e o sino é ocultado na tela de produção completa e na impressão.
+
+Build completo aprovado (40 scripts). Testes existentes da agenda atualizados para contador vazio/com lembretes, abertura pelos dois acessos e perda de permissão; quatro testes aprovados. Nenhuma alteração em regras de agenda ou notificações externas.

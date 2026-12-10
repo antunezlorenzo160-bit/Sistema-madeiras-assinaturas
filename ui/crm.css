@@ -50,8 +50,16 @@
 }
 
 /* V960: agenda available from every screen, with the original CRM permissions. */
-body>header .crm-agenda-entry-v960{width:auto!important;min-height:32px!important;padding:6px 10px!important;font-size:13px!important;margin:5px 0 0!important}
-.crm-agenda-entry-v960[hidden]{display:none!important}
+body .crm-agenda-entry-v960{display:flex!important;align-items:center;justify-content:center;position:fixed!important;top:var(--crm-agenda-top-v961,8px);right:12px;z-index:10003;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important;box-shadow:none!important;color:#fff!important;cursor:pointer}
+.crm-agenda-entry-v960 svg{display:block;pointer-events:none}
+.crm-agenda-badge-v961{position:absolute;top:1px;right:0;min-width:16px;height:16px;line-height:16px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:#e3a344;color:#18251c;font-size:10px;font-weight:800;text-align:center;pointer-events:none}
+.crm-agenda-badge-v961[hidden],.crm-agenda-menu-v961[hidden]{display:none!important}
+@media screen and (max-width:760px){
+ body.mobile-menu-ready .crm-agenda-entry-v960{top:var(--mobile-menu-top,92px)!important;right:calc(56px + env(safe-area-inset-right,0px))}
+ html body.mobile-menu-ready.crm-agenda-available-v961:not(.inicio-ativo-v492) header>.tabs{padding-right:calc(104px + env(safe-area-inset-right,0px))!important}
+}
+@media screen{body:has(#telaProducaoCompartilhada.v628-aberta:not([hidden])) .crm-agenda-entry-v960{display:none!important}}
+body .crm-agenda-entry-v960[hidden]{display:none!important}
 .crm-agenda-dialog-v960{width:min(680px,calc(100vw - 24px));max-height:88dvh}
 .crm-agenda-dialog-v960>.crm-dialog-actions{position:sticky;top:-18px;background:#183127;padding:8px 0;z-index:1}
 .crm-agenda-group-v960>h4{margin:18px 0 8px}
