@@ -13,3 +13,15 @@
 .customer-history-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}
 
 #chResultsV938{scroll-margin-top:210px}
+
+/* Desktop customer lookup: fixed controls and independently scrolling results. */
+@media screen and (min-width:901px){
+ body:has(#consultaClientesV938.active)>header h1.marca-v474{display:none!important}
+ body:has(#consultaClientesV938.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+ #consultaClientesV938.active>.card{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;max-height:48dvh;overflow:hidden;box-sizing:border-box}
+ #consultaClientesV938.active>.card>h2,#consultaClientesV938.active>.card>p,#consultaClientesV938.active>.card>label,#chResultsV938{grid-column:1/-1}
+ #consultaClientesV938.active>.card>h2,#consultaClientesV938.active>.card>p{margin:0}
+ #consultaClientesV938.active>.card>.ch-actions{margin:0;align-items:center}
+ #consultaClientesV938.active #chResultsV938{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:0}
+ #consultaClientesV938.active:has(#chCustomerV938:empty)>.card{max-height:calc(100dvh - 110px)}
+}
