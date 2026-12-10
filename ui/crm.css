@@ -67,3 +67,9 @@ body .crm-agenda-entry-v960[hidden]{display:none!important}
 .crm-agenda-item-v960 p{margin:6px 0;overflow-wrap:anywhere}
 .crm-agenda-late-v960{border-left:4px solid #e3a344}
 @media print{.crm-agenda-entry-v960,.crm-agenda-dialog-v960{display:none!important}}
+
+/* Keep the CRM header compact on every screen size. */
+@media screen{
+ body:has(#crmV913.active)>header h1.marca-v474{display:none!important}
+ body:has(#crmV913.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+}
