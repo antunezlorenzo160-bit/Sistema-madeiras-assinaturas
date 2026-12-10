@@ -62,9 +62,8 @@ export function catalogPricePair(item,catalog){
 }
 
 const m3TypeKey=value=>String(value??'').trim().toLocaleLowerCase('pt-BR');
-const m3BitolaMatches=(row,thickness)=>
- String(row.espessuraRegra??row.espessura??'').replace(/,/g,'.').split(/[\s;/]+/)
-  .some(value=>value!==''&&Math.abs(Number(value)-thickness)<1e-6);
+const m3BitolaFloor=(row,target)=>Math.max(-Infinity,...String(row.espessuraRegra??row.espessura??'').replace(/,/g,'.').split(/[\s;/]+/).filter(Boolean).map(Number).filter(n=>Number.isFinite(n)&&n>0&&n<=target+1e-6));
+const m3BandRows=(bitolas,target)=>{const rows=(bitolas||[]).map(row=>({row,floor:m3BitolaFloor(row,target)})).filter(x=>Number.isFinite(x.floor));const floor=Math.max(-Infinity,...rows.map(x=>x.floor));return rows.filter(x=>x.floor===floor).map(x=>x.row);};
 
 export function m3GeneralTypes(values){
  const names=Array.isArray(values)?values:String(values??'').split(/\r?\n/);
@@ -79,7 +78,7 @@ export function m3GeneralTypes(values){
 export function m3BitolaForType(bitolas,thickness,type){
  const target=Number(thickness);
  if(!Number.isFinite(target)||target<=0)return undefined;
- const matches=(bitolas||[]).filter(row=>m3BitolaMatches(row,target));
+ const matches=m3BandRows(bitolas,target);
  const key=m3TypeKey(type);
  if(!key)return matches[0];
  return matches.find(row=>m3TypeKey(row.tipo??row.produto)===key)
@@ -89,7 +88,7 @@ export function m3BitolaForType(bitolas,thickness,type){
 export function m3TypeChoicesV829(bitolas,thickness,generalTypes=[]){
  const target=Number(thickness);
  if(!Number.isFinite(target)||target<=0)return [];
- const specific=(bitolas||[]).filter(row=>m3BitolaMatches(row,target)).map(row=>row.tipo??row.produto);
+ const specific=m3BandRows(bitolas,target).map(row=>row.tipo??row.produto);
  return m3GeneralTypes([...m3GeneralTypes(generalTypes),...specific]);
 }
 

@@ -62,3 +62,5 @@ test('repricing 6000 load rows writes the queue once and skips unchanged renders
  assert.equal(queue.length,6001);assert.equal(queue[0],pending);assert.equal(queue[1].obj.preco,80);
  c.repriceLoadsV710();assert.equal(queueWrites,1);assert.equal(persisted,2);
 });
+
+test('progressive thickness bands retain base below first rule and inherit until next threshold',()=>{const wood={precoBaseVarejoM3:2000,precoBaseAtacadoM3:1800,bitolas:[{espessuraRegra:'8',precoVarejo:3000,precoAtacado:2700},{espessuraRegra:'5',precoVarejo:2500,precoAtacado:2200}]};for(const [espessura,retail,wholesale] of [[2.5,2000,1800],[5,2500,2200],[7.9,2500,2200],[8,3000,2700],[10,3000,2700]])assert.deepEqual(catalogPricePair({espessura},wood),{retail,wholesale});});
