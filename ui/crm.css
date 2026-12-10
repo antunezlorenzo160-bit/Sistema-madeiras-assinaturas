@@ -11,3 +11,25 @@
 #crmV913 .crm-primary-v957{grid-template-columns:repeat(2,minmax(0,1fr))}
 #crmV913 .crm-column{width:100%;box-sizing:border-box}
 }
+
+/* Desktop only: keep controls fixed, scroll the card list. */
+@media screen and (min-width:901px){
+ html.crm-fixed-v955,html.crm-fixed-v955 body.crm-fixed-v955.crm-fixed-v955.crm-fixed-v955{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ body.crm-fixed-v955>header h1.marca-v474{display:none!important}
+ body.crm-fixed-v955>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+ body.crm-fixed-v955 #crmV913.active{position:fixed!important;top:calc(var(--crm-top-v955,110px) + 8px)!important;left:calc(var(--crm-left-v955,0px) + 8px)!important;right:8px!important;bottom:8px!important;display:flex!important;flex-direction:column;gap:8px;height:var(--crm-height-v957,auto)!important;max-height:none!important;min-height:0!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box;overflow:hidden}
+ #crmV913 .crm-header{flex:0 0 auto;box-sizing:border-box;padding:8px 12px;margin:0}
+ #crmV913 .crm-heading-v957{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+ #crmV913 .crm-heading-v957 h2{margin:0;font-size:17px}
+ #crmV913 .crm-header .row-actions{margin:0;gap:6px}
+ #crmV913 .crm-header .btn{min-height:30px;padding:5px 10px;font-size:12px}
+ #crmV913 .crm-primary-v957{margin-top:6px;gap:6px}
+ #crmV913 .crm-filters{margin-top:6px;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #crmV913 .crm-header label{font-size:12px;gap:3px}
+ #crmV913 .crm-header input,#crmV913 .crm-header select{min-height:30px;padding:4px 8px}
+ #crmV913 #crmSearchHintV913{flex:0 0 auto}
+ #crmV913 #crmSearchHintV913:empty{display:none}
+ body.crm-fixed-v955 #crmV913 #crmBoardV913{display:block!important;flex:none!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box}
+ body.crm-fixed-v955 #crmV913 #crmBoardV913>.crm-column{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
+ body.crm-fixed-v955 #crmV913 .crm-column-cards{height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+}
