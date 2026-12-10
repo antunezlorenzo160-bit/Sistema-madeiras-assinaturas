@@ -141,3 +141,15 @@ Verificações em DOM simulado com o JavaScript real: 110 atendimentos acessíve
 Na conferência pelo usuário, o seletor já listava os atendimentos, mas a região do cartão ficava achatada e cortava o conteúdo. A área passa a receber uma altura em pixels medida entre sua posição real abaixo dos controles e o limite visível da janela. A organização interna usa três linhas de grade (etapa, resumo e conteúdo rolável), sem a sequência de bases flexíveis zeradas. A medição acompanha mudanças na janela, nos controles/filtros, no aviso de busca e a troca de cartão.
 
 Validação: teste do módulo real de dimensionamento com controles expandidos, redimensionamento da janela, substituição do cartão e saída do CRM; cinco regressões existentes do CRM e montagem completa aprovadas (40 scripts). O Chromium continua impedido de iniciar pelo ambiente (syscalls de socket bloqueadas); a exibição visual precisa ser conferida pelo usuário na prévia.
+
+### Agenda de próximos contatos — V960
+
+Novo botão Agenda no cabeçalho, disponível com permissão de consulta ao CRM em todas as telas. O contador mostra apenas lembretes do próprio responsável para hoje e em atraso. O painel abre Atrasados, Hoje e Próximos dias, com cliente, próxima ação, data em português e etapa atual. Pode alternar entre Meus atendimentos e Todos os responsáveis da empresa. Abrir atendimento preserva o atendimento exato mesmo quando existem clientes com o mesmo nome.
+
+A agenda é uma projeção dos registros originais do CRM, sem documentos ou cópias adicionais. A edição substitui o lembrete; negociações perdidas, concluídas ou entregues não aparecem. Empresa, usuário e permissão são conferidos em cada leitura; a troca de sessão recria o store autorizado e fecha conteúdo sem acesso.
+
+Não há nova varredura automática do banco em segundo plano: o contador lê o cache existente; abrir a agenda faz uma atualização usando o fluxo do CRM e há botão Atualizar agenda. Dados offline/pendentes são indicados. O dia segue America/Sao_Paulo, como o CRM atual.
+
+Esta entrega inclui agenda e contador internos. Notificações push com o sistema fechado NÃO estão habilitadas: ainda exigem implementação e configuração do serviço de envio, credenciais de aplicação e autorização do navegador. Essa limitação é informada na própria agenda; nenhuma permissão do aparelho é solicitada sem um serviço funcional.
+
+Validação: projeção isolada por empresa/responsável, atualização usando o reducer real do CRM, deduplicação, encerramento, virada do dia e UI real em DOM simulado (abertura, edição e perda de acesso), regressões CRM e build completo. Nenhum acesso por ferramentas aos dados reais do Firebase.

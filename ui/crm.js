@@ -17,9 +17,9 @@ function mountCrmV913(){
   if(!response.ok){const error=Error(result.error||'Não foi possível sincronizar o CRM.');error.status=response.status;throw error;}return result;
  }
  function ensure(){
-  if(store)return store;
+  if(store){try{store.snapshot();return store;}catch{store=null;}}
   const session=identity();if(!session.read)throw Error('Sem permissão para abrir o CRM.');
-  store=createCrmStore({storage:window.__v456Local,identity,request,canSend:command=>command.type!=='link'||!core.documentPending(command.documentId),onChange:()=>{if(active())render();}});
+  store=createCrmStore({storage:window.__v456Local,identity,request,canSend:command=>command.type!=='link'||!core.documentPending(command.documentId),onChange:()=>{if(active())render();window.__smCrmAgendaV960?.render();}});
   const cached=store.snapshot();if(!cached.assignees.length)store.setReferences({assignees:[{uid:session.uid,name:session.name}]});
   const clients=core.clients();if(clients.length)store.setReferences({clients});return store;
  }
@@ -189,7 +189,7 @@ function mountCrmV913(){
   const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Lista de atendimentos');
   if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
   for(const row of (mobileV959?cardRowsV957:[selectedV957])){
-    const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(cardsV955,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
+    const entries=state.pending.filter(entry=>entry.command.opportunityId===row.id),hasConflict=entries.some(entry=>entry.blocked),card=add(cardsV955,'article',null,'crm-card'+(crmOverdue(row)?' crm-late':'')+(hasConflict?' crm-conflict':''));card.dataset.agendaId=row.id;add(card,'h4',row.contact.name);add(card,'p',row.interest);add(card,'strong',!row.document&&!row.quoteSource&&row.lastActivity?.type==='unlink'?'Última proposta: '+money(row.estimatedCents):money(row.estimatedCents));add(card,'p','Responsável: '+(row.assigneeName||row.assigneeUid));
     if(row.source==='site'){add(card,'p','Origem: orçamento pelo site');const publicActions=add(card,'div',null,'crm-actions');const view=button(publicActions,'Ver peças solicitadas',()=>{const {dialog}=modal('Peças solicitadas pelo site');for(const item of row.publicQuote?.items||[]){add(dialog,'h4',item.madeira);add(dialog,'p',(item.vendaFechadaM3||item.tipoMedida==='granel'?(item.vendaFechadaM3?'Volume fechado: ':'A granel: ')+Number(item.volume).toLocaleString('pt-BR',{maximumFractionDigits:4})+' m³':item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç'))+(item.espessura?' · '+item.espessura+' cm esp.':'')+(item.largura?' · '+item.largura+' cm larg.':'')+(item.comprimento?' · '+item.comprimento+' m':'')+' · '+money(item.centavos));if(item.compensarPerda)add(dialog,'p','CMDP: '+item.comprimento+' m informado → '+item.comprimentoCobrado+' m calculado');for(const [flag,label]of [['endireitamento','Endireitamento'],['aplainamento','Aplainamento'],['encaixe','Encaixe'],['friso','Friso']])if(item[flag])add(dialog,'p',label+' solicitado');}add(dialog,'p','Estimativa recebida: '+money(row.publicQuote?.totalCents||0));
      const loadItems=core.closedLoadItems?.(row)||[];
      if(loadItems.length){add(dialog,'p','Prepare a carga lançando as medidas e quantidades reais das peças na calculadora.');for(const item of loadItems){const label=loadItems.length===1?'Preparar carga':'Preparar carga — '+item.name+' · '+item.volume+' m³';button(dialog,label,()=>{try{core.prepareLoad(row,item.index);dialog.close();}catch(error){errorBox(error);}},true);}}
@@ -226,11 +226,19 @@ function mountCrmV913(){
   if(!mobileV959)cardsV955.scrollTop=cardScrollV957[selectedCardV957]||0;
  }
  window.__smCRM={
+  openOpportunity(id){
+   const session=identity(),row=ensure().snapshot().rows.find(item=>item.id===id&&item.companyId===session.companyId);
+   if(!session.read||!row)throw Error('Atendimento indisponível nesta sessão.');
+   selectedCardV957=id;
+   el('crmSearchV913').value=row.contact.name;el('crmOwnerV913').value='';el('crmStageV913').value='';el('crmSituationV913').value='all';el('crmOverdueV913').checked=false;
+   abrirInicioDestinoV492('crmV913');render();
+   setTimeout(()=>{if(identity().companyId===session.companyId&&identity().uid===session.uid)el('crmBoardV913').querySelector('[data-agenda-id="'+id+'"]')?.scrollIntoView({block:'nearest'});},0);
+  },
   budgetDeliveryDate(){const draft=(store||(identity().read?ensure():null))?.snapshot().draft;if(!draft)return '';const date=rowFor(draft.opportunityId)?.deliveryDate||'';if(date&&!crmDate(date))throw Error('Confira a previsão de entrega ou deixe a data vazia para combinar depois.');return date;},
   renderBudgetDelivery(){const node=el('crmBudgetDelivery');if(!node)return;const date=this.budgetDeliveryDate();node.hidden=false;node.textContent=date?'Previsão de entrega: '+date.split('-').reverse().join('/'):'Entrega: a combinar';},
   onBudgetSaved(id,company){if(!store||company!==store.companyId)return;try{const draft=store.snapshot().draft;if(!draft)return;const document=core.documents().find(row=>row.id===id);if(!document)return;store.enqueue('link',draft.opportunityId,{documentId:id,localDocument:document});store.setDraft(null);this.renderBudgetDelivery();schedule();}catch(error){status('Orçamento salvo. O vínculo com o CRM precisa de revisão: '+error.message);}},
   onDocumentChanged(id,company){if(!store||company!==store.companyId)return;setTimeout(async()=>{try{await store.flush();await store.syncDocument(id);render();}catch(error){status('Documento preservado; atualização do CRM pendente. '+error.message);}},500);},
-  onBusinessQueueChanged(){if(!store||!navigator.onLine)return;const pending=store.snapshot().pending;if(pending.some(entry=>!entry.blocked&&(entry.command.type!=='link'||!core.documentPending(entry.command.documentId))))schedule();},render,refresh,getStore:()=>ensure()
+  onBusinessQueueChanged(){if(!store||!navigator.onLine)return;const pending=store.snapshot().pending;if(pending.some(entry=>!entry.blocked&&(entry.command.type!=='link'||!core.documentPending(entry.command.documentId))))schedule();},render,refresh,async refreshAgenda(){await ensure().refresh();},getStore:()=>ensure()
  };
  const previousQueue=salvarOfflineOps;salvarOfflineOps=function(rows){previousQueue(rows);try{window.__smCRM.onBusinessQueueChanged();}catch{}};
  el('crmBoardV913').addEventListener('focusout',()=>{if(renderQueued)setTimeout(render,0);});

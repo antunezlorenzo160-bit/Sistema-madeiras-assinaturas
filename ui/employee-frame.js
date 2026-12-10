@@ -75,6 +75,7 @@ function employeeActionAllowed(target){
  const tab=employeeNavigationRoute(control);
  if(tab)return employeeNavigationAllowed(control);
  if(control.id==='sairInicioV492')return true;
+ if(control.dataset.crmAgendaRead==='1')return parent.__smEmployeeCan('crm');
  if(control.closest('#crmV913,.crm-dialog')){if(!parent.__smEmployeeCan('crm'))return false;if(control.dataset.crmRead==='1'||/^(fechar|cancelar|voltar)$/i.test(control.textContent.trim()))return true;return parent.__smEmployeeCan('crm',true);}
  if(control.closest?.('#stockChartsV720')||control.dataset?.reportView==='stock')return parent.__smEmployeeCan('stock');
  if(control.closest?.('#financePanelV722')||control.dataset?.reportView==='finance')return false;

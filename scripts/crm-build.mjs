@@ -10,8 +10,8 @@ export function applyCrmV913(app,{enabled=true}={}){
  replace('<h2>Orçamento</h2><div class="grid">','<h2>Orçamento</h2><p id="crmBudgetDelivery" hidden></p><div class="grid">');
  replace('function renderOrcamento(){',"function renderOrcamento(){\n  window.__smCRM?.renderBudgetDelivery?.();");
  replace('<section id="cadastro" class="tab">',read('ui/crm.html')+'\n<section id="cadastro" class="tab">');
- const pure=read('public/crm.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('public/crm-store.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','');
- replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-budget-recovery.js')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm-public-settings.js')+'\n'+read('ui/crm.js')+'\n'+read('ui/crm-layout.js')+'\nfunction calcPreview(){');
+ const pure=read('public/crm-agenda.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('public/crm.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('public/crm-store.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','');
+ replace('function calcPreview(){',pure+'\n'+read('public/crm-requote.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/crm-budget-recovery.js')+'\n'+read('ui/crm-core.js')+'\n'+read('ui/crm-public-settings.js')+'\n'+read('ui/crm.js')+'\n'+read('ui/crm-layout.js')+'\n'+read('ui/crm-agenda.js')+'\nfunction calcPreview(){');
  area('async function guardarOrcamentoAtual(){','async function abrirOrcamentoGuardado(',s=>{
   s=s.replace('  const reservaDigitada=',"  let crmDeliveryDate='';try{crmDeliveryDate=window.__smCRM?.budgetDeliveryDate?.()||'';}catch(error){return alert(error.message); }\n  const reservaDigitada=");
   s=s.replace("status:'pendente',criadoEm:Date.now(),itens:itensSalvos", "status:'pendente',criadoEm:Date.now(),itens:itensSalvos,...(crmDeliveryDate?{dataEntrega:crmDeliveryDate}:{})");

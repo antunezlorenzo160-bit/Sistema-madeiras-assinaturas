@@ -48,3 +48,14 @@
  #crmV913 .crm-header .crm-check input{min-height:0}
  #crmV913 .crm-header>p{margin:0;font-size:12px}
 }
+
+/* V960: agenda available from every screen, with the original CRM permissions. */
+body>header .crm-agenda-entry-v960{width:auto!important;min-height:32px!important;padding:6px 10px!important;font-size:13px!important;margin:5px 0 0!important}
+.crm-agenda-entry-v960[hidden]{display:none!important}
+.crm-agenda-dialog-v960{width:min(680px,calc(100vw - 24px));max-height:88dvh}
+.crm-agenda-dialog-v960>.crm-dialog-actions{position:sticky;top:-18px;background:#183127;padding:8px 0;z-index:1}
+.crm-agenda-group-v960>h4{margin:18px 0 8px}
+.crm-agenda-item-v960{border:1px solid #729883;border-radius:9px;padding:12px;margin:8px 0}
+.crm-agenda-item-v960 p{margin:6px 0;overflow-wrap:anywhere}
+.crm-agenda-late-v960{border-left:4px solid #e3a344}
+@media print{.crm-agenda-entry-v960,.crm-agenda-dialog-v960{display:none!important}}
