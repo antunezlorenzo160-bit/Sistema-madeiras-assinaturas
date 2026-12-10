@@ -33,3 +33,18 @@
  body.crm-fixed-v955 #crmV913 #crmBoardV913>.crm-column{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
  body.crm-fixed-v955 #crmV913 .crm-column-cards{height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
 }
+
+/* Compact desktop CRM filters in one horizontal row. */
+@media screen and (min-width:901px){
+ #crmV913 .crm-header{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr);column-gap:8px;row-gap:4px}
+ #crmV913 .crm-header>.crm-heading-v957,#crmV913 .crm-header>p{grid-column:1/-1}
+ #crmV913 .crm-primary-v957{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);margin:0;gap:6px;align-items:end}
+ #crmV913 .crm-navigation-v957{min-width:0;margin:0;align-self:end}
+ #crmV913 .crm-more-filters-v957{min-width:0;margin:0;padding:0;border:0}
+ #crmV913 .crm-more-filters-v957 .crm-filters{grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);margin:0;gap:6px;align-items:end}
+ #crmV913 .crm-header label{font-size:11px;gap:2px}
+ #crmV913 .crm-header input:not([type=checkbox]),#crmV913 .crm-header select{min-height:28px;padding:4px 6px;font-size:12px}
+ #crmV913 .crm-header .crm-check{align-self:end;min-height:28px;line-height:1.15}
+ #crmV913 .crm-header .crm-check input{min-height:0}
+ #crmV913 .crm-header>p{margin:0;font-size:12px}
+}
