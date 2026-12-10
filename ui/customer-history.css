@@ -25,3 +25,9 @@
  #consultaClientesV938.active #chResultsV938{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:0}
  #consultaClientesV938.active:has(#chCustomerV938:empty)>.card{max-height:calc(100dvh - 110px)}
 }
+
+/* Hide the header logo in customer lookup on phones as well. */
+@media screen{
+ body:has(#consultaClientesV938.active)>header h1.marca-v474{display:none!important}
+ body:has(#consultaClientesV938.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+}
