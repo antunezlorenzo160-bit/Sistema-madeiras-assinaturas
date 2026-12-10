@@ -56,7 +56,7 @@ export function instalarAtalhosToras(form, view) {
     if (event.repeat) return;
     if (enter) {
       const next = form.querySelector('#' + fields[index + 1 === fields.length ? 3 : index + 1]);
-      next?.focus(); next?.select();
+      next?.focus({preventScroll:true}); next?.select();
     } else form.requestSubmit();
   }, true);
 }
@@ -182,8 +182,13 @@ export function iniciarCubagemToras({ document: doc = document, storage, copiar,
       #cubagemToras[open]{display:flex!important;flex-direction:column;overflow:hidden!important}
       #cubagemToras .toras-cabecalho{flex:0 0 auto}
       #cubagemToras .toras-layout{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:24px;flex:1;min-height:0}
-      #cubagemToras .toras-calculo,#cubagemToras .toras-planilha{overflow-y:auto;min-height:0;padding:0 8px 12px 0;overscroll-behavior:contain}
+      #cubagemToras .toras-calculo,#cubagemToras .toras-planilha{overflow-y:auto;min-height:0;padding:0 8px 12px 0;overscroll-behavior:contain;touch-action:pan-y;scroll-padding-block:12px}
       #cubagemToras .toras-planilha{padding-left:20px;border-left:1px solid var(--line,#638371)}
+    }
+    @media screen and (max-width:999px){
+      #cubagemToras[open]{display:block!important;overflow-y:auto!important;touch-action:pan-y;scroll-padding-block:12px}
+      #cubagemToras .toras-layout,#cubagemToras .toras-calculo,#cubagemToras .toras-planilha{height:auto!important;max-height:none!important;overflow:visible!important;min-height:0}
+      #cubagemToras input{touch-action:pan-y}
     }
     @media screen and (max-width:760px){
       #cubagemToras{padding:8px!important}
@@ -387,7 +392,7 @@ export function iniciarCubagemToras({ document: doc = document, storage, copiar,
       agruparToras([...linhas, item]);
       linhas.push(item); salvar(); render();
       if (gravarLinha) Promise.resolve().then(() => gravarLinha(item.id, item)).catch(falhaSync);
-      el('toraDiametro').value = ''; preview(); el('toraDiametro').focus();
+      el('toraDiametro').value = ''; preview(); el('toraDiametro').focus({preventScroll:true});
     } catch (e) { el('toraPreview').textContent = e.message; }
   });
   abrir.addEventListener('click', () => { aplicarTema(); dialog.showModal(); dialog.scrollTop=0; dialog.querySelector('.toras-calculo').scrollTop=0; dialog.querySelector('.toras-planilha').scrollTop=0; el('toraDiametro').focus({preventScroll:true}); });
