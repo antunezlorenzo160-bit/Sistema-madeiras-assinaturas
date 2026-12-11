@@ -1,3 +1,4 @@
+import {applyMaterialReturnsV970} from './material-returns-build.mjs';
 import {applyBudgetExtrasV950} from './budget-extras-build.mjs';
 import {applyCustomerHistoryV938} from './customer-history-build.mjs';
 import {applyClosedOrderLoadV930} from './closed-order-load-build.mjs';
@@ -329,6 +330,7 @@ export function applyPendingPreview(html){
  app=applyUnitCalculatorV912(app);
  app=applyLinearReferenceV919(app);
  app=applyCrmV913(app,{enabled:financePreviewContext(process.env.CONTEXT)});
+ if(financePreviewContext(process.env.CONTEXT))app=applyMaterialReturnsV970(app);
  app=applyCustomerHistoryV938(app,{enabled:financePreviewContext(process.env.CONTEXT)});
  app=applyBudgetExtrasV950(app);
  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));

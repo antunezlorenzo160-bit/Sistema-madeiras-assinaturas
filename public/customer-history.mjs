@@ -3,7 +3,7 @@ import {orderCommercialV767} from './order-document.mjs';
 import {completedLoadSale,reviewLoadSaleDuplicates} from './load-sales.mjs';
 import {saleReceivedCentsV807} from './sale-receipts.mjs';
 import {purchasePaidCentsV757} from './purchase-payments.mjs';
-export const CH_LABELS_V938=Object.freeze({logPurchases:'Compras de toras',logLabour:'Mão de obra de toras',orders:'Orçamentos e pedidos',loads:'Carregamentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
+export const CH_LABELS_V938=Object.freeze({returns:'Devoluções e créditos',logPurchases:'Compras de toras',logLabour:'Mão de obra de toras',orders:'Orçamentos e pedidos',loads:'Carregamentos',finance:'Financeiro',receipts:'Recebimentos',notes:'Promissórias',deliveries:'Comprovantes de entrega',cash:'Movimentos de caixa',bundles:'Pedidos incluídos na carga'});
 const chSituacoesPtV943=Object.freeze({
  active:'Ativo',ativo:'Ativo',pending:'Pendente',pendente:'Pendente',
  signed:'Assinado',assinado:'Assinado',expired:'Prazo expirado',expirado:'Prazo expirado',
@@ -81,6 +81,7 @@ export function chProjectV938(source,id,row,{finance=true,saleId=null}={}){
    freightCents:chCentsV938(row.freightCents),otherCents:chCentsV938(row.otherCents),freightIncluded:row.freightIncluded===true,otherIncluded:row.otherIncluded===true,
    lines:(row.lines||[]).slice(0,200).map(l=>({especie:chTextV938(l.especie,180),diametro:l.diametro,comprimento:l.comprimento,quantidade:l.quantidade,formula:chTextV938(l.formula,40),...(labour?{precoMaoObra:l.precoMaoObra}:{volume:l.volume,unitCents:chCentsV938(l.unitCents),amountCents:chCentsV938(l.amountCents)})}))};
  }
+ if(source==='returns')return {...base,contact:chContactV938({contact:row.customer}),parents:row.sourceId?[(row.kind==='order'?'orders:':'loads:')+row.sourceId]:[],amountCents:chCentsV938(row.creditCents),date:chDateV938(row.date),status:chTextV938(row.status,40),creditStatus:chTextV938(row.creditStatus,40),reason:chTextV938(row.reason,1000),pickupCents:chCentsV938(row.pickupCents),lines:(row.lines||[]).slice(0,50).map(line=>({description:chTextV938(line.description,240),quantity:Number(line.quantity||0),unit:chTextV938(line.unit,10),condition:chTextV938(line.condition,30),creditCents:chCentsV938(line.creditCents)}))};
  if(source==='links')return {...base,targetKey:chTextV938(row.source,40)+':'+chTextV938(row.recordId,180),clientId:chTextV938(row.clientId,180),active:row.active===true,revision:Number(row.revision)||0,actor:chTextV938(row.actorName,180)};
  if(source==='loadConfigs')return {...base,loadId:chTextV938(row.loadId,180),include:row.include!==false,resolution:chTextV938(row.resolution,30),manualEntryId:chTextV938(row.manualEntry?.id||row.manualEntryId,180)};
  if(source==='bundles')return {...base,parents:[row.loadId?'loads:'+row.loadId:null,...(row.orders||[]).map(o=>'orders:'+(o.orderId||o.id))].filter(Boolean),loadId:row.loadId||null,orderIds:(row.orders||[]).map(o=>o.orderId||o.id).filter(Boolean)};
@@ -165,6 +166,8 @@ export function chClientViewV938(input,client,{today=crmToday(),complete=false,f
   ambiguousAccounts.add(load.accountId);for(const parent of load.parents){const order=recordByKey.get(parent);if(order?.accountId)ambiguousAccounts.add(order.accountId);}
  }
  const summary={paidCents:0,receivableCents:0,overdueCents:0,payableCents:0,outgoingPaidCents:0,payableOverdueCents:0,unknownCount:0},accounts=[];
+ const credits=confirmed.filter(row=>row.source==='returns'&&row.status==='confirmed'&&row.creditStatus==='reserved');
+ if(credits.length)summary.creditCents=credits.reduce((sum,row)=>sum+(Number.isSafeInteger(row.amountCents)?row.amountCents:0),0);
  const reviewed=reviewLoadSaleDuplicates(records.flatMap(r=>r.source==='finance'?[{id:r.accountId,type:r.type,status:r.status,date:r.date,amountCents:r.amountCents,...(r.sourceType?{source:{type:r.sourceType}}:{})}]:r.source==='loads'&&r.completed&&!r.excluded?[{id:r.accountId,type:'sale',status:'active',date:r.date,amountCents:r.amountCents,source:{type:'load-sale',separateConfirmed:r.config?.resolution==='separate'}}]:[]));
  const duplicateIds=new Set(reviewed.filter(r=>r.status==='pending-review').map(r=>r.id));
  for(const [id,bucket]of buckets){

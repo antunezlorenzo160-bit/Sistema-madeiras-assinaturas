@@ -1,3 +1,4 @@
+import {returnPathV970} from './material-returns.mjs';
 import {FINANCE_PREVIEW} from './finance-context.mjs';
 import {historySyncSecretV941,historyBaselineCheckpointV941,readHistoryCheckpointV941,signHistoryCheckpointV941,listenHistoryDeltaV941} from './customer-history-sync.mjs';
 import {createHash} from 'node:crypto';
@@ -18,18 +19,24 @@ export async function customerHistoryContextV938(db,identity,companyId){
  const policy=await billingAccessRef(db,companyId).get(),access=billingAccessState(data(policy),Date.now());
  if(!employeeCan(ctx.member,'clients')||!access.read)throw new PlatformError(403,'Sem permissão para consultar clientes.');
  const finance=ctx.roleContext.isCompanyOwner&&identity.emailVerified===true,orders=employeeCan(ctx.member,'orders'),loads=ctx.roleContext.isCompanyOwner&&employeeCan(ctx.member,'loads'),crm=employeeCan(ctx.member,'crm');
- const sources=['clients',...(orders?['orders','deliveries']:[]),...(loads?['loads','bundles']:[]),...(crm?['crm']:[]),...(finance?['finance','receipts','notes','cash','loadConfigs','logPurchases','logLabour']:[]),'links'];
+ const sources=['clients',...(orders?['orders','deliveries']:[]),...(loads?['loads','bundles']:[]),...(crm?['crm']:[]),...(finance?['finance','receipts','notes','cash','loadConfigs','logPurchases','logLabour','returns']:[]),'links'];
  const writable=sources.filter(s=>access.write&&employeeCan(ctx.member,'clients',true)&&(s==='orders'?employeeCan(ctx.member,'orders',true):s==='crm'?employeeCan(ctx.member,'crm',true):['loads','finance','cash','notes','logPurchases','logLabour'].includes(s)?ctx.roleContext.isCompanyOwner:false));
  const fingerprintFor=(sources,writable)=>JSON.stringify([companyId,identity.uid,sources,finance,writable,'history-cache-v941',FINANCE_PREVIEW]);
- const legacySources=sources.filter(s=>!['logPurchases','logLabour'].includes(s)),legacyWritable=writable.filter(s=>!['logPurchases','logLabour'].includes(s));
- const cacheAliases=legacySources.length===sources.length?[]:[{sources:legacySources,fingerprint:fingerprintFor(legacySources,legacyWritable)}];
+ const previousVersions=[
+  sources.filter(source=>!['logPurchases','logLabour','returns'].includes(source)),
+  sources.filter(source=>source!=='returns')
+ ];
+ const aliases=new Map();
+ for(const previous of previousVersions)if(previous.length!==sources.length){const writes=writable.filter(source=>previous.includes(source));aliases.set(JSON.stringify(previous),{sources:previous,fingerprint:fingerprintFor(previous,writes)});}
+ const cacheAliases=[...aliases.values()];
  return {...ctx,companyId,sources,finance,writable,cacheAliases,fingerprint:fingerprintFor(sources,writable)};
 }
 function pathFor(db,company,source){
  const base='empresas/'+company+'/',finance=financeCollectionPath(company);
- return ({clients:base+'dados/sm2_clientes/registros',orders:base+'dados/sm2_orcamentos_guardados/registros',loads:base+'dados/sm2_carregamentos/registros',deliveries:base+'dados/sm2_entrega_assinaturas/registros',crm:base+'crmPreviaV913',bundles:base+'documentosCargaPedidosV767',finance,logPurchases:logPurchaseRecordsPath(company),logLabour:logLabourRecordsV804(company),receipts:finance+'VendasRecebimentos',notes:'promissoriasAssinaturaPrevia',cash:finance+'CaixaMovimentos',loadConfigs:finance+'VendasCarga',links:base+'consultaClientesPreviaV938'})[source];
+ return ({returns:returnPathV970(company),clients:base+'dados/sm2_clientes/registros',orders:base+'dados/sm2_orcamentos_guardados/registros',loads:base+'dados/sm2_carregamentos/registros',deliveries:base+'dados/sm2_entrega_assinaturas/registros',crm:base+'crmPreviaV913',bundles:base+'documentosCargaPedidosV767',finance,logPurchases:logPurchaseRecordsPath(company),logLabour:logLabourRecordsV804(company),receipts:finance+'VendasRecebimentos',notes:'promissoriasAssinaturaPrevia',cash:finance+'CaixaMovimentos',loadConfigs:finance+'VendasCarga',links:base+'consultaClientesPreviaV938'})[source];
 }
 const fields={
+ returns:['companyId','customer','kind','sourceId','date','reason','lines','creditCents','creditStatus','pickupCents','status','createdAt','updatedAt'],
  clients:['nome','telefone','documento','cidade','uf','email','logradouro','numero','bairro','cep','complemento','enderecoEntrega','observacoes','excluido','empresaId'],
  orders:['clienteIdV938','clienteId','customerId','dadosCliente','clienteDados','contato','cliente','telefone','documento','itens','desconto','acrescimoV950','frete','outras','status','criadoEm','atualizadoEm','confirmadoEm','entregueEm','dataEntrega','numeroPedido','observacoes','assinaturaStatus','assinadoEm','assinadoNome','excluido','empresaId'],
  loads:['clienteIdV938','dadosClienteCargaV407','compradorDestino','grupoCargaId','producaoPendenteV388','pedidoOrigemCargaV930','madeiraId','madeira','tipoMedida','tipoCadastro','produto','quantidade','volume','largura','espessura','comprimento','valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','endireitamento','aplainamento','encaixe','friso','cargaBaixadaEm','cargaFechadaEm','cargaStatus','cargaArquivadaInconsistenteEm','atualizadoEm','financeiroOriginalV403','lastroM3V825','lastrosV826','vendaFechadaM3','empresaId'],

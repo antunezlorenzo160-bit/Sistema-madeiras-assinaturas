@@ -1,0 +1,17 @@
+import {readFileSync} from 'node:fs';
+export function applyMaterialReturnsV970(app){
+ if(app.includes('// MATERIAL_RETURNS_V970'))return app;
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const replace=(a,b)=>{if(!app.includes(a))throw Error('Devoluções: trecho ausente '+a.slice(0,100));app=app.replace(a,()=>b);};
+ replace('<button data-tab="cadastro">','<button data-tab="materialReturnsV970">Trocas e devoluções</button><button data-tab="cadastro">');
+ replace('<button class="pc-nav-btn" data-pcnav="cadastro">','<button class="pc-nav-btn" data-pcnav="materialReturnsV970">Trocas e devoluções</button><button class="pc-nav-btn" data-pcnav="cadastro">');
+ const shortcut=/<button\b[^>]*data-inicio-destino="clientes"[^>]*>/;
+ if(!shortcut.test(app))throw Error('Devoluções: atalho inicial ausente.');
+ app=app.replace(shortcut,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="materialReturnsV970"><strong>Trocas e devoluções</strong><span>Pedidos e carregamentos</span></button>'+match);
+ replace('<section id="cadastro" class="tab">',read('ui/material-returns.html')+'\n<section id="cadastro" class="tab">');
+ replace('function calcPreview(){','// MATERIAL_RETURNS_V970\n'+read('public/material-returns.mjs').replaceAll('export ','')+'\n'+read('ui/material-returns.js')+'\nfunction calcPreview(){');
+ replace('</head>','<style id="material-returns-style-v970">'+read('ui/material-returns.css')+'</style></head>');
+ // Unknown routes are owner-only in the existing employee navigation policy.
+ replace(" if(control.id==='sairInicioV492')return true;"," if(control.id==='sairInicioV492')return true;\n if(control.closest('#materialReturnsV970'))return parent.__smEmployeeMember()?.papel==='admin';");
+ return app;
+}
