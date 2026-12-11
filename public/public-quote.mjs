@@ -16,7 +16,7 @@ function publicLinearRuleV926(row,tiers=false){
 export function publicWood(id,wood,policyInput={}){
  const type=wood.tipoCadastro||'m3';if(wood.excluido||!['m3','m2','linear','granel','unidade'].includes(type))throw Error('Produto não disponível para orçamento público.');
  const policy=normalizePricePolicy(policyInput),unit=type==='granel'?'m3':type,tiers=policy.enabled&&policy.limits[unit]!==undefined;
- return {id,nome:short(wood.nome),tipoCadastro:type,especie:short(wood.especie),produto:short(wood.produto),qualidade:short(wood.qualidade),bitolaUnidadeV910:short(wood.bitolaUnidadeV910),preco:price(wood.precoVarejo??wood.preco),precoBaseVarejoM3:price(wood.precoBaseVarejoM3),...(tiers?{precoAtacado:price(wood.precoAtacado),precoBaseAtacadoM3:price(wood.precoBaseAtacadoM3)}:{}),compensacaoPerdaAtiva:wood.compensacaoPerdaAtiva===true,
+ return {id,...(type==='unidade'&&wood.unitMeasurePricesV969?.length?{unitWholesaleV969:true}:{}),nome:short(wood.nome),tipoCadastro:type,especie:short(wood.especie),produto:short(wood.produto),qualidade:short(wood.qualidade),bitolaUnidadeV910:short(wood.bitolaUnidadeV910),preco:price(wood.precoVarejo??wood.preco),precoBaseVarejoM3:price(wood.precoBaseVarejoM3),...(tiers?{precoAtacado:price(wood.precoAtacado),precoBaseAtacadoM3:price(wood.precoBaseAtacadoM3)}:{}),compensacaoPerdaAtiva:wood.compensacaoPerdaAtiva===true,
  bitolas:(wood.bitolas||[]).slice(0,100).map(bit=>({espessuraRegra:short(bit.espessuraRegra??bit.espessura),tipo:short(bit.tipo??bit.produto),precoVarejo:price(bit.precoVarejo??bit.preco),...(tiers?{precoAtacado:price(bit.precoAtacado)}:{}),regrasLargura:(bit.regrasLargura||[]).slice(0,100).map(row=>rule(row,tiers)),regrasComprimento:(bit.regrasComprimento||[]).slice(0,100).map(row=>rule(row,tiers))})),
  regrasM2:(wood.regrasM2||[]).slice(0,100).map(row=>rule(row,tiers)),regrasLinear:(wood.regrasLinear||[]).slice(0,100).map(row=>publicLinearRuleV926(row,tiers))};
 }
@@ -54,7 +54,7 @@ export function publicQuote(items,woods,serviceInput={},policyInput={}){
   const base={publicMode:mode,...(closed?{vendaFechadaM3:true,volumeFechado:declared}:{}),...(bulk?{volumeGranel:declared,bulkDimensions}:{}),tipoMedida,madeiraId:wood.id,madeira:wood.nome,especie:wood.especie,produto:product,tipoBitolaV829:bitType,qualidade:wood.qualidade,bitolaUnidadeV910:wood.bitolaUnidadeV910,quantidade:q,comprimento:length,largura:width,espessura:thickness,estadoMadeira:'seca',compensarPerda:cmdp};
   const cc=cmdp&&tipoMedida!=='unidade'?Math.ceil((length-1e-9)*2)/2:length;
   const real=closed||bulk?declared:tipoMedida==='unidade'?q:tipoMedida==='linear'?length*q:width/100*length*q*(tipoMedida==='m3'?thickness/100:1),bill=closed||bulk?declared:tipoMedida==='unidade'?q:tipoMedida==='linear'?cc*q:width/100*cc*q*(tipoMedida==='m3'?thickness/100:1);
-  const pair=tipoMedida==='unidade'?{retail:wood.preco,wholesale:0,locked:true}:catalogPricePair({...base,preco:0},wood),unitPrice=pair.retail;
+  const pair=tipoMedida==='unidade'?{retail:wood.preco,wholesale:Number(wood.precoAtacado||0),locked:!(wood.unitWholesaleV969||wood.unitMeasurePricesV969?.length)}:catalogPricePair({...base,preco:0},wood),unitPrice=pair.retail;
   const material=bill*unitPrice;
   const end=input.endireitamento===true,apl=input.aplainamento===true,encaixe=input.encaixe===true,friso=input.friso===true;
   const endRate=end?services.endireitamento:0,aplRate=apl?services.aplainamento:0,encRate=encaixe?linearRule.encaixePercentual:0,frisoRate=friso?linearRule.frisoPercentual:0;

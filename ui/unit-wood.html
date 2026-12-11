@@ -1,7 +1,16 @@
 <div id="cadUnidadeCamposV910" style="display:none;grid-column:1/-1">
  <div class="grid">
   <div><label for="cadUnidadeProdutoV910">Tipo / produto</label><input id="cadUnidadeProdutoV910" maxlength="160" placeholder="Ex.: Palanque, Caibro, Ripa"></div>
-  <input id="cadUnidadeBitolaV910" type="hidden"><div><label for="cadUnitThicknessV968">Bitola de referência (cm)</label><input id="cadUnitThicknessV968" inputmode="decimal" placeholder="Ex.: 5"></div><div><label for="cadUnitWidthV968">Largura de referência (cm)</label><input id="cadUnitWidthV968" inputmode="decimal" placeholder="Ex.: 5"></div><div><label for="cadUnitLengthV968">Comprimento de referência (m)</label><input id="cadUnitLengthV968" inputmode="decimal" placeholder="Ex.: 2"></div>
+  <input id="cadUnidadeBitolaV910" type="hidden">
   <div><label for="cadUnidadeQualidadeV910">Qualidade</label><select id="cadUnidadeQualidadeV910"><option value="1ª">1ª</option><option value="2ª">2ª</option></select></div>
- </div><p class="muted">O preço por unidade corresponde a estas medidas. Na calculadora, ele varia proporcionalmente à bitola, largura e comprimento digitados.</p>
+ </div><div id="unitMeasureListV969"></div><button type="button" id="unitMeasureAddV969" class="btn btn-secondary">+ Nova medida</button><p class="muted">Cada medida tem seu preço de atacado e varejo por unidade. Na calculadora, ele varia proporcionalmente à bitola, largura e comprimento digitados. A referência segue primeiro a bitola, depois largura e comprimento: usa a igual ou imediatamente inferior; abaixo da primeira, usa a primeira.</p>
 </div>
+
+<style>
+#unitMeasureListV969 .unit-measure-v969{border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0}
+#unitMeasureListV969 .unit-measures-v969{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px}
+#unitMeasureListV969 .unit-prices-v969{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px;margin-top:8px}
+#unitMeasureListV969 label{display:block;font-size:12px;margin-bottom:4px}
+#unitMeasureListV969 input{box-sizing:border-box;width:100%;min-width:0}
+#unitMeasureListV969 .unit-remove-v969{margin-top:8px;min-height:30px;font-size:12px}
+</style>

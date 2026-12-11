@@ -9,7 +9,27 @@ export function unitWoodKeyV910(row){
  const key=v=>String(v||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR').replace(/\s+/g,' ');
  return JSON.stringify([key(row.especie),key(row.produto),key(row.bitolaUnidadeV910),row.qualidade]);
 }
+export function unitMeasurePricesV969(input){
+ if(!Array.isArray(input)||!input.length||input.length>50)throw Error('Cadastre de 1 a 50 medidas.');
+ const seen=new Set();
+ return input.map(row=>{
+  const result={};
+  for(const key of ['espessura','largura','comprimento','varejo','atacado']){
+   const raw=String(row?.[key]??'').trim().replace(',','.'),value=raw===''&&key==='atacado'?0:Number(raw);
+   if((raw!==''&&!/^\d+(?:\.\d+)?$/.test(raw))||!Number.isFinite(value)||value<(key==='atacado'?0:Number.MIN_VALUE)||value>(['varejo','atacado'].includes(key)?1e9:1e6)||(['varejo','atacado'].includes(key)&&Math.abs(value*100-Math.round(value*100))>1e-6))throw Error('Confira as medidas e os preços de atacado e varejo.');
+   result[key]=value;
+  }
+  const identity=[result.espessura,result.largura,result.comprimento].join('|');
+  if(seen.has(identity))throw Error('Esta medida está repetida. Use um único preço por medida.');seen.add(identity);return result;
+ });
+}
 export function unitWoodDraftV910(input,previous=null){
+ let unitMeasurePricesV969Data;
+ if(Object.hasOwn(input,'unitMeasurePricesV969')){
+  unitMeasurePricesV969Data=unitMeasurePricesV969(input.unitMeasurePricesV969);const first=unitMeasurePricesV969Data[0];
+  input={...input,unitEspessura:first.espessura,unitLargura:first.largura,unitComprimento:first.comprimento,preco:first.varejo};
+ }
+
  const text=(v,label,max=160)=>{const value=String(v??'').trim();if(!value||value.length>max)throw Error('Confira '+label+'.');return value;};
  const especie=text(input.especie,'a espécie'),produto=text(input.produto,'o tipo do produto');
  let bitolaUnidadeV910,unitReferenceV968;
@@ -30,5 +50,5 @@ export function unitWoodDraftV910(input,previous=null){
  const estoque=number(input.estoque,'a quantidade em unidades inteiras',true),minimo=number(input.minimo,'o estoque mínimo em unidades inteiras',true);
  const codigo=String(input.codigo||'').trim(),obs=String(input.obs||'').trim();if(codigo.length>100||obs.length>2000)throw Error('Código ou observação muito longo.');
  if(previous&&previous.tipoCadastro!=='unidade')throw Error('Este cadastro não é por unidade.');
- return {...previous,...(unitReferenceV968?{unitReferenceV968}:{}),tipoCadastro:'unidade',especie,produto,bitolaUnidadeV910,qualidade,nome:[especie,produto,bitolaUnidadeV910,qualidade].join(' — '),codigo,preco,estoque,minimo,obs};
+ return {...previous,...(unitMeasurePricesV969Data?{unitMeasurePricesV969:unitMeasurePricesV969Data,precoAtacado:unitMeasurePricesV969Data[0].atacado}:{}),...(unitReferenceV968?{unitReferenceV968}:{}),tipoCadastro:'unidade',especie,produto,bitolaUnidadeV910,qualidade,nome:[especie,produto,bitolaUnidadeV910,qualidade].join(' — '),codigo,preco,estoque,minimo,obs};
 }

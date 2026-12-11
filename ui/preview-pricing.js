@@ -2,7 +2,7 @@
 let pricePolicyV710=(()=>{try{return normalizePricePolicy(JSON.parse(window.__v456Local.getItem('price_policy_v710')||'{}'));}catch{return normalizePricePolicy();}})();
 function attachPriceV710(item,others=[]){
  const existing=others.find(x=>x.autoPriceV1)?.autoPriceV1;
- if(!(existing?.policy||pricePolicyV710).enabled||others.some(x=>!x.autoPriceV1))return item;
+ if(!(existing?.policy||pricePolicyV710).enabled||!(item.tipoMedida==='unidade'&&item.unitPricePairV969)&&others.some(x=>!x.autoPriceV1))return item;
  const wood=madeiras.find(x=>String(x.id)===String(item.madeiraId));
  const normalized=wood?{...wood,bitolas:normalizarBitolasCadastroV347(wood.bitolas||[])}:{};
  const pair=catalogPricePair(item,normalized);
@@ -24,7 +24,7 @@ function queuePricedRowsV710(operations){
 }
 function updatePricedRowsV710(items,collectionName,budget=false,previous=items,sharedOperations=null){
  const operations=sharedOperations||[];
- const priced=applyDocumentPrices(items).map(i=>i.autoPriceV1&&!i.autoPriceV1.locked?(budget?aplicarCobrancaOrcamento(i):(i.tipoMedida==='linear'?cobrarServicosLinear(i):i.servicePricingV727===true?priceLoadServices(i):{...i,valor:Number(i.volume||0)*Number(i.preco||0)})):i);
+ const priced=applyDocumentPrices(items).map(i=>i.autoPriceV1&&!i.autoPriceV1.locked?(budget?aplicarCobrancaOrcamento(i):(i.tipoMedida==='unidade'?unitRepriceV912(i):i.tipoMedida==='linear'?cobrarServicosLinear(i):i.servicePricingV727===true?priceLoadServices(i):{...i,valor:Number(i.volume||0)*Number(i.preco||0)})):i);
  let summaryIndex=null,changed=false;
  for(let n=0;n<items.length;n++){
   const old=previous[n],next=priced[n];
@@ -71,16 +71,16 @@ function mountPricePolicyV710(){
  if(document.getElementById('pricePolicyV710'))return;
  const host=document.getElementById('cadastro');if(!host)return;
  const card=document.createElement('article');card.id='pricePolicyV710';card.className='card';
- card.innerHTML='<h3>Preços automáticos por documento</h3><p>Some todas as espécies do orçamento ou carregamento. Até o limite: varejo. Acima: atacado. Cada unidade tem seu próprio limite; m³ de madeira e granel somam juntos.</p><p>Usa o volume físico, sem acréscimo de CMDP. A carga atual em montagem também recebe a regra ao ativar. Documentos fechados mantêm os preços salvos. Madeira verde mantém seu preço próprio.</p><form id="pricePolicyFormV710"><label><input id="pricePolicyEnabledV710" type="checkbox"> Ativar preços automáticos</label><div class="grid"><label>Varejo até (m³)<input id="priceLimitM3V710" type="number" min="0" step="0.0001"></label><label>Varejo até (m²)<input id="priceLimitM2V710" type="number" min="0" step="0.01"></label><label>Varejo até (metros lineares)<input id="priceLimitLinearV710" type="number" min="0" step="0.01"></label></div><p>Campo vazio mantém varejo nessa unidade. Se faltar preço de atacado, mantém varejo e mostra um aviso no documento. A carga atual em montagem acompanha os limites ativados. Documentos fechados e orçamentos salvos mantêm seus preços.</p><button class="btn btn-primary" type="submit">Salvar limites da empresa</button><button class="btn btn-secondary" type="button" id="pricePolicyReloadV710">Atualizar limites</button></form><p id="pricePolicyStatusV710" role="status"></p>';
+ card.innerHTML='<h3>Preços automáticos por documento</h3><p>Some todas as espécies do orçamento ou carregamento. Até o limite: varejo. Acima: atacado. Cada modalidade tem seu próprio limite. Em Unidade, o atacado começa ao atingir a quantidade mínima; m³ de madeira e granel somam juntos.</p><p>Usa o volume físico, sem acréscimo de CMDP. A carga atual em montagem também recebe a regra ao ativar. Documentos fechados mantêm os preços salvos. Madeira verde mantém seu preço próprio.</p><form id="pricePolicyFormV710"><label><input id="pricePolicyEnabledV710" type="checkbox"> Ativar preços automáticos</label><div class="grid"><label>Varejo até (m³)<input id="priceLimitM3V710" type="number" min="0" step="0.0001"></label><label>Varejo até (m²)<input id="priceLimitM2V710" type="number" min="0" step="0.01"></label><label>Varejo até (metros lineares)<input id="priceLimitLinearV710" type="number" min="0" step="0.01"></label><label>Atacado a partir de (unidades)<input id="priceLimitUnitV969" type="number" min="1" step="1"></label></div><p>Campo vazio mantém varejo nessa unidade. Se faltar preço de atacado, mantém varejo e mostra um aviso no documento. A carga atual em montagem acompanha os limites ativados. Documentos fechados e orçamentos salvos mantêm seus preços.</p><button class="btn btn-primary" type="submit">Salvar limites da empresa</button><button class="btn btn-secondary" type="button" id="pricePolicyReloadV710">Atualizar limites</button></form><p id="pricePolicyStatusV710" role="status"></p>';
  host.appendChild(card);
  const status=card.querySelector('[role=status]');const form=card.querySelector('form');
- const fill=()=>{document.getElementById('pricePolicyEnabledV710').checked=pricePolicyV710.enabled;for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710']])document.getElementById(id).value=pricePolicyV710.limits[u]??'';};fill();
+ const fill=()=>{document.getElementById('pricePolicyEnabledV710').checked=pricePolicyV710.enabled;for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710'],['unidade','priceLimitUnitV969']])document.getElementById(id).value=pricePolicyV710.limits[u]??'';};fill();
  const set=p=>{pricePolicyV710=normalizePricePolicy(p);window.__v456Local.setItem('price_policy_v710',JSON.stringify(pricePolicyV710));fill();repriceLoadsV710();calcPreview();};
  const reload=async()=>{try{set(await pricePolicyRequestV710());status.textContent='Limites da empresa atualizados.';}catch{status.textContent='Não foi possível consultar os limites. Dados salvos neste aparelho preservados.';}};
  const admin=parent.__smEmployeeMember?.()?.papel==='admin';form.hidden=!admin;
  if(!admin){status.textContent='Somente o responsável pela empresa pode configurar os limites.';}
  form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{
-  const limits={};for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710']])limits[u]=document.getElementById(id).value;
+  const limits={};for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710'],['unidade','priceLimitUnitV969']])limits[u]=document.getElementById(id).value;
   const policy=normalizePricePolicy({enabled:document.getElementById('pricePolicyEnabledV710').checked,limits,revision:pricePolicyV710.revision});
   set(await pricePolicyRequestV710(policy));status.textContent='Limites salvos. Quando ativados, valem para a carga atual em montagem e para os novos documentos.';
  }catch(error){status.textContent=error.message;}finally{button.disabled=false;}};

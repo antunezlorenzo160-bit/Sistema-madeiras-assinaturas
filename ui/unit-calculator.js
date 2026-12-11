@@ -17,7 +17,19 @@ function unitCalcPreviewV912(){
  const wood=madeiras.find(row=>String(row.id)===String($('calcMadeira').value)),q=Number($('quantidade').value),valid=Number.isSafeInteger(q)&&q>0&&q<=1000000;
  let price=0,priceError='';
  try{if(wood?.tipoCadastro==='unidade')price=unitPriceV968(wood,typeof unitCatalogDimensionsV966==='function'?unitCatalogDimensionsV966():{});}catch(error){priceError=error.message;}
- const hint=$('unitCatalogHintV962');if(hint)hint.textContent=priceError||(!wood?'Escolha a espécie e o tipo.':'');
+ let tier='';
+ if(!priceError&&wood?.unitMeasurePricesV969?.length&&valid&&typeof attachPriceV710==='function'&&typeof applyDocumentPrices==='function'&&typeof destinoSelecionado==='function'){
+  try{
+   const destination=destinoSelecionado();
+   if(['orcamento','carga'].includes(destination)){
+    const others=destination==='orcamento'?orcamento:carregamentos.filter(row=>row.grupoCargaId===sessaoCargaAtual&&row.cargaStatus==='montagem');
+    const candidate=unitEntryV912(wood,q,unitCatalogDimensionsV966()),attached=attachPriceV710(candidate,others),priced=applyDocumentPrices([...others,attached],{lastOnly:true})[0];
+    price=priced.preco;tier=priced.priceTierV1||'varejo';
+   }
+  }catch(error){priceError=error.message;price=0;}
+ }
+ const hint=$('unitCatalogHintV962');if(hint){const reference=!priceError&&wood?.unitMeasurePricesV969?.length?unitMeasureReferenceV969(wood,typeof unitCatalogDimensionsV966==='function'?unitCatalogDimensionsV966():{}):null;hint.textContent=priceError||(!wood?'Escolha a espécie e o tipo.':reference?'Referência: '+reference.espessura+' × '+reference.largura+' cm × '+reference.comprimento+' m'+(tier?' · '+(tier==='atacado'?'Atacado':'Varejo'):''):'');}
+
  $('precoM3').value=price;
  const unitPrice=$('unitPriceV967');if(unitPrice)unitPrice.textContent=wood?.tipoCadastro==='unidade'&&!priceError?moeda(price)+'/un.':'— /un.';
  $('previewVolume').textContent=moeda(price)+'/un.';$('previewTotal').textContent=unitQuantityTextV912(valid?q:0);$('previewValor').textContent=moeda(valid?Math.round(price*100)*q/100:0);

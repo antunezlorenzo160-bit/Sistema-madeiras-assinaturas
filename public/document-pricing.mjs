@@ -3,9 +3,9 @@ import {linearReferencePairV919} from './linear-reference.mjs';
 export function normalizePricePolicy(value={}){
  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Configuração inválida.');
  const revision=Number(value.revision||0);if(!Number.isSafeInteger(revision)||revision<0)throw Error('Versão da configuração inválida.');
- const limits={};for(const u of ['m3','m2','linear']){
+ const limits={};for(const u of ['m3','m2','linear','unidade']){
   const v=value.limits?.[u];if(v!==null&&v!==undefined&&v!==''){
-   const n=Number(v);if(!Number.isFinite(n)||n<0||n>1e9)throw Error('Informe limites válidos, maiores ou iguais a zero.');limits[u]=n;
+   const n=Number(v);if(!Number.isFinite(n)||n<0||n>1e9)throw Error('Informe limites válidos, maiores ou iguais a zero.');if(u==='unidade'&&(!Number.isSafeInteger(n)||n<1))throw Error('Informe uma quantidade inteira positiva para o atacado por unidade.');limits[u]=n;
   }
  }
  return {enabled:value.enabled===true,limits,revision};
@@ -13,7 +13,7 @@ export function normalizePricePolicy(value={}){
 export function priceUnit(item){const t=item.tipoMedida||item.tipoCadastro||'m3';return t==='granel'?'m3':t;}
 export function documentQuantities(items){
  const totals={m3:0,m2:0,linear:0};
- for(const i of items){const u=priceUnit(i);if(!(u in totals))continue;
+ for(const i of items){const u=priceUnit(i);if(u==='unidade'){const q=Number(i.quantidade||0);if(Number.isFinite(q)&&q>=0)totals.unidade=(totals.unidade||0)+q;continue;}if(!(u in totals))continue;
   const n=Number(i.volumeReal??i.volume??0);if(Number.isFinite(n)&&n>=0)totals[u]+=n;
  }
  for(const u in totals)totals[u]=Math.round(totals[u]*1e8)/1e8;
@@ -25,11 +25,12 @@ export function applyDocumentPrices(items,{lastOnly=false}={}){
  return rows.map(i=>{
   const a=i.autoPriceV1;if(!a||a.locked)return i;
   const u=priceUnit(i),limit=a.policy?.limits?.[u];
-  const wholesale=a.policy?.enabled===true&&limit!==undefined&&totals[u]>limit;
+  const wholesale=a.policy?.enabled===true&&limit!==undefined&&(u==='unidade'?totals[u]>=limit:totals[u]>limit);
   const missing=wholesale&&!(Number(a.wholesale)>0);
   const price=Number(wholesale&&!missing?a.wholesale:a.retail);
   if(!Number.isFinite(price)||price<0)throw Error('Preço inválido no documento.');
-  return {...i,preco:price,priceTierV1:wholesale&&!missing?'atacado':'varejo',priceWarningV1:missing?'Preço de atacado não cadastrado; mantido o varejo.':'',valor:Number(i.volume||0)*price};
+  const amount=u==='unidade'?Math.round(price*100)*Number(i.quantidade||0)/100:Number(i.volume||0)*price;
+  return {...i,...(u==='unidade'?{valorMaterial:amount}:{}),preco:price,priceTierV1:wholesale&&!missing?'atacado':'varejo',priceWarningV1:missing?'Preço de atacado não cadastrado; mantido o varejo.':'',valor:amount};
  });
 }
 export function catalogPricePair(item,catalog){
@@ -38,7 +39,7 @@ export function catalogPricePair(item,catalog){
  const has=(s,v)=>String(s??'').replace(/,/g,'.').split(/[\s;/]+/).some(x=>x!==''&&Math.abs(Number(x)-Number(v))<1e-6);
  const retail=x=>n(x?.precoVarejo??x?.preco??0),wholesale=x=>n(x?.precoAtacado??0);
  if(item.estadoMadeira==='verde')return {retail:n(item.preco),wholesale:0,locked:true};
- if(type==='unidade')return {retail:n(item.preco||m.preco),wholesale:0,locked:true};
+ if(type==='unidade'){if(item.unitPricePairV969)return {retail:n(item.unitPricePairV969.retail),wholesale:n(item.unitPricePairV969.wholesale),locked:false};return {retail:n(item.preco||m.preco),wholesale:0,locked:true};}
  if(type==='linear'){
   const r=(m.regrasLinear||[]).find(r=>String(r.tipo||'')===String(item.produto||''));const proportional=linearReferencePairV919(r,item.largura);if(proportional)return proportional;return {retail:retail(r||m),wholesale:wholesale(r||m)};
  }
