@@ -153,7 +153,7 @@ function mountCrmV913(){
  async function conflict(id){
   const {dialog,message}=modal('Revisar alteração pendente');message.textContent='Consultando a versão do servidor…';try{await ensure().refresh();}catch(error){message.textContent=error.message;}
   const state=store.snapshot(),server=state.serverRows.find(row=>row.id===id),local=state.rows.find(row=>row.id===id);message.textContent='A alteração local foi preservada. Nada será sobrescrito automaticamente.';
-  for(const [title,row]of [['Sua alteração local',local],['Última versão do servidor',server]]){add(dialog,'h4',title);add(dialog,'pre',row?[row.contact.name,CRM_STAGES[row.stage],row.interest,money(row.estimatedCents),'Responsável: '+row.assigneeName,'Próxima ação: '+row.nextAction+' · '+row.nextDate,row.notes].join('\n'):'Ainda não confirmado no servidor.');}
+  for(const [title,row]of [['Sua alteração local',local],['Última versão do servidor',server]]){add(dialog,'h4',title);add(dialog,'pre',row?[row.contact.name,CRM_STAGES[row.stage],row.interest,money(row.estimatedCents),'Responsável: '+row.assigneeName,'Próxima ação: '+row.nextAction+' · '+(crmDate(row.nextDate)?row.nextDate.split('-').reverse().join('/'):'Data não informada'),row.notes].join('\n'):'Ainda não confirmado no servidor.');}
   button(dialog,'Descartar alteração local e usar o servidor',()=>{if(confirm('Descartar as alterações locais deste atendimento? Os documentos e o histórico do servidor serão preservados.')){store.discardPending(id);dialog.close();schedule();}});cancel(dialog,dialog);
  }
  function render(){
@@ -195,7 +195,7 @@ function mountCrmV913(){
      if(loadItems.length){add(dialog,'p','Prepare a carga lançando as medidas e quantidades reais das peças na calculadora.');for(const item of loadItems){const label=loadItems.length===1?'Preparar carga':'Preparar carga — '+item.name+' · '+item.volume+' m³';button(dialog,label,()=>{try{core.prepareLoad(row,item.index);dialog.close();}catch(error){errorBox(error);}},true);}}
      cancel(dialog,dialog);});view.dataset.crmRead='1';}
     if(row.contact.phone){const chat=add(card,'a','WhatsApp: '+row.contact.phone);chat.href='https://wa.me/'+encodeURIComponent(row.contact.phone);chat.target='_blank';chat.rel='noopener noreferrer';chat.dataset.crmRead='1';}
-    if(row.status==='aberta'){add(card,'p',row.nextAction+' · '+row.nextDate);if(crmOverdue(row))add(card,'p','Próximo contato atrasado','crm-late-text');}
+    if(row.status==='aberta'){add(card,'p',row.nextAction+' · '+(crmDate(row.nextDate)?row.nextDate.split('-').reverse().join('/'):'Data não informada'));if(crmOverdue(row))add(card,'p','Próximo contato atrasado','crm-late-text');}
     if(row.status==='perdida')add(card,'p','Perdida: '+CRM_LOSSES[row.loss?.reason]+(row.loss?.detail?' — '+row.loss.detail:''));
     if(row.document)add(card,'p','Documento vinculado: '+({pendente:'Orçamento',confirmado:'Pedido confirmado',entregue:'Entregue'}[row.document.status]||'Documento')+' · '+row.document.id.slice(0,8));
     else if(row.quoteSource)add(card,'p','Proposta anterior vinculada. Valor atualizado pelo cadastro; confira e guarde a nova revisão do orçamento.');
