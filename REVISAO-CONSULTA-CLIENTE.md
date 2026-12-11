@@ -254,3 +254,5 @@ Validação: nove testes novos de transação/UI/modelo, cobrindo crédito mater
 
 
 Devoluções: calculadora interna de peças para madeira em m³. Cada material aceita bitola/largura em cm, comprimento em m e quantidade inteira; várias medidas somam o volume e respeitam o saldo. Crédito calculado no servidor pela venda original descontada. Medidas preservadas na conferência/comprovante; aprovadas geram entradas físicas separadas, sem preço/custo inventado. Entregas contadas em peças exigem medidas originais; entregas por volume admitem conferência das medidas reais. Limite de 50 medidas por confirmação e idempotência mantidos.
+
+Pedidos e histórico de entregas: linhas de vendaFechadaM3 agora identificam Volume fechado, exibem larg. mista quando a largura não foi informada e usam — na quantidade de peças. Largura específica permanece visível. O mesmo HTML é usado no PDF do cartão. Correção exclusivamente visual; não recalcula nem grava dados históricos.
