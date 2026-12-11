@@ -15,9 +15,11 @@ function unitCalcModeV912(){
 }
 function unitCalcPreviewV912(){
  const wood=madeiras.find(row=>String(row.id)===String($('calcMadeira').value)),q=Number($('quantidade').value),valid=Number.isSafeInteger(q)&&q>0&&q<=1000000;
- const price=wood?.tipoCadastro==='unidade'?Number(wood.preco||0):0;
+ let price=0,priceError='';
+ try{if(wood?.tipoCadastro==='unidade')price=unitPriceV968(wood,typeof unitCatalogDimensionsV966==='function'?unitCatalogDimensionsV966():{});}catch(error){priceError=error.message;}
+ const hint=$('unitCatalogHintV962');if(hint)hint.textContent=priceError||(!wood?'Escolha a espécie e o tipo.':'');
  $('precoM3').value=price;
- const unitPrice=$('unitPriceV967');if(unitPrice)unitPrice.textContent=wood?.tipoCadastro==='unidade'?moeda(price)+'/un.':'— /un.';
+ const unitPrice=$('unitPriceV967');if(unitPrice)unitPrice.textContent=wood?.tipoCadastro==='unidade'&&!priceError?moeda(price)+'/un.':'— /un.';
  $('previewVolume').textContent=moeda(price)+'/un.';$('previewTotal').textContent=unitQuantityTextV912(valid?q:0);$('previewValor').textContent=moeda(valid?Math.round(price*100)*q/100:0);
  const details=$('unitCalcDetailsV912');if(details)details.textContent=wood?.tipoCadastro==='unidade'?[wood.produto,wood.bitolaUnidadeV910,'Qualidade '+wood.qualidade,'Saldo inicial do cadastro: Estoque 1'].filter(Boolean).join(' · '):'Selecione o produto cadastrado por unidade.';
  const rows=fonteResumoAtual().filter(row=>row.tipoMedida==='unidade');$('sumVolumeTopo').textContent=unitQuantityTextV912(rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0));

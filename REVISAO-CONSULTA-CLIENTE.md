@@ -211,3 +211,15 @@ Fluxo de teclado: espécie leva à bitola quando o tipo é único (ou ao seletor
 Depois de um lançamento salvo, a largura fica vazia, a quantidade volta a 1 e o foco retorna à largura; espécie, tipo, bitola e comprimento permanecem. Os mesmos guardas do teclado mobile evitam reabertura forçada e impedem apagar edições feitas enquanto a gravação estava em andamento. Nenhuma mudança em preço, estoque ou persistência.
 
 Build completo aprovado (40 scripts), três testes novos de preço/reset/proteção de edições em gravação, cinco de seleção/layout/medidas, doze de unidade e regressões de teclado desktop e mobile aprovados.
+
+### Referência de bitola, largura e comprimento com preço proporcional — V968
+
+Cadastro por unidade agora tem Bitola de referência (cm), Largura de referência (cm) e Comprimento de referência (m) separados. Os três são positivos e necessários ao salvar pela nova tela. O preço informado corresponde à peça dessas dimensões. A descrição de bitola compatível com estoque/documentos continua sendo gerada; ao editar um cadastro antigo com as mesmas medidas reconhecidas, preserva-se exatamente seu texto anterior e ID, sem trocar a identidade do saldo já lançado.
+
+Novos lançamentos de cadastros salvos com a referência estruturada usam:
+preço da unidade = preço de referência × (bitola digitada / bitola de referência) × (largura digitada / largura de referência) × (comprimento digitado / comprimento de referência).
+Campos vazios usam a dimensão de referência. A interface recalcula ao digitar, inclusive o valor junto ao Tipo e o total. O lançamento calcula novamente de forma síncrona para não depender do debounce da prévia.
+
+O preço da unidade é arredondado ao centavo uma vez e multiplicado pela quantidade inteira. Medidas e preço de referência são copiados para o lançamento, além do preço final por unidade; a quantidade continua sendo unidades, sem conversão para m³. Alterações posteriores do cadastro não recalculam os preços de lançamentos ou documentos salvos. Produtos antigos sem referência estruturada continuam com o preço fixo até serem editados e salvos na nova tela. Nenhuma migração ou alteração de dados reais foi executada.
+
+Validação: cinco novos testes de referência (campos inválidos, compatibilidade de cadastro com saldo legado, proporção nas três dimensões, vírgula/ponto, centavos, valores salvos imutáveis e comportamento antigo). Teste da prévia real confirma preço junto ao Tipo e total reativo, inclusive erro de dimensão. Regressões de unidade, cadastro, seleção, fluxo e latência aprovadas; build completo com 40 scripts.

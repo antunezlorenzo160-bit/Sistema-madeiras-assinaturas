@@ -12,7 +12,7 @@ export function applyUnitWoodV910(app){
  replace("  $('campoCadCmdp').style.display=(m3||linear)?'':'none';", "  $('campoCadCmdp').style.display=(m3||linear)?'':'none';\n  unitWoodFieldsV910(cadastroTipo==='unidade');");
  replace("$('btnSalvarMadeira').addEventListener('click',async()=>{", "$('btnSalvarMadeira').addEventListener('click',async()=>{\n  if(cadastroTipo==='unidade')return salvarCadastroUnidadeV910();");
  replace('function limparCadastro(manterTipo=true){','function limparCadastro(manterTipo=true){unitWoodClearV910();');
- replace("  $('cadProdutoM2').value=m.produto||'';", "  $('cadProdutoM2').value=m.produto||'';\n  $('cadUnidadeProdutoV910').value=m.tipoCadastro==='unidade'?m.produto||'':'';\n  $('cadUnidadeBitolaV910').value=m.bitolaUnidadeV910||'';\n  $('cadUnidadeQualidadeV910').value=m.qualidade==='2ª'?'2ª':'1ª';");
+ replace("  $('cadProdutoM2').value=m.produto||'';", "  $('cadProdutoM2').value=m.produto||'';\n  $('cadUnidadeProdutoV910').value=m.tipoCadastro==='unidade'?m.produto||'':'';\n  $('cadUnidadeBitolaV910').value=m.bitolaUnidadeV910||'';\n  unitWoodEditReferenceV968(m);\n  $('cadUnidadeQualidadeV910').value=m.qualidade==='2ª'?'2ª':'1ª';");
  replace('function renderCadastro(){','function renderCadastro(){\n  unitWoodRenderV910();');
  replace("qualidade:x.qualidade||'',codigo:x.codigo", "qualidade:x.qualidade||'',bitolaUnidadeV910:x.bitolaUnidadeV910||'',codigo:x.codigo");
  return applyUnitModeButtonV911(app);

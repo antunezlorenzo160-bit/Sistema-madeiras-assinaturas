@@ -33,6 +33,7 @@ function unitCatalogRefreshV962(syncSelected=false){
   product.addEventListener('change',()=>{select.value=product.value;unitCalcPreviewV912();if(product.value)focoCampo('unitWidthV962');});
   for(const [id,next]of [['unitThicknessV962','unitWidthV962'],['unitWidthV962','unitLengthV962'],['unitLengthV962','quantidade']]){
    const node=$(id);node.setAttribute('enterkeyhint','next');
+   node.addEventListener('input',()=>{clearTimeout(unitCatalogTimerV962);unitCatalogTimerV962=setTimeout(unitCalcPreviewV912,80);});
    node.addEventListener('focus',()=>{try{node.select();}catch{}});
    node.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();focoCampo(next);}});
   }

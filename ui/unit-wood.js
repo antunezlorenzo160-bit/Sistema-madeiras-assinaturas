@@ -6,13 +6,19 @@ function unitWoodFieldsV910(active){
  $('labelNomeMadeira').textContent='Espécie';
  $('nomeMadeira').placeholder='Ex.: Eucalipto, Pinus';
  $('cadCodigoPrecoUnico').style.display='';$('cadPrecoUnico').style.display='';
- $('labelCadPreco').textContent='Preço por unidade (R$)';
+ $('labelCadPreco').textContent='Preço da unidade de referência (R$)';
  $('labelCadEstoque').textContent='Quantidade inicial em estoque (un.)';
  $('labelCadMinimo').textContent='Estoque mínimo (un.)';
  $('cadEstoque').step='1';$('cadMinimo').step='1';
  unitWoodRenderV910();
 }
+function unitWoodEditReferenceV968(wood){
+ const reference=unitWoodReadReferenceV968(wood);
+ for(const [id,key]of [['cadUnitThicknessV968','espessura'],['cadUnitWidthV968','largura'],['cadUnitLengthV968','comprimento']])$(id).value=reference?String(reference[key]).replace('.',','):'';
+}
 function unitWoodClearV910(){
+ for(const id of ['cadUnitThicknessV968','cadUnitWidthV968','cadUnitLengthV968'])$(id).value='';
+
  $('cadUnidadeProdutoV910').value='';$('cadUnidadeBitolaV910').value='';$('cadUnidadeQualidadeV910').value='1ª';
 }
 function unitWoodRenderV910(){
@@ -40,7 +46,7 @@ async function salvarCadastroUnidadeV910(){
  let obj;const id=$('editId').value,previous=id?madeiras.find(row=>String(row.id)===String(id)):null;
  try{
   if(id&&!previous)throw Error('Cadastro não encontrado. Abra a edição novamente.');
-  obj=unitWoodDraftV910({especie:$('nomeMadeira').value,produto:$('cadUnidadeProdutoV910').value,bitolaUnidadeV910:$('cadUnidadeBitolaV910').value,qualidade:$('cadUnidadeQualidadeV910').value,preco:$('cadPrecoM3').value,estoque:$('cadEstoque').value,minimo:$('cadMinimo').value,codigo:$('codigoMadeira').value,obs:$('cadObs').value},previous);
+  obj=unitWoodDraftV910({especie:$('nomeMadeira').value,produto:$('cadUnidadeProdutoV910').value,bitolaUnidadeV910:$('cadUnidadeBitolaV910').value,unitEspessura:$('cadUnitThicknessV968').value,unitLargura:$('cadUnitWidthV968').value,unitComprimento:$('cadUnitLengthV968').value,qualidade:$('cadUnidadeQualidadeV910').value,preco:$('cadPrecoM3').value,estoque:$('cadEstoque').value,minimo:$('cadMinimo').value,codigo:$('codigoMadeira').value,obs:$('cadObs').value},previous);
   if(madeiras.some(row=>row.tipoCadastro==='unidade'&&String(row.id)!==String(id)&&unitWoodKeyV910(row)===unitWoodKeyV910(obj)))throw Error('Esta espécie, produto, bitola e qualidade já estão cadastrados. Use Editar.');
   if(previous?.unitOpeningPostedV912){
    if(unitWoodKeyV910(previous)!==unitWoodKeyV910(obj))throw Error('Este produto já tem saldo lançado. Cadastre outra bitola ou qualidade para manter o histórico.');
