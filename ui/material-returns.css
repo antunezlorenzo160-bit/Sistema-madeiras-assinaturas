@@ -7,3 +7,5 @@
 #materialReturnsV970 .return-actions-v970{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 #materialReturnsV970 .return-summary-v970{border-left:4px solid var(--accent,#dca53e);padding:10px}
 @media screen{body:has(#materialReturnsV970.active)>header h1.marca-v474{display:none!important}body:has(#materialReturnsV970.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}}
+
+#returnDetailV970,#returnOriginsV970{scroll-margin-top:110px}
