@@ -29,8 +29,13 @@ function unitCatalogRefreshV962(syncSelected=false){
  const species=$('unitSpeciesV962'),product=$('unitProductV962'),select=$('calcMadeira'),rows=madeiras.filter(row=>row.tipoCadastro==='unidade');
  if(!unitCatalogBoundV962){
   unitCatalogBoundV962=true;
-  species.addEventListener('change',()=>{product.value='';select.value='';unitCatalogRefreshV962();unitCalcPreviewV912();});
-  product.addEventListener('change',()=>{select.value=product.value;unitCalcPreviewV912();});
+  species.addEventListener('change',()=>{product.value='';select.value='';unitCatalogRefreshV962();unitCalcPreviewV912();focoCampo(product.value?'unitThicknessV962':'unitProductV962');});
+  product.addEventListener('change',()=>{select.value=product.value;unitCalcPreviewV912();if(product.value)focoCampo('unitWidthV962');});
+  for(const [id,next]of [['unitThicknessV962','unitWidthV962'],['unitWidthV962','unitLengthV962'],['unitLengthV962','quantidade']]){
+   const node=$(id);node.setAttribute('enterkeyhint','next');
+   node.addEventListener('focus',()=>{try{node.select();}catch{}});
+   node.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();focoCampo(next);}});
+  }
   select.addEventListener('change',()=>{if(modoMedida==='unidade')unitCatalogRefreshV962(true);});
  }
  const selected=rows.find(row=>String(row.id)===String(select.value));

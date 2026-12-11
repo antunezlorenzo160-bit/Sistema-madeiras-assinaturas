@@ -17,11 +17,18 @@ function unitCalcPreviewV912(){
  const wood=madeiras.find(row=>String(row.id)===String($('calcMadeira').value)),q=Number($('quantidade').value),valid=Number.isSafeInteger(q)&&q>0&&q<=1000000;
  const price=wood?.tipoCadastro==='unidade'?Number(wood.preco||0):0;
  $('precoM3').value=price;
+ const unitPrice=$('unitPriceV967');if(unitPrice)unitPrice.textContent=wood?.tipoCadastro==='unidade'?moeda(price)+'/un.':'— /un.';
  $('previewVolume').textContent=moeda(price)+'/un.';$('previewTotal').textContent=unitQuantityTextV912(valid?q:0);$('previewValor').textContent=moeda(valid?Math.round(price*100)*q/100:0);
  const details=$('unitCalcDetailsV912');if(details)details.textContent=wood?.tipoCadastro==='unidade'?[wood.produto,wood.bitolaUnidadeV910,'Qualidade '+wood.qualidade,'Saldo inicial do cadastro: Estoque 1'].filter(Boolean).join(' · '):'Selecione o produto cadastrado por unidade.';
  const rows=fonteResumoAtual().filter(row=>row.tipoMedida==='unidade');$('sumVolumeTopo').textContent=unitQuantityTextV912(rows.reduce((sum,row)=>sum+Number(row.quantidade||0),0));
 }
-function unitResetV912(q){if(String($('quantidade').value)===String(q)&&window.__smCalcKeyboardV733?.canResetAfterLaunch()!==false)$('quantidade').value='1';}
+function unitResetV912(q){
+ if(String($('quantidade').value)!==String(q)||window.__smCalcKeyboardV733?.canResetAfterLaunch()===false)return;
+ $('quantidade').value='1';
+ const width=$('unitWidthV962');if(!width)return;width.value='';
+ const focus=()=>{if(width.value!==''||modoMedida!=='unidade'||window.__smCalcKeyboardV733?.canRestoreFocus(width)===false)return;try{width.focus({preventScroll:true});}catch{}};
+ requestAnimationFrame(focus);setTimeout(focus,80);setTimeout(focus,220);
+}
 let unitOpeningBusyV912=false;
 async function unitPrepareOpeningV912(id){
  let wood=madeiras.find(row=>String(row.id)===String(id));if(!wood||wood.tipoCadastro!=='unidade'||wood.unitOpeningPostedV912)return;

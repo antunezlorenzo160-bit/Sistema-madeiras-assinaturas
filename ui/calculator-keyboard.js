@@ -1,6 +1,6 @@
 // PC: the launch shortcut follows the visible button in every unit/destination.
 (() => {
-  const numericFields = new Set(['largura','espessura','comprimento','quantidade','pacotesAdicionar','volumeGranelV384','volumeFechadoV387','granelLargura','granelComprimento','granelAltura']);
+  const numericFields = new Set(['unitThicknessV962','unitWidthV962','unitLengthV962','largura','espessura','comprimento','quantidade','pacotesAdicionar','volumeGranelV384','volumeFechadoV387','granelLargura','granelComprimento','granelAltura']);
   document.addEventListener('keydown', event => {
     const space = event.code === 'Space' || event.key === ' ' || event.key === 'Spacebar';
     if (!space || event.defaultPrevented || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;

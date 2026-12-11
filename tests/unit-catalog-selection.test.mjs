@@ -29,11 +29,12 @@ test('unit UI selects species and registered type while accepting independent fr
   add(option){this.options.push(option);}
   replaceChildren(...options){this.options=options;this.value='';}
   addEventListener(type,handler){this.handlers[type]=handler;}
+  setAttribute(){}
  }
  const ids=['unitCatalogFieldsV962','unitSpeciesV962','unitProductV962','unitThicknessV962','unitWidthV962','unitLengthV962','calcMadeira','unitCatalogHintV962','quantidade'];
  const nodes=Object.fromEntries(ids.map(id=>[id,new Select()]));
  const rows=[wood('short'),wood('long',{bitolaUnidadeV910:'5x5x3',preco:22})];
- const c={modoMedida:'unidade',madeiras:rows,$:id=>nodes[id],document:{activeElement:null},unitEntryV912,unitCatalogMeasuresV962,unitCatalogRowsV962,unitCalcPreviewV912(){},Option:class{constructor(text,value){this.textContent=text;this.value=value;}}};
+ const c={modoMedida:'unidade',madeiras:rows,$:id=>nodes[id],document:{activeElement:null},unitEntryV912,unitCatalogMeasuresV962,unitCatalogRowsV962,unitCalcPreviewV912(){},focoCampo(){},Option:class{constructor(text,value){this.textContent=text;this.value=value;}}};
  vm.createContext(c);vm.runInContext(readFileSync(new URL('../ui/unit-catalog-selection.js',import.meta.url),'utf8'),c);
  c.unitCatalogRefreshV962();nodes.unitSpeciesV962.value='Comaro';nodes.unitSpeciesV962.handlers.change();
  nodes.unitProductV962.value='short';nodes.unitProductV962.handlers.change();

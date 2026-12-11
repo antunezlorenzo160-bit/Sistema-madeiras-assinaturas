@@ -201,3 +201,13 @@ O seletor técnico original fica oculto e continua ligado aos eventos de lançam
 O lançamento preserva quantidade e volume canônico como unidades, sem cálculo em m³. Medidas livres são copiadas em espessura/largura/comprimento e na descrição de bitola do lançamento, sem regravar o cadastro. Preço por unidade permanece o do tipo selecionado. A identidade de estoque existente distingue bitolas: uma peça com medidas diferentes não consome automaticamente estoque de outra medida. Entradas, transferências, históricos e documentos mantêm seus caminhos existentes.
 
 Validação: cinco testes da seleção/layout/entrada, com o exemplo 32 unidades, 5 × 6 cm × 2,5 m, valor pelo preço cadastrado, medidas preservadas, zero alteração de cadastro, ausência de mistura de tamanhos em estoque, campos vazios e inválidos; doze testes de unidade/estoque/orçamento e regressões cadastro/latência aprovados. Build completo de 40 scripts aprovado.
+
+### Preço junto ao tipo e fluxo padrão por unidade — V967
+
+O preço por unidade aparece ao lado do rótulo Tipo, no mesmo padrão visual das outras modalidades. A prévia inferior permanece com preço, quantidade e valor total. Ao tirar a seleção, o preço ao lado do tipo volta a — /un.
+
+Fluxo de teclado: espécie leva à bitola quando o tipo é único (ou ao seletor de Tipo quando há mais opções); escolher Tipo leva à largura; Enter avança de bitola para largura, comprimento e quantidade. Enter na quantidade retorna à largura, como no fluxo normal, e o lançamento continua pelo botão ou Espaço no computador. O atalho Espaço reconhece também os novos campos de medida.
+
+Depois de um lançamento salvo, a largura fica vazia, a quantidade volta a 1 e o foco retorna à largura; espécie, tipo, bitola e comprimento permanecem. Os mesmos guardas do teclado mobile evitam reabertura forçada e impedem apagar edições feitas enquanto a gravação estava em andamento. Nenhuma mudança em preço, estoque ou persistência.
+
+Build completo aprovado (40 scripts), três testes novos de preço/reset/proteção de edições em gravação, cinco de seleção/layout/medidas, doze de unidade e regressões de teclado desktop e mobile aprovados.
