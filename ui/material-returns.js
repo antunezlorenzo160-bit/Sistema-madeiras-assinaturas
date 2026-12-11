@@ -71,11 +71,11 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
   const host=el('returnDetailV970');host.replaceChildren();const box=add(host,'div',undefined,'card');add(box,'h3','Comprovante de devolução');
   add(box,'p',receipt.customer.name+' · '+receipt.date.split('-').reverse().join('/'));add(box,'p',(receipt.kind==='order'?'Pedido: ':'Carregamento: ')+receipt.sourceId);add(box,'p','Referência: '+receipt.id);
   add(box,'p','Motivo: '+receipt.reason);
-  for(const line of receipt.lines){const row=add(box,'div',undefined,'return-line-v970');add(row,'strong',line.description);add(row,'p',Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação, fora do estoque disponível',damaged:'Danificado, fora do estoque disponível'})[line.condition]);add(row,'p','Crédito do material: '+money(line.creditCents));}
+  for(const line of receipt.lines){const row=add(box,'div',undefined,'return-line-v970');add(row,'strong',line.description);add(row,'p',Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação, fora do estoque disponível',damaged:'Danificado, fora do estoque disponível'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');add(row,'p','Crédito do material: '+money(line.creditCents));}
   add(box,'strong','Crédito registrado: '+money(receipt.creditCents));add(box,'p','Somente material com o desconto da venda. Serviços, frete e acréscimos não foram creditados. Não houve reembolso, baixa no caixa ou abatimento automático da dívida.');
   if(receipt.pickupCents)add(box,'p','Custo de coleta informado: '+money(receipt.pickupCents)+' (registro separado, sem baixa no caixa).');
   add(box,'p','Materiais em avaliação ou danificados ficam registrados no comprovante, sem entrada no estoque disponível.');
-  const receiptText=['COMPROVANTE DE DEVOLUÇÃO',receipt.customer.name,receipt.date.split('-').reverse().join('/'),(receipt.kind==='order'?'Pedido: ':'Carregamento: ')+receipt.sourceId,'Referência: '+receipt.id,'Motivo: '+receipt.reason,...receipt.lines.map(line=>line.description+' · '+Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+' · Crédito '+money(line.creditCents)),'Crédito registrado: '+money(receipt.creditCents),'Somente material com desconto; sem reembolso ou abatimento automático.',...(receipt.pickupCents?['Coleta informada: '+money(receipt.pickupCents)+' · sem baixa no caixa']:[])].join('\n');
+  const receiptText=['COMPROVANTE DE DEVOLUÇÃO',receipt.customer.name,receipt.date.split('-').reverse().join('/'),(receipt.kind==='order'?'Pedido: ':'Carregamento: ')+receipt.sourceId,'Referência: '+receipt.id,'Motivo: '+receipt.reason,...receipt.lines.map(line=>line.description+' · '+Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+' · Crédito '+money(line.creditCents)+(line.pieces||[]).map(piece=>'\n  '+piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m').join('')),'Crédito registrado: '+money(receipt.creditCents),'Somente material com desconto; sem reembolso ou abatimento automático.',...(receipt.pickupCents?['Coleta informada: '+money(receipt.pickupCents)+' · sem baixa no caixa']:[])].join('\n');
   const actions=add(box,'div',undefined,'return-actions-v970');button(actions,'Imprimir / salvar PDF',()=>{const win=window.open('about:blank','_blank');if(!win){status('Permita a abertura da janela para imprimir o comprovante.');return;}win.opener=null;win.document.title='Devolução '+receipt.id;const pre=win.document.createElement('pre');pre.textContent=receiptText;pre.style.cssText='white-space:pre-wrap;font:14px/1.5 sans-serif;margin:24px';win.document.body.append(pre);win.focus();win.print();});
   button(actions,'Copiar comprovante',async()=>{try{await navigator.clipboard.writeText(receiptText);status('Comprovante copiado.');}catch{status('Não foi possível copiar automaticamente. Selecione o texto do comprovante.');}});
   button(actions,'Voltar às entregas',backToOrigins);
@@ -88,8 +88,39 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
   for(const line of selected.lines){
    const remaining=(line.soldUnits-(state.returned[line.key]||0))/line.scale,row=add(form,'div',undefined,'return-line-v970');add(row,'strong',line.description);add(row,'p','Disponível para devolver: '+Number(remaining).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit);
    const grid=add(row,'div',undefined,'return-line-grid-v970'),qLabel=add(grid,'label','Quantidade devolvida ('+line.unit+')'),quantity=add(qLabel,'input');quantity.inputMode=line.scale===1?'numeric':'decimal';quantity.placeholder='0';quantity.disabled=remaining<=0;
-   const conditionLabel=add(grid,'label','Condição / destino'),condition=add(conditionLabel,'select');for(const [value,text]of [['inspection','Em avaliação'],['available','Aprovado: mesmas medidas da entrega'],['damaged','Danificado']])condition.add(new Option(text,value));
-   inputs.push({line,quantity,condition});
+   const conditionLabel=add(grid,'label','Condição / destino'),condition=add(conditionLabel,'select');for(const [value,text]of [['inspection','Em avaliação'],['available','Aprovado para estoque'],['damaged','Danificado']])condition.add(new Option(text,value));
+   const entry={line,quantity,condition,pieces:[]};inputs.push(entry);
+   if((line.physical.tipoMedida||line.physical.tipoCadastro||'m3')==='m3'){
+    const calculator=add(row,'div',undefined,'return-calculator-v971');calculator.hidden=true;
+    button(row,'Registrar peças',()=>{calculator.hidden=!calculator.hidden;});
+    add(calculator,'strong','Calculadora de peças devolvidas');
+    add(calculator,'p','Informe as medidas das peças que estão voltando. O crédito usa a venda original com desconto.');
+    const fields=add(calculator,'div',undefined,'return-line-grid-v970'),dimensions={};
+    for(const [key,label]of [['espessura','Bitola (cm)'],['largura','Largura (cm)'],['comprimento','Comprimento (m)'],['quantidade','Quantidade (peças)']]){
+     const input=add(add(fields,'label',label),'input');input.inputMode=key==='quantidade'?'numeric':'decimal';input.value=key==='quantidade'?'1':String(line.physical[key]||'');dimensions[key]=input;
+    }
+    const calculated=add(calculator,'div'),message=add(calculator,'p');message.setAttribute('role','status');
+    const refresh=()=>{
+     calculated.replaceChildren();
+     entry.pieces.forEach((piece,index)=>{
+      const detail=add(calculated,'div',undefined,'return-piece-v971');
+      add(detail,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');
+      button(detail,'Remover medida',()=>{entry.pieces.splice(index,1);refresh();});
+     });
+     const result=entry.pieces.length?returnPiecesV971(line,entry.pieces):null;
+     quantity.readOnly=Boolean(result);quantity.value=result?String(result.quantity):'';
+     quantity.oninput?.();output.replaceChildren();
+     message.textContent=result?'Total calculado: '+result.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit:'';
+    };
+    button(calculator,'Lançar peças',()=>{
+     try{
+      const piece=Object.fromEntries(Object.entries(dimensions).map(([key,input])=>[key,input.value]));
+      const result=returnPiecesV971(line,[...entry.pieces,piece]);
+      if(result.units>line.soldUnits-(state.returned[line.key]||0))throw Error('As peças ultrapassam o saldo disponível para devolver.');
+      entry.pieces=result.rows;refresh();dimensions.quantidade.value='1';
+     }catch(error){message.textContent=error.message;}
+    });
+   }
   }
   const reasonLabel=add(form,'label','Motivo da devolução'),reason=add(reasonLabel,'textarea');reason.required=true;reason.maxLength=1000;
   const stockLabel=add(form,'label','Estoque para materiais aprovados'),stock=add(stockLabel,'select');stock.add(new Option('Estoque 1','estoque1'));stock.add(new Option('Estoque 2','estoque2'));
@@ -103,10 +134,10 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
    try{
     const costText=cost.value.trim().replace(',','.'),pickupCents=costText?Math.round(Number(costText)*100):0;
     if(costText&&!/^\d+(?:\.\d{1,2})?$/.test(costText)||!Number.isSafeInteger(pickupCents)||pickupCents<0)throw Error('Confira o custo da coleta, com até duas casas decimais.');
-    const lines=inputs.filter(row=>row.quantity.value.trim()&&Number(row.quantity.value.replace(',','.'))!==0).map(row=>({key:row.line.key,quantity:row.quantity.value,condition:row.condition.value}));
+    const lines=inputs.filter(row=>row.quantity.value.trim()&&Number(row.quantity.value.replace(',','.'))!==0).map(row=>({key:row.line.key,quantity:row.quantity.value,condition:row.condition.value,...(row.pieces.length?{pieces:row.pieces}:{} )}));
     const input={id:crypto.randomUUID(),kind:selected.kind,sourceId:selected.id,signature:selected.signature,revision:state.revision,date:date.value,reason:reason.value,stock:stock.value,refundServices:false,pickupCents,lines,acknowledged:true};
     if(!crmDate(input.date)||input.date<selected.date||input.date>crmToday())throw Error('Confira a data da devolução.');
-    const summary=materialReturnV970(selected,state,input);output.replaceChildren();add(output,'strong','Crédito a registrar: '+money(summary.creditCents));for(const line of summary.lines)add(output,'p',line.description+' · '+line.quantity+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+' · '+money(line.creditCents));add(output,'p','Confira quantidades, condições e estoque. A entrega original e os outros clientes permanecem preservados.');
+    const summary=materialReturnV970(selected,state,input);output.replaceChildren();add(output,'strong','Crédito a registrar: '+money(summary.creditCents));for(const line of summary.lines){add(output,'p',line.description+' · '+line.quantity+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+' · '+money(line.creditCents));for(const piece of line.pieces||[])add(output,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}add(output,'p','Confira quantidades, condições e estoque. A entrega original e os outros clientes permanecem preservados.');
     const confirm=button(output,'Confirmar devolução e registrar crédito',async()=>{
      if(pending)return;try{savePending(input);}catch(error){status(error.message);return;}pending=input;frozen=true;for(const node of form.querySelectorAll('input,select,textarea,button'))node.disabled=true;status('Confirmando devolução…');
      try{const result=await request({action:'confirm',...input});renderReceipt(result.receipt);status('Devolução e crédito registrados.');}

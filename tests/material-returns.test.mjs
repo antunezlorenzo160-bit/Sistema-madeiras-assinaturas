@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {confirmReturnV970,readReturnSourceV970,returnPathV970,listReturnOriginsV970,listReturnsV970} from '../Netlify/Funtions/lib/material-returns.mjs';
-import {materialReturnV970,returnAllocateV970} from '../public/material-returns.mjs';
+import {materialReturnV970,returnAllocateV970,returnPiecesV971} from '../public/material-returns.mjs';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 import {chProjectV938,chClientViewV938,chProfilesV938} from '../public/customer-history.mjs';
 const now=Date.UTC(2026,11,11,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
@@ -86,7 +86,7 @@ test('real UI requires review before confirming and recovers a lost acknowledgem
  }
  const ids=['materialReturnsV970','returnKindV970','returnSearchV970','returnFindV970','returnHistoryV970','returnStatusV970','returnOriginsV970','returnMoreV970','returnDetailV970'],nodes=Object.fromEntries(ids.map(id=>[id,new Element('div',id)]));nodes.returnKindV970.value='order';
  let confirmations=0;const requests=[];const pendingStore=new Map();const sessionUser={uid:'owner',getIdToken:async()=> 'token'};
- const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:sessionUser},empresaV456:'tenant',crmToday:()=> '2026-12-11',crmDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),materialReturnV970,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{},sessionStorage:{setItem:(key,value)=>pendingStore.set(key,value),getItem:key=>pendingStore.get(key)||null,removeItem:key=>pendingStore.delete(key)},addEventListener(){}},document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}},setTimeout:fn=>fn(),fetch:async(url,options)=>{
+ const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:sessionUser},empresaV456:'tenant',crmToday:()=> '2026-12-11',crmDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),materialReturnV970,returnPiecesV971,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{},sessionStorage:{setItem:(key,value)=>pendingStore.set(key,value),getItem:key=>pendingStore.get(key)||null,removeItem:key=>pendingStore.delete(key)},addEventListener(){}},document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}},setTimeout:fn=>fn(),fetch:async(url,options)=>{
   const input=JSON.parse(options.body);requests.push(input.action);let result;
   if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
   else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
@@ -107,7 +107,11 @@ test('real UI requires review before confirming and recovers a lost acknowledgem
  const selectAgain=walk(nodes.returnOriginsV970).find(n=>n.textContent==='Selecionar entrega');assert(selectAgain);await selectAgain.onclick();
  assert.equal(nodes.returnOriginsV970.hidden,true);
  const form=walk(nodes.returnDetailV970).find(n=>n.tagName==='form'),inputs=form.querySelectorAll('input');
- inputs[0].value='2';form.querySelectorAll('textarea')[0].value='Conferido';form.querySelectorAll('select')[0].value='available';
+ const launch=walk(form).find(n=>n.textContent==='Lançar peças');assert(launch);
+ const calc=walk(form).find(n=>n.className==='return-calculator-v971'),measureInputs=calc.querySelectorAll('input');
+ measureInputs[3].value='2';launch.onclick();
+ assert.equal(inputs[0].value,'2');assert.equal(inputs[0].readOnly,true);
+ form.querySelectorAll('textarea')[0].value='Conferido';form.querySelectorAll('select')[0].value='available';
  assert.equal(confirmations,0);await form.onsubmit({preventDefault(){}});
  assert.equal(confirmations,0);const confirm=walk(form).find(n=>n.textContent==='Confirmar devolução e registrar crédito');await confirm.onclick();
  assert.equal(confirmations,1);assert.match(nodes.returnStatusV970.textContent,/demorou/);assert.equal(pendingStore.size,1);
@@ -131,4 +135,31 @@ test('approved unit, area, linear and bulk returns keep their physical units and
   assert.equal(stock.volume,entry.tipoMedida==='unidade'?2:entry.tipoMedida==='m2'?.4:entry.tipoMedida==='linear'?4:1.5);
   assert.equal(result.receipt.lines[0].quantity,quantity);
  }
+});
+
+
+test('piece calculator returns measured cubic timber with original discounted credit, separate physical batches and idempotence',async()=>{
+ const s=setup(),original=s.records.get(orderPath);
+ original.itens[0]={...original.itens[0],vendaFechadaM3:true,quantidade:0,volume:.5,volumeReal:.5};
+ const before=structuredClone(original),view=await s.source(),cmd=await s.command(.15);
+ const pieces=[{espessura:5,largura:10,comprimento:2,quantidade:5},{espessura:5,largura:20,comprimento:2,quantidade:5}];
+ assert.equal(returnPiecesV971(view.source.lines[0],pieces).quantity,.15);
+ cmd.lines[0].pieces=pieces;
+ const result=await s.confirm(cmd);
+ assert.equal(result.receipt.creditCents,2700);
+ assert.equal(result.receipt.lines[0].pieces.length,2);
+ const stocks=[...s.records.entries()].filter(([path])=>path.includes('/sm2_estoque1/')).map(([,row])=>row);
+ assert.equal(stocks.length,2);assert.deepEqual(stocks.map(row=>row.quantidade),[5,5]);
+ assert.deepEqual(stocks.map(row=>row.largura),[10,20]);
+ assert(Math.abs(stocks.reduce((sum,row)=>sum+row.volume,0)-.15)<1e-9);
+ assert(stocks.every(row=>!row.vendaFechadaM3&&row.preco===0));
+ assert.deepEqual(s.records.get(orderPath),before);
+ assert.equal((await s.confirm(cmd)).repeated,true);
+ assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque1/')).length,2);
+ const mismatch=await s.command(.01);mismatch.lines[0].pieces=pieces;
+ await assert.rejects(s.confirm(mismatch),/não confere/);
+ const excess=await s.command(.6);excess.lines[0].pieces=[{espessura:10,largura:10,comprimento:2,quantidade:30}];
+ await assert.rejects(s.confirm(excess),/ultrapassa/);
+ const counted=setup(),countedView=await counted.source();
+ assert.throws(()=>returnPiecesV971(countedView.source.lines[0],[{espessura:6,largura:10,comprimento:2,quantidade:2}]),/mesmas medidas/);
 });

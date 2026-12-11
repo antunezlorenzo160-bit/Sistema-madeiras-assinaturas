@@ -29,19 +29,44 @@ export function returnStockV970(line,units){
  const volume=kind==='m3'?q*Number(p.espessura)/100*Number(p.largura)/100*Number(p.comprimento):kind==='m2'?q*Number(p.largura)/100*Number(p.comprimento):q*Number(p.comprimento);
  return {...p,quantidade:q,volume,volumeReal:volume};
 }
+export function returnPiecesV971(line,pieces){
+ if((line.physical.tipoMedida||line.physical.tipoCadastro||'m3')!=='m3'||!Array.isArray(pieces)||!pieces.length||pieces.length>50)throw Error('Informe de 1 a 50 medidas de madeira por m³.');
+ let volume=0,count=0;
+ const rows=pieces.map(piece=>{
+  const values=['espessura','largura','comprimento','quantidade'].map(key=>Number(String(piece[key]??'').replace(',','.')));
+  const [espessura,largura,comprimento,quantidade]=values;
+  if(values.some(n=>!Number.isFinite(n)||n<=0)||!Number.isSafeInteger(quantidade)||quantidade>1000000||espessura>1000||largura>1000||comprimento>100)throw Error('Confira bitola, largura, comprimento e quantidade inteira de peças.');
+  if(line.scale===1&&['espessura','largura','comprimento'].some((key,i)=>Math.abs(Number(line.physical[key])-values[i])>1e-9))throw Error('Esta entrega foi registrada por peças. Use as mesmas medidas da entrega original.');
+  const amount=espessura*largura*comprimento*quantidade/10000;
+  volume+=amount;count+=quantidade;
+  return {espessura,largura,comprimento,quantidade,volume:amount};
+ });
+ const units=line.scale===1?count:Math.round(volume*line.scale);
+ if(!Number.isSafeInteger(units)||units<=0)throw Error('O volume calculado é menor que a precisão permitida.');
+ return {rows,units,quantity:units/line.scale};
+}
 export function materialReturnV970(source,state,input){
  if(!input||!Array.isArray(input.lines)||!input.lines.length||input.lines.length>50||typeof input.refundServices!=='boolean'||!['estoque1','estoque2'].includes(input.stock)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw Error('Informe motivo, destino, valor a creditar e de 1 a 50 materiais.');
+ if(input.lines.reduce((sum,item)=>sum+(Array.isArray(item.pieces)?item.pieces.length:1),0)>50)throw Error('Registre no máximo 50 medidas por devolução.');
  const selected=new Set(),next={...(state?.returned||{})};let creditCents=0;
  const lines=input.lines.map(item=>{
   const line=source.lines.find(row=>row.key===item.key);if(!line||selected.has(line.key))throw Error('Material inválido ou repetido.');selected.add(line.key);
   if(!['available','inspection','damaged'].includes(item.condition))throw Error('Confira a condição do material.');
-  const units=returnUnitsV970(item.quantity,line.scale),previous=next[line.key]||0;
+  const measured=item.pieces?returnPiecesV971(line,item.pieces):null;
+  const units=measured?measured.units:returnUnitsV970(item.quantity,line.scale),previous=next[line.key]||0;
+  if(measured&&returnUnitsV970(item.quantity,line.scale)!==units)throw Error('A quantidade não confere com as peças informadas.');
   if(!Number.isSafeInteger(previous)||previous<0||previous+units>line.soldUnits)throw Error('A quantidade ultrapassa o que ainda pode ser devolvido.');
   const basis=input.refundServices?line.totalCents:line.materialCents;
   if(!Number.isSafeInteger(basis)||basis<0)throw Error('O valor do material e dos serviços precisa de conferência na entrega original.');
   const amountCents=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
-  const physical=item.condition==='available'?returnStockV970(line,units):null;next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical};
+  let physical=item.condition==='available'&&!measured?returnStockV970(line,units):null;
+  const physicalRows=measured&&item.condition==='available'?measured.rows.map(piece=>{
+   const p={...line.physical,...piece,volumeReal:piece.volume};
+   delete p.lastroM3V825;delete p.lastrosV826;delete p.vendaFechadaM3;
+   return returnStockV970({physical:p,scale:1},piece.quantidade);
+  }):null;
+  next[line.key]=previous+units;creditCents+=amountCents;
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
  return {lines,returned:next,creditCents,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};

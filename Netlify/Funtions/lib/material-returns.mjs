@@ -97,7 +97,9 @@ export async function confirmReturnV970(db,identity,input,now=Date.now()){
   if(input.date<source.date)throw new PlatformError(400,'A devolução não pode ser anterior à entrega.');
   let projection;try{projection=materialReturnV970(source,state,input);}catch(error){throw new PlatformError(400,error.message);}
   const stocks=[];
-  for(const [index,line]of projection.lines.entries()){
+  const stockLines=projection.lines.flatMap(line=>line.physicalRows?line.physicalRows.map(physical=>({...line,physical})):[line]);
+  if(stockLines.length>50)throw new PlatformError(400,'Registre no máximo 50 medidas por devolução.');
+  for(const [index,line]of stockLines.entries()){
    if(line.condition!=='available')continue;
    const stockId='devolucao-'+input.id+'-'+index,movementId='devolucao-mov-'+input.id+'-'+index;
    const stockRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_'+projection.stock+'/registros/'+stockId),movementRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_movimentos/registros/'+movementId);
@@ -107,7 +109,7 @@ export async function confirmReturnV970(db,identity,input,now=Date.now()){
    const physicalRow={...line.physical,preco:0,valor:0,valorMaterial:0,valorServicos:0,endireitamento:false,aplainamento:false,encaixe:false,friso:false,compensarPerda:false,returnReceiptV970:input.id,atualizadoEm:now};
    stocks.push({stockRef,movementRef,stock:{...physicalRow,id:stockId,destino:projection.stock,fornecedorOrigem:source.customer.name},movement:{...physicalRow,id:movementId,tipoCadastro:line.physical.tipoMedida||'m3',tipo:'entrada',origem:projection.stock==='estoque2'?'Estoque 2':'Estoque 1',origemMovimentacao:'Devolução de cliente',data:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'}).format(new Date(now)),costRecordedAtV728:now}});
   }
-  const receipt={id:input.id,companyId:ctx.empresaId,originKey:source.originKey,kind:source.kind,sourceId:source.id,sourceSignature:source.signature,requestSignature:signature,date:input.date,customer:source.customer,lines:projection.lines.map(({physical,...line})=>line),creditCents:projection.creditCents,reason:projection.reason,refundServices:projection.refundServices,stock:projection.stock,pickupCents:input.pickupCents,status:'confirmed',creditStatus:'reserved',createdAt:now,updatedAt:now,createdBy:identity.uid};
+  const receipt={id:input.id,companyId:ctx.empresaId,originKey:source.originKey,kind:source.kind,sourceId:source.id,sourceSignature:source.signature,requestSignature:signature,date:input.date,customer:source.customer,lines:projection.lines.map(({physical,physicalRows,...line})=>line),creditCents:projection.creditCents,reason:projection.reason,refundServices:projection.refundServices,stock:projection.stock,pickupCents:input.pickupCents,status:'confirmed',creditStatus:'reserved',createdAt:now,updatedAt:now,createdBy:identity.uid};
   for(const row of stocks){tx.create(row.stockRef,row.stock);tx.create(row.movementRef,row.movement);}
   tx.create(receiptRef,receipt);tx.set(stateRef,{companyId:ctx.empresaId,signature:source.signature,revision:state.revision+1,returned:projection.returned,updatedAt:now});
   return {companyId:ctx.empresaId,receipt,repeated:false};
