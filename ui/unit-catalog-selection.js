@@ -20,43 +20,40 @@ function unitCatalogOptionsV962(select,values,placeholder){
  const old=select.value;select.replaceChildren(new Option(placeholder,''));for(const value of options)select.add(new Option(value,value));
  select.value=options.includes(old)?old:'';select.dataset.unitOptions=signature;
 }
+function unitCatalogDimensionsV966(){
+ return {espessura:$('unitThicknessV962').value,largura:$('unitWidthV962').value,comprimento:$('unitLengthV962').value};
+}
 function unitCatalogRefreshV962(syncSelected=false){
  const box=$('unitCatalogFieldsV962');if(!box)return;
- box.hidden=modoMedida!=='unidade';unitCatalogLayoutV964(!box.hidden);if(box.hidden){delete $('calcMadeira').dataset.unitVariants;return;}
- const species=$('unitSpeciesV962'),product=$('unitProductV962'),thickness=$('unitThicknessV962'),width=$('unitWidthV962'),length=$('unitLengthV962'),select=$('calcMadeira');
- const rows=madeiras.filter(row=>row.tipoCadastro==='unidade');
+ box.hidden=modoMedida!=='unidade';unitCatalogLayoutV964(!box.hidden);if(box.hidden)return;
+ const species=$('unitSpeciesV962'),product=$('unitProductV962'),select=$('calcMadeira'),rows=madeiras.filter(row=>row.tipoCadastro==='unidade');
  if(!unitCatalogBoundV962){
   unitCatalogBoundV962=true;
-  const refresh=()=>{unitCatalogRefreshV962();unitCalcPreviewV912();};
-  species.addEventListener('change',()=>{product.value='';thickness.value='';width.value='';length.value='';select.value='';refresh();});
-  product.addEventListener('change',()=>{thickness.value='';width.value='';length.value='';select.value='';refresh();});
-  for(const node of [thickness,width,length])node.addEventListener('input',()=>{clearTimeout(unitCatalogTimerV962);unitCatalogTimerV962=setTimeout(refresh,120);});
+  species.addEventListener('change',()=>{product.value='';select.value='';unitCatalogRefreshV962();unitCalcPreviewV912();});
+  product.addEventListener('change',()=>{select.value=product.value;unitCalcPreviewV912();});
   select.addEventListener('change',()=>{if(modoMedida==='unidade')unitCatalogRefreshV962(true);});
  }
  const selected=rows.find(row=>String(row.id)===String(select.value));
  unitCatalogOptionsV962(species,rows.map(row=>row.especie),'Selecione a espécie');
  if(selected&&(syncSelected||!species.value))species.value=selected.especie;
- const speciesRows=unitCatalogRowsV962(rows,{especie:species.value});
- unitCatalogOptionsV962(product,speciesRows.map(row=>row.produto),'Selecione o tipo');
- if(selected&&(syncSelected||!product.value))product.value=selected.produto;
- if(syncSelected&&selected){thickness.value='';width.value='';length.value=unitCatalogMeasuresV962(selected).comprimento.replace('.',',');}
- const matches=species.value&&product.value?unitCatalogRowsV962(rows,{especie:species.value,produto:product.value,bitola:thickness.value,largura:width.value,comprimento:length.value}):[];
- if(document.activeElement!==select){
-  const signature=JSON.stringify(matches.map(row=>[row.id,row.nome,row.codigo]));
-  if(select.dataset.unitVariants!==signature){
-   const previous=select.value;select.replaceChildren(new Option(matches.length?'Selecione o produto / qualidade':'Nenhum produto correspondente',''));
-   for(const row of matches)select.add(new Option(row.nome+(row.codigo?' — '+row.codigo:''),String(row.id)));
-   select.value=matches.some(row=>String(row.id)===previous)?previous:matches.length===1?String(matches[0].id):'';
-   select.dataset.unitVariants=signature;
+ const variants=rows.filter(row=>row.especie===species.value);
+ const signature=JSON.stringify(variants.map(row=>[row.id,row.nome,row.codigo]));
+ if(product.dataset.unitProducts!==signature&&document.activeElement!==product){
+  const previous=product.value;product.replaceChildren(new Option('Selecione o tipo',''));
+  for(const row of variants){
+   const repeated=variants.filter(other=>other.produto===row.produto).length>1;
+   product.add(new Option(row.produto+(repeated?' · '+row.qualidade+' · '+row.bitolaUnidadeV910:''),String(row.id)));
   }
+  product.value=variants.some(row=>String(row.id)===previous)?previous:variants.length===1?String(variants[0].id):'';
+  product.dataset.unitProducts=signature;
  }
- $('unitCatalogHintV962').textContent=!species.value||!product.value?'Escolha a espécie e o tipo.':!matches.length?'Não há produto cadastrado com essas medidas. Confira as medidas ou cadastre a medida antes de lançar.':matches.length>1?'Escolha o produto / qualidade abaixo. Medidas vazias usam as medidas desse cadastro.':'Medidas vazias usam as medidas do produto cadastrado.';
- const current=matches.find(row=>String(row.id)===select.value);
- // Fill the registered length only after an explicit product choice, never during typing.
- if(syncSelected&&current)length.value=unitCatalogMeasuresV962(current).comprimento.replace('.',',');
+ if(syncSelected&&selected)product.value=String(selected.id);
+ if(variants.some(row=>String(row.id)===product.value))select.value=product.value;
+ else select.value='';
+ $('unitCatalogHintV962').textContent=select.value?'':'Escolha a espécie e o tipo.';
 }
 function unitCatalogValidateV962(wood){
  if(modoMedida!=='unidade'||!$('unitCatalogFieldsV962'))return;
- const filters={especie:$('unitSpeciesV962').value,produto:$('unitProductV962').value,bitola:$('unitThicknessV962').value,largura:$('unitWidthV962').value,comprimento:$('unitLengthV962').value};
- if(!filters.especie||!filters.produto||!unitCatalogRowsV962([wood],filters).length)throw Error('Confira a espécie, o tipo e as medidas do produto cadastrado antes de lançar.');
+ if(!wood||String(wood.id)!==$('unitProductV962').value||wood.especie!==$('unitSpeciesV962').value)throw Error('Escolha a espécie e o tipo antes de lançar.');
+ unitEntryV912(wood,$('quantidade').value,unitCatalogDimensionsV966());
 }

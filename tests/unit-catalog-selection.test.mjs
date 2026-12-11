@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {unitCatalogMeasuresV962,unitCatalogRowsV962} from '../public/unit-catalog-selection.mjs';
-import {unitEntryV912} from '../public/unit-calculator.mjs';
+import {unitEntryV912,unitSameStockV912} from '../public/unit-calculator.mjs';
 const wood=(id,extra={})=>({id,tipoCadastro:'unidade',especie:'Comaro',produto:'Trama',bitolaUnidadeV910:'5x5x 2.20',qualidade:'1ª',preco:15,nome:id,...extra});
 test('catalog dimensions recognize legacy text and preserve opaque descriptions without guessing',()=>{
  assert.deepEqual(unitCatalogMeasuresV962(wood('a')),{bitola:'5',largura:'5',comprimento:'2.2'});
@@ -23,32 +23,37 @@ test('blank optional filters use catalog variants; typed length selects exact st
  assert.equal(unitCatalogRowsV962(rows,{largura:'abc'}).length,0);
  assert.equal(JSON.stringify(rows),before);
 });
-test('real cascaded UI preserves optional defaults, typed length, and rejects unmatched launches',()=>{
+test('unit UI selects species and registered type while accepting independent free dimensions',()=>{
  class Select{
   constructor(){this.value='';this.dataset={};this.hidden=false;this.options=[];this.handlers={};}
   add(option){this.options.push(option);}
   replaceChildren(...options){this.options=options;this.value='';}
   addEventListener(type,handler){this.handlers[type]=handler;}
  }
- const ids=['unitCatalogFieldsV962','unitSpeciesV962','unitProductV962','unitThicknessV962','unitWidthV962','unitLengthV962','calcMadeira','unitCatalogHintV962'];
+ const ids=['unitCatalogFieldsV962','unitSpeciesV962','unitProductV962','unitThicknessV962','unitWidthV962','unitLengthV962','calcMadeira','unitCatalogHintV962','quantidade'];
  const nodes=Object.fromEntries(ids.map(id=>[id,new Select()]));
- const rows=[wood('short'),wood('long',{bitolaUnidadeV910:'5x5x3',preco:22})],timers=[];
- const c={modoMedida:'unidade',madeiras:rows,$:id=>nodes[id],document:{activeElement:null},unitCatalogMeasuresV962,unitCatalogRowsV962,unitCalcPreviewV912(){},Option:class{constructor(text,value){this.textContent=text;this.value=value;}},setTimeout:fn=>(timers.push(fn),timers.length),clearTimeout(){}};
+ const rows=[wood('short'),wood('long',{bitolaUnidadeV910:'5x5x3',preco:22})];
+ const c={modoMedida:'unidade',madeiras:rows,$:id=>nodes[id],document:{activeElement:null},unitEntryV912,unitCatalogMeasuresV962,unitCatalogRowsV962,unitCalcPreviewV912(){},Option:class{constructor(text,value){this.textContent=text;this.value=value;}}};
  vm.createContext(c);vm.runInContext(readFileSync(new URL('../ui/unit-catalog-selection.js',import.meta.url),'utf8'),c);
- c.unitCatalogRefreshV962();
- nodes.unitSpeciesV962.value='Comaro';nodes.unitSpeciesV962.handlers.change();
- nodes.unitProductV962.value='Trama';nodes.unitProductV962.handlers.change();
- assert.equal(nodes.unitThicknessV962.value,'');assert.equal(nodes.unitWidthV962.value,'');
- nodes.unitThicknessV962.value='5,0';nodes.unitThicknessV962.handlers.input();timers.pop()();
- nodes.unitWidthV962.value='5.00';nodes.unitWidthV962.handlers.input();timers.pop()();
- assert.equal(nodes.unitThicknessV962.value,'5,0');assert.equal(nodes.unitWidthV962.value,'5.00');
- nodes.unitLengthV962.value='3,00';nodes.unitLengthV962.handlers.input();timers.pop()();
- assert.equal(nodes.calcMadeira.value,'long');c.unitCatalogValidateV962(rows[1]);
- nodes.unitLengthV962.value='2,50';assert.throws(()=>c.unitCatalogValidateV962(rows[1]),/medidas/);
- nodes.unitLengthV962.value='';c.unitCatalogRefreshV962();assert.equal(nodes.calcMadeira.value,'long');
+ c.unitCatalogRefreshV962();nodes.unitSpeciesV962.value='Comaro';nodes.unitSpeciesV962.handlers.change();
+ nodes.unitProductV962.value='short';nodes.unitProductV962.handlers.change();
+ nodes.quantidade.value='32';nodes.unitThicknessV962.value='5';nodes.unitWidthV962.value='6';nodes.unitLengthV962.value='2,5';
+ c.unitCatalogRefreshV962();c.unitCatalogValidateV962(rows[0]);
+ assert.equal(nodes.calcMadeira.value,'short');assert.equal(nodes.unitWidthV962.value,'6');assert.equal(nodes.unitLengthV962.value,'2,5');
+ nodes.unitWidthV962.value='-1';assert.throws(()=>c.unitCatalogValidateV962(rows[0]),/digitados/);
+ nodes.unitWidthV962.value='';nodes.unitThicknessV962.value='';nodes.unitLengthV962.value='';c.unitCatalogValidateV962(rows[0]);
  c.modoMedida='m3';c.unitCatalogRefreshV962();assert.equal(nodes.unitCatalogFieldsV962.hidden,true);
- c.modoMedida='unidade';nodes.calcMadeira.value='short';c.unitCatalogRefreshV962(true);
- assert.equal(nodes.unitLengthV962.value,'2,2');assert.equal(nodes.calcMadeira.value,'short');
+});
+test('free dimensions are saved in the unit snapshot without changing price, count, catalog or stock identity of other sizes',()=>{
+ const catalog=wood('short'),before=JSON.stringify(catalog);
+ const entry=unitEntryV912(catalog,32,{espessura:'5',largura:'6',comprimento:'2,5'});
+ assert.equal(entry.valor,480);assert.equal(entry.volume,32);assert.equal(entry.tipoMedida,'unidade');
+ assert.equal(entry.espessura,5);assert.equal(entry.largura,6);assert.equal(entry.comprimento,2.5);
+ assert.match(entry.bitolaUnidadeV910,/6 cm/);assert.match(entry.madeira,/2,5 m/);
+ assert.equal(unitSameStockV912(entry,unitEntryV912(catalog,1)),false);
+ assert.equal(JSON.stringify(catalog),before);
+ const defaults=unitEntryV912(catalog,1,{espessura:'',largura:'',comprimento:''});
+ assert.equal(defaults.bitolaUnidadeV910,catalog.bitolaUnidadeV910);
 });
 test('unit layout moves existing controls once and restores their exact order and values on mode exit',()=>{
  class Node{

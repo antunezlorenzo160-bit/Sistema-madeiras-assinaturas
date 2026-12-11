@@ -191,3 +191,13 @@ Build completo de 40 scripts aprovado. Quatro testes de seleção/layout aprovad
 Bitola e largura da calculadora por unidade agora são campos de texto com teclado decimal, assim como comprimento. Aceitam vírgula ou ponto, e campos vazios usam a medida do produto cadastrado. A digitação não é reformatada nem apagada nas atualizações das opções. As três medidas usam comparação numérica normalizada com o cadastro, preservando IDs, preços e estoque.
 
 Validação: quatro testes da seleção/layout aprovados, incluindo digitação real de bitola/largura, preservação dos valores, vírgula/ponto, campos vazios e medidas inválidas; doze regressões de unidade aprovadas; build completo com 40 scripts.
+
+### Medidas livres em Unidade, sem campo extra — V966
+
+Correção de escopo solicitada pelo usuário: bitola, largura e comprimento são medidas livres de lançamento, sem exigir uma variante com as mesmas dimensões no cadastro. O campo Produto / qualidade abaixo de lançar foi retirado. Espécie e Tipo selecionam diretamente o ID cadastrado e seu preço por unidade; quando há tipos repetidos, o próprio seletor de Tipo distingue qualidade/medida, sem um quarto seletor.
+
+O seletor técnico original fica oculto e continua ligado aos eventos de lançamento. Digitar medidas não altera a seleção do tipo e não zera o preço. Os campos de medida aceitam vírgula/ponto e valores positivos; se houver campos vazios, as medidas reconhecidas do produto são mantidas. Uma descrição livre antiga não é convertida em dimensão presumida.
+
+O lançamento preserva quantidade e volume canônico como unidades, sem cálculo em m³. Medidas livres são copiadas em espessura/largura/comprimento e na descrição de bitola do lançamento, sem regravar o cadastro. Preço por unidade permanece o do tipo selecionado. A identidade de estoque existente distingue bitolas: uma peça com medidas diferentes não consome automaticamente estoque de outra medida. Entradas, transferências, históricos e documentos mantêm seus caminhos existentes.
+
+Validação: cinco testes da seleção/layout/entrada, com o exemplo 32 unidades, 5 × 6 cm × 2,5 m, valor pelo preço cadastrado, medidas preservadas, zero alteração de cadastro, ausência de mistura de tamanhos em estoque, campos vazios e inválidos; doze testes de unidade/estoque/orçamento e regressões cadastro/latência aprovados. Build completo de 40 scripts aprovado.
