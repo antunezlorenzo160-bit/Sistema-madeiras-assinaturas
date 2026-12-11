@@ -185,3 +185,9 @@ Reorganização da tela por unidade para seguir as mesmas linhas da calculadora 
 O total, o seletor do cadastro e o botão de lançar são os mesmos nós originais, com os mesmos IDs e eventos. São posicionados no painel de Unidade apenas durante esse modo e restaurados à posição original ao sair. Quantidade, destinos, prévia e resumo mantêm o funcionamento existente. Os filtros e a validação de medidas de V962 permanecem.
 
 Build completo de 40 scripts aprovado. Quatro testes de seleção/layout aprovados, incluindo entrada repetida no modo, restauração da ordem e preservação do valor dos controles; doze testes de lançamento/estoque/orçamento por unidade aprovados. Conferência visual no aparelho ainda necessária.
+
+### Bitola e largura digitáveis — V965
+
+Bitola e largura da calculadora por unidade agora são campos de texto com teclado decimal, assim como comprimento. Aceitam vírgula ou ponto, e campos vazios usam a medida do produto cadastrado. A digitação não é reformatada nem apagada nas atualizações das opções. As três medidas usam comparação numérica normalizada com o cadastro, preservando IDs, preços e estoque.
+
+Validação: quatro testes da seleção/layout aprovados, incluindo digitação real de bitola/largura, preservação dos valores, vírgula/ponto, campos vazios e medidas inválidas; doze regressões de unidade aprovadas; build completo com 40 scripts.

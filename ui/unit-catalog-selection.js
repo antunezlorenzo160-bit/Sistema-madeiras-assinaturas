@@ -30,8 +30,7 @@ function unitCatalogRefreshV962(syncSelected=false){
   const refresh=()=>{unitCatalogRefreshV962();unitCalcPreviewV912();};
   species.addEventListener('change',()=>{product.value='';thickness.value='';width.value='';length.value='';select.value='';refresh();});
   product.addEventListener('change',()=>{thickness.value='';width.value='';length.value='';select.value='';refresh();});
-  for(const node of [thickness,width])node.addEventListener('change',refresh);
-  length.addEventListener('input',()=>{clearTimeout(unitCatalogTimerV962);unitCatalogTimerV962=setTimeout(refresh,120);});
+  for(const node of [thickness,width,length])node.addEventListener('input',()=>{clearTimeout(unitCatalogTimerV962);unitCatalogTimerV962=setTimeout(refresh,120);});
   select.addEventListener('change',()=>{if(modoMedida==='unidade')unitCatalogRefreshV962(true);});
  }
  const selected=rows.find(row=>String(row.id)===String(select.value));
@@ -40,9 +39,6 @@ function unitCatalogRefreshV962(syncSelected=false){
  const speciesRows=unitCatalogRowsV962(rows,{especie:species.value});
  unitCatalogOptionsV962(product,speciesRows.map(row=>row.produto),'Selecione o tipo');
  if(selected&&(syncSelected||!product.value))product.value=selected.produto;
- const productRows=unitCatalogRowsV962(speciesRows,{produto:product.value});
- unitCatalogOptionsV962(thickness,productRows.map(row=>unitCatalogMeasuresV962(row).bitola),'Padrão do cadastro');
- unitCatalogOptionsV962(width,unitCatalogRowsV962(productRows,{bitola:thickness.value}).map(row=>unitCatalogMeasuresV962(row).largura),'Padrão do cadastro');
  if(syncSelected&&selected){thickness.value='';width.value='';length.value=unitCatalogMeasuresV962(selected).comprimento.replace('.',',');}
  const matches=species.value&&product.value?unitCatalogRowsV962(rows,{especie:species.value,produto:product.value,bitola:thickness.value,largura:width.value,comprimento:length.value}):[];
  if(document.activeElement!==select){
@@ -54,7 +50,7 @@ function unitCatalogRefreshV962(syncSelected=false){
    select.dataset.unitVariants=signature;
   }
  }
- $('unitCatalogHintV962').textContent=!species.value||!product.value?'Escolha a espécie e o tipo.':!matches.length?'Não há produto cadastrado com essas medidas. Confira o comprimento ou cadastre a medida antes de lançar.':matches.length>1?'Escolha o produto / qualidade abaixo. Bitola e largura vazias usam as medidas desse cadastro.':'Bitola e largura vazias usam as medidas do produto cadastrado.';
+ $('unitCatalogHintV962').textContent=!species.value||!product.value?'Escolha a espécie e o tipo.':!matches.length?'Não há produto cadastrado com essas medidas. Confira as medidas ou cadastre a medida antes de lançar.':matches.length>1?'Escolha o produto / qualidade abaixo. Medidas vazias usam as medidas desse cadastro.':'Medidas vazias usam as medidas do produto cadastrado.';
  const current=matches.find(row=>String(row.id)===select.value);
  // Fill the registered length only after an explicit product choice, never during typing.
  if(syncSelected&&current)length.value=unitCatalogMeasuresV962(current).comprimento.replace('.',',');

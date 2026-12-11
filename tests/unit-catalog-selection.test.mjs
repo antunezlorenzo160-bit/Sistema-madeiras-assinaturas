@@ -17,6 +17,10 @@ test('blank optional filters use catalog variants; typed length selects exact st
  assert.deepEqual(found.map(x=>x.id),['long']);const entry=unitEntryV912(found[0],2);
  assert.equal(entry.madeiraId,'long');assert.equal(entry.valor,44);assert.equal(entry.bitolaUnidadeV910,'5x5x3');
  for(const comprimento of ['0','-1','abc','2.50'])assert.equal(unitCatalogRowsV962(rows,{comprimento}).length,0);
+ assert.equal(unitCatalogRowsV962(rows,{bitola:' 5,00 ',largura:'5.0',comprimento:'2,20'}).length,3);
+ assert.equal(unitCatalogRowsV962(rows,{bitola:' ',largura:'',comprimento:''}).length,4);
+ assert.equal(unitCatalogRowsV962(rows,{bitola:'0'}).length,0);
+ assert.equal(unitCatalogRowsV962(rows,{largura:'abc'}).length,0);
  assert.equal(JSON.stringify(rows),before);
 });
 test('real cascaded UI preserves optional defaults, typed length, and rejects unmatched launches',()=>{
@@ -35,6 +39,9 @@ test('real cascaded UI preserves optional defaults, typed length, and rejects un
  nodes.unitSpeciesV962.value='Comaro';nodes.unitSpeciesV962.handlers.change();
  nodes.unitProductV962.value='Trama';nodes.unitProductV962.handlers.change();
  assert.equal(nodes.unitThicknessV962.value,'');assert.equal(nodes.unitWidthV962.value,'');
+ nodes.unitThicknessV962.value='5,0';nodes.unitThicknessV962.handlers.input();timers.pop()();
+ nodes.unitWidthV962.value='5.00';nodes.unitWidthV962.handlers.input();timers.pop()();
+ assert.equal(nodes.unitThicknessV962.value,'5,0');assert.equal(nodes.unitWidthV962.value,'5.00');
  nodes.unitLengthV962.value='3,00';nodes.unitLengthV962.handlers.input();timers.pop()();
  assert.equal(nodes.calcMadeira.value,'long');c.unitCatalogValidateV962(rows[1]);
  nodes.unitLengthV962.value='2,50';assert.throws(()=>c.unitCatalogValidateV962(rows[1]),/medidas/);

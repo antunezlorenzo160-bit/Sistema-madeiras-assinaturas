@@ -9,15 +9,18 @@ export function unitCatalogMeasuresV962(row){
 }
 export function unitCatalogRowsV962(rows,filters={}){
  const normalize=v=>String(v||'').trim().normalize('NFC').toLocaleLowerCase('pt-BR');
- const length=String(filters.comprimento||'').trim();
- const lengthNumber=Number(length.replace(',','.'));
+ const matchesMeasure=(stored,input)=>{
+  const value=String(input??'').trim();if(!value)return true;
+  const number=Number(value.replace(',','.'));
+  return Number.isFinite(number)&&number>0&&stored!==''&&Number.isFinite(Number(stored))&&Math.abs(Number(stored)-number)<1e-8;
+ };
  return rows.filter(row=>{
   if(row.tipoCadastro!=='unidade')return false;
   const measures=unitCatalogMeasuresV962(row);
   return (!filters.especie||normalize(row.especie)===normalize(filters.especie))
    &&(!filters.produto||normalize(row.produto)===normalize(filters.produto))
-   &&(!filters.bitola||measures.bitola===filters.bitola)
-   &&(!filters.largura||measures.largura===filters.largura)
-   &&(!length||Number.isFinite(lengthNumber)&&lengthNumber>0&&measures.comprimento!==''&&Math.abs(Number(measures.comprimento)-lengthNumber)<1e-8);
+   &&matchesMeasure(measures.bitola,filters.bitola)
+   &&matchesMeasure(measures.largura,filters.largura)
+   &&matchesMeasure(measures.comprimento,filters.comprimento);
  });
 }
