@@ -57,8 +57,10 @@ export function crmProcessChangesV940(before,after){
 }
 export function crmProcessHistoryV940(rows){return rows.filter(event=>!Array.isArray(event.changes)||event.changes.length>0||event.type==='create');}
 export function crmDetachedValueV952(row){return row;}
+export const crmCompletedV963=row=>Boolean(row&&(row.status==='concluida'||row.stage==='entregue'||row.document?.status==='entregue'));
 export function crmReduce(current,command,{companyId,actor,assignee,client,document,now=Date.now()}={}){
  const type=command.type,today=crmToday(now);let next;
+ if(crmCompletedV963(current))throw Error('Atendimento finalizado: disponível somente para consulta. Confira correções no documento original.');
  if(type==='create'){
   if(current)throw Error('Atendimento já existe.');const fields=crmFields(command.fields);next={id:command.opportunityId,companyId,...fields,stage:'novo',status:'aberta',document:null,createdAt:now,revision:0};
  }else{

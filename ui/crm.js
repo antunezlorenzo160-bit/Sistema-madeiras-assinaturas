@@ -210,13 +210,15 @@ function mountCrmV913(){
      add(block,'small',new Date(activity.at).toLocaleString('pt-BR')+' · '+activity.actorName);
     }
     if(entries.length)add(card,'p',hasConflict?'Alteração preservada — revisar conflito':'Pendente de sincronização','crm-pending');
-    const actions=add(card,'div',null,'crm-actions');button(actions,'Histórico',()=>history(row.id));if(hasConflict){button(actions,'Revisar',()=>conflict(row.id));continue;}
-    const edit=button(actions,'Editar',()=>editor(row.id));edit.disabled=!writable;
+    const actions=add(card,'div',null,'crm-actions');button(actions,'Histórico',()=>history(row.id));
     if(row.document){const open=button(actions,row.document.status==='pendente'?'Abrir orçamento':'Ver documento',()=>{try{core.openDocument(row.document.id);}catch(error){errorBox(error);}});open.disabled=!core.canReadOrders();}
-    else if(row.status==='aberta'&&row.stage==='enviado'){
+    if(crmCompletedV963(row)){add(card,'p','Atendimento finalizado · Somente consulta','muted');continue;}
+    if(hasConflict){button(actions,'Revisar',()=>conflict(row.id));continue;}
+    const edit=button(actions,'Editar',()=>editor(row.id));edit.disabled=!writable;
+    if(!row.document&&row.status==='aberta'&&row.stage==='enviado'){
      const link=button(actions,'Vincular documento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();
     }
-    else if(row.status==='aberta'){if(row.quoteSource){const previous=button(actions,'Proposta anterior',()=>{try{core.openDocument(row.quoteSource.id);}catch(error){errorBox(error);}});previous.disabled=!core.canReadOrders();}const start=button(actions,row.quoteSource?'Revisar orçamento atualizado':'Preparar orçamento',()=>startBudget(row.id));start.disabled=!writable;const link=button(actions,'Vincular documento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();}
+    else if(!row.document&&row.status==='aberta'){if(row.quoteSource){const previous=button(actions,'Proposta anterior',()=>{try{core.openDocument(row.quoteSource.id);}catch(error){errorBox(error);}});previous.disabled=!core.canReadOrders();}const start=button(actions,row.quoteSource?'Revisar orçamento atualizado':'Preparar orçamento',()=>startBudget(row.id));start.disabled=!writable;const link=button(actions,'Vincular documento',()=>linkDocument(row.id));link.disabled=!writable||!core.canReadOrders();}
     if(row.document||row.quoteSource){const unlink=button(actions,'Desvincular documento',()=>{if(confirm('Desvincular apenas deste atendimento? O documento, as peças, os pagamentos, o estoque e o histórico serão preservados.')){try{command('unlink',row.id,{});if(store.snapshot().draft?.opportunityId===row.id)store.setDraft(null);}catch(error){errorBox(error);}}});unlink.disabled=!writable;}
     if(row.status==='perdida'){const reopenButton=button(actions,'Reabrir',()=>reopen(row.id));reopenButton.disabled=!writable;}
     else{const lose=button(actions,'Marcar perdida',()=>loss(row.id));lose.disabled=!writable;if(row.status==='aberta'){

@@ -1,7 +1,7 @@
 import {crmProposalSnapshotV953,crmPrepareProposalV953,crmRestoreUnlinkedValueV953} from './crm-proposal.mjs';
 import {createHash} from 'node:crypto';
 import {employeeCan} from '../../../public/employee-permissions.mjs';
-import {crmId,crmReduce,crmApplyDocument,crmDocumentProjection,crmToday,crmPhone,crmProcessChangesV940} from '../../../public/crm.mjs';
+import {crmCompletedV963,crmId,crmReduce,crmApplyDocument,crmDocumentProjection,crmToday,crmPhone,crmProcessChangesV940} from '../../../public/crm.mjs';
 import {resolveCompanyMemberRole} from './company-session.mjs';
 import {billingAccessRef,billingAccessState} from './billing-access.mjs';
 import {PlatformError} from './platform.mjs';
@@ -50,6 +50,7 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
    if(command.type==='link'&&!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Libere a consulta de Pedidos para vincular documentos.');
    try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,documentId);}catch(error){if(command.type==='link')throw error;}
   }
+  if(crmCompletedV963(current)||(command.type!=='link'&&document?.status==='entregue'))throw new PlatformError(409,'Atendimento finalizado: disponível somente para consulta. Confira correções no documento original.');
   if(command.type==='link'){
    const oldIndex=data(await tx.get(indexRef(db,ctx.companyId,documentId,preview)));
    if(oldIndex&&oldIndex.opportunityId!==command.opportunityId)throw new PlatformError(409,'Este documento já está vinculado a outro atendimento.');
