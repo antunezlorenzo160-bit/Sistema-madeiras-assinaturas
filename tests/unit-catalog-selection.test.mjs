@@ -43,3 +43,20 @@ test('real cascaded UI preserves optional defaults, typed length, and rejects un
  c.modoMedida='unidade';nodes.calcMadeira.value='short';c.unitCatalogRefreshV962(true);
  assert.equal(nodes.unitLengthV962.value,'2,2');assert.equal(nodes.calcMadeira.value,'short');
 });
+test('unit layout moves existing controls once and restores their exact order and values on mode exit',()=>{
+ class Node{
+  constructor(id){this.id=id;this.children=[];this.value='selected';}
+  remove(){if(this.parentNode){const p=this.parentNode;p.children.splice(p.children.indexOf(this),1);this.parentNode=null;}}
+  append(node){node.remove();node.parentNode=this;this.children.push(node);}
+  insertBefore(node,before){node.remove();node.parentNode=this;this.children.splice(this.children.indexOf(before),0,node);}
+ }
+ const select=new Node('calcMadeira'),total=new Node('total'),launch=new Node('btnLancar'),nodes={calcMadeira:select,btnLancar:launch,unitVariantSlotV964:new Node('variant'),unitTotalSlotV964:new Node('total-slot'),unitLaunchSlotV964:new Node('launch-slot')};
+ const original=new Node('original');original.append(select);original.append(total);original.append(launch);
+ const c={$:id=>nodes[id],document:{createComment:()=>new Node('anchor'),querySelector:()=>total}};
+ vm.createContext(c);vm.runInContext(readFileSync(new URL('../ui/unit-catalog-selection.js',import.meta.url),'utf8'),c);
+ c.unitCatalogLayoutV964(true);c.unitCatalogLayoutV964(true);
+ assert.equal(select.parentNode,nodes.unitVariantSlotV964);assert.equal(launch.parentNode,nodes.unitLaunchSlotV964);assert.equal(original.children.length,3);
+ c.unitCatalogLayoutV964(false);
+ assert.deepEqual(original.children.map(n=>n.id),['calcMadeira','total','btnLancar']);
+ assert.equal(select.value,'selected');assert.equal(nodes.unitLaunchSlotV964.children.length,0);
+});

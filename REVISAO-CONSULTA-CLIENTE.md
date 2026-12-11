@@ -177,3 +177,11 @@ Cartões com situação concluída, etapa entregue ou documento entregue mantêm
 A mesma regra existe no reducer compartilhado (incluindo fila offline) e no servidor. O servidor confere também o estado atual do documento: um cartão ainda aberto em aparelho desatualizado não pode desvincular uma entrega já registrada. Repetições de comandos já confirmados mantêm a resposta idempotente. A sincronização dos fatos do documento original e as consultas ao histórico e cópias preservadas continuam permitidas. Uma nova necessidade do cliente usa outro atendimento. Trocas e devoluções foram explicitamente deixadas para uma próxima etapa.
 
 Validação: quatro novos testes cobrindo todas as mutações em concluídos, recusa sem nenhuma escrita, arquivos/histórico/documento preservados, repetição idempotente, entrega posterior ao cache, sincronização de fatos, reducer offline e renderizador real das ações. Regressões CRM, histórico, propostas, recuperação de orçamento, agenda e integração aprovadas; build completo com 40 scripts. Os testes antigos que autorizavam marcar perda e desvincular entregues foram atualizados para a nova regra solicitada.
+
+### Layout de Unidade no padrão da calculadora — V964
+
+Reorganização da tela por unidade para seguir as mesmas linhas da calculadora habitual: espécie ao lado do total; bitola ao lado do tipo; largura junto ao botão de lançar; comprimento abaixo, ao lado da escolha de produto/qualidade. O formulário vertical duplicado e os avisos repetidos deixam de ocupar a tela. O atalho Mad. verde é ocultado em Unidade, que não utiliza essa condição.
+
+O total, o seletor do cadastro e o botão de lançar são os mesmos nós originais, com os mesmos IDs e eventos. São posicionados no painel de Unidade apenas durante esse modo e restaurados à posição original ao sair. Quantidade, destinos, prévia e resumo mantêm o funcionamento existente. Os filtros e a validação de medidas de V962 permanecem.
+
+Build completo de 40 scripts aprovado. Quatro testes de seleção/layout aprovados, incluindo entrada repetida no modo, restauração da ordem e preservação do valor dos controles; doze testes de lançamento/estoque/orçamento por unidade aprovados. Conferência visual no aparelho ainda necessária.

@@ -1,3 +1,16 @@
+let unitLayoutMovedV964=[];
+function unitCatalogLayoutV964(active){
+ if(typeof document.createComment!=='function')return;
+ if(!active){for(const {node,anchor}of unitLayoutMovedV964){anchor.parentNode?.insertBefore(node,anchor);anchor.remove();}unitLayoutMovedV964=[];return;}
+ if(unitLayoutMovedV964.length)return;
+ const targets=[
+  [$('calcMadeira'),$('unitVariantSlotV964')],
+  [document.querySelector('.madeira-total-row .bloco-total-preco-m2-v319'),$('unitTotalSlotV964')],
+  [$('btnLancar'),$('unitLaunchSlotV964')]
+ ];
+ if(targets.some(([node,host])=>!node||!host))return;
+ for(const [node,host]of targets){const anchor=document.createComment('unit-layout-v964');node.parentNode.insertBefore(anchor,node);unitLayoutMovedV964.push({node,anchor});host.append(node);}
+}
 let unitCatalogBoundV962=false,unitCatalogTimerV962=null;
 function unitCatalogOptionsV962(select,values,placeholder){
  const options=[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'pt-BR',{numeric:true}));
@@ -9,7 +22,7 @@ function unitCatalogOptionsV962(select,values,placeholder){
 }
 function unitCatalogRefreshV962(syncSelected=false){
  const box=$('unitCatalogFieldsV962');if(!box)return;
- box.hidden=modoMedida!=='unidade';if(box.hidden){delete $('calcMadeira').dataset.unitVariants;return;}
+ box.hidden=modoMedida!=='unidade';unitCatalogLayoutV964(!box.hidden);if(box.hidden){delete $('calcMadeira').dataset.unitVariants;return;}
  const species=$('unitSpeciesV962'),product=$('unitProductV962'),thickness=$('unitThicknessV962'),width=$('unitWidthV962'),length=$('unitLengthV962'),select=$('calcMadeira');
  const rows=madeiras.filter(row=>row.tipoCadastro==='unidade');
  if(!unitCatalogBoundV962){
