@@ -1,9 +1,10 @@
 function unitCalcModeV912(){
  const active=modoMedida==='unidade';document.body.classList.toggle('calc-unit-v912',active);
  $('btnModoUnidadeV911').classList.toggle('active',active);
+ unitCatalogRefreshV962(true);
  if(!active)return;
  const selectedStock=document.querySelector('input[name="estoqueCarga"]:checked');if(selectedStock?.value.startsWith('verde')){const target=selectedStock.value==='verde2'?'estoque2':'estoque1',radio=document.querySelector('input[name="estoqueCarga"][value="'+target+'"]');if(radio){radio.checked=true;estoqueCargaAtual=target;}}
- $('labelCalcMadeiraV384').textContent='Produto / bitola / qualidade';
+ $('labelCalcMadeiraV384').textContent='Produto cadastrado / qualidade';
  $('labelQuantidade').textContent='Quantidade (un.)';$('labelPreco').textContent='Preço por unidade (R$)';
  $('labelTotalTopo').textContent='Unidades lançadas';$('labelPreview1').textContent='Preço por unidade';$('labelPreview2').textContent='Quantidade';
  $('labelSumVolume').textContent='Quantidades por unidade';$('btnLancar').textContent='Lançar unidades';

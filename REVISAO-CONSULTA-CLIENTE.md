@@ -159,3 +159,13 @@ Validação: projeção isolada por empresa/responsável, atualização usando o
 O botão textual Agenda foi substituído por um sino de contorno com contador (oculto quando zero, 99+ acima de 99). No celular fica ao lado esquerdo do botão de menu, usando a mesma posição vertical; a primeira linha do cabeçalho reserva espaço para os dois. No computador o sino fica no canto do cabeçalho. Novo acesso Agenda e lembretes no menu lateral, com a mesma contagem. Ambos abrem a agenda existente, sem duplicar painel ou registros. Rótulo acessível, tooltip e áreas de toque de 44px. Os dois acessos são ocultados sem permissão CRM, e o sino é ocultado na tela de produção completa e na impressão.
 
 Build completo aprovado (40 scripts). Testes existentes da agenda atualizados para contador vazio/com lembretes, abertura pelos dois acessos e perda de permissão; quatro testes aprovados. Nenhuma alteração em regras de agenda ou notificações externas.
+
+### Seleção por espécie, tipo e medidas em Unidade — V962
+
+A calculadora por unidade passa a oferecer seletores de espécie, tipo/produto, bitola e largura opcionais, com comprimento digitável (aceita vírgula ou ponto). O seletor original permanece para identificar produto/qualidade quando existe mais de uma opção. Bitola e largura vazias usam as medidas do produto selecionado; ao escolher um produto, seu comprimento reconhecido é preenchido.
+
+As opções e os preços continuam vinculados ao ID cadastrado. As medidas antigas no texto da bitola são reconhecidas somente no formato explícito espessura x largura x comprimento (cm/cm/m); descrições livres não são interpretadas ou migradas. O comprimento digitado seleciona uma variante já cadastrada, sem criar outra dimensão sob um estoque de medida diferente. Medidas novas devem ser cadastradas antes do lançamento. Não há alteração de fórmulas, preço por unidade, estoque, histórico ou cadastro por ferramentas.
+
+A escolha é validada novamente antes de lançar, inclusive se o usuário digitar e tocar em lançar antes do debounce. Opções estáveis preservam a seleção nativa no Android e a digitação. Outros modos não exibem esses campos.
+
+Validação: três testes do modelo e UI real em DOM simulado, incluindo legado 5x5x2.20 e 10 × 10 cm × 2,20 m, padrões opcionais, variantes/qualidades, comprimento inválido/inexistente, ID/preço de lançamento e troca de modo. Build completo (40 scripts), doze testes de unidade/estoque/orçamento e regressões de cadastro e latência aprovados. O teste antigo de total do orçamento falhava também na base V958 por não fornecer o campo de acréscimo introduzido em V950; a fixture agora fornece acréscimo zero, mantendo a mesma asserção de total. Sem teste visual automatizado pelo Chromium, que permanece indisponível no ambiente.
