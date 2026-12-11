@@ -83,10 +83,21 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
  function renderSource(){
   const host=el('returnDetailV970');host.replaceChildren();const box=add(host,'div',undefined,'card');button(box,'← Voltar às entregas',backToOrigins);add(box,'h3','Nova devolução');
   add(box,'strong',selected.customer.name);add(box,'p',(selected.kind==='order'?'Pedido: ':'Carregamento: ')+selected.id);
+  button(box,'Abrir documento',()=>{
+   try{
+    if(selected.kind==='order')core.openDocument(selected.id);
+    else{
+     if(typeof window.abrirCarregamentoV408!=='function')throw Error('O carregamento não está disponível neste aparelho. Sincronize os carregamentos.');
+     abrirInicioDestinoV492('carregamentos');window.abrirCarregamentoV408(selected.id);
+    }
+    status('Documento aberto para conferência. Volte a Trocas e devoluções para continuar; os campos preenchidos foram mantidos.');
+   }catch(error){status(error.message);}
+  });
+  add(box,'p','Confira o documento original antes de lançar. Os itens abaixo seguem a mesma ordem da entrega.');
   add(box,'p','Crédito somente do material com desconto. Serviços, frete e acréscimos ficam fora do cálculo. O crédito fica registrado para acerto posterior; não altera recebimentos ou dívida automaticamente.');
   const form=add(box,'form'),inputs=[];
   for(const line of selected.lines){
-   const remaining=(line.soldUnits-(state.returned[line.key]||0))/line.scale,row=add(form,'div',undefined,'return-line-v970');add(row,'strong',line.description);add(row,'p','Disponível para devolver: '+Number(remaining).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit);
+   const remaining=(line.soldUnits-(state.returned[line.key]||0))/line.scale,row=add(form,'div',undefined,'return-line-v970');add(row,'strong','Item '+(Number(line.key)+1)+' · '+line.description);add(row,'p','Disponível para devolver: '+Number(remaining).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit);
    const grid=add(row,'div',undefined,'return-line-grid-v970'),qLabel=add(grid,'label','Quantidade devolvida ('+line.unit+')'),quantity=add(qLabel,'input');quantity.inputMode=line.scale===1?'numeric':'decimal';quantity.placeholder='0';quantity.disabled=remaining<=0;
    const conditionLabel=add(grid,'label','Condição / destino'),condition=add(conditionLabel,'select');for(const [value,text]of [['inspection','Em avaliação'],['available','Aprovado para estoque'],['damaged','Danificado']])condition.add(new Option(text,value));
    const entry={line,quantity,condition,pieces:[]};inputs.push(entry);

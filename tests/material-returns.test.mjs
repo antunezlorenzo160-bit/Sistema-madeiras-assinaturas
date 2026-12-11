@@ -85,8 +85,8 @@ test('real UI requires review before confirming and recovers a lost acknowledgem
   get innerText(){return [this.textContent||'',...this.children.map(n=>n.innerText)].join('\n');}
  }
  const ids=['materialReturnsV970','returnKindV970','returnSearchV970','returnFindV970','returnHistoryV970','returnStatusV970','returnOriginsV970','returnMoreV970','returnDetailV970'],nodes=Object.fromEntries(ids.map(id=>[id,new Element('div',id)]));nodes.returnKindV970.value='order';
- let confirmations=0;const requests=[];const pendingStore=new Map();const sessionUser={uid:'owner',getIdToken:async()=> 'token'};
- const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:sessionUser},empresaV456:'tenant',crmToday:()=> '2026-12-11',crmDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),materialReturnV970,returnPiecesV971,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{},sessionStorage:{setItem:(key,value)=>pendingStore.set(key,value),getItem:key=>pendingStore.get(key)||null,removeItem:key=>pendingStore.delete(key)},addEventListener(){}},document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}},setTimeout:fn=>fn(),fetch:async(url,options)=>{
+ let confirmations=0;const openedDocuments=[];const requests=[];const pendingStore=new Map();const sessionUser={uid:'owner',getIdToken:async()=> 'token'};
+ const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:sessionUser},empresaV456:'tenant',crmToday:()=> '2026-12-11',crmDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),materialReturnV970,returnPiecesV971,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{openDocument:id=>openedDocuments.push(id)},sessionStorage:{setItem:(key,value)=>pendingStore.set(key,value),getItem:key=>pendingStore.get(key)||null,removeItem:key=>pendingStore.delete(key)},addEventListener(){}},document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}},setTimeout:fn=>fn(),fetch:async(url,options)=>{
   const input=JSON.parse(options.body);requests.push(input.action);let result;
   if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
   else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
@@ -107,6 +107,11 @@ test('real UI requires review before confirming and recovers a lost acknowledgem
  const selectAgain=walk(nodes.returnOriginsV970).find(n=>n.textContent==='Selecionar entrega');assert(selectAgain);await selectAgain.onclick();
  assert.equal(nodes.returnOriginsV970.hidden,true);
  const form=walk(nodes.returnDetailV970).find(n=>n.tagName==='form'),inputs=form.querySelectorAll('input');
+ const openDocument=walk(nodes.returnDetailV970).find(n=>n.textContent==='Abrir documento');assert(openDocument);
+ inputs[0].value='1';openDocument.onclick();
+ assert.deepEqual(openedDocuments,['order']);assert.equal(inputs[0].value,'1');
+ assert.match(nodes.returnDetailV970.innerText,/Item 1 ·/);
+
  const launch=walk(form).find(n=>n.textContent==='Lançar peças');assert(launch);
  const calc=walk(form).find(n=>n.className==='return-calculator-v971'),measureInputs=calc.querySelectorAll('input');
  measureInputs[3].value='2';launch.onclick();
