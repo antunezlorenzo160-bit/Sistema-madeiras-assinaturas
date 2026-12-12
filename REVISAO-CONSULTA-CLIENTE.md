@@ -266,3 +266,13 @@ Estoque é obtido da linha original ou das cargas concluídas vinculadas ao item
 O comando imutável é salvo antes da requisição; duplo toque bloqueado. Resposta incerta bloqueia novos lançamentos até consultar ou repetir exatamente a mesma referência. Recarregar recupera o comprovante pendente; troca de empresa bloqueia o contexto e restaura os controles. Ao sair, modo, campos e destino anteriores da calculadora são restaurados. Tela antiga com todos os itens/campos e minicalculadoras foi retirada.
 
 Validação: testes com banco simulado verificam origem automática e legada, vínculo por item sem misturar viagem/clientes, devolução fechada/parcial, medidas zero, crédito original com desconto, idempotência/concorrrência, falha de armazenamento/resposta, recarga e isolamento de empresa. Testes executam o UI real e os hooks gerados de lançamento/preview/pacotes. Sem acesso a dados reais por ferramentas.
+
+
+V974 — Conferência isolada e devolução total
+Abrir documento abre uma janela modal de leitura com apenas o pedido/carregamento selecionado, mantendo a calculadora e os campos. Ações de edição, campos e handlers do documento são removidos da cópia; fechar retorna ao contexto anterior. Pedidos não disponíveis localmente pedem sincronização.
+
+O topo da calculadora mostra o total disponível de TODO o documento, descontadas devoluções já feitas e separando m³, m², metros e unidades. Os campos do item vêm com seu saldo completo. Selecionar tudo no painel ou no seletor ativa Devolução total de todas as espécies/bitolas ainda com saldo. O resumo mostra o total e crédito antes de Lançar devolução total. Uma única transação confirma o conjunto, com destino por item, estoque de origem automático e escolha explícita só para origens ausentes.
+
+Total aceita até 200 linhas originais e até 402 escritas (estoque/movimentos/comprovante/controle). Quantidades devem ser exatamente os saldos remanescentes de TODOS os itens: o servidor rejeita seleção incompleta, quantidade parcial fingindo ser total ou origem adulterada. Leituras independentes de estoque/cadastro são paralelas e os cadastros são reutilizados por produto. Idempotência e recuperação de resposta incerta mantidas. Fora da seleção total, o limite anterior de 50 medidas continua.
+
+Validação em banco simulado: múltiplas espécies/tipos/estoques, totais iniciais e após parcial, devolução total de 200 itens, repetição sem duplicidade, crédito remanescente com desconto, modal de um documento sem navegação/lista e remoção de controles/handlers. Nenhuma ferramenta acessou dados reais.

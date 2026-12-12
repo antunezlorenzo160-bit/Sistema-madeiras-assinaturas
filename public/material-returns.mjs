@@ -46,8 +46,14 @@ export function returnPiecesV971(line,pieces){
  return {rows,units,quantity:units/line.scale};
 }
 export function materialReturnV970(source,state,input){
- if(!input||!Array.isArray(input.lines)||!input.lines.length||input.lines.length>50||typeof input.refundServices!=='boolean'||!['estoque1','estoque2'].includes(input.stock)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw Error('Informe motivo, destino, valor a creditar e de 1 a 50 materiais.');
- if(input.lines.reduce((sum,item)=>sum+(Array.isArray(item.pieces)?item.pieces.length:1),0)>50)throw Error('Registre no máximo 50 medidas por devolução.');
+ const maximum=input?.calculator===true&&input?.all===true?200:50;
+ if(!input||!Array.isArray(input.lines)||!input.lines.length||input.lines.length>maximum||typeof input.refundServices!=='boolean'||!['estoque1','estoque2'].includes(input.stock)||typeof input.reason!=='string'||!input.reason.trim()||input.reason.length>1000)throw Error('Informe motivo, destino e os materiais válidos para a devolução.');
+ if(input.lines.reduce((sum,item)=>sum+(Array.isArray(item.pieces)?item.pieces.length:1),0)>maximum)throw Error('A devolução ultrapassa o limite de medidas.');
+ if(input.all===true){
+  if(input.calculator!==true)throw Error('A devolução total precisa ser aberta pela calculadora.');
+  const remaining=source.lines.filter(line=>line.soldUnits>(state?.returned?.[line.key]||0));
+  if(input.lines.length!==remaining.length||remaining.some(line=>!input.lines.some(item=>item.key===line.key)))throw Error('Selecione todos os materiais com saldo para a devolução total.');
+ }
  const selected=new Set(),next={...(state?.returned||{})};let creditCents=0;
  const lines=input.lines.map(item=>{
   const line=source.lines.find(row=>row.key===item.key);if(!line||selected.has(line.key))throw Error('Material inválido ou repetido.');selected.add(line.key);
@@ -56,6 +62,8 @@ export function materialReturnV970(source,state,input){
   const units=measured?measured.units:returnUnitsV970(item.quantity,line.scale),previous=next[line.key]||0;
   if(measured&&returnUnitsV970(item.quantity,line.scale)!==units)throw Error('A quantidade não confere com as peças informadas.');
   if(!Number.isSafeInteger(previous)||previous<0||previous+units>line.soldUnits)throw Error('A quantidade ultrapassa o que ainda pode ser devolvido.');
+  if(input.all===true&&previous+units!==line.soldUnits)throw Error('A devolução total deve incluir todo o saldo restante de cada material.');
+  if(input.calculator&&item.stock!==undefined&&(!['estoque1','estoque2'].includes(item.stock)||source.stockOrigins?.[line.key]&&source.stockOrigins[line.key]!==item.stock))throw Error('Confira o estoque de origem do material.');
   const basis=input.refundServices?line.totalCents:line.materialCents;
   if(!Number.isSafeInteger(basis)||basis<0)throw Error('O valor do material e dos serviços precisa de conferência na entrega original.');
   const amountCents=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
@@ -72,7 +80,7 @@ export function materialReturnV970(source,state,input){
    return returnStockV970({physical:p,scale:1},piece.quantidade);
   }):null;
   next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||item.stock||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
  return {lines,returned:next,creditCents,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
@@ -102,4 +110,27 @@ export function returnCalculatorEntryV973(line,state,fields){
  const units=returnUnitsV970(quantity,line.scale),previous=state.returned[line.key]||0;
  if(previous+units>line.soldUnits)throw Error('A quantidade ultrapassa o saldo disponível para devolver.');
  return {key:line.key,quantity,condition:fields.condition,...(pieces?{pieces}:{}),...(closed?{closed:true}:{})};
+}
+
+
+export function returnAllEntriesV974(source,state,condition,stock){
+ const lines=source.lines.filter(line=>line.soldUnits>(state.returned[line.key]||0));
+ if(!lines.length)throw Error('Este documento não tem saldo para devolver.');
+ return lines.map(line=>({
+  key:line.key,quantity:(line.soldUnits-(state.returned[line.key]||0))/line.scale,condition,
+  stock:source.stockOrigins?.[line.key]||stock,
+  ...((line.physical.tipoMedida||line.physical.tipoCadastro||'m3')==='m3'&&line.scale===1000000&&(line.physical.vendaFechadaM3||line.physical.lastroM3V825)?{closed:true}:{})
+ }));
+}
+export function returnRemainingTotalsV974(source,state){
+ const totals={};
+ for(const line of source.lines){
+  const remaining=Math.max(0,line.soldUnits-(state.returned[line.key]||0))/line.scale,p=line.physical,kind=p.tipoMedida||p.tipoCadastro||'m3';
+  if(!remaining)continue;
+  const unit=kind==='unidade'?'un.':kind==='m2'?'m²':kind==='linear'?'m':'m³';
+  const amount=line.scale!==1||kind==='unidade'?remaining:kind==='m3'?Number(p.espessura)/100*Number(p.largura)/100*Number(p.comprimento)*remaining:kind==='m2'?Number(p.largura)/100*Number(p.comprimento)*remaining:kind==='linear'?Number(p.comprimento)*remaining:remaining;
+  if(!Number.isFinite(amount)||amount<0)throw Error('Confira as medidas originais do documento.');
+  totals[unit]=(totals[unit]||0)+amount;
+ }
+ return totals;
 }

@@ -5,33 +5,37 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 import {confirmReturnV970,readReturnSourceV970,listReturnOriginsV970,returnPathV970} from '../Netlify/Funtions/lib/material-returns.mjs';
-import {materialReturnV970,returnPiecesV971,returnCalculatorEntryV973} from '../public/material-returns.mjs';
+import {materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974} from '../public/material-returns.mjs';
 const now=Date.UTC(2026,11,12,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
 const line={madeiraId:'wood',madeira:'Cedrinho',tipoMedida:'m3',espessura:4,largura:0,comprimento:5,quantidade:1,vendaFechadaM3:true,volume:.5,volumeReal:.5,valor:2000,valorMaterial:2000,estoqueOrigem:'estoque2'};
-function setup({lost=false,unknown=false,store=new Map(),dbState=null}={}){
+function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null}={}){
  const s=dbState||fakeCrmDb(fixtureCrmSeed());
  if(!dbState){
   s.records.set('empresas/tenant/dados/sm2_madeiras/registros/wood',{nome:'Cedrinho',tipoCadastro:'m3'});
-  s.records.set(orderPath,{clienteIdV938:'client1',cliente:'Cliente Teste',telefone:'49999991234',empresaId:'tenant',status:'entregue',entregueEm:now-86400000,itens:[{...line,...(unknown?{estoqueOrigem:null}:{})}],desconto:10});
+  s.records.set(orderPath,{clienteIdV938:'client1',cliente:'Cliente Teste',telefone:'49999991234',empresaId:'tenant',status:'entregue',entregueEm:now-86400000,itens:items||[{...line,...(unknown?{estoqueOrigem:null}:{})}],desconto:10});
+  for(const item of items||[])s.records.set('empresas/tenant/dados/sm2_madeiras/registros/'+item.madeiraId,{nome:item.madeira,tipoCadastro:item.tipoMedida,qualidade:item.qualidade});
  }
  class Element{
-  constructor(tag,id=''){this.tagName=tag;this.id=id;this.children=[];this.value='';this.textContent='';this.dataset={};this.listeners={};this.checked=false;this.disabled=false;this.hidden=false;const classes=new Set();this.classList={add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v)};}
+  constructor(tag,id=''){this.attributes=[];this.tagName=tag;this.id=id;this.children=[];this.value='';this.textContent='';this.dataset={};this.listeners={};this.checked=false;this.disabled=false;this.hidden=false;const classes=new Set();this.classList={add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v)};}
   append(n){n.parent=this;this.children.push(n);}
   prepend(n){n.parent=this;this.children.unshift(n);}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(n=>n!==this);}
   replaceChildren(){this.children=[];this.textContent='';}
   add(n){this.append(n);if(!this.value)this.value=n.value;}
-  setAttribute(){}
+  setAttribute(name,value){this.attributes=this.attributes.filter(attr=>attr.name!==name);this.attributes.push({name,value});}
+  removeAttribute(name){this.attributes=this.attributes.filter(attr=>attr.name!==name);}
+  showModal(){this.open=true;}
+  close(){this.open=false;this.onclose?.();}
   addEventListener(t,fn){this.listeners[t]=fn;}
-  querySelectorAll(selector){const tags=selector.split(',').map(x=>x.toLowerCase());return this.children.flatMap(n=>[...(tags.includes(n.tagName.toLowerCase())?[n]:[]),...n.querySelectorAll(selector)]);}
+  querySelectorAll(selector){const tags=selector.split(',').map(x=>x.toLowerCase());return this.children.flatMap(n=>[...(tags.includes('*')||tags.includes(n.tagName.toLowerCase())||tags.some(tag=>tag.startsWith('.')&&String(n.className||'').split(' ').includes(tag.slice(1)))?[n]:[]),...n.querySelectorAll(selector)]);}
   get innerText(){return [this.textContent,...this.children.map(n=>n.innerText)].join('\n');}
  }
  const ids=['materialReturnsV970','returnKindV970','returnSearchV970','returnFindV970','returnHistoryV970','returnStatusV970','returnOriginsV970','returnMoreV970','returnDetailV970','calculadora','calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado','previewVolume','previewTotal','previewValor','labelPreview1','labelPreview2','precoBitolaAoLado','unitPriceV967','sumVolumeTopo','btnLancar'];
  const nodes=Object.fromEntries(ids.map(id=>[id,new Element('div',id)])),body=new Element('body');
  nodes.returnKindV970.value='order';nodes.calcMadeira.value='previous';nodes.largura.value='22';nodes.quantidade.value='7';
- const walk=n=>[n,...n.children.flatMap(walk)],get=id=>nodes[id]||walk(nodes.calculadora).find(n=>n.id===id);
+ const walk=n=>[n,...n.children.flatMap(walk)],get=id=>nodes[id]||walk(nodes.calculadora).find(n=>n.id===id)||walk(body).find(n=>n.id===id);
  let confirmations=0;const requests=[],routes=[],opened=[],radios=[{checked:true,value:'carga'},{checked:false,value:'orcamento'}],local=new Map([['modo_medida_v1','linear'],['destino_lancamento_v1','carga']]);
- const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:{uid:'owner',getIdToken:async()=> 'token'}},empresaV456:'tenant',crmToday:()=> '2026-12-12',crmDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{openDocument:id=>opened.push(id)},sessionStorage:{setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null,removeItem:k=>store.delete(k)},__v456Local:{setItem:(k,v)=>local.set(k,v),getItem:k=>local.get(k)||null,removeItem:k=>local.delete(k)},addEventListener(){}},document:{body,getElementById:get,createElement:tag=>new Element(tag),querySelectorAll:()=>radios},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}disconnect(){}},setTimeout:fn=>fn(),modoMedida:'linear',destinoAtual:'carga',cancelarCalculoEntradaV904(){},abrirInicioDestinoV492:tab=>routes.push(tab),calcPreview:()=>{},aplicarModoMedida:()=>{if(['granel','m3fechado'].includes(c.modoMedida)){c.destinoAtual='orcamento';radios[0].checked=false;radios[1].checked=true;}},fetch:async(url,options)=>{
+ const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:{uid:'owner',getIdToken:async()=> 'token'}},empresaV456:'tenant',crmToday:()=> '2026-12-12',crmDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{openDocument:id=>opened.push(id)},sessionStorage:{setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null,removeItem:k=>store.delete(k)},__v456Local:{setItem:(k,v)=>local.set(k,v),getItem:k=>local.get(k)||null,removeItem:k=>local.delete(k)},addEventListener(){}},document:{body,getElementById:get,createElement:tag=>new Element(tag),querySelectorAll:()=>radios},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}disconnect(){}},setTimeout:fn=>fn(),openReturnDocumentV974:source=>opened.push(source.id),modoMedida:'linear',destinoAtual:'carga',cancelarCalculoEntradaV904(){},abrirInicioDestinoV492:tab=>routes.push(tab),calcPreview:()=>{},aplicarModoMedida:()=>{if(['granel','m3fechado'].includes(c.modoMedida)){c.destinoAtual='orcamento';radios[0].checked=false;radios[1].checked=true;}},fetch:async(url,options)=>{
   const input=JSON.parse(options.body);requests.push(input);
   let result;
   if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
@@ -116,4 +120,44 @@ test('generated native launch, packet shortcut and all preview hooks return befo
  const baseStart=app.indexOf('function calcPreviewBaseV710(){'),baseEnd=app.indexOf('// Converter o separador móvel',baseStart);vm.runInContext(app.slice(baseStart,baseEnd),c);c.calcPreviewBaseV710();
  const unitStart=app.indexOf('function unitCalcPreviewV912(){'),unitEnd=app.indexOf('function unitResetV912(',unitStart);vm.runInContext(app.slice(unitStart,unitEnd),c);c.unitCalcPreviewV912();
  assert.equal(previews,3);
+});
+
+
+test('document-wide totals are visible immediately; select all returns every remaining species and size once to its own stock',async()=>{
+ const items=[
+  {...line},
+  {madeiraId:'second',madeira:'Garapeira',tipoMedida:'m3',espessura:5,largura:10,comprimento:2,quantidade:3,volume:.03,valor:300,valorMaterial:300,estoqueOrigem:'estoque1'},
+  {madeiraId:'unit',madeira:'Trama',tipoMedida:'unidade',bitolaUnidadeV910:'5x5x2',qualidade:'1ª',quantidade:2,volume:2,valor:20,valorMaterial:20,estoqueOrigem:'estoque2'}
+ ];
+ const t=setup({items});await t.open();t.start();
+ assert.match(t.nodes.sumVolumeTopo.textContent,/0,5300 m³/);assert.match(t.nodes.sumVolumeTopo.textContent,/2 un\./);
+ t.nodes.volumeFechadoV387.value='.1';await t.launch();
+ assert.match(t.nodes.sumVolumeTopo.textContent,/0,4300 m³/);
+ t.c.window.__smReturnCalcV973.selectAll();assert.equal(t.body.classList.contains('return-all-v974'),true);
+ assert.equal(t.get('returnAllActionV974').hidden,false);assert.match(t.nodes.previewTotal.textContent,/0,4300 m³/);
+ await t.launch();assert.equal(t.confirmations(),2);
+ const full=[...t.s.records.values()].find(row=>row.fullReturn===true);
+ assert(full);assert.equal(full.lines.length,3);assert.equal(full.lines[0].quantity,.4);assert.equal(full.lines[1].quantity,3);assert.equal(full.lines[2].quantity,2);
+ assert.deepEqual(full.lines.map(row=>row.stock),['estoque2','estoque1','estoque2']);
+ assert.equal([...t.s.records.keys()].filter(path=>/sm2_estoque[12]\//.test(path)).length,4);
+ assert.equal(t.nodes.sumVolumeTopo.textContent,'0,0000 m³');
+ await t.launch();assert.equal(t.confirmations(),2,'there is no balance left to return twice');
+ t.c.window.__smReturnCalcV973.stop();assert.equal(t.body.classList.contains('return-all-v974'),false);
+});
+test('open document renders only the chosen original in a read-only dialog without routing to the list',async()=>{
+ const t=setup();await t.open();t.start();
+ t.c.orcamentosGuardados=[{...t.s.records.get(orderPath),id:'order'},{id:'unrelated',cliente:'Other customer',empresaId:'tenant'}];
+ const rendered=[];
+ t.c.htmlPlanilhaOrcamentoGuardado=record=>{rendered.push(record.id);return '<p>Document '+record.id+'</p>';};
+ vm.runInContext(readFileSync(new URL('../ui/material-return-document.js',import.meta.url),'utf8'),t.c);
+ const source={kind:'order',id:'order',customer:{name:'Cliente Teste'}},routes=t.routes.length;
+ const dialog=t.c.openReturnDocumentV974(source);assert.equal(dialog.open,true);assert.equal(rendered.join(','),'order');
+ assert.equal(dialog.children[1].innerHTML,'<p>Document order</p>');assert.equal(t.routes.length,routes);assert.equal(t.c.window.__smReturnCalcV973.active(),true);
+ dialog.close();assert(!t.body.children.includes(dialog));
+ assert.throws(()=>t.c.openReturnDocumentV974({...source,id:'missing'}),/não está disponível/);
+ const content=t.c.document.createElement('div'),action=t.c.document.createElement('button'),row=t.c.document.createElement('tr');row.setAttribute('onclick','edit()');row.setAttribute('id','duplicate');
+ content.append(action);content.append(row);
+ t.c.window.__smReturnLoadDocumentV974=id=>{assert.equal(id,'load-one');return content;};
+ const load=t.c.openReturnDocumentV974({kind:'load',id:'load-one',customer:{name:'Cliente Teste'}});
+ assert.equal(load.children[1],content);assert.equal(content.children.includes(action),false);assert.equal(row.attributes.length,0);assert.equal(t.routes.length,routes);
 });

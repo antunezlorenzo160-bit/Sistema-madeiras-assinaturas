@@ -13,9 +13,9 @@ function mountMaterialReturnsV970(){
   openDocument,
   showReceipt:renderReceipt,
   resume(){if(pending)activate();else if(selected)renderSource();},
-  async confirm({entry,stock,reason,date}){
+  async confirm({entry,entries,all,stock,reason,date}){
    if(pending)throw Error('Confira a confirmação anterior.');
-   const input={id:crypto.randomUUID(),kind:selected.kind,sourceId:selected.id,signature:selected.signature,revision:state.revision,date,reason,stock,refundServices:false,pickupCents:0,lines:[entry],acknowledged:true,calculator:true};
+   const input={id:crypto.randomUUID(),kind:selected.kind,sourceId:selected.id,signature:selected.signature,revision:state.revision,date,reason,stock,refundServices:false,pickupCents:0,lines:entries||[entry],acknowledged:true,calculator:true,...(all?{all:true}:{})};
    materialReturnV970(selected,state,input);
    savePending(input);pending=input;
    try{const result=await request({action:'confirm',...input});clearPending();return result;}
@@ -34,12 +34,8 @@ function mountMaterialReturnsV970(){
  });
  window.__smReturnCalcV973=calculator;
  function openDocument(source=selected){
-  if(!source)throw Error('Selecione uma entrega.');
-  if(source.kind==='order')core.openDocument(source.id);
-  else{
-   if(typeof window.abrirCarregamentoV408!=='function')throw Error('Sincronize os carregamentos neste aparelho.');
-   abrirInicioDestinoV492('carregamentos');window.abrirCarregamentoV408(source.id);
-  }
+  if(bound!==stamp(session())||!session().owner)throw Error('A sessão mudou. Reabra as devoluções.');
+  return openReturnDocumentV974(source);
  }
 
  const pendingKey=()=>{const s=session();return 'return_pending_v970_'+s.companyId+'_'+s.uid;};
@@ -60,7 +56,7 @@ function mountMaterialReturnsV970(){
   status('Escolha Pedido ou Carregamento e consulte as entregas.');
  }
  function reset(){
-  calculator.stop(true);
+  document.getElementById('returnDocumentV974')?.close?.();calculator.stop(true);
   generation++;origins=[];cursor=null;selected=null;state=null;pending=null;loading=false;bound=stamp(session());
   el('returnOriginsV970').replaceChildren();el('returnOriginsV970').hidden=false;el('returnDetailV970').replaceChildren();el('returnMoreV970').hidden=true;
  }
@@ -104,7 +100,7 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
  }
  function renderReceipt(receipt){
   clearPending();
-  const host=el('returnDetailV970');host.replaceChildren();const box=add(host,'div',undefined,'card');add(box,'h3','Comprovante de devolução');
+  const host=el('returnDetailV970');host.replaceChildren();const box=add(host,'div',undefined,'card');add(box,'h3',receipt.fullReturn?'Comprovante de devolução total':'Comprovante de devolução');
   add(box,'p',receipt.customer.name+' · '+receipt.date.split('-').reverse().join('/'));add(box,'p',(receipt.kind==='order'?'Pedido: ':'Carregamento: ')+receipt.sourceId);add(box,'p','Referência: '+receipt.id);
   add(box,'p','Motivo: '+receipt.reason);
   for(const line of receipt.lines){const row=add(box,'div',undefined,'return-line-v970');add(row,'strong',line.description);add(row,'p',Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação, fora do estoque disponível',damaged:'Danificado, fora do estoque disponível'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');if(line.stock)add(row,'p','Estoque de retorno: '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'));if(line.closed)add(row,'p','Volume fechado · largura conforme a venda original');add(row,'p','Crédito do material: '+money(line.creditCents));}

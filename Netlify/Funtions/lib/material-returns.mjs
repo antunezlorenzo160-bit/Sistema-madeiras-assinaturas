@@ -95,8 +95,8 @@ export async function readReturnReceiptV970(db,identity,input,now=Date.now()){
  const receipt=data(await db.doc(returnPathV970(ctx.empresaId)+'/'+input.id).get());const latest=await financeOwnerContext(db,identity,undefined,false,now);if(latest.empresaId!==ctx.empresaId)throw new PlatformError(403,'A empresa mudou.');return {companyId:ctx.empresaId,receipt};
 }
 export async function confirmReturnV970(db,identity,input,now=Date.now()){
- const keys=['action','companyId','id','kind','sourceId','signature','revision','date','reason','stock','refundServices','lines','acknowledged','pickupCents','calculator'];
- if(!input||input.calculator!==undefined&&input.calculator!==true||Object.keys(input).some(key=>!keys.includes(key))||!uuid(input.id)||!valid(input.sourceId)||!['order','load'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.signature||'')||!Number.isSafeInteger(input.revision)||input.revision<0||input.acknowledged!==true||input.refundServices!==false||!Number.isSafeInteger(input.pickupCents)||input.pickupCents<0||input.pickupCents>100000000000||!crmDate(input.date)||input.date>crmToday(now))throw new PlatformError(400,'Confira a devolução, data e confirmação.');
+ const keys=['action','companyId','id','kind','sourceId','signature','revision','date','reason','stock','refundServices','lines','acknowledged','pickupCents','calculator','all'];
+ if(!input||input.calculator!==undefined&&input.calculator!==true||input.all!==undefined&&(input.all!==true||input.calculator!==true)||Object.keys(input).some(key=>!keys.includes(key))||!uuid(input.id)||!valid(input.sourceId)||!['order','load'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.signature||'')||!Number.isSafeInteger(input.revision)||input.revision<0||input.acknowledged!==true||input.refundServices!==false||!Number.isSafeInteger(input.pickupCents)||input.pickupCents<0||input.pickupCents>100000000000||!crmDate(input.date)||input.date>crmToday(now))throw new PlatformError(400,'Confira a devolução, data e confirmação.');
  const ctx=await financeOwnerContext(db,identity,undefined,true,now);if(input.companyId!==ctx.empresaId)throw new PlatformError(403,'A empresa da tela mudou.');
  const signature=hash(input);
  return db.runTransaction(async tx=>{
@@ -108,22 +108,23 @@ export async function confirmReturnV970(db,identity,input,now=Date.now()){
   if(source.signature!==input.signature||state.signature&&state.signature!==source.signature||state.revision!==input.revision)throw new PlatformError(409,'A entrega ou as devoluções mudaram. Consulte novamente antes de confirmar.');
   if(input.date<source.date)throw new PlatformError(400,'A devolução não pode ser anterior à entrega.');
   let projection;try{projection=materialReturnV970(source,state,input);}catch(error){throw new PlatformError(400,error.message);}
-  const stocks=[];
+  const catalogReads=new Map();
   const stockLines=projection.lines.flatMap(line=>line.physicalRows?line.physicalRows.map(physical=>({...line,physical})):[line]);
-  if(stockLines.length>50)throw new PlatformError(400,'Registre no máximo 50 medidas por devolução.');
-  for(const [index,line]of stockLines.entries()){
-   if(line.condition!=='available')continue;
-   const target=input.calculator?(source.stockOrigins[line.key]||input.stock):projection.stock;
-   if(input.calculator&&source.stockOrigins[line.key]&&input.stock!==target)throw new PlatformError(409,'O material deve voltar ao estoque de origem. Consulte a entrega novamente.');
+  if(stockLines.length>(input.all?200:50))throw new PlatformError(400,'Registre no máximo 50 medidas por devolução.');
+  const stocks=await Promise.all([...stockLines.entries()].filter(([,line])=>line.condition==='available').map(async([index,line])=>{
+   const target=input.calculator?(source.stockOrigins[line.key]||line.stock||input.stock):projection.stock;
+   if(input.calculator&&!input.all&&source.stockOrigins[line.key]&&input.stock!==target)throw new PlatformError(409,'O material deve voltar ao estoque de origem. Consulte a entrega novamente.');
    const stockId='devolucao-'+input.id+'-'+index,movementId='devolucao-mov-'+input.id+'-'+index;
    const stockRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_'+target+'/registros/'+stockId),movementRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_movimentos/registros/'+movementId);
-   const [stock,movement]=await Promise.all([tx.get(stockRef),tx.get(movementRef)]);if(stock.exists||movement.exists)throw new PlatformError(409,'Entrada da devolução já existente. Consulte o comprovante.');
-   const catalog=data(await tx.get(db.doc('empresas/'+ctx.empresaId+'/dados/sm2_madeiras/registros/'+line.physical.madeiraId)));
+   const catalogId=line.physical.madeiraId;
+   if(!catalogReads.has(catalogId))catalogReads.set(catalogId,tx.get(db.doc('empresas/'+ctx.empresaId+'/dados/sm2_madeiras/registros/'+catalogId)));
+   const [stock,movement,catalogSnap]=await Promise.all([tx.get(stockRef),tx.get(movementRef),catalogReads.get(catalogId)]);if(stock.exists||movement.exists)throw new PlatformError(409,'Entrada da devolução já existente. Consulte o comprovante.');
+   const catalog=data(catalogSnap);
    if(!catalog||catalog.excluido||line.physical.tipoMedida==='unidade'&&catalog.qualidade!==line.physical.qualidade||(catalog.tipoCadastro||'m3')!==(line.physical.tipoMedida||line.physical.tipoCadastro||'m3'))throw new PlatformError(409,'O produto mudou no cadastro. Selecione Em avaliação para conferir antes de disponibilizar.');
    const physicalRow={...line.physical,preco:0,valor:0,valorMaterial:0,valorServicos:0,endireitamento:false,aplainamento:false,encaixe:false,friso:false,compensarPerda:false,returnReceiptV970:input.id,atualizadoEm:now};
-   stocks.push({stockRef,movementRef,stock:{...physicalRow,id:stockId,destino:target,fornecedorOrigem:source.customer.name},movement:{...physicalRow,id:movementId,tipoCadastro:line.physical.tipoMedida||'m3',tipo:'entrada',origem:target==='estoque2'?'Estoque 2':'Estoque 1',origemMovimentacao:'Devolução de cliente',data:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'}).format(new Date(now)),costRecordedAtV728:now}});
-  }
-  const receipt={id:input.id,companyId:ctx.empresaId,originKey:source.originKey,kind:source.kind,sourceId:source.id,sourceSignature:source.signature,requestSignature:signature,date:input.date,customer:source.customer,lines:projection.lines.map(({physical,physicalRows,...line})=>line),creditCents:projection.creditCents,reason:projection.reason,refundServices:projection.refundServices,stock:projection.stock,pickupCents:input.pickupCents,status:'confirmed',creditStatus:'reserved',createdAt:now,updatedAt:now,createdBy:identity.uid};
+   return {stockRef,movementRef,stock:{...physicalRow,id:stockId,destino:target,fornecedorOrigem:source.customer.name},movement:{...physicalRow,id:movementId,tipoCadastro:line.physical.tipoMedida||'m3',tipo:'entrada',origem:target==='estoque2'?'Estoque 2':'Estoque 1',origemMovimentacao:'Devolução de cliente',data:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'}).format(new Date(now)),costRecordedAtV728:now}};
+  }));
+  const receipt={id:input.id,companyId:ctx.empresaId,originKey:source.originKey,kind:source.kind,sourceId:source.id,sourceSignature:source.signature,requestSignature:signature,date:input.date,customer:source.customer,lines:projection.lines.map(({physical,physicalRows,...line})=>line),creditCents:projection.creditCents,reason:projection.reason,refundServices:projection.refundServices,stock:projection.stock,pickupCents:input.pickupCents,status:'confirmed',creditStatus:'reserved',...(input.all?{fullReturn:true}:{}),createdAt:now,updatedAt:now,createdBy:identity.uid};
   for(const row of stocks){tx.create(row.stockRef,row.stock);tx.create(row.movementRef,row.movement);}
   tx.create(receiptRef,receipt);tx.set(stateRef,{companyId:ctx.empresaId,signature:source.signature,revision:state.revision+1,returned:projection.returned,updatedAt:now});
   return {companyId:ctx.empresaId,receipt,repeated:false};

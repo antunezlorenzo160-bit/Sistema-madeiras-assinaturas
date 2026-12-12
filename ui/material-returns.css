@@ -33,3 +33,23 @@ body.return-mode-v973 #calculadora #unitCalcDetailsV912{display:none!important}
 #returnCalcRegisteredV973 [hidden],#returnCalcPanelV973 [hidden]{display:none!important}
 
 body.return-mode-v973 #identificacaoMovimento{display:none!important}
+
+.return-document-v974{width:min(1100px,96vw);max-width:96vw;max-height:90dvh;padding:12px;border:1px solid var(--line,#657b6c);border-radius:12px;background:var(--bg,#15231d);color:var(--text,#fff);overflow:auto}
+.return-document-v974::backdrop{background:#000b}
+.return-document-header-v974{position:sticky;top:-12px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg,#15231d);padding:10px 0}
+body.return-all-v974 #calculadora .madeira-total-row>div:first-child,
+body.return-all-v974 #campoEspessura,
+body.return-all-v974 #campoVolumeFechadoV387,
+body.return-all-v974 #campoGranelV384,
+body.return-all-v974 #campoTipoLinear,
+body.return-all-v974 #unitCatalogFieldsV962,
+body.return-all-v974 #calculadora .largura-lancar-row,
+body.return-all-v974 #calculadora .comprimento-servicos-row,
+body.return-all-v974 #calculadora .quantidade-row,
+body.return-mode-v973 #btnLimparLancamentos,
+body.return-mode-v973 #btnGuardarResumoCalc,
+body.return-mode-v973 #btnNovoResumoCalc{display:none!important}
+body.return-all-v974 #calculadora .madeira-total-row{grid-template-columns:1fr!important}
+#returnAllActionV974[hidden]{display:none!important}
+#returnAllActionV974{padding:10px;margin:6px 0}
+#returnAllActionV974 button{display:block;width:100%;margin-top:8px}

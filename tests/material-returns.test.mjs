@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {confirmReturnV970,readReturnSourceV970,returnPathV970,listReturnOriginsV970,listReturnsV970} from '../Netlify/Funtions/lib/material-returns.mjs';
-import {materialReturnV970,returnAllocateV970,returnPiecesV971,returnCalculatorEntryV973} from '../public/material-returns.mjs';
+import {materialReturnV970,returnAllocateV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974} from '../public/material-returns.mjs';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 import {chProjectV938,chClientViewV938,chProfilesV938} from '../public/customer-history.mjs';
 const now=Date.UTC(2026,11,11,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
@@ -169,4 +169,28 @@ test('order-linked delivered loads resolve original stock without borrowing anot
  const source=await s.source();assert.equal(source.source.stockOrigins['0'],'estoque2');
  s.records.set(root+'second-source',{...s.records.get(root+'delivered'),estoqueOrigem:'estoque1'});
  assert.equal((await s.source()).source.stockOrigins['0'],null,'mixed origins require an explicit choice');
+});
+
+
+test('full return includes exactly every remaining line, preserves source stocks and is atomic up to 200 materials',async()=>{
+ const s=setup(),order=s.records.get(orderPath);
+ order.itens=Array.from({length:200},(_,index)=>({...line,quantidade:1,volume:.01,valor:100,valorMaterial:100,estoqueOrigem:index%2?'estoque2':'estoque1'}));
+ const view=await s.source(),entries=returnAllEntriesV974(view.source,view.state,'available','estoque1');
+ const cmd={...await s.command(1),calculator:true,all:true,lines:entries};
+ assert(JSON.stringify(cmd).length<32000);
+ const missing={...cmd,id:randomUUID(),lines:entries.slice(1)};await assert.rejects(s.confirm(missing),/todos os materiais/);
+ const forged={...cmd,id:randomUUID(),lines:entries.map((item,index)=>index===1?{...item,stock:'estoque1'}:item)};await assert.rejects(s.confirm(forged),/estoque de origem/);
+ const result=await s.confirm(cmd);assert.equal(result.receipt.lines.length,200);assert.equal(result.receipt.fullReturn,true);assert.equal(result.receipt.creditCents,1800000);
+ assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque1/')).length,100);assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque2/')).length,100);
+ const count=s.records.size;assert.equal((await s.confirm(cmd)).repeated,true);assert.equal(s.records.size,count);
+ const latest=await s.source();assert.throws(()=>returnAllEntriesV974(latest.source,latest.state,'available','estoque1'),/não tem saldo/);
+ assert.deepEqual(returnRemainingTotalsV974(latest.source,latest.state),{});
+});
+test('total selection credits only the remaining balance after a partial return and cannot submit smaller quantities as total',async()=>{
+ const s=setup();await s.confirm(await s.command(2));
+ const view=await s.source(),entries=returnAllEntriesV974(view.source,view.state,'inspection','estoque2');
+ assert.equal(entries[0].quantity,8);assert.equal(returnRemainingTotalsV974(view.source,view.state)['m³'],.08);
+ const cmd={...await s.command(8,'inspection'),calculator:true,all:true,stock:'estoque2',lines:entries};
+ await assert.rejects(s.confirm({...cmd,id:randomUUID(),lines:[{...entries[0],quantity:7}]}),/saldo restante/);
+ assert.equal((await s.confirm(cmd)).receipt.creditCents,7200);
 });

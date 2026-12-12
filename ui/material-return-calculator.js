@@ -4,15 +4,25 @@ function createReturnCalculatorV973(options){
  const button=(host,text,fn)=>{const n=add(host,'button',text);n.type='button';n.className='btn btn-secondary';n.onclick=fn;return n;};
  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fieldIds=['calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado'];
+ let allSelected=false,allHost=null,totalButton=null,selectAllButton=null;
  let running=false,busy=false,snapshot=null,source=null,state=null,lineKey='',details=null,selector=null,stock=null,condition=null,reason=null,date=null,message=null,registered=null,receipts=[],recoverButton=null,retryButton=null,applying=false;
  const current=()=>source?.lines.find(row=>row.key===lineKey);
+ const validStock=()=>['estoque1','estoque2'].includes(stock.value)?stock.value:'estoque1';
+ const missingOrigins=()=>source.lines.some(line=>line.soldUnits>(state.returned[line.key]||0)&&!source.stockOrigins?.[line.key]);
+ const formatTotals=totals=>Object.entries(totals).map(([unit,value])=>Number(value).toLocaleString('pt-BR',{minimumFractionDigits:unit==='un.'?0:4,maximumFractionDigits:4})+' '+unit).join(' · ')||'0,0000 m³';
+ function selectAll(){
+  if(busy||options.hasPending())return;
+  allSelected=true;selector.value='__all__';document.body.classList.add('return-all-v974');allHost.hidden=false;
+  stock.value=missingOrigins()?'':'auto';stock.disabled=!missingOrigins();stock.title=missingOrigins()?'Escolha o estoque apenas para os itens cuja origem não foi registrada. Os demais voltam automaticamente.':'Cada item voltará ao seu próprio estoque de origem.';freeze(false);preview();
+ }
+
  const fields=()=>{
   const value=id=>el(id)?.value||'';
   return {mode:modoMedida,espessura:value(modoMedida==='unidade'?'unitThicknessV962':'espessura'),largura:value(modoMedida==='unidade'?'unitWidthV962':'largura'),comprimento:value(modoMedida==='unidade'?'unitLengthV962':'comprimento'),quantidade:value('quantidade'),volume:modoMedida==='m3fechado'?value('volumeFechadoV387'):modoMedida==='linear'&&current()?.physical.linearTotalV744?value('comprimento'):value('volumeGranelV384'),condition:condition.value};
  };
  function check(){try{options.guard();}catch(error){if(running)stop(true);throw error;}if(!running)throw Error('Abra uma devolução antes de lançar.');}
  function selectLine(){
-  if(busy)return;const line=current();if(!line)return;
+  if(busy)return;allSelected=false;document.body.classList.remove('return-all-v974');if(allHost)allHost.hidden=true;const line=current();if(!line)return;
   applying=true;
   try{
    const p=line.physical,kind=p.tipoMedida||p.tipoCadastro||'m3';
@@ -22,7 +32,7 @@ function createReturnCalculatorV973(options){
    for(const [id,key]of [['calcMadeira','madeiraId'],['espessura','espessura'],['largura','largura'],['comprimento','comprimento'],['calcTipoM3V829','tipoBitolaV829'],['unitThicknessV962','espessura'],['unitWidthV962','largura'],['unitLengthV962','comprimento']])if(el(id))el(id).value=String(p[key]??'');
    if(kind==='unidade'&&typeof unitCatalogRefreshV962==='function')unitCatalogRefreshV962(true);
    if(el('lastroChooseV826'))el('lastroChooseV826').value='pecas';
-   if(el('quantidade'))el('quantidade').value='1';
+   if(el('quantidade'))el('quantidade').value=String(line.scale===1?line.soldUnits-(state.returned[line.key]||0):1);
    if(el('volumeFechadoV387'))el('volumeFechadoV387').value=String((line.soldUnits-(state.returned[line.key]||0))/line.scale);
    if(el('volumeGranelV384'))el('volumeGranelV384').value='';
    for(const id of ['chkEndireitamento','chkAplainamento'])if(el(id))el(id).checked=false;
@@ -30,7 +40,7 @@ function createReturnCalculatorV973(options){
    stock.value=origin;stock.disabled=Boolean(origin);
    stock.title=origin?'Retorno automático ao estoque de origem':'Origem não registrada: escolha o estoque antes de lançar.';
   }finally{applying=false;}
-  preview();
+  freeze(false);preview();
  }
  function preview(){
   if(!running)return false;
@@ -42,10 +52,11 @@ function createReturnCalculatorV973(options){
    if(el('calcMadeira')){el('calcMadeira').value=String(p.madeiraId||'');el('calcMadeira').disabled=true;}
    for(const id of ['calcTipoM3V829','unitSpeciesV962','unitProductV962'])if(el(id))el(id).disabled=true;
    if(el('btnLancar')){el('btnLancar').textContent=busy?'Registrando devolução…':'Lançar devolução';el('btnLancar').disabled=busy||options.hasPending();}
-   let entry=null,credit=0,problem='';
+   let entries=null,entry=null,credit=0,problem='';
    try{
-    entry=returnCalculatorEntryV973(line,state,fields());
-    credit=materialReturnV970(source,state,{lines:[entry],reason:reason.value||'Devolução de material',stock:stock.value||'estoque1',refundServices:false,calculator:true}).creditCents;
+    entries=allSelected?returnAllEntriesV974(source,state,condition.value,validStock()):[returnCalculatorEntryV973(line,state,fields())];
+    entry=entries[0];
+    credit=materialReturnV970(source,state,{lines:entries,reason:reason.value||'Devolução de material',stock:validStock(),refundServices:false,calculator:true,...(allSelected?{all:true}:{})}).creditCents;
    }catch(error){problem=error.message;}
    let amount=entry?Number(entry.quantity):0;
    let suffix=line.unit;
@@ -60,10 +71,20 @@ function createReturnCalculatorV973(options){
    if(el('precoM3'))el('precoM3').value=String(line.materialCents/100/(line.soldUnits/line.scale));
    if(el('precoBitolaAoLado'))el('precoBitolaAoLado').textContent=money(Math.round(line.materialCents/(line.soldUnits/line.scale)))+'/'+line.unit;
    if(el('unitPriceV967'))el('unitPriceV967').textContent=money(Math.round(line.materialCents/(line.soldUnits/line.scale)))+'/un.';
-   if(el('sumVolumeTopo'))el('sumVolumeTopo').textContent=receipts.reduce((sum,r)=>sum+r.lines.reduce((s,row)=>s+(row.pieces&&suffix==='m³'?row.pieces.reduce((a,p)=>a+p.volume,0):row.unit===suffix?row.quantity:row.unit==='pç'&&suffix==='m²'?Number(source.lines.find(x=>x.key===row.key)?.physical.largura||0)/100*Number(source.lines.find(x=>x.key===row.key)?.physical.comprimento||0)*row.quantity:row.unit==='pç'&&suffix==='m'?Number(source.lines.find(x=>x.key===row.key)?.physical.comprimento||0)*row.quantity:0),0),0).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
+   const totals=returnRemainingTotalsV974(source,state),totalText=formatTotals(totals);
+   if(el('sumVolumeTopo'))el('sumVolumeTopo').textContent=totalText;
+   if(el('labelTotalTopo'))el('labelTotalTopo').textContent='Total disponível no documento';
+   if(el('precoFechadoV387'))el('precoFechadoV387').textContent=money(Math.round(line.materialCents/(line.soldUnits/line.scale)))+'/'+line.unit;
+   if(allSelected){
+    if(el('previewVolume'))el('previewVolume').textContent=(entries?.length||0)+' materiais';
+    if(el('previewTotal'))el('previewTotal').textContent=totalText;
+    if(el('labelPreview1'))el('labelPreview1').textContent='Todas as espécies e bitolas';
+    if(el('labelPreview2'))el('labelPreview2').textContent='Devolução total';
+   }
+   if(totalButton){totalButton.disabled=busy||options.hasPending();totalButton.textContent=busy?'Registrando devolução total…':'Lançar devolução total';}
    const remaining=(line.soldUnits-(state.returned[line.key]||0))/line.scale;
    details.querySelector?.('summary')?.setAttribute('aria-label',options.hasPending()?'Devolução: confirmação pendente':'Devolução');
-   message.textContent=(busy?'Registrando… ':options.hasPending()?'Confira a confirmação pendente antes de lançar novamente. ':'')+'Saldo para devolver: '+remaining.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix+(problem?' · '+problem:'');
+   message.textContent=(busy?'Registrando… ':options.hasPending()?'Confira a confirmação pendente antes de lançar novamente. ':'')+(allSelected?'Saldo total do documento: '+totalText:'Saldo para devolver: '+remaining.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit)+(problem?' · '+problem:'');
   }catch(error){message.textContent=error.message;}
   return true;
  }
@@ -94,20 +115,22 @@ function createReturnCalculatorV973(options){
   if(busy)return;busy=true;let failure='';
   try{
    check();if(options.hasPending())throw Error('Confira a confirmação pendente antes de lançar novamente.');
-   const line=current(),entry=returnCalculatorEntryV973(line,state,fields());
-   if(!['estoque1','estoque2'].includes(stock.value))throw Error('O estoque de origem não foi registrado. Escolha Estoque 1 ou Estoque 2 no painel Devolução.');
+   const line=current(),entries=allSelected?returnAllEntriesV974(source,state,condition.value,validStock()):[returnCalculatorEntryV973(line,state,fields())];
+   if((!allSelected||missingOrigins())&&!['estoque1','estoque2'].includes(stock.value))throw Error('O estoque de origem não foi registrado. Escolha Estoque 1 ou Estoque 2 no painel Devolução.');
    if(!crmDate(date.value)||date.value<source.date||date.value>crmToday())throw Error('Confira a data da devolução.');
    // Freeze controls before awaiting any network request. The immutable command is persisted first.
    freeze(true);
-   const result=await options.confirm({entry,stock:stock.value,condition:condition.value,reason:reason.value.trim()||'Devolução de material',date:date.value});
+   const result=await options.confirm({entries,all:allSelected,stock:validStock(),condition:condition.value,reason:reason.value.trim()||'Devolução de material',date:date.value});
    accept(result);
   }catch(error){failure=error.message;details.open=true;message.textContent=failure;recoverButton.hidden=!options.hasPending();}
   finally{busy=false;if(running){freeze(options.hasPending());if(!options.hasPending())preview();if(failure)message.textContent=failure;}}
  }
  function freeze(disabled){
   for(const n of [selector,condition,reason,date])n.disabled=disabled;
-  stock.disabled=disabled||Boolean(source?.stockOrigins?.[lineKey]);
-  for(const id of fieldIds){const n=el(id);if(n)n.disabled=disabled||['calcMadeira','calcTipoM3V829','unitSpeciesV962','unitProductV962'].includes(id);}
+  stock.disabled=disabled||(allSelected?!missingOrigins():Boolean(source?.stockOrigins?.[lineKey]));
+  if(totalButton)totalButton.disabled=disabled;
+  if(selectAllButton)selectAllButton.disabled=disabled;
+  for(const id of fieldIds){const n=el(id);if(n)n.disabled=disabled||allSelected||['calcMadeira','calcTipoM3V829','unitSpeciesV962','unitProductV962'].includes(id);}
   const launch=el('btnLancar');if(launch)launch.disabled=disabled;
   if(recoverButton)recoverButton.hidden=!options.hasPending();
   if(retryButton)retryButton.hidden=!options.hasPending();
@@ -127,16 +150,17 @@ function createReturnCalculatorV973(options){
   snapshot={stock:typeof estoqueCargaAtual==='undefined'?null:estoqueCargaAtual,storedMode:window.__v456Local?.getItem('modo_medida_v1'),mode:modoMedida,destino:typeof destinoAtual==='undefined'?null:destinoAtual,fields:fieldIds.map(id=>{const n=el(id);return [id,n?{value:n.value,checked:n.checked,disabled:n.disabled}:null];}),radios:[...document.querySelectorAll('input[name="destinoLancamento"],input[name="estoqueCarga"]')].map(n=>[n,n.checked])};
   source=nextSource;state=nextState;lineKey=source.lines.find(line=>line.soldUnits>(state.returned[line.key]||0))?.key||source.lines[0]?.key;
   if(!lineKey){snapshot=null;throw Error('Não há materiais nesta entrega.');}
-  running=true;receipts=[];document.body.classList.add('return-mode-v973');
+  running=true;allSelected=false;receipts=[];document.body.classList.add('return-mode-v973');
   details=document.createElement('details');details.id='returnCalcPanelV973';details.className='card';details.open=true;host.prepend(details);
   add(details,'summary','Devolução');
   add(details,'strong',source.customer.name);add(details,'p',(source.kind==='order'?'Pedido: ':'Carregamento: ')+source.id);
   add(details,'p','Cada lançamento registra a devolução e o crédito do material com desconto. Serviços e frete ficam fora. A venda original permanece preservada.');
   const label=(name)=>add(details,'label',name);
-  selector=add(label('Material da venda'),'select');
+  selector=add(label('Material da venda'),'select');selector.add(new Option('Selecionar tudo — devolução total','__all__'));
   for(const line of source.lines)selector.add(new Option('Item '+(Number(line.key)+1)+' · '+line.description,line.key));
-  selector.value=lineKey;selector.onchange=()=>{lineKey=selector.value;selectLine();};
-  stock=add(label('Estoque de retorno'),'select');stock.add(new Option('Escolha a origem não registrada…',''));stock.add(new Option('Estoque 1','estoque1'));stock.add(new Option('Estoque 2','estoque2'));
+  selector.value=lineKey;selector.onchange=()=>{if(selector.value==='__all__')selectAll();else{lineKey=selector.value;selectLine();}};
+  selectAllButton=button(details,'Selecionar tudo',selectAll);
+  stock=add(label('Estoque de retorno'),'select');stock.add(new Option('Escolha a origem não registrada…',''));stock.add(new Option('Estoque 1','estoque1'));stock.add(new Option('Estoque 2','estoque2'));stock.add(new Option('Automático: estoque de origem de cada item','auto'));
   condition=add(label('Condição'),'select');for(const [v,t]of [['available','Aprovado para retornar ao estoque'],['inspection','Em avaliação'],['damaged','Danificado']])condition.add(new Option(t,v));condition.value='available';
   reason=add(label('Motivo'),'input');reason.value='Sobra de material na obra';reason.maxLength=1000;
   date=add(label('Data'),'input');date.type='date';date.value=crmToday();date.min=source.date;date.max=crmToday();
@@ -152,6 +176,8 @@ function createReturnCalculatorV973(options){
   // Pending status remains explicit even while the disclosure is collapsed.
   const pendingObserver=new MutationObserver(()=>{retry.hidden=!options.hasPending();recoverButton.hidden=!options.hasPending();});
   pendingObserver.observe(message,{childList:true,characterData:true,subtree:true});details._pendingObserver=pendingObserver;
+  allHost=document.createElement('div');allHost.id='returnAllActionV974';allHost.className='card';allHost.hidden=true;
+  add(allHost,'strong','Todas as espécies e bitolas — saldo restante do documento');totalButton=button(allHost,'Lançar devolução total',launch);host.prepend(allHost);host.prepend(details);
   registered=document.createElement('div');registered.id='returnCalcRegisteredV973';registered.className='card';host.append(registered);showReceipts();
   try{abrirInicioDestinoV492('calculadora');selectLine();details.open=false;}
   catch(error){stop();throw error;}
@@ -159,7 +185,7 @@ function createReturnCalculatorV973(options){
  function stop(force=false){
   if(!running)return;
   if(busy&&!force)throw Error('Aguarde o registro da devolução antes de sair.');
-  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();document.body.classList.remove('return-mode-v973');
+  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();allHost?.remove();document.body.classList.remove('return-mode-v973');document.body.classList.remove('return-all-v974');
   const previous=snapshot;snapshot=null;
   if(previous){
    modoMedida=previous.mode;
@@ -172,5 +198,5 @@ function createReturnCalculatorV973(options){
    calcPreview();
   }
  }
- return {start,stop,preview,launch,active:()=>running,refresh:()=>{if(running)preview();}};
+ return {start,stop,preview,launch,selectAll,active:()=>running,refresh:()=>{if(running)preview();}};
 }
