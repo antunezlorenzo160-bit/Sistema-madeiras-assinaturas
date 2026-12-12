@@ -30,10 +30,48 @@ export function saleAccountsV807(entries,{from,to}){
   if(entry.date>to)continue;
   if(entry.status==='cancelled'){cancelledPaidCents+=paid;if(paid)rows.push({...entry,paidCents:paid,receivableCents:0,paymentUnknown:false});continue;}
   if(entry.status!=='active')continue;
-  const unknown=!entry.settlement,remaining=unknown?null:entry.amountCents-paid;
+  const unknown=!entry.settlement,balance=saleBalanceV976(entry,to),remaining=unknown?null:balance.balanceCents;
   if(unknown)unknownCount++;else{receivableCents+=remaining;if(remaining&&entry.settlement.dueDate&&entry.settlement.dueDate<to)overdueCents+=remaining;}
-  rows.push({...entry,paidCents:unknown?null:paid,receivableCents:remaining,paymentUnknown:unknown});
+  rows.push({...entry,paidCents:unknown?null:paid,receivableCents:remaining,returnedCents:balance.returnedCents,creditCents:balance.creditCents,paymentUnknown:unknown});
  }
  for(const value of [paidInPeriodCents,receivableCents,overdueCents,cancelledPaidCents])if(!Number.isSafeInteger(value))throw Error('Limite do relatório de recebimentos atingido.');
  return {from,to,paidInPeriodCents,receivableCents,overdueCents,unknownCount,cancelledPaidCents,rows:rows.sort((a,b)=>(a.settlement?.dueDate||a.date).localeCompare(b.settlement?.dueDate||b.date))};
+}
+
+// Returns reduce receivables; they are never represented as money received.
+export function saleReturnedCentsV976(entry,to='9999-12-31'){
+ const adjustments=entry.settlement?.returnAdjustments||[];
+ if(!Array.isArray(adjustments)||adjustments.length>500)throw Error('Confira o histórico financeiro das devoluções.');
+ let total=0;const ids=new Set();
+ for(const row of adjustments){
+  if(!saleReceiptUuidV807.test(row.id||'')||ids.has(row.id)||!paymentDateV757(row.date)||!Number.isSafeInteger(row.amountCents)||row.amountCents<=0)throw Error('Devolução financeira inconsistente.');
+  ids.add(row.id);if(!row.voidedAt&&row.date<=to)total+=row.amountCents;
+ }
+ if(!Number.isSafeInteger(total)||total>entry.amountCents)throw Error('Devoluções acima do valor original da venda.');
+ return total;
+}
+export function saleBalanceV976(entry,to='9999-12-31'){
+ const paidCents=saleReceivedCentsV807(entry,to),returnedCents=saleReturnedCentsV976(entry,to);
+ const netCents=entry.amountCents-returnedCents;
+ return {paidCents,returnedCents,netCents,balanceCents:Math.max(0,netCents-paidCents),creditCents:Math.max(0,paidCents-netCents)};
+}
+export function returnAllocationV976(financial,materialCents){
+ const {amountCents,paidCents,returnedCents}=financial;
+ if(![amountCents,paidCents,returnedCents,materialCents].every(Number.isSafeInteger)||Math.min(amountCents,paidCents,returnedCents,materialCents)<0||paidCents>amountCents||returnedCents+materialCents>amountCents)throw Error('Confira os valores e recebimentos da venda antes de devolver.');
+ const balanceBeforeCents=Math.max(0,amountCents-paidCents-returnedCents),debtReductionCents=Math.min(materialCents,balanceBeforeCents),creditCents=materialCents-debtReductionCents;
+ return {materialCents,debtReductionCents,creditCents,balanceBeforeCents,balanceAfterCents:balanceBeforeCents-debtReductionCents,paidCents};
+}
+export function saleInstallmentsV976(entry,installments,to='9999-12-31'){
+ const total=entry.amountCents,paid=saleReceivedCentsV807(entry,to);let pool=paid;
+ const ids=new Set(),rows=installments.map(row=>{
+  if(ids.has(row.number)||!Number.isSafeInteger(row.amountCents)||row.amountCents<=0)throw Error('Confira as parcelas da venda.');ids.add(row.number);
+  const direct=(entry.settlement?.payments||[]).filter(p=>!p.voidedAt&&p.date<=to&&p.source?.parcela===row.number).reduce((sum,p)=>sum+p.amountCents,0);
+  if(direct>row.amountCents)throw Error('Pagamento acima do valor da parcela.');pool-=direct;
+  return {...row,paidCents:direct,remaining:row.amountCents-direct,returnReductionCents:0};
+ });
+ if(rows.reduce((sum,row)=>sum+row.amountCents,0)!==total||pool<0)throw Error('Parcelas e pagamentos não conferem com a venda.');
+ for(const row of rows){const n=Math.min(pool,row.remaining);row.remaining-=n;row.paidCents+=n;pool-=n;}
+ let returned=saleReturnedCentsV976(entry,to);
+ for(const row of [...rows].sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||''))||a.number-b.number)){const n=Math.min(returned,row.remaining);row.remaining-=n;row.returnReductionCents=n;returned-=n;}
+ return rows;
 }

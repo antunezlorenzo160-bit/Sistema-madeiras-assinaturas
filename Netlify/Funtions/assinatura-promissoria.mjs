@@ -182,8 +182,8 @@ async function loadPhysicalOrderIds(db,empresaId,loadId,read){
 
 async function settledOrderCredit(db,empresaId,orders,read){
   const receipts=await Promise.all(orders.map(row=>readOrderReceipt(db,empresaId,row.orderId,read)));
-  const paid=receipts.filter((receipt,index)=>receipt?.amountCents>0&&receipt.totalCents===orders[index].totalCents);
-  return {amountCents:paid.reduce((sum,row)=>sum+row.amountCents,0),totalCents:orders.reduce((sum,row)=>sum+row.totalCents,0),date:paid.reduce((last,row)=>row.date>last?row.date:last,'')};
+  const paid=receipts.filter((receipt,index)=>receipt&&(receipt.amountCents>0||receipt.returnedCents>0)&&receipt.totalCents===orders[index].totalCents);
+  return {amountCents:paid.reduce((sum,row)=>sum+row.amountCents,0),returnReductionCents:paid.reduce((sum,row)=>sum+Math.min(row.returnedCents||0,Math.max(0,row.totalCents-row.amountCents)),0),totalCents:orders.reduce((sum,row)=>sum+row.totalCents,0),date:paid.reduce((last,row)=>row.date>last?row.date:last,'')};
 }
 
 async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
@@ -194,17 +194,17 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
     const receipt=await readOrderReceipt(db,empresaId,orderId,read,document.parcelas,numero);
     const selected=receipt?.installment??receipt;
     const matches=!receipt||receipt.totalCents===document.snapshot.total;
-    const remainingCents=matches?Math.max(0,amountCents-(selected?.amountCents??0)):0;
+    const remainingCents=matches?(selected?.balanceCents??Math.max(0,amountCents-(selected?.amountCents??0))):0;
     const paid=matches&&selected?.amountCents===amountCents;
-    return {payment:paid?{date:selected.date,amountCents}:null,remainingCents};
+    return {payment:paid?{date:selected.date,amountCents}:null,remainingCents,...(selected?.returnedCents?{returnReductionCents:selected.returnedCents}:{})};
   }
   let orders=record.orders;
   if(!orders&&document.snapshot.totalPedidos){
     const bundle=await loadDocumentOrders(db,empresaId,loadId,read);
     if(bundle.updatedAt<=record.createdAt)orders=bundle.orders;
   }
-  const {amountCents:paidOrders,totalCents,date}=await settledOrderCredit(db,empresaId,orders||[],read);
-  let credit=totalCents===document.snapshot.totalPedidos?paidOrders:0;
+  const {amountCents:paidOrders,returnReductionCents=0,totalCents,date}=await settledOrderCredit(db,empresaId,orders||[],read);
+  let credit=totalCents===document.snapshot.totalPedidos?paidOrders+returnReductionCents:0;
   const options=await readPromissoriaPaymentOptions(db,empresaId,loadId,numero,amountCents,read);
   if(!credit)return options;
   for(const installment of document.parcelas||[{numero:0,centavos:amountCents}]){
@@ -213,9 +213,9 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
     const fromOrders=Math.min(credit,Math.max(0,installment.centavos-received));
     if(installment.numero===numero){
       const remainingCents=installment.centavos-received-fromOrders;
-      if(remainingCents<=0)return {payment:{date:prior?.date>date?prior.date:date,amountCents},orderCreditCents:fromOrders,remainingCents:0,matchingPayments:[]};
+      if(remainingCents<=0)return {payment:returnReductionCents?null:{date:prior?.date>date?prior.date:date,amountCents},orderCreditCents:fromOrders,remainingCents:0,matchingPayments:[],...(returnReductionCents?{settledByReturn:true}:{})};
       const remaining=await readPromissoriaPaymentOptions(db,empresaId,loadId,numero,remainingCents,read);
-      return {...remaining,orderCreditCents:fromOrders,remainingCents};
+      return {...remaining,orderCreditCents:fromOrders,remainingCents:Math.min(remainingCents,remaining.remainingCents??remainingCents)};
     }
     credit-=fromOrders;
   }

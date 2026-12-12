@@ -4,6 +4,7 @@ function createReturnCalculatorV973(options){
  const button=(host,text,fn)=>{const n=add(host,'button',text);n.type='button';n.className='btn btn-secondary';n.onclick=fn;return n;};
  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fieldIds=['calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado'];
+ let creditPreview=null;
  let allSelected=false,allHost=null,totalButton=null,selectAllButton=null;
  let running=false,busy=false,snapshot=null,source=null,state=null,lineKey='',details=null,selector=null,stock=null,condition=null,reason=null,date=null,message=null,registered=null,receipts=[],recoverButton=null,retryButton=null,applying=false;
  const current=()=>source?.lines.find(row=>row.key===lineKey);
@@ -52,11 +53,11 @@ function createReturnCalculatorV973(options){
    if(el('calcMadeira')){el('calcMadeira').value=String(p.madeiraId||'');el('calcMadeira').disabled=true;}
    for(const id of ['calcTipoM3V829','unitSpeciesV962','unitProductV962'])if(el(id))el(id).disabled=true;
    if(el('btnLancar')){el('btnLancar').textContent=busy?'Registrando devolução…':'Lançar devolução';el('btnLancar').disabled=busy||options.hasPending();}
-   let entries=null,entry=null,credit=0,problem='';
+   let entries=null,entry=null,credit=0,projection=null,problem='';
    try{
     entries=allSelected?returnAllEntriesV974(source,state,condition.value,validStock()):[returnCalculatorEntryV973(line,state,fields())];
     entry=entries[0];
-    credit=materialReturnV970(source,state,{lines:entries,reason:reason.value||'Devolução de material',stock:validStock(),refundServices:false,calculator:true,...(allSelected?{all:true}:{})}).creditCents;
+    projection=materialReturnV970(source,state,{lines:entries,reason:reason.value||'Devolução de material',stock:validStock(),refundServices:false,calculator:true,...(allSelected?{all:true}:{})});credit=projection.creditCents;
    }catch(error){problem=error.message;}
    let amount=entry?Number(entry.quantity):0;
    let suffix=line.unit;
@@ -65,7 +66,8 @@ function createReturnCalculatorV973(options){
    else if(entry&&line.scale===1&&(p.tipoMedida||p.tipoCadastro)==='linear'){amount=Number(p.comprimento)*Number(entry.quantity);suffix='m';}
    if(el('previewVolume'))el('previewVolume').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
    if(el('previewTotal'))el('previewTotal').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
-   if(el('previewValor'))el('previewValor').textContent=money(credit);
+   if(el('previewValor')){el('previewValor').textContent=money(credit);if(el('previewValor').previousElementSibling)el('previewValor').previousElementSibling.textContent='Crédito a gerar';}
+   if(creditPreview)creditPreview.textContent=projection?(source.financial?.status==='paid'?'Documento pago. ':source.financial?.status==='partial'?'Documento parcialmente pago. ':'Nenhum pagamento registrado. ')+'Valor do material: '+money(projection.materialCents)+' · Abatimento previsto: '+money(projection.debtReductionCents)+' · Crédito previsto: '+money(projection.creditCents):'Crédito previsto: selecione a quantidade que está sendo devolvida.';
    if(el('labelPreview1'))el('labelPreview1').textContent='Quantidade a devolver';
    if(el('labelPreview2'))el('labelPreview2').textContent='Devolução atual';
    if(el('precoM3'))el('precoM3').value=String(line.materialCents/100/(line.soldUnits/line.scale));
@@ -94,21 +96,26 @@ function createReturnCalculatorV973(options){
   if(!receipts.length)add(registered,'p','Os materiais aparecerão aqui conforme forem lançados.');
   for(const receipt of receipts){
    const row=add(registered,'div');row.className='return-origin-v970';
-   for(const line of receipt.lines){add(row,'strong',line.description);add(row,'p',line.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+money(line.creditCents)+' · '+({available:'Retorno ao '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'),inspection:'Em avaliação',damaged:'Danificado'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}
+   for(const line of receipt.lines){add(row,'strong',line.description);add(row,'p',line.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · Crédito: '+money(line.creditCents)+(line.debtReductionCents?' · Abatimento: '+money(line.debtReductionCents):'')+' · '+({available:'Retorno ao '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'),inspection:'Em avaliação',damaged:'Danificado'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}
    button(row,'Ver comprovante',()=>{try{stop();options.showReceipt(receipt);abrirInicioDestinoV492('materialReturnsV970');}catch(error){details.open=true;message.textContent=error.message;}});
   }
+  const abated=receipts.reduce((sum,r)=>sum+(r.debtReductionCents||0),0);if(abated)add(registered,'p','Abatimento da dívida registrado: '+money(abated));
   add(registered,'strong','Crédito registrado nesta devolução: '+money(receipts.reduce((sum,r)=>sum+r.creditCents,0)));
  }
  function accept(result){
   const receipt=result.receipt;
   if(!receipts.some(row=>row.id===receipt.id)){
-   receipts.push(receipt);for(const line of receipt.lines)state.returned[line.key]=(state.returned[line.key]||0)+line.units;state.revision++;
+   receipts.push(receipt);
+   if(result.state){state.returned={...result.state.returned};state.revision=result.state.revision;}
+   else{for(const line of receipt.lines)state.returned[line.key]=(state.returned[line.key]||0)+line.units;state.revision++;}
+   if(result.financial)source.financial=result.financial;
   }
   showReceipts();recoverButton.hidden=true;
   if(el('quantidade'))el('quantidade').value='1';
   if(el('volumeFechadoV387'))el('volumeFechadoV387').value='';
   if(el('volumeGranelV384'))el('volumeGranelV384').value='';
   if(modoMedida==='m3'&&el('largura'))el('largura').value='';
+  if(result.refreshRequired){stop(true);options.showReceipt(receipt);abrirInicioDestinoV492('materialReturnsV970');}
  }
  async function launch(){
   if(!running)return;
@@ -147,14 +154,14 @@ function createReturnCalculatorV973(options){
   options.guard();
   const host=el('calculadora');if(!host)throw Error('A calculadora não está disponível.');
   cancelarCalculoEntradaV904();
-  snapshot={stock:typeof estoqueCargaAtual==='undefined'?null:estoqueCargaAtual,storedMode:window.__v456Local?.getItem('modo_medida_v1'),mode:modoMedida,destino:typeof destinoAtual==='undefined'?null:destinoAtual,fields:fieldIds.map(id=>{const n=el(id);return [id,n?{value:n.value,checked:n.checked,disabled:n.disabled}:null];}),radios:[...document.querySelectorAll('input[name="destinoLancamento"],input[name="estoqueCarga"]')].map(n=>[n,n.checked])};
+  snapshot={valueLabel:el('previewValor')?.previousElementSibling?.textContent,stock:typeof estoqueCargaAtual==='undefined'?null:estoqueCargaAtual,storedMode:window.__v456Local?.getItem('modo_medida_v1'),mode:modoMedida,destino:typeof destinoAtual==='undefined'?null:destinoAtual,fields:fieldIds.map(id=>{const n=el(id);return [id,n?{value:n.value,checked:n.checked,disabled:n.disabled}:null];}),radios:[...document.querySelectorAll('input[name="destinoLancamento"],input[name="estoqueCarga"]')].map(n=>[n,n.checked])};
   source=nextSource;state=nextState;lineKey=source.lines.find(line=>line.soldUnits>(state.returned[line.key]||0))?.key||source.lines[0]?.key;
   if(!lineKey){snapshot=null;throw Error('Não há materiais nesta entrega.');}
   running=true;allSelected=false;receipts=[];document.body.classList.add('return-mode-v973');
   details=document.createElement('details');details.id='returnCalcPanelV973';details.className='card';details.open=true;host.prepend(details);
   add(details,'summary','Devolução');
   add(details,'strong',source.customer.name);add(details,'p',(source.kind==='order'?'Pedido: ':'Carregamento: ')+source.id);
-  add(details,'p','Cada lançamento registra a devolução e o crédito do material com desconto. Serviços e frete ficam fora. A venda original permanece preservada.');
+  add(details,'p','Cada lançamento devolve o material com desconto, abate o saldo a pagar e gera crédito apenas sobre o que já foi pago. Serviços e frete ficam fora.');
   const label=(name)=>add(details,'label',name);
   selector=add(label('Material da venda'),'select');selector.add(new Option('Selecionar tudo — devolução total','__all__'));
   for(const line of source.lines)selector.add(new Option('Item '+(Number(line.key)+1)+' · '+line.description,line.key));
@@ -178,6 +185,7 @@ function createReturnCalculatorV973(options){
   pendingObserver.observe(message,{childList:true,characterData:true,subtree:true});details._pendingObserver=pendingObserver;
   allHost=document.createElement('div');allHost.id='returnAllActionV974';allHost.className='card';allHost.hidden=true;
   add(allHost,'strong','Todas as espécies e bitolas — saldo restante do documento');totalButton=button(allHost,'Lançar devolução total',launch);host.prepend(allHost);host.prepend(details);
+  creditPreview=document.createElement('p');creditPreview.id='returnCreditPreviewV976';creditPreview.className='card';creditPreview.setAttribute('role','status');host.append(creditPreview);
   registered=document.createElement('div');registered.id='returnCalcRegisteredV973';registered.className='card';host.append(registered);showReceipts();
   try{abrirInicioDestinoV492('calculadora');selectLine();details.open=false;}
   catch(error){stop();throw error;}
@@ -185,7 +193,7 @@ function createReturnCalculatorV973(options){
  function stop(force=false){
   if(!running)return;
   if(busy&&!force)throw Error('Aguarde o registro da devolução antes de sair.');
-  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();allHost?.remove();document.body.classList.remove('return-mode-v973');document.body.classList.remove('return-all-v974');
+  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();allHost?.remove();creditPreview?.remove();document.body.classList.remove('return-mode-v973');document.body.classList.remove('return-all-v974');
   const previous=snapshot;snapshot=null;
   if(previous){
    modoMedida=previous.mode;
@@ -195,6 +203,7 @@ function createReturnCalculatorV973(options){
    if(previous.stock!==null)estoqueCargaAtual=previous.stock;
    if(previous.destino!==null){destinoAtual=previous.destino;window.__v456Local?.setItem('destino_lancamento_v1',previous.destino);}
    if(previous.storedMode==null)window.__v456Local?.removeItem('modo_medida_v1');else window.__v456Local?.setItem('modo_medida_v1',previous.storedMode);
+   if(el('previewValor')?.previousElementSibling&&previous.valueLabel!=null)el('previewValor').previousElementSibling.textContent=previous.valueLabel;
    calcPreview();
   }
  }

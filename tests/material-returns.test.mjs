@@ -1,3 +1,9 @@
+import {seedReturnPayment} from './fixtures/return-finance.mjs';
+import {saleReceiptPathV807,saveSaleReceipt,readPromissoriaPaymentOptions} from '../Netlify/Funtions/lib/sale-receipts.mjs';
+import {financeCollectionPath} from '../Netlify/Funtions/lib/finance-access.mjs';
+import {loadSaleKeys} from '../Netlify/Funtions/lib/load-sales.mjs';
+import {saleBalanceV976,saleAccountsV807,saleInstallmentsV976} from '../public/sale-receipts.mjs';
+import {orderReceiptAction,readOrderReceipt} from '../Netlify/Funtions/lib/order-receipts.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -9,7 +15,7 @@ import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 import {chProjectV938,chClientViewV938,chProfilesV938} from '../public/customer-history.mjs';
 const now=Date.UTC(2026,11,11,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
 const line={id:'line',madeiraId:'wood',madeira:'Garapeira',tipoMedida:'m3',quantidade:10,espessura:5,largura:10,comprimento:2,volume:.1,preco:1000,valorMaterial:100,valor:110,endireitamento:true,precoEndireitamento:10,valorEndireitamento:10};
-function setup(kind='order'){
+function setup(kind='order',payment='full'){
  const s=fakeCrmDb(fixtureCrmSeed());
  s.records.set('empresas/tenant/dados/sm2_madeiras/registros/wood',{nome:'Garapeira',tipoCadastro:'m3'});
  s.records.set(orderPath,{clienteIdV938:'client1',cliente:'Cliente já cadastrado',telefone:'49999991234',empresaId:'tenant',status:'entregue',entregueEm:now-86400000,itens:[{...structuredClone(line),valor:100}],desconto:10,acrescimoV950:{tipo:'valor',centavos:500,descricao:'Extra'}});
@@ -18,7 +24,7 @@ function setup(kind='order'){
   s.records.set('empresas/tenant/dados/sm2_carregamentos/registros/neighbor',{...line,grupoCargaId:'other',cargaStatus:'concluido',cargaBaixadaEm:now-86400000,compradorDestino:'Outro cliente',viagemCompartilhadaId:'trip'});
  }
  const input={companyId:'tenant',kind,sourceId:kind==='order'?'order':'load'};
- const source=()=>readReturnSourceV970(s.db,owner,input,now);
+ const source=()=>{seedReturnPayment(s,kind,input.sourceId,now,payment);return readReturnSourceV970(s.db,owner,input,now);};
  const command=async(quantity=2,condition='available')=>{const view=await source();return {...input,id:randomUUID(),signature:view.source.signature,revision:view.state.revision,date:'2026-12-11',reason:'Material devolvido pelo cliente',stock:'estoque1',refundServices:false,pickupCents:300,lines:[{key:'0',quantity,condition}],acknowledged:true};};
  return {...s,input,source,command,confirm:cmd=>confirmReturnV970(s.db,owner,cmd,now)};
 }
@@ -28,7 +34,7 @@ test('order partial return credits discounted material only, creates stock and m
  assert.deepEqual(s.records.get(orderPath),original);
  const stock=[...s.records.entries()].filter(([path])=>path.includes('/sm2_estoque1/registros/'));assert.equal(stock.length,1);assert.equal(stock[0][1].quantidade,2);assert.equal(stock[0][1].volume,.02);assert.equal(stock[0][1].preco,0);
  const writes=s.writes.length;assert.equal((await s.confirm(cmd)).repeated,true);assert.equal(s.writes.length,writes);
- assert(!s.writes.some(path=>path.includes('CaixaMovimentos')||path.includes('VendasRecebimentos')||path===orderPath));
+ assert(!s.writes.some(path=>path.includes('CaixaMovimentos')||path===orderPath));
  const view=await s.source();assert.equal(view.state.returned['0'],2);
  await assert.rejects(s.confirm({...cmd,reason:'Outra confirmação'}),/outros dados/);
 });
@@ -193,4 +199,104 @@ test('total selection credits only the remaining balance after a partial return 
  const cmd={...await s.command(8,'inspection'),calculator:true,all:true,stock:'estoque2',lines:entries};
  await assert.rejects(s.confirm({...cmd,id:randomUUID(),lines:[{...entries[0],quantity:7}]}),/saldo restante/);
  assert.equal((await s.confirm(cmd)).receipt.creditCents,7200);
+});
+
+const canonicalReceipt=s=>s.records.get(saleReceiptPathV807('tenant')+'/'+loadSaleKeys('order-sale:order').entryId);
+function plainOrder(s){const order=s.records.get(orderPath);order.desconto=0;delete order.acrescimoV950;order.itens[0].endireitamento=false;order.itens[0].aplainamento=false;return order;}
+test('unpaid returns abate debt without creating credit or money, and paid returns preserve actual receipts',async()=>{
+ for(const paid of [0,5000,'full']){
+  const s=setup('order',paid),original=structuredClone(plainOrder(s));await s.source();
+  const payments=structuredClone(canonicalReceipt(s).settlement.payments),result=(await s.confirm(await s.command(6))).receipt;
+  assert.equal(result.materialCents,6000);assert.equal(result.debtReductionCents,paid===0?6000:paid===5000?5000:0);assert.equal(result.creditCents,paid===0?0:paid===5000?1000:6000);
+  assert.deepEqual(canonicalReceipt(s).settlement.payments,payments);assert.deepEqual(s.records.get(orderPath),original);assert(!s.writes.some(path=>path.includes('CaixaMovimentos')));
+  const balance=saleBalanceV976(canonicalReceipt(s));assert.equal(balance.balanceCents,paid===0?4000:0);assert.equal(balance.creditCents,result.creditCents);
+  const report=saleAccountsV807([canonicalReceipt(s)],{from:'2026-12-10',to:'2026-12-11'});assert.equal(report.receivableCents,balance.balanceCents);assert.equal(report.paidInPeriodCents,paid==='full'?10000:paid);
+  assert.equal(saleAccountsV807([canonicalReceipt(s)],{from:'2026-12-10',to:'2026-12-10'}).receivableCents,10000-(paid==='full'?10000:paid));
+ }
+});
+test('future collection cannot charge returned material; payment and order-paid actions preserve the adjustment',async()=>{
+ const s=setup('order',0);plainOrder(s);await s.confirm(await s.command(6));
+ const receipt=canonicalReceipt(s),input={companyId:'tenant',entryId:receipt.id,revision:receipt.revision,operationId:randomUUID(),action:'pay',date:'2026-12-11',amountCents:10000,saleDate:receipt.date,loadId:null,signature:receipt.signature,acknowledged:true};
+ await assert.rejects(saveSaleReceipt(s.db,owner,input,now),/restante da venda/);
+ await saveSaleReceipt(s.db,owner,{...input,operationId:randomUUID(),amountCents:2000},now);
+ const info=await orderReceiptAction(s.db,owner,{action:'order-receipt',orderId:'order'},now);assert.equal(info.balanceCents,2000);assert.equal(info.returnedCents,6000);
+ await assert.rejects(orderReceiptAction(s.db,owner,{action:'order-paid',orderId:'order',amountCents:4000,date:'2026-12-11',acknowledged:true},now),/saldo mudou/);
+ await orderReceiptAction(s.db,owner,{action:'order-paid',orderId:'order',amountCents:2000,date:'2026-12-11',acknowledged:true},now);
+ const balance=saleBalanceV976(canonicalReceipt(s));assert.equal(balance.balanceCents,0);assert.equal(balance.paidCents,4000);assert.equal(balance.returnedCents,6000);
+});
+test('payment changes reject a stale preview before stock or credit writes',async()=>{
+ const s=setup('order',0);plainOrder(s);const view=await s.source(),cmd={...await s.command(2),financialSignature:view.source.financial.signature};
+ const receipt=canonicalReceipt(s);receipt.revision++;receipt.settlement.payments.push({id:randomUUID(),date:'2026-12-11',amountCents:2000});
+ const before=s.records.size;await assert.rejects(s.confirm(cmd),/recebimentos mudaram/);assert.equal(s.records.size,before);assert(!s.writes.length);
+});
+test('customer credit uses current payments and does not count abatements as cash, including payment voids',async()=>{
+ const s=setup('order','full');plainOrder(s);const result=await s.confirm(await s.command(6)),id=loadSaleKeys('order-sale:order').entryId;
+ const make=()=>[
+  chProjectV938('clients','client1',s.records.get('empresas/tenant/dados/sm2_clientes/registros/client1')),
+  chProjectV938('orders','order',s.records.get(orderPath)),
+  chProjectV938('finance',id,s.records.get(financeCollectionPath('tenant')+'/'+id)),
+  chProjectV938('receipts',id,canonicalReceipt(s)),
+  chProjectV938('returns',result.receipt.id,result.receipt)];
+ let rows=make(),client=chProfilesV938(rows).find(c=>c.id==='client1'),view=chClientViewV938(rows,client,{today:'2026-12-11',complete:true});
+ assert.equal(view.summary.creditCents,6000);assert.equal(view.summary.paidCents,10000);assert.equal(view.summary.receivableCents,0);
+ canonicalReceipt(s).settlement.payments[0].voidedAt=now;
+ rows=make();view=chClientViewV938(rows,client,{today:'2026-12-11',complete:true});
+ assert.equal(view.summary.creditCents,0);assert.equal(view.summary.paidCents,0);assert.equal(view.summary.receivableCents,4000);
+});
+test('installment balances receive the abatement without inventing payments or allowing the original full installment to be charged again',async()=>{
+ const s=setup('order',2000);plainOrder(s);await s.confirm(await s.command(5));
+ const receipt=canonicalReceipt(s),plan=[{numero:1,centavos:5000,vencimento:'2026-12-20'},{numero:2,centavos:5000,vencimento:'2026-12-30'}];
+ const rows=saleInstallmentsV976(receipt,plan.map(row=>({number:row.numero,amountCents:row.centavos,dueDate:row.vencimento})));
+ assert.deepEqual(rows.map(row=>row.remaining),[0,3000]);assert.deepEqual(rows.map(row=>row.returnReductionCents),[3000,2000]);assert.equal(receipt.settlement.payments.reduce((sum,p)=>sum+p.amountCents,0),2000);
+ const info=await orderReceiptAction(s.db,owner,{action:'order-receipt',orderId:'order',parcela:2},now,async()=>({snapshot:{total:10000},parcelas:plan}));
+ assert.equal(info.balanceCents,3000);
+ await orderReceiptAction(s.db,owner,{action:'order-paid',orderId:'order',parcela:2,date:'2026-12-11',amountCents:3000,acknowledged:true},now,async()=>({snapshot:{total:10000},parcelas:plan}));
+ assert.equal(saleBalanceV976(canonicalReceipt(s)).paidCents,5000);assert.equal(saleBalanceV976(canonicalReceipt(s)).balanceCents,0);assert.equal(saleBalanceV976(canonicalReceipt(s)).returnedCents,5000);
+});
+test('legacy reserved returns migrate into the real remaining balance without rewriting past receipts or duplicating stock',async()=>{
+ const s=setup('order',0);plainOrder(s);const first=(await s.confirm(await s.command(2))).receipt;
+ const legacy=s.records.get(returnPathV970('tenant')+'/'+first.id);legacy.creditCents=legacy.materialCents;delete legacy.materialCents;delete legacy.financialPolicy;delete legacy.debtReductionCents;
+ delete canonicalReceipt(s).settlement.returnAdjustments;
+ const before=structuredClone(legacy),writes=s.writes.length,view=await s.source();
+ assert.equal(view.source.financial.returnedCents,2000);assert.equal(view.source.financial.balanceCents,8000);assert.equal(s.writes.length,writes);
+ const second=(await s.confirm(await s.command(1))).receipt;assert.equal(second.creditCents,0);assert.equal(second.debtReductionCents,1000);
+ assert.equal(saleBalanceV976(canonicalReceipt(s)).balanceCents,7000);assert.deepEqual(legacy,before);
+ assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque1/')).length,2);
+});
+test('unrecorded payments do not generate credit and a zero-price material can return without a fictitious sale or receipt',async()=>{
+ const s=setup('order',0);plainOrder(s);
+ const before=s.records.size,view=await readReturnSourceV970(s.db,owner,s.input,now);assert.equal(view.source.financial.paidCents,0);assert.equal(s.records.size,before);
+ const cmd={...s.input,id:randomUUID(),signature:view.source.signature,revision:0,date:'2026-12-11',reason:'Sobra',stock:'estoque1',refundServices:false,pickupCents:0,lines:[{key:'0',quantity:2,condition:'available'}],acknowledged:true};
+ assert.equal((await s.confirm(cmd)).receipt.debtReductionCents,2000);assert.equal(canonicalReceipt(s).settlement.payments.length,0);
+ const free=setup('order',0),order=plainOrder(free);order.itens[0].valor=0;order.itens[0].valorMaterial=0;order.itens[0].preco=0;
+ const freeView=await readReturnSourceV970(free.db,owner,free.input,now);
+ const result=await free.confirm({...cmd,id:randomUUID(),signature:freeView.source.signature,revision:0});
+ assert.equal(result.receipt.creditCents,0);assert.equal(result.receipt.materialCents,0);assert(!canonicalReceipt(free));
+});
+
+test('legacy returns are reflected in subsequent receipt queries and payment limits without requiring another physical return',async()=>{
+ const s=setup('order',0);plainOrder(s);const first=(await s.confirm(await s.command(6))).receipt;
+ delete canonicalReceipt(s).settlement.returnAdjustments;delete canonicalReceipt(s).settlement.returnStateRevision;
+ const legacy=s.records.get(returnPathV970('tenant')+'/'+first.id);legacy.creditCents=6000;delete legacy.materialCents;delete legacy.financialPolicy;
+ const old=canonicalReceipt(s),input={companyId:'tenant',entryId:old.id,revision:old.revision,operationId:randomUUID(),action:'pay',date:'2026-12-11',amountCents:10000,saleDate:old.date,loadId:null,signature:old.signature,acknowledged:true};
+ await assert.rejects(saveSaleReceipt(s.db,owner,input,now),/restante da venda/);
+ await saveSaleReceipt(s.db,owner,{...input,operationId:randomUUID(),amountCents:4000},now);
+ const balance=saleBalanceV976(canonicalReceipt(s));assert.equal(balance.paidCents,4000);assert.equal(balance.returnedCents,6000);assert.equal(balance.balanceCents,0);assert.equal(balance.creditCents,0);
+});
+test('unpaid material-only return leaves the original services and surcharge due',async()=>{
+ const s=setup('order',0),result=await s.confirm(await s.command(10));
+ assert.equal(result.receipt.materialCents,9000);assert.equal(result.receipt.debtReductionCents,9000);assert.equal(result.receipt.creditCents,0);assert.equal(saleBalanceV976(canonicalReceipt(s)).balanceCents,1400);
+});
+
+test('promissory payment links reflect order and load return abatements without pretending that a return is cash',async()=>{
+ const s=setup('order',0);plainOrder(s);await s.confirm(await s.command(10));
+ const source=readFileSync(new URL('../Netlify/Funtions/assinatura-promissoria.mjs',import.meta.url),'utf8'),start=source.indexOf('async function settledOrderCredit('),end=source.indexOf('function paymentLinkView(',start);
+ const c={readOrderReceipt,readPromissoriaPaymentOptions:async(db,company,load,numero,amount)=>({payment:null,matchingPayments:[],remainingCents:amount})};vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+ const options=await c.notePaymentOptions(s.db,{empresaId:'tenant',orderId:'order',document:{snapshot:{total:10000}}},null);
+ assert.equal(options.remainingCents,0);assert.equal(options.payment,null);
+ const combined=await c.notePaymentOptions(s.db,{empresaId:'tenant',loadId:'combined',orders:[{orderId:'order',totalCents:10000}],document:{snapshot:{total:15000,totalPedidos:10000}}},null);
+ assert.equal(combined.remainingCents,5000);assert.equal(combined.payment,null);assert.equal(combined.orderCreditCents,10000);
+ const load=setup('load',0);await load.confirm(await load.command(10));const view=await load.source();
+ const loadOptions=await readPromissoriaPaymentOptions(load.db,'tenant','load',0,view.source.financial.amountCents);
+ assert.equal(loadOptions.remainingCents,view.source.financial.balanceCents);assert.equal(loadOptions.payment,null);
 });

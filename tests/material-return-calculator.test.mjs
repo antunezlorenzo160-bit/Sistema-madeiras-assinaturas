@@ -1,20 +1,22 @@
 import test from 'node:test';
+import {seedReturnPayment} from './fixtures/return-finance.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
-import {confirmReturnV970,readReturnSourceV970,listReturnOriginsV970,returnPathV970} from '../Netlify/Funtions/lib/material-returns.mjs';
+import {confirmReturnV970,readReturnSourceV970,listReturnOriginsV970,readReturnReceiptV970,returnPathV970} from '../Netlify/Funtions/lib/material-returns.mjs';
 import {materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974} from '../public/material-returns.mjs';
 const now=Date.UTC(2026,11,12,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
 const line={madeiraId:'wood',madeira:'Cedrinho',tipoMedida:'m3',espessura:4,largura:0,comprimento:5,quantidade:1,vendaFechadaM3:true,volume:.5,volumeReal:.5,valor:2000,valorMaterial:2000,estoqueOrigem:'estoque2'};
-function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null}={}){
+function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null,payment='full'}={}){
  const s=dbState||fakeCrmDb(fixtureCrmSeed());
  if(!dbState){
   s.records.set('empresas/tenant/dados/sm2_madeiras/registros/wood',{nome:'Cedrinho',tipoCadastro:'m3'});
   s.records.set(orderPath,{clienteIdV938:'client1',cliente:'Cliente Teste',telefone:'49999991234',empresaId:'tenant',status:'entregue',entregueEm:now-86400000,itens:items||[{...line,...(unknown?{estoqueOrigem:null}:{})}],desconto:10});
   for(const item of items||[])s.records.set('empresas/tenant/dados/sm2_madeiras/registros/'+item.madeiraId,{nome:item.madeira,tipoCadastro:item.tipoMedida,qualidade:item.qualidade});
  }
+ seedReturnPayment(s,'order','order',now,payment);
  class Element{
   constructor(tag,id=''){this.attributes=[];this.tagName=tag;this.id=id;this.children=[];this.value='';this.textContent='';this.dataset={};this.listeners={};this.checked=false;this.disabled=false;this.hidden=false;const classes=new Set();this.classList={add:v=>classes.add(v),remove:v=>classes.delete(v),contains:v=>classes.has(v)};}
   append(n){n.parent=this;this.children.push(n);}
@@ -41,7 +43,7 @@ function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null
   if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
   else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
   else if(input.action==='confirm'){confirmations++;result=await confirmReturnV970(s.db,owner,input,now);if(lost){lost=false;const error=Error('Lost acknowledgement');error.name='TimeoutError';throw error;}}
-  else if(input.action==='receipt')result={companyId:'tenant',receipt:s.records.get(returnPathV970('tenant')+'/'+input.id)||null};
+  else if(input.action==='receipt')result=await readReturnReceiptV970(s.db,owner,input,now);
   return {ok:true,status:200,json:async()=>result};
  }};
  vm.createContext(c);
@@ -160,4 +162,22 @@ test('open document renders only the chosen original in a read-only dialog witho
  t.c.window.__smReturnLoadDocumentV974=id=>{assert.equal(id,'load-one');return content;};
  const load=t.c.openReturnDocumentV974({kind:'load',id:'load-one',customer:{name:'Cliente Teste'}});
  assert.equal(load.children[1],content);assert.equal(content.children.includes(action),false);assert.equal(row.attributes.length,0);assert.equal(t.routes.length,routes);
+});
+
+test('paid, unpaid and partially paid documents show separate expected credit and debt abatement before launch',async()=>{
+ for(const payment of ['full',0,50000]){
+  const t=setup({payment});await t.open();t.start();
+  const expected=payment==='full'?180000:payment,creditLabel=(expected/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+  assert.equal(t.nodes.previewValor.textContent,creditLabel);assert.match(t.get('returnCreditPreviewV976').innerText,/Crédito previsto:/);assert.match(t.get('returnCreditPreviewV976').innerText,/Abatimento previsto:/);
+  assert.equal(t.confirmations(),0);
+  await t.launch();const receipt=[...t.s.records.values()].find(row=>row.financialPolicy===976);
+  assert.equal(receipt.creditCents,expected);assert.equal(receipt.debtReductionCents,180000-expected);
+  assert.match(t.get('returnCalcRegisteredV973').innerText,/Crédito registrado/);
+ }
+});
+test('partial unpaid returns update financial state for the next launch without creating credit',async()=>{
+ const t=setup({payment:0});await t.open();t.start();t.nodes.volumeFechadoV387.value='.2';await t.launch();
+ t.nodes.volumeFechadoV387.value='.3';await t.launch();assert.equal(t.confirmations(),2);
+ assert.equal([...t.s.records.values()].filter(row=>row.financialPolicy===976).reduce((sum,row)=>sum+row.creditCents,0),0);
+ assert.match(t.get('returnCalcRegisteredV973').innerText,/Abatimento da dívida registrado: R\$ 1.800,00/);
 });

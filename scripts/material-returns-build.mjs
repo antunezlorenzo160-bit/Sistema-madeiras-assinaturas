@@ -9,7 +9,7 @@ export function applyMaterialReturnsV970(app){
  if(!shortcut.test(app))throw Error('Devoluções: atalho inicial ausente.');
  app=app.replace(shortcut,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="materialReturnsV970"><strong>Trocas e devoluções</strong><span>Pedidos e carregamentos</span></button>'+match);
  replace('<section id="cadastro" class="tab">',read('ui/material-returns.html')+'\n<section id="cadastro" class="tab">');
- replace('function calcPreview(){','// MATERIAL_RETURNS_V970\n'+read('public/material-returns.mjs').replaceAll('export ','')+'\n'+read('ui/material-return-document.js')+'\n'+read('ui/material-return-calculator.js')+'\n'+read('ui/material-returns.js')+'\nfunction calcPreview(){');
+ replace('function calcPreview(){','// MATERIAL_RETURNS_V970\n'+read('public/material-returns.mjs').replace(/^import .*;\n/gm,'').replaceAll('export ','')+'\n'+read('ui/material-return-document.js')+'\n'+read('ui/material-return-calculator.js')+'\n'+read('ui/material-returns.js')+'\nfunction calcPreview(){');
  // Route every native launch before any ordinary budget, stock, batch or load side effects.
  replace('async function lancar(){','async function lancar(){\n if(window.__smReturnCalcV973?.active())return window.__smReturnCalcV973.launch();');
  replace('function lancarComPacotesDigitados(){','function lancarComPacotesDigitados(){if(window.__smReturnCalcV973?.active())return window.__smReturnCalcV973.launch();');

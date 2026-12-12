@@ -405,8 +405,8 @@ async function promissoriaOpen(gid, orderId, issuedOnly=false){
     recordStatus.textContent='';
     if(orderPayment){
       const receipt=result?.orderReceipt;
-      orderPayment.hidden=!!record?.payment||!!receipt&&receipt.amountCents===receipt.totalCents;
-      if(!record&&orderPayment.hidden)recordStatus.textContent='Pedido pago. Recebimento registrado no caixa.';
+      orderPayment.hidden=!!record?.payment||!!receipt&&(receipt.balanceCents===0||receipt.amountCents===receipt.totalCents);
+      if(!record&&orderPayment.hidden)recordStatus.textContent=receipt?.returnedCents?'Pedido sem saldo a receber após a devolução.':'Pedido pago. Recebimento registrado no caixa.';
     }
     if(record){
       recordAtual=record;
@@ -497,8 +497,8 @@ async function openOrderReceipt(orderId,parcela,onPaid){
   form.elements.date.value=form.elements.date.max=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(new Date());
   let remaining=0;
   const display=result=>{
-    remaining=result.amountCents-result.paidCents;
-    status.textContent=remaining?'Saldo a receber '+valorPromissoria(remaining)+'.':(parcela?'Parcela paga.':'Pedido pago.')+' Recebimento registrado no caixa.';
+    remaining=result.balanceCents??(result.amountCents-result.paidCents);
+    status.textContent=result.returnedCents?'Devolução abatida: '+valorPromissoria(result.returnedCents)+' · Saldo a receber: '+valorPromissoria(remaining):remaining?'Saldo a receber '+valorPromissoria(remaining)+'.':(parcela?'Parcela paga.':'Pedido pago.')+' Recebimento registrado no caixa.';
     form.hidden=!remaining;
   };
   form.onsubmit=async event=>{
@@ -508,7 +508,7 @@ async function openOrderReceipt(orderId,parcela,onPaid){
     try{
       const result=await financeRequestV722({action:'order-paid',orderId,parcela,amountCents:remaining,date:form.elements.date.value,acknowledged:form.elements.acknowledged.checked},null,'assinatura-promissoria');
       if(dialog.open)display(result);
-      if(result.paidCents===result.amountCents)await onPaid();
+      if(result.balanceCents===0||result.paidCents===result.amountCents)await onPaid();
     }catch(error){status.textContent=error.message;}
     finally{submit.disabled=false;}
   };

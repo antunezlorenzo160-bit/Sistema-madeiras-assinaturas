@@ -1,3 +1,4 @@
+import {returnAllocationV976} from './sale-receipts.mjs';
 export const RETURN_PHYSICAL_FIELDS_V970=['madeiraId','madeira','especie','produto','qualidade','bitolaUnidadeV910','codigoProduto','tipoMedida','tipoCadastro','largura','espessura','comprimento','quantidade','volume','volumeReal','estadoMadeira','lastroM3V825','lastrosV826','linearTotalV744','vendaFechadaM3','tipoBitolaV829','secagemDias','dataEntradaVerde','secagemPrevista'];
 export function returnUnitsV970(value,scale=1){
  const n=Number(String(value??'').replace(',','.')),units=Math.round(n*scale);
@@ -83,7 +84,15 @@ export function materialReturnV970(source,state,input){
   return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||item.stock||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
- return {lines,returned:next,creditCents,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
+ const materialCents=creditCents;
+ let financial=null;
+ if(source.financial){
+  financial=returnAllocationV976(source.financial,materialCents);
+  let debt=financial.debtReductionCents;
+  for(const line of lines){line.materialCents=line.creditCents;line.debtReductionCents=Math.min(debt,line.materialCents);line.creditCents=line.materialCents-line.debtReductionCents;debt-=line.debtReductionCents;}
+  creditCents=financial.creditCents;
+ }
+ return {lines,returned:next,materialCents,creditCents,debtReductionCents:financial?.debtReductionCents||0,financial,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
 }
 
 

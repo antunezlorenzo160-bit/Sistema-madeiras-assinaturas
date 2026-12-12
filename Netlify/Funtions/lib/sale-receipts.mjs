@@ -1,3 +1,4 @@
+import {hydrateSaleReturnsV976} from './return-finance.mjs';
 import {createHash} from 'node:crypto';
 import {financeCollectionPath,financeOwnerContext} from './finance-access.mjs';
 import {listFinanceEntries} from './company-finance.mjs';
@@ -5,13 +6,13 @@ import {describeLoadSale,loadSaleKeys} from './load-sales.mjs';
 import {PlatformError} from './platform.mjs';
 import {paymentTodayV757} from './purchase-payments.mjs';
 import {paymentDateV757} from '../../../public/purchase-payments.mjs';
-import {normalizeSaleReceiptV807,saleSettlementV807,saleReceivedCentsV807,saleAccountsV807} from '../../../public/sale-receipts.mjs';
+import {normalizeSaleReceiptV807,saleSettlementV807,saleReceivedCentsV807,saleBalanceV976,saleAccountsV807} from '../../../public/sale-receipts.mjs';
 export const saleReceiptPathV807=id=>financeCollectionPath(id)+'VendasRecebimentos';
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const saleReceiptSignatureV807=entry=>hash([entry.id,entry.date,entry.amountCents,entry.source?.signature||null]);
 export async function listSaleReceipts(db,identity,range,now=Date.now()){
  const result=await listFinanceEntries(db,identity,range,now),sales=result.entries.filter(e=>e.type==='sale'&&e.source?.type!=='log-labour');
- const rows=await Promise.all(sales.map(async e=>{const saved=await db.doc(saleReceiptPathV807(result.empresaId)+'/'+e.id).get(),receipt=saved.exists?saved.data():null;return {...e,revision:receipt?.revision||0,settlement:receipt?.settlement||null,receiptSignature:saleReceiptSignatureV807(e),receiptChanged:!!receipt&&receipt.signature!==saleReceiptSignatureV807(e)};}));
+ const rows=await Promise.all(sales.map(async e=>{const saved=await db.doc(saleReceiptPathV807(result.empresaId)+'/'+e.id).get(),receipt=saved.exists?saved.data():null;return {...e,revision:receipt?.revision||0,settlement:await hydrateSaleReturnsV976(db,result.empresaId,e,receipt),receiptSignature:saleReceiptSignatureV807(e),receiptChanged:!!receipt&&receipt.signature!==saleReceiptSignatureV807(e)};}));
  const latest=await financeOwnerContext(db,identity,undefined,false,now);if(latest.empresaId!==result.empresaId)throw new PlatformError(409,'A empresa mudou.');
  return {...latest,report:saleAccountsV807(rows,range)};
 }
@@ -35,7 +36,8 @@ export async function saveSaleReceipt(db,identity,input,now=Date.now(),promissor
   }else{const snap=await tx.get(db.doc(financeCollectionPath(context.empresaId)+'/'+input.entryId));sale=snap.exists?{...snap.data(),id:snap.id}:null;}
   if(!sale||sale.type!=='sale'||sale.source?.type==='log-labour'||sale.date!==input.saleDate||saleReceiptSignatureV807(sale)!==input.signature||old&&old.signature!==input.signature||sale.status!=='active'&&input.action!=='void')throw new PlatformError(409,'A venda mudou. Confira os valores antes de registrar recebimentos.');
   if((old?.revision||0)!==input.revision)throw new PlatformError(409,'Os recebimentos mudaram. Consulte novamente.');
-  let settlement=old?.settlement?structuredClone(old.settlement):null;
+  const hydrated=await hydrateSaleReturnsV976(db,context.empresaId,sale,old,ref=>tx.get(ref));
+  let settlement=hydrated?structuredClone(hydrated):null;
   try{
    if(input.action==='initialize'){
     if(settlement)throw Error('Condição já informada.');const payment=normalizeSaleReceiptV807(input.payment,sale.amountCents,sale.date);
@@ -45,7 +47,7 @@ export async function saveSaleReceipt(db,identity,input,now=Date.now(),promissor
     if(!settlement&&promissoria)settlement={mode:'credit',dueDate:promissoria.dueDate<sale.date?sale.date:promissoria.dueDate,payments:[]};
     if(!settlement)throw Error('Informe primeiro a condição de recebimento.');
     if(input.action==='pay'||input.action==='promissoria'){
-     if(!paymentDateV757(input.date)||input.date<sale.date||input.date>paymentTodayV757(now)||!Number.isSafeInteger(input.amountCents)||input.amountCents<=0||input.amountCents>sale.amountCents-saleReceivedCentsV807({...sale,settlement}))throw Error('Confira data e valor: o recebimento não pode ultrapassar o restante da venda.');
+     if(!paymentDateV757(input.date)||input.date<sale.date||input.date>paymentTodayV757(now)||!Number.isSafeInteger(input.amountCents)||input.amountCents<=0||input.amountCents>saleBalanceV976({...sale,settlement}).balanceCents)throw Error('Confira data e valor: o recebimento não pode ultrapassar o restante da venda.');
      if(settlement.payments.length>=200)throw Error('Venda atingiu 200 recebimentos.');settlement.payments.push({id:input.operationId,date:input.date,amountCents:input.amountCents,createdAt:now,createdBy:identity.uid,...(promissoria?{source:{type:'promissoria',parcela:promissoria.numero}}:{})});
     }else if(input.action==='void'){
      const payment=settlement.payments.find(p=>p.id===input.paymentId);if(!payment||payment.voidedAt)throw Error('Recebimento não encontrado ou já anulado.');payment.voidedAt=now;payment.voidedBy=identity.uid;
@@ -81,11 +83,17 @@ export async function readPromissoriaPayment(db,empresaId,loadId,numero,read=ref
 }
 
 export async function readPromissoriaPaymentOptions(db,empresaId,loadId,numero,amountCents,read=ref=>ref.get()){
- const receipt=await read(promissoriaReceiptRef(db,empresaId,loadId));
- const payments=receipt.data()?.settlement?.payments??[];
+ const receipt=await read(promissoriaReceiptRef(db,empresaId,loadId)),saved=receipt.data();
+ const payments=saved?.settlement?.payments??[];
  const payment=paymentView(linkedPayment(payments,loadId,numero));
  const matchingPayments=payment?[]:payments.filter(row=>eligibleExistingPayment(row,amountCents)).map(row=>({id:row.id,date:row.date,amountCents:row.amountCents}));
- return {payment,matchingPayments};
+ const state=await read(db.doc(financeCollectionPath(empresaId)+'DevolucoesV970Origens/'+hash(['load',loadId])));
+ if(!state.exists&&!saved?.settlement?.returnAdjustments?.length)return {payment,matchingPayments};
+ const sale=await saleForReceipt(db,empresaId,loadId,read);
+ if(!sale)return {payment,matchingPayments};
+ const settlement=await hydrateSaleReturnsV976(db,empresaId,sale,saved,read);
+ const balance=saleBalanceV976({...sale,settlement});
+ return {payment,matchingPayments,...(balance.returnedCents?{remainingCents:Math.min(amountCents,balance.balanceCents),returnReductionCents:balance.returnedCents}:{})};
 }
 
 export async function linkExistingPromissoriaPayment(db,identity,{empresaId,loadId,numero,amountCents,paymentId},now=Date.now()){
@@ -131,3 +139,4 @@ export async function confirmPromissoriaPayment(db,identity,{empresaId,loadId,nu
  const payment=result.entry.settlement.payments.find(row=>row.id===operationId);
  return {date:payment.date,amountCents:payment.amountCents,voided:!!payment.voidedAt};
 }
+
