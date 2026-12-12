@@ -29,14 +29,14 @@ export async function customerHistoryContextV938(db,identity,companyId){
  const aliases=new Map();
  for(const previous of previousVersions)if(previous.length!==sources.length){const writes=writable.filter(source=>previous.includes(source));aliases.set(JSON.stringify(previous),{sources:previous,fingerprint:fingerprintFor(previous,writes)});}
  const cacheAliases=[...aliases.values()];
- return {...ctx,companyId,sources,finance,writable,cacheAliases,fingerprint:fingerprintFor(sources,writable)};
+ return {...ctx,companyId,sources,finance,writable,cacheAliases,returnsProjection:977,fingerprint:fingerprintFor(sources,writable)};
 }
 function pathFor(db,company,source){
  const base='empresas/'+company+'/',finance=financeCollectionPath(company);
  return ({returns:returnPathV970(company),clients:base+'dados/sm2_clientes/registros',orders:base+'dados/sm2_orcamentos_guardados/registros',loads:base+'dados/sm2_carregamentos/registros',deliveries:base+'dados/sm2_entrega_assinaturas/registros',crm:base+'crmPreviaV913',bundles:base+'documentosCargaPedidosV767',finance,logPurchases:logPurchaseRecordsPath(company),logLabour:logLabourRecordsV804(company),receipts:finance+'VendasRecebimentos',notes:'promissoriasAssinaturaPrevia',cash:finance+'CaixaMovimentos',loadConfigs:finance+'VendasCarga',links:base+'consultaClientesPreviaV938'})[source];
 }
 const fields={
- returns:['companyId','customer','kind','sourceId','date','reason','lines','creditCents','creditStatus','pickupCents','status','createdAt','updatedAt'],
+ returns:['companyId','customer','kind','sourceId','date','reason','lines','creditCents','materialCents','debtReductionCents','financialPolicy','creditStatus','pickupCents','status','createdAt','updatedAt'],
  clients:['nome','telefone','documento','cidade','uf','email','logradouro','numero','bairro','cep','complemento','enderecoEntrega','observacoes','excluido','empresaId'],
  orders:['clienteIdV938','clienteId','customerId','dadosCliente','clienteDados','contato','cliente','telefone','documento','itens','desconto','acrescimoV950','frete','outras','status','criadoEm','atualizadoEm','confirmadoEm','entregueEm','dataEntrega','numeroPedido','observacoes','assinaturaStatus','assinadoEm','assinadoNome','excluido','empresaId'],
  loads:['clienteIdV938','dadosClienteCargaV407','compradorDestino','grupoCargaId','producaoPendenteV388','pedidoOrigemCargaV930','madeiraId','madeira','tipoMedida','tipoCadastro','produto','quantidade','volume','largura','espessura','comprimento','valor','valorMaterial','valorServicos','valorEndireitamento','valorAplainamento','endireitamento','aplainamento','encaixe','friso','cargaBaixadaEm','cargaFechadaEm','cargaStatus','cargaArquivadaInconsistenteEm','atualizadoEm','financeiroOriginalV403','lastroM3V825','lastrosV826','vendaFechadaM3','empresaId'],
@@ -71,7 +71,7 @@ function historyProjectRowV941(ctx,source,id,row){
 }
 export async function readCustomerHistoryV938(db,identity,input,options={}){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);
- if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint,cacheAliases:ctx.cacheAliases};
+ if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint,cacheAliases:ctx.cacheAliases,returnsProjection:ctx.returnsProjection};
  if(!['page','delta'].includes(input.action)||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
  const secret=options.secret??historySyncSecretV941();
  if(input.action==='delta'){

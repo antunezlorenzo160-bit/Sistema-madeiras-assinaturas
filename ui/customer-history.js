@@ -33,12 +33,20 @@ function mountCustomerHistoryV938(){
  }
  function detail(record){
   const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';add(dialog,'h3',CH_LABELS_V938[record.source]||'Registro');add(dialog,'p',record.contact?.name||'Cliente vinculado pelo documento');
-  for(const [label,value]of [['Referência',record.reference||record.id],['Situação',chStatusLabelV943(record.source,record.status)],['Etapa',record.stage&&CRM_STAGES[record.stage]],['Valor',record.amountCents!=null?money(record.amountCents):''],['Data',chDateLabelV943(record.date)],['Criado em',record.createdAt?chTimestampLabelV943(record.createdAt):''],['Confirmado em',record.confirmedAt?chTimestampLabelV943(record.confirmedAt):''],['Entregue em',record.deliveredAt?chTimestampLabelV943(record.deliveredAt):''],['Entrega prevista',chDateLabelV943(record.deliveryDate)],['Assinatura',record.signedAt?chTimestampLabelV943(record.signedAt)+' · '+(record.signedName||''):''],['Interesse',record.interest],['Responsável',record.assignee],['Próxima ação',record.nextAction],['Data da próxima ação',chDateLabelV943(record.nextDate)],['Observações',record.notes],['Motivo da perda',record.loss?.detail||record.loss?.reason]])if(value)add(dialog,'p',label+': '+value);
+  for(const [label,value]of [['Referência',record.reference||record.id],['Situação',chStatusLabelV943(record.source,record.status)],['Etapa',record.stage&&CRM_STAGES[record.stage]],[record.source==='returns'?'Valor do material devolvido':'Valor',record.source==='returns'?money(record.materialCents??record.amountCents):record.amountCents!=null?money(record.amountCents):''],['Data',chDateLabelV943(record.date)],['Criado em',record.createdAt?chTimestampLabelV943(record.createdAt):''],['Confirmado em',record.confirmedAt?chTimestampLabelV943(record.confirmedAt):''],['Entregue em',record.deliveredAt?chTimestampLabelV943(record.deliveredAt):''],['Entrega prevista',chDateLabelV943(record.deliveryDate)],['Assinatura',record.signedAt?chTimestampLabelV943(record.signedAt)+' · '+(record.signedName||''):''],['Interesse',record.interest],['Responsável',record.assignee],['Próxima ação',record.nextAction],['Data da próxima ação',chDateLabelV943(record.nextDate)],['Observações',record.notes],['Motivo da perda',record.loss?.detail||record.loss?.reason]])if(value)add(dialog,'p',label+': '+value);
   for(const payment of record.settlement?.payments||[])add(dialog,'p',(payment.voidedAt?'Recebimento estornado':'Pagamento registrado')+' · '+chDateLabelV943(payment.date)+' · '+money(payment.amountCents));
   if(record.source==='returns'){
-   add(dialog,'p','Motivo: '+record.reason);add(dialog,'p','Crédito reservado para acerto: '+money(record.amountCents)+'. Sem reembolso ou abatimento automático de dívida.');
+   add(dialog,'p','Motivo: '+record.reason);
+   if(record.financialPolicy===976||record.materialCents!=null){
+    add(dialog,'p','Abatimento da dívida registrado: '+money(record.debtReductionCents||0));
+    add(dialog,'p','Crédito registrado para acerto: '+money(record.amountCents||0));
+    add(dialog,'p','A devolução abate o saldo em aberto e gera crédito apenas sobre o valor já pago. Sem reembolso em dinheiro.');
+   }else{
+    add(dialog,'p','Reserva de crédito no registro anterior: '+money(record.amountCents));
+    add(dialog,'p','O crédito atual depende dos recebimentos registrados no documento original. Sem reembolso em dinheiro.');
+   }
    if(record.pickupCents)add(dialog,'p','Coleta informada: '+money(record.pickupCents)+' · sem baixa automática no caixa');
-   for(const line of record.lines){add(dialog,'p',line.description+' · '+Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+' · Crédito '+money(line.creditCents));}
+   for(const line of record.lines){add(dialog,'p',line.description+' · '+Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+(line.debtReductionCents!=null?' · Abatimento '+money(line.debtReductionCents):'')+' · Crédito '+money(line.creditCents));}
   }
   if(['logPurchases','logLabour'].includes(record.source)){
    const decimal=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:4}):'A conferir';
@@ -122,7 +130,12 @@ function mountCustomerHistoryV938(){
       const legacyContext={...context,...alias},old=await cache.get(chCacheKeyV941(s,legacyContext));if(ticket!==version||key!==cacheKey)return;
       if(chCacheValidV941(old,s,legacyContext)){snapshot={...old,fingerprint:context.fingerprint};migrated=true;break;}
      }
-     if(chCacheValidV941(snapshot,s,context)||migrated){rows=snapshot.rows;states=snapshot.states;finishedAt=snapshot.syncedAt;freshness='cached';}
+     if(chCacheValidV941(snapshot,s,context)||migrated){
+      rows=snapshot.rows;states={...snapshot.states};finishedAt=snapshot.syncedAt;freshness='cached';
+      if(context.returnsProjection===977&&snapshot.returnsProjection!==977&&context.sources.includes('returns')){
+       rows=rows.filter(row=>row.source!=='returns');delete states.returns;
+      }
+     }
      else if(snapshot)await cache.delete(key);
     }catch(error){cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    }
@@ -174,7 +187,7 @@ function mountCustomerHistoryV938(){
     if(!next.unchanged)rows=[...rows.filter(row=>row.source!==source),...next.rows];states[source]=next.state;if(!next.unchanged)render();
    }
    finishedAt=Date.now();freshness='current';render();
-   const saved={version:CH_CACHE_VERSION_V941,companyId:session().companyId,uid:session().uid,fingerprint:context.fingerprint,rows,states,syncedAt:finishedAt};
+   const saved={version:CH_CACHE_VERSION_V941,returnsProjection:context.returnsProjection||null,companyId:session().companyId,uid:session().uid,fingerprint:context.fingerprint,rows,states,syncedAt:finishedAt};
    try{const key=cacheKey;checkRun(run);await cache.set(key,saved);checkRun(run);}catch(error){if(error.cancelled||error.paused)throw error;cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    status('Consulta atualizada.'+(context.sources.every(source=>states[source].checkpoint)?' Nas próximas pesquisas, serão conferidas somente as novidades.':' Algumas áreas precisam de conferência completa ao atualizar.')+(cacheWarning?' '+cacheWarning:''));
   }catch(error){

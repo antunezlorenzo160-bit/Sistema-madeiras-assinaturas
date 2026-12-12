@@ -191,3 +191,33 @@ test('adding returns reuses the previous current cache and pages only the new re
  assert.equal(second.queryReads.length,0);second.choose();await settled(second);assert.equal(second.window.__smCustomerHistoryV938.snapshot().freshness,'current');
  assert.deepEqual(second.queryReads.map(query=>query.path.split('/').at(-1)),['financeiroPreviaRegistrosDevolucoesV970']);
 });
+
+test('return detail separates material, debt abatement and credit and does not repeat the pre-financial wording',async()=>{
+ for(const mode of ['paid','unpaid','legacy']){
+  const s=await setup({linked:true}),id='8e4f2c12-4075-4397-ae52-6da7afaf4712';
+  const row={companyId:'tenant',kind:'order',sourceId:'paid-order',customer:{clientId:'client1',name:'Cliente de teste pago',phone:'5511999990001'},status:'confirmed',creditStatus:mode==='unpaid'?'none':'reserved',date:'2026-12-06',reason:'Sobra',creditCents:mode==='unpaid'?0:250000,lines:[{description:'Garapeira',quantity:1,unit:'m³',condition:'available',creditCents:mode==='unpaid'?0:250000}]};
+  if(mode!=='legacy'){row.financialPolicy=976;row.materialCents=250000;row.debtReductionCents=mode==='unpaid'?250000:0;row.lines[0].debtReductionCents=row.debtReductionCents;}
+  s.records.set('empresas/tenant/financeiroPreviaRegistrosDevolucoesV970/'+id,row);
+  await s.window.__smCustomerHistoryV938.refresh();
+  const card=s.tree.find(n=>n.tag==='article'&&n.children.some(c=>c.tag==='strong'&&c.textContent==='Devoluções e créditos'));assert(card);
+  walk(card).find(n=>n.tag==='button'&&n.textContent==='Ver detalhes').onclick();
+  const text=s.context.document.body.children.at(-1).textContent;
+  assert.match(text,/Valor do material devolvido: R\$ 2.500,00/);
+  assert(!text.includes('Sem reembolso ou abatimento automático'));
+  if(mode==='legacy'){assert.match(text,/Reserva de crédito no registro anterior/);assert.match(text,/crédito atual depende dos recebimentos/);}
+  else{
+   assert.match(text,/Abatimento da dívida registrado:/);assert.match(text,/Crédito registrado para acerto:/);
+   if(mode==='unpaid'){assert.match(text,/Abatimento da dívida registrado: R\$ 2.500,00/);assert.match(text,/Crédito registrado para acerto: R\$ 0,00/);}
+   else assert.match(text,/Crédito registrado para acerto: R\$ 2.500,00/);
+  }
+ }
+});
+
+test('return projection upgrade refreshes only return records in an existing saved consultation',async()=>{
+ const cacheMap=new Map(),first=await setup({cacheMap,linked:true}),[key,cached]=[...cacheMap][0];
+ delete cached.returnsProjection;cacheMap.set(key,cached);
+ const before=first.queryReads.length,second=await setup({cacheMap,backend:first.backend,select:false,autoRefresh:false});
+ await second.window.__smCustomerHistoryV938.open();second.choose();await settled(second);
+ const reads=second.queryReads.slice(before);assert(reads.length>0);assert(reads.every(query=>query.path.includes('DevolucoesV970')),JSON.stringify(reads));
+ assert.equal([...cacheMap.values()].find(snapshot=>snapshot.fingerprint===second.window.__smCustomerHistoryV938.snapshot().context.fingerprint).returnsProjection,977);
+});
