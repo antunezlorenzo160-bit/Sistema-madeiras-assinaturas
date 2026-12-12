@@ -15,6 +15,7 @@ async function creditRequestV978(input){
 }
 function creditApplyLocalV978(result){
  if(result.order){orcamentosGuardados=orcamentosGuardados.map(o=>o.id===result.order.id?result.order:o);try{window.__v456Local.setItem(STORAGE.orcamentosGuardados,JSON.stringify(orcamentosGuardados));}catch{}renderOrcamentosGuardados();}
+ window.dispatchEvent(new Event('sm-credit-settled-v980'));
  creditV978.loadedFor='';creditRefreshV978(true);
 }
 async function creditSendV978(command){

@@ -1,0 +1,47 @@
+import {createHash,randomBytes} from 'node:crypto';
+import {financeOwnerContext,financeCollectionPath} from './finance-access.mjs';
+import {saleReceiptPathV807} from './sale-receipts.mjs';
+import {hydrateSaleReturnsV976} from './return-finance.mjs';
+import {loadSaleKeys} from './load-sales.mjs';
+import {saleBalanceV976} from '../../../public/sale-receipts.mjs';
+import {persistentLinkRefV979} from './persistent-document.mjs';
+import {PlatformError} from './platform.mjs';
+const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),day=s=>s.split('-').reverse().join('/');
+export function returnSettlementV980(financial){
+ if(!financial)return {status:'Acerto a conferir',availableCents:null,events:[]};
+ const balance=saleBalanceV976(financial),events=(financial.settlement?.creditDispositions||[]).filter(e=>!e.voidedAt).map(e=>({id:e.id,type:e.type,amountCents:e.amountCents,date:e.date,method:e.method||null}));
+ return {status:balance.spentCents?(balance.creditCents?'Acerto parcial':'Acerto concluído'):balance.creditCents?'Crédito disponível':'Sem crédito disponível',availableCents:balance.creditCents,refundCents:events.filter(e=>e.type==='refund').reduce((s,e)=>s+e.amountCents,0),appliedCents:events.filter(e=>e.type==='apply').reduce((s,e)=>s+e.amountCents,0),events};
+}
+export async function returnProofV980(db,identity,input,now=Date.now()){
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(input.id||'')||!['settlement','proof-link'].includes(input.action))throw new PlatformError(400,'Comprovante inválido.');
+ const link=input.action==='proof-link',mode=input.mode||'reuse';
+ if(link&&!['reuse','update','disable'].includes(mode))throw new PlatformError(400,'Ação de link inválida.');
+ return db.runTransaction(async tx=>{
+  const {empresaId}=await financeOwnerContext(db,identity,r=>tx.get(r),link,now);
+  if(input.companyId!==empresaId)throw new PlatformError(403,'A empresa mudou.');
+  const receipt=(await tx.get(db.doc(financeCollectionPath(empresaId)+'DevolucoesV970/'+input.id))).data();
+  if(!receipt||receipt.status!=='confirmed'||!['order','load'].includes(receipt.kind))throw new PlatformError(404,'Devolução confirmada não encontrada.');
+  const originId=loadSaleKeys(receipt.kind==='order'?'order-sale:'+receipt.sourceId:receipt.sourceId).entryId;
+  const financial=(await tx.get(db.doc(saleReceiptPathV807(empresaId)+'/'+originId))).data();
+  let summary;
+  if(financial){
+   if(financial.status!=='active')throw new PlatformError(409,'Confira o financeiro do documento original.');
+   const entry={amountCents:financial.amountCents,source:receipt.kind==='order'?{type:'order-sale',orderId:receipt.sourceId}:{type:'load-sale',loadId:receipt.sourceId}};
+   const settlement=await hydrateSaleReturnsV976(db,empresaId,entry,financial,r=>tx.get(r));summary=returnSettlementV980({...financial,settlement:settlement||financial.settlement});
+  }else summary=returnSettlementV980(null);
+  if(!link)return {companyId:empresaId,summary};
+  const indexKey=createHash('sha256').update(JSON.stringify([empresaId,'return-proof',input.id])).digest('hex'),index=db.doc('documentosCompartilhadosPreviaIndices/'+indexKey),saved=(await tx.get(index)).data();
+  const old=saved?(await tx.get(persistentLinkRefV979(db,saved.token))).data():null;
+  if(saved&&(!old||old.empresaId!==empresaId))throw new PlatformError(409,'Confira o vínculo do comprovante.');
+  const info=row=>({companyId:empresaId,token:saved?.token||row.token,revision:row.revision,disabled:!!row.disabled,updatedAt:row.updatedAt});
+  if(saved&&mode==='reuse')return info(old);
+  if(mode!=='reuse'&&(!old||!Number.isSafeInteger(input.revision)||old.revision!==input.revision))throw new PlatformError(409,'O link mudou. Confira o link novamente.');
+  if(old?.disabled)throw new PlatformError(409,'Este link foi desativado.');
+  const originLabel=receipt.kind==='order'?'pedido':'carregamento';
+  const document={tipo:'devolucao',nome:'Comprovante de devolução',cliente:receipt.customer.name,clienteDetalhes:'Devolução: '+receipt.id+' · '+day(receipt.date)+' · '+originLabel+': '+receipt.sourceId+' · Motivo: '+receipt.reason,entrega:'',itens:receipt.lines.map(line=>({produto:line.description,quantidade:Number(line.quantity).toLocaleString('pt-BR')+' '+line.unit,medidas:[line.stock?'Retorno: '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'):'',line.closed?'Volume fechado · largura conforme a venda original':'',...(line.pieces||[]).map(p=>p.quantidade+' pç · '+p.espessura+' × '+p.largura+' cm × '+p.comprimento+' m')].filter(Boolean).join(' · '),volume:({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]||'',valor:money(line.creditCents||0)})),totais:[{rotulo:'Crédito registrado nesta devolução',valor:money(receipt.creditCents||0)},{rotulo:'Situação dos acertos do '+originLabel+' de origem',valor:summary.status},...(summary.availableCents!==null?[{rotulo:'Crédito disponível no '+originLabel,valor:money(summary.availableCents)},{rotulo:'Dinheiro devolvido neste '+originLabel,valor:money(summary.refundCents)},{rotulo:'Crédito usado em outros pedidos',valor:money(summary.appliedCents)}]:[])],totaisProdutos:[],acertos:summary.events.slice(-50).map(e=>({descricao:e.type==='refund'?'Dinheiro devolvido':'Crédito usado em outro pedido',valor:money(e.amountCents),data:day(e.date),forma:({pix:'Pix',cash:'Dinheiro',transfer:'Transferência'})[e.method]||'',referencia:e.id})),acertosNota:summary.events.length>50?'Exibindo os 50 acertos mais recentes do documento de origem.':'Acertos do documento de origem. Os valores podem abranger outras devoluções deste mesmo documento.'};
+  const token=saved?.token||randomBytes(32).toString('base64url'),ref=persistentLinkRefV979(db,token),next={...(old||{}),empresaId,createdBy:old?.createdBy||identity.uid,createdAt:old?.createdAt||now,updatedAt:now,revision:(old?.revision||0)+1,persistent:true,expiresAt:null,disabled:mode==='disable',document:mode==='disable'?old.document:document};
+  if(old)tx.set(ref,next);else{tx.create(ref,next);tx.create(index,{empresaId,token,returnId:input.id});}
+  tx.create(db.doc(ref.path+'/versoes/'+next.revision),{action:'return-proof.'+mode,at:now,by:identity.uid,previous:old||null,next});
+  return {...info(next),token};
+ });
+}

@@ -16,15 +16,16 @@ const append=(parent,tag,value,className)=>{
   return node;
 };
 function show(data){
-  const title={resumo:'Resumo dos lançamentos',orcamento:'Orçamento','orcamento-salvo':'Orçamento',pedido:'Pedido'}[data.tipo];
+  const title={resumo:'Resumo dos lançamentos',orcamento:'Orçamento','orcamento-salvo':'Orçamento',pedido:'Pedido',devolucao:'Comprovante de devolução'}[data.tipo];
   document.querySelector('#title').textContent=document.title=title;
   const info=document.querySelector('#info');
   if(data.nome)append(info,'p',data.nome);
   if(data.cliente)append(info,'p','Cliente: '+data.cliente);
   if(data.clienteDetalhes)append(info,'p',data.clienteDetalhes);
   if(data.acrescimoDescricao)append(info,'p','Descrição do acréscimo: '+data.acrescimoDescricao);
-  if(data.entrega||data.tipo!=='resumo')append(info,'p','Entrega: '+(data.entrega||'a combinar'));
+  if(data.tipo!=='devolucao'&&(data.entrega||data.tipo!=='resumo'))append(info,'p','Entrega: '+(data.entrega||'a combinar'));
   const content=document.querySelector('#content');
+  if(data.acertos){const section=append(content,'section');append(section,'h2','Acertos confirmados');append(section,'p',data.acertosNota);for(const e of data.acertos)append(section,'p',[e.descricao,e.valor,e.data,e.forma,'Ref.: '+e.referencia].filter(Boolean).join(' · '));}
   if(data.totais.length||data.totaisProdutos?.length){
     const totals=append(append(content,'section',null,'totals'),'dl');
     for(const row of data.totais){append(totals,'dt',row.rotulo);append(totals,'dd',row.valor);}
@@ -37,7 +38,7 @@ function show(data){
   const table=append(section,'table');
   const head=append(append(table,'thead'),'tr');
   const priced=data.tipo!=='resumo',packets=data.itens.some(item=>Boolean(item.pacotes));
-  for(const title of ['Produto e medidas',...(packets?['Pk']:[]),'Qtd.','Volume/área',...(priced?['Valor da madeira']:[])])append(head,'th',title).scope='col';
+  for(const title of ['Produto e medidas',...(packets?['Pk']:[]),'Qtd.',data.tipo==='devolucao'?'Condição':'Volume/área',...(priced?[data.tipo==='devolucao'?'Crédito registrado':'Valor da madeira']:[])])append(head,'th',title).scope='col';
   const body=append(table,'tbody');
   for(const item of data.itens){
     const row=append(body,'tr'),product=append(row,'td');

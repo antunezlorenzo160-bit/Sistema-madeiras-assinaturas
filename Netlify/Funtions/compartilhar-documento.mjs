@@ -20,7 +20,7 @@ export default async function handler(req){
       if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(input.token))throw new PlatformError(404,'Link inválido.');
       const saved=(await refFor(serverDb(),input.token).get()).data();
       if(!sharedDocumentAvailableV979(saved))throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');
-      return json(200,{document:saved.document,updatedAt:saved.updatedAt||null,transferCopy:saved.persistent===true});
+      return json(200,{document:saved.document,updatedAt:saved.updatedAt||null,transferCopy:saved.persistent===true&&saved.document.tipo==='resumo'});
     }
     if(['reuse','update','disable'].includes(input?.action)){const identity=await authenticate(req,false,{requireMembership:false});return json(200,await persistentDocumentV979(identity.db,identity,input));}
     if(input?.action!=='create')throw new PlatformError(400,'Documento inválido.');

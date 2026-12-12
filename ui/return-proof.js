@@ -1,0 +1,34 @@
+function mountReturnProofV980(host,receipt,request){
+ const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),origin=receipt.kind==='order'?'pedido':'carregamento';
+ const box=document.createElement('section');box.className='return-line-v970';box.setAttribute('aria-live','polite');host.append(box);
+ const state={lines:['Acertos ainda não conferidos. Consulte o saldo atualizado.']},add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};let ticket=0;
+ async function refresh(){
+  if(box.isConnected===false)return;const version=++ticket;box.replaceChildren();add(box,'p','Conferindo acertos do '+origin+'…');
+  try{
+   const {summary}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
+   box.replaceChildren();add(box,'h4','Acertos do '+origin+' de origem');add(box,'strong',summary.status);
+   const lines=['Acertos do '+origin+' de origem: '+summary.status];
+   if(summary.availableCents!==null){lines.push('Dinheiro já devolvido: '+money(summary.refundCents),'Crédito usado em outros pedidos: '+money(summary.appliedCents),'Crédito ainda disponível: '+money(summary.availableCents));for(const text of lines.slice(1))add(box,'p',text);}
+   for(const event of summary.events){const text=(event.type==='refund'?'Dinheiro devolvido':'Crédito usado')+' · '+money(event.amountCents)+' · '+event.date.split('-').reverse().join('/')+(event.method?' · '+({pix:'Pix',cash:'Dinheiro',transfer:'Transferência'})[event.method]:'');add(box,'p',text);lines.push(text);}
+   const note='Os acertos acima pertencem ao '+origin+' e podem incluir outras devoluções desse documento.';add(box,'small',note);state.lines=[...lines,note];
+  }catch(error){if(version===ticket){box.replaceChildren();add(box,'p','Acerto a conferir: '+error.message);state.lines=['Acerto a conferir. Consulte o saldo atualizado.'];}}
+ }
+ window.__smReturnProofRefreshV980=refresh;refresh();
+ state.share=async()=>{
+  if(document.getElementById('returnProofDialogV980'))return;
+  const dialog=document.createElement('dialog');dialog.id='returnProofDialogV980';dialog.style.cssText='width:min(480px,90vw);max-height:85vh;overflow:auto;padding:20px;background:var(--panel,#18392d);color:inherit;border-radius:14px';
+  add(dialog,'h3','Compartilhar comprovante');add(dialog,'p','O mesmo link preserva a cópia enviada. Atualize a cópia para incluir novos acertos. O link funciona até ser desativado.');
+  const status=add(dialog,'p','Preparando link…'),field=document.createElement('input');field.type='url';field.readOnly=true;field.setAttribute('aria-label','Link do comprovante');field.style.width='100%';dialog.append(field);
+  let current=null,busy=false,closed=false;const controls=[];
+  const button=(text,fn)=>{const n=add(dialog,'button',text);n.type='button';n.className='btn btn-secondary';n.onclick=fn;return n;};
+  const open=add(dialog,'a','Abrir comprovante'),wa=add(dialog,'a','Enviar pelo WhatsApp');for(const a of [open,wa]){a.target='_blank';a.rel='noopener noreferrer';a.className='btn btn-secondary';a.hidden=true;}
+  function lock(){for(const b of controls)b.disabled=busy||!current||current.disabled;}
+  async function send(mode){if(busy)return;busy=true;lock();try{const result=await request({action:'proof-link',id:receipt.id,mode,...(mode==='reuse'?{}:{revision:current.revision})});if(closed)return;current=result;const url=new URL('/documento-compartilhado/',document.baseURI);url.hash=result.token;field.value=url.href;open.href=url.href;wa.href='https://wa.me/?text='+encodeURIComponent('Comprovante de devolução\n\n'+url.href);open.hidden=wa.hidden=result.disabled;status.textContent=result.disabled?'Link desativado.':'Cópia disponível · '+new Date(result.updatedAt).toLocaleString('pt-BR');}catch(error){if(!closed)status.textContent=error.message+' Use Conferir link antes de repetir.';}finally{busy=false;lock();}}
+  controls.push(button('Copiar link',async()=>{try{await navigator.clipboard.writeText(field.value);status.textContent='Link copiado.';}catch{field.focus();field.select();status.textContent='Copie o endereço selecionado.';}}));
+  controls.push(button('Atualizar cópia',()=>{if(confirm('Atualizar a cópia deste mesmo link com os acertos confirmados agora?'))send('update');}));
+  controls.push(button('Desativar link',()=>{if(confirm('Desativar o acesso ao comprovante por este link?'))send('disable');}));
+  button('Conferir link',()=>send('reuse'));button('Fechar',()=>dialog.close());dialog.addEventListener('close',()=>{closed=true;dialog.remove();},{once:true});document.body.append(dialog);dialog.showModal();lock();await send('reuse');
+ };
+ return state;
+}
+window.addEventListener('sm-credit-settled-v980',()=>window.__smReturnProofRefreshV980?.());

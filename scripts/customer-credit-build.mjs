@@ -20,6 +20,6 @@ export function applyCustomerCreditV978(app){
  // A paid order must keep the customer and commercial values used by its receipt.
  replace('async function guardarOrcamentoAtual(){','async function guardarOrcamentoAtual(){\n if(orcamentosGuardados.find(o=>o.id===(orcamentoGuardadoEmEdicao||window.__v456Session.getItem("sm_orcamento_guardado_em_edicao")))?.creditAppliedV978)return alert("Este pedido já tem crédito aplicado como pagamento. Preserve seus valores e cliente; registre devoluções pelo menu Trocas e devoluções.");');
  replace('${budgetContactHtmlV950(o.dadosCliente||o.clienteDados)}','${o.creditAppliedV978?`<p>Crédito usado como pagamento: ${moeda(o.creditAppliedV978.amountCents/100)}</p>`:o.creditIntentV978?.amountCents?`<p>Uso de crédito previsto: ${moeda(o.creditIntentV978.amountCents/100)} (somente ao confirmar)</p>`:""}${budgetContactHtmlV950(o.dadosCliente||o.clienteDados)}');
- replace("button(actions,'Copiar comprovante'","button(actions,'Crédito / devolver dinheiro',()=>window.__smCreditV978.open({kind:receipt.kind,sourceId:receipt.sourceId}));\n  button(actions,'Copiar comprovante'");
+ replace("button(actions,'Compartilhar link'","button(actions,'Crédito / devolver dinheiro',()=>window.__smCreditV978.open({kind:receipt.kind,sourceId:receipt.sourceId}));\n  button(actions,'Compartilhar link'");
  return app;
 }

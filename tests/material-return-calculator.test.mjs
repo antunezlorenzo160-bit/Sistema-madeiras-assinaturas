@@ -1,3 +1,4 @@
+import {returnProofV980} from '../Netlify/Funtions/lib/return-proof.mjs';
 import test from 'node:test';
 import {seedReturnPayment} from './fixtures/return-finance.mjs';
 import assert from 'node:assert/strict';
@@ -43,11 +44,12 @@ function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null
   if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
   else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
   else if(input.action==='confirm'){confirmations++;result=await confirmReturnV970(s.db,owner,input,now);if(lost){lost=false;const error=Error('Lost acknowledgement');error.name='TimeoutError';throw error;}}
+  else if(input.action==='settlement'||input.action==='proof-link')result=await returnProofV980(s.db,owner,input,now);
   else if(input.action==='receipt')result=await readReturnReceiptV970(s.db,owner,input,now);
   return {ok:true,status:200,json:async()=>result};
  }};
  vm.createContext(c);
- for(const path of ['ui/material-return-calculator.js','ui/material-returns.js'])vm.runInContext(readFileSync(new URL('../'+path,import.meta.url),'utf8'),c);
+ for(const path of ['ui/return-proof.js','ui/material-return-calculator.js','ui/material-returns.js'])vm.runInContext(readFileSync(new URL('../'+path,import.meta.url),'utf8'),c);
  const findButton=(root,label)=>walk(root).find(n=>n.tagName==='button'&&n.textContent===label);
  return {s,c,nodes,body,get,walk,findButton,store,local,requests,routes,opened,radios,confirmations:()=>confirmations,
   async open(){await nodes.returnFindV970.onclick();await findButton(nodes.returnOriginsV970,'Selecionar entrega').onclick();},
