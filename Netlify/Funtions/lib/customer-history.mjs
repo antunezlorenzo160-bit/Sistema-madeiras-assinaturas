@@ -29,7 +29,7 @@ export async function customerHistoryContextV938(db,identity,companyId){
  const aliases=new Map();
  for(const previous of previousVersions)if(previous.length!==sources.length){const writes=writable.filter(source=>previous.includes(source));aliases.set(JSON.stringify(previous),{sources:previous,fingerprint:fingerprintFor(previous,writes)});}
  const cacheAliases=[...aliases.values()];
- return {...ctx,companyId,sources,finance,writable,cacheAliases,returnsProjection:977,fingerprint:fingerprintFor(sources,writable)};
+ return {...ctx,companyId,sources,finance,writable,cacheAliases,creditsProjection:978,returnsProjection:977,fingerprint:fingerprintFor(sources,writable)};
 }
 function pathFor(db,company,source){
  const base='empresas/'+company+'/',finance=financeCollectionPath(company);
@@ -71,7 +71,7 @@ function historyProjectRowV941(ctx,source,id,row){
 }
 export async function readCustomerHistoryV938(db,identity,input,options={}){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);
- if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint,cacheAliases:ctx.cacheAliases,returnsProjection:ctx.returnsProjection};
+ if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint,cacheAliases:ctx.cacheAliases,creditsProjection:ctx.creditsProjection,returnsProjection:ctx.returnsProjection};
  if(!['page','delta'].includes(input.action)||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
  const secret=options.secret??historySyncSecretV941();
  if(input.action==='delta'){

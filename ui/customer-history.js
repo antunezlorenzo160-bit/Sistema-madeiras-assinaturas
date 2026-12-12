@@ -40,11 +40,12 @@ function mountCustomerHistoryV938(){
    if(record.financialPolicy===976||record.materialCents!=null){
     add(dialog,'p','Abatimento da dívida registrado: '+money(record.debtReductionCents||0));
     add(dialog,'p','Crédito registrado para acerto: '+money(record.amountCents||0));
-    add(dialog,'p','A devolução abate o saldo em aberto e gera crédito apenas sobre o valor já pago. Sem reembolso em dinheiro.');
+    add(dialog,'p','A devolução abate o saldo em aberto e gera crédito apenas sobre o valor já pago. Este comprovante registra o material devolvido. Consulte os acertos para conferir crédito usado ou dinheiro devolvido.');
    }else{
     add(dialog,'p','Reserva de crédito no registro anterior: '+money(record.amountCents));
-    add(dialog,'p','O crédito atual depende dos recebimentos registrados no documento original. Sem reembolso em dinheiro.');
+    add(dialog,'p','O crédito atual depende dos recebimentos registrados no documento original. Este comprovante registra o material devolvido. Consulte os acertos para conferir crédito usado ou dinheiro devolvido.');
    }
+   if(window.__smCreditV978&&record.parents?.[0])button(dialog,'Crédito / devolver dinheiro',()=>{const parentKey=record.parents[0],at=parentKey.indexOf(':');dialog.close();window.__smCreditV978.open({kind:parentKey.startsWith('orders:')?'order':'load',sourceId:parentKey.slice(at+1)});});
    if(record.pickupCents)add(dialog,'p','Coleta informada: '+money(record.pickupCents)+' · sem baixa automática no caixa');
    for(const line of record.lines){add(dialog,'p',line.description+' · '+Number(line.quantity).toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · '+({available:'Estoque disponível',inspection:'Em avaliação',damaged:'Danificado'})[line.condition]+(line.debtReductionCents!=null?' · Abatimento '+money(line.debtReductionCents):'')+' · Crédito '+money(line.creditCents));}
   }
@@ -107,7 +108,7 @@ function mountCustomerHistoryV938(){
    const grid=add(card,'div',null,'ch-stats');for(const [label,value]of [['Recebido registrado',view.summary.paidCents],['Saldo a receber',view.summary.receivableCents],['Desse saldo, em atraso',view.summary.overdueCents],['Saldo a pagar',view.summary.payableCents],...(view.summary.creditCents!=null?[['Crédito de devoluções (para acerto)',view.summary.creditCents]]:[]),...(view.accounts.some(a=>a.type==='purchase')?[['Pago registrado',view.summary.outgoingPaidCents],['Do saldo a pagar, em atraso',view.summary.payableOverdueCents]]:[])]){const stat=add(grid,'div',label,'ch-stat');add(stat,'strong',!complete()?'Carregando':!view.accounts.length&&view.unlinkedFinancialCount?'A conferir':money(value));}
    if(view.summary.unknownCount)add(card,'p',view.summary.unknownCount+' conta(s) precisam de conferência e não entraram nos saldos.','ch-review');
    const accounts=add(card,'details');add(accounts,'summary',complete()?'Pagamentos, parcelas e saldos ('+view.accounts.length+')':'Carregando pagamentos, parcelas e saldos…');
-   for(const account of view.accounts){const block=add(accounts,'div',null,'ch-record');add(block,'strong',(account.type==='purchase'?'Conta a pagar':'Venda')+' · '+money(account.amountCents));if(account.returnedCents)add(block,'p','Devoluções: '+money(account.returnedCents)+' · Crédito: '+money(account.creditCents||0));add(block,'p',account.issue||(account.type==='purchase'?'Pago: ':'Recebido: ')+money(account.paidCents)+' · Saldo: '+money(account.balanceCents)+' · Em atraso: '+money(account.overdueCents));for(const p of account.installments||[])add(block,'p','Parcela '+p.number+' · '+chDateLabelV943(p.dueDate)+' · Saldo '+money(p.remaining));for(const p of account.payments)add(block,'p',(p.voidedAt?'Estornado':'Pago')+' · '+chDateLabelV943(p.date)+' · '+money(p.amountCents));}
+   for(const account of view.accounts){const block=add(accounts,'div',null,'ch-record');add(block,'strong',(account.type==='purchase'?'Conta a pagar':'Venda')+' · '+money(account.amountCents));if(account.returnedCents)add(block,'p','Devoluções: '+money(account.returnedCents)+' · Crédito: '+money(account.creditCents||0));add(block,'p',account.issue||(account.type==='purchase'?'Pago: ':'Recebido: ')+money(account.paidCents)+' · Saldo: '+money(account.balanceCents)+' · Em atraso: '+money(account.overdueCents));if(account.creditAppliedCents)add(block,'p','Crédito usado como pagamento: '+money(account.creditAppliedCents));for(const p of account.installments||[])add(block,'p','Parcela '+p.number+' · '+chDateLabelV943(p.dueDate)+' · Saldo '+money(p.remaining));for(const p of account.payments)add(block,'p',(p.voidedAt?'Estornado':'Pago')+' · '+chDateLabelV943(p.date)+' · '+money(p.amountCents));}
   }else add(card,'p','O histórico financeiro segue as permissões da conta. Esta conta pode consultar os registros operacionais liberados.');
   const filter=add(card,'select');filter.setAttribute('aria-label','Tipo de registro');filter.add(new Option('Todos os registros',''));for(const [key,label]of Object.entries(CH_LABELS_V938))filter.add(new Option(label,key));const history=add(card,'div');
   function paintHistory(){history.replaceChildren();const list=view.confirmed.filter(r=>!filter.value||r.source===filter.value);add(history,'h3',complete()?'Histórico confirmado ('+list.length+')':list.length?'Histórico parcial ('+list.length+')':'Carregando histórico…');for(const r of list.slice(0,historyLimit))recordCard(history,r,client);if(list.length>historyLimit)button(history,'Mostrar mais registros',()=>{historyLimit+=40;paintHistory();});if(!list.length)add(history,'p',complete()?'Nenhum registro confirmado nesta consulta.':'Os registros aparecerão quando a consulta for conferida.');}
@@ -132,6 +133,7 @@ function mountCustomerHistoryV938(){
      }
      if(chCacheValidV941(snapshot,s,context)||migrated){
       rows=snapshot.rows;states={...snapshot.states};finishedAt=snapshot.syncedAt;freshness='cached';
+      if(context.creditsProjection===978&&snapshot.creditsProjection!==978){rows=rows.filter(row=>row.source!=='receipts');delete states.receipts;}
       if(context.returnsProjection===977&&snapshot.returnsProjection!==977&&context.sources.includes('returns')){
        rows=rows.filter(row=>row.source!=='returns');delete states.returns;
       }
@@ -187,7 +189,7 @@ function mountCustomerHistoryV938(){
     if(!next.unchanged)rows=[...rows.filter(row=>row.source!==source),...next.rows];states[source]=next.state;if(!next.unchanged)render();
    }
    finishedAt=Date.now();freshness='current';render();
-   const saved={version:CH_CACHE_VERSION_V941,returnsProjection:context.returnsProjection||null,companyId:session().companyId,uid:session().uid,fingerprint:context.fingerprint,rows,states,syncedAt:finishedAt};
+   const saved={version:CH_CACHE_VERSION_V941,creditsProjection:context.creditsProjection||null,returnsProjection:context.returnsProjection||null,companyId:session().companyId,uid:session().uid,fingerprint:context.fingerprint,rows,states,syncedAt:finishedAt};
    try{const key=cacheKey;checkRun(run);await cache.set(key,saved);checkRun(run);}catch(error){if(error.cancelled||error.paused)throw error;cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    status('Consulta atualizada.'+(context.sources.every(source=>states[source].checkpoint)?' Nas próximas pesquisas, serão conferidas somente as novidades.':' Algumas áreas precisam de conferência completa ao atualizar.')+(cacheWarning?' '+cacheWarning:''));
   }catch(error){

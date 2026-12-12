@@ -1,3 +1,4 @@
+import {creditEventsV978} from './customer-credit.mjs';
 import {paymentDateV757} from './purchase-payments.mjs';
 const saleReceiptUuidV807=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 export function normalizeSaleReceiptV807(input,totalCents,saleDate){
@@ -32,7 +33,7 @@ export function saleAccountsV807(entries,{from,to}){
   if(entry.status!=='active')continue;
   const unknown=!entry.settlement,balance=saleBalanceV976(entry,to),remaining=unknown?null:balance.balanceCents;
   if(unknown)unknownCount++;else{receivableCents+=remaining;if(remaining&&entry.settlement.dueDate&&entry.settlement.dueDate<to)overdueCents+=remaining;}
-  rows.push({...entry,paidCents:unknown?null:paid,receivableCents:remaining,returnedCents:balance.returnedCents,creditCents:balance.creditCents,paymentUnknown:unknown});
+  rows.push({...entry,paidCents:unknown?null:paid,receivableCents:remaining,returnedCents:balance.returnedCents,creditCents:balance.creditCents,appliedIncomingCents:balance.appliedIncomingCents,paymentUnknown:unknown});
  }
  for(const value of [paidInPeriodCents,receivableCents,overdueCents,cancelledPaidCents])if(!Number.isSafeInteger(value))throw Error('Limite do relatório de recebimentos atingido.');
  return {from,to,paidInPeriodCents,receivableCents,overdueCents,unknownCount,cancelledPaidCents,rows:rows.sort((a,b)=>(a.settlement?.dueDate||a.date).localeCompare(b.settlement?.dueDate||b.date))};
@@ -52,13 +53,15 @@ export function saleReturnedCentsV976(entry,to='9999-12-31'){
 }
 export function saleBalanceV976(entry,to='9999-12-31'){
  const paidCents=saleReceivedCentsV807(entry,to),returnedCents=saleReturnedCentsV976(entry,to);
- const netCents=entry.amountCents-returnedCents;
- return {paidCents,returnedCents,netCents,balanceCents:Math.max(0,netCents-paidCents),creditCents:Math.max(0,paidCents-netCents)};
+ const appliedIncomingCents=creditEventsV978(entry.settlement?.creditApplications,to),spentCents=creditEventsV978(entry.settlement?.creditDispositions,to,'outgoing');
+ const settledCents=paidCents+appliedIncomingCents,netCents=entry.amountCents-returnedCents,earnedCreditCents=Math.max(0,settledCents-netCents);
+ if(settledCents>entry.amountCents||spentCents>earnedCreditCents)throw Error('Este recebimento sustenta crédito já usado ou devolvido. Confira o acerto do crédito antes de alterá-lo.');
+ return {paidCents,returnedCents,appliedIncomingCents,settledCents,netCents,balanceCents:Math.max(0,netCents-settledCents),earnedCreditCents,spentCents,creditCents:earnedCreditCents-spentCents};
 }
 export function returnAllocationV976(financial,materialCents){
- const {amountCents,paidCents,returnedCents}=financial;
+ const {amountCents,paidCents,returnedCents}=financial;const funded=paidCents+(financial.appliedIncomingCents||0);
  if(![amountCents,paidCents,returnedCents,materialCents].every(Number.isSafeInteger)||Math.min(amountCents,paidCents,returnedCents,materialCents)<0||paidCents>amountCents||returnedCents+materialCents>amountCents)throw Error('Confira os valores e recebimentos da venda antes de devolver.');
- const balanceBeforeCents=Math.max(0,amountCents-paidCents-returnedCents),debtReductionCents=Math.min(materialCents,balanceBeforeCents),creditCents=materialCents-debtReductionCents;
+ const balanceBeforeCents=Math.max(0,amountCents-funded-returnedCents),debtReductionCents=Math.min(materialCents,balanceBeforeCents),creditCents=materialCents-debtReductionCents;
  return {materialCents,debtReductionCents,creditCents,balanceBeforeCents,balanceAfterCents:balanceBeforeCents-debtReductionCents,paidCents};
 }
 export function saleInstallmentsV976(entry,installments,to='9999-12-31'){
@@ -71,6 +74,8 @@ export function saleInstallmentsV976(entry,installments,to='9999-12-31'){
  });
  if(rows.reduce((sum,row)=>sum+row.amountCents,0)!==total||pool<0)throw Error('Parcelas e pagamentos não conferem com a venda.');
  for(const row of rows){const n=Math.min(pool,row.remaining);row.remaining-=n;row.paidCents+=n;pool-=n;}
+ let incoming=creditEventsV978(entry.settlement?.creditApplications,to);
+ for(const row of rows){const n=Math.min(incoming,row.remaining);row.remaining-=n;if(n)row.creditAppliedCents=n;incoming-=n;}
  let returned=saleReturnedCentsV976(entry,to);
  for(const row of [...rows].sort((a,b)=>String(a.dueDate||'').localeCompare(String(b.dueDate||''))||a.number-b.number)){const n=Math.min(returned,row.remaining);row.remaining-=n;row.returnReductionCents=n;returned-=n;}
  return rows;

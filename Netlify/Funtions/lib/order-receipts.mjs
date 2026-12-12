@@ -14,7 +14,7 @@ function installmentReceipt(receipt,installments,numero){
  const row=rows.find(row=>row.number===numero);
  if(!row)throw new PlatformError(400,'Selecione a parcela da promissória.');
  const payments=(receipt?.settlement?.payments||[]).filter(p=>!p.voidedAt),date=payments.reduce((last,p)=>p.date>last?p.date:last,'');
- return {amountCents:row.paidCents,date,totalCents:row.amountCents,returnedCents:row.returnReductionCents,balanceCents:row.remaining};
+ return {amountCents:row.paidCents,date,totalCents:row.amountCents,returnedCents:row.returnReductionCents,...(row.creditAppliedCents?{creditAppliedCents:row.creditAppliedCents}:{}),balanceCents:row.remaining};
 }
 
 export async function readOrderReceipt(db,empresaId,orderId,read=ref=>ref.get(),installments,numero){
@@ -25,7 +25,7 @@ export async function readOrderReceipt(db,empresaId,orderId,read=ref=>ref.get(),
   const amountCents=saleReceivedCentsV807(receipt);
   const date=(receipt.settlement?.payments||[]).reduce((last,row)=>!row.voidedAt&&row.date>last?row.date:last,'');
   const balance=saleBalanceV976(receipt);
-  return {amountCents,date,totalCents:receipt.amountCents,...(balance.returnedCents?balance:{}),...(installments?{installment:installmentReceipt(receipt,installments,numero)}:{})};
+  return {amountCents,date,totalCents:receipt.amountCents,...(balance.returnedCents||balance.appliedIncomingCents?balance:{}),...(installments?{installment:installmentReceipt(receipt,installments,numero)}:{})};
 }
 
 export async function orderReceiptAction(db,identity,input,now,readNote){
@@ -69,7 +69,7 @@ export async function orderReceiptAction(db,identity,input,now,readNote){
     const revision=(receipt?.revision||0)+1;
     const payment={id:loadSaleKeys('order-receipt:'+orderId+':'+revision).entryId,date:input.date,amountCents:remaining,createdAt:now,createdBy:identity.uid,
       ...(installment?{source:{type:'promissoria',parcela:numero}}:{})};
-    const next={id,type:'sale',date:entry.date,description:entry.description,partner:entry.partner,reference:entry.reference,amountCents,signature:saleReceiptSignatureV807(entry),loadId:null,status:'active',revision,
+    const next={...(receipt?.creditCustomerId?{creditCustomerId:receipt.creditCustomerId}:{}),id,type:'sale',date:entry.date,description:entry.description,partner:entry.partner,reference:entry.reference,amountCents,signature:saleReceiptSignatureV807(entry),loadId:null,status:'active',revision,
       settlement:{...(receipt?.settlement||{}),mode:installments?'partial':'cash',dueDate:installments?installments.map(row=>row.vencimento).sort().at(-1):null,payments:[...(receipt?.settlement?.payments||[]),payment]},
       createdAt:receipt?.createdAt||now,createdBy:receipt?.createdBy||identity.uid,updatedAt:now,updatedBy:identity.uid};
     if(!sale){

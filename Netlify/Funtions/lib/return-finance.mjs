@@ -10,7 +10,7 @@ const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex
 const data=snap=>snap.exists?snap.data():null;
 const viewFor=(entry,receipt,now=Date.now())=>{
  const balance=saleBalanceV976({...entry,settlement:receipt.settlement},paymentTodayV757(now));
- return {amountCents:entry.amountCents,...balance,revision:receipt.revision||0,signature:hash([entry.id,entry.amountCents,receipt.revision||0,receipt.settlement.mode,receipt.settlement.dueDate||null,(receipt.settlement.payments||[]).map(p=>[p.id,p.date,p.amountCents,p.voidedAt||null]),(receipt.settlement.returnAdjustments||[]).map(r=>[r.id,r.date,r.amountCents,r.voidedAt||null])]),status:entry.amountCents>0&&balance.paidCents===entry.amountCents?'paid':balance.paidCents?'partial':'unpaid'};
+ return {amountCents:entry.amountCents,...balance,revision:receipt.revision||0,signature:hash([entry.id,entry.amountCents,receipt.revision||0,(receipt.settlement.creditApplications||[]).map(r=>[r.id,r.date,r.amountCents,r.voidedAt||null]),(receipt.settlement.creditDispositions||[]).map(r=>[r.id,r.date,r.amountCents,r.type,r.voidedAt||null]),receipt.settlement.mode,receipt.settlement.dueDate||null,(receipt.settlement.payments||[]).map(p=>[p.id,p.date,p.amountCents,p.voidedAt||null]),(receipt.settlement.returnAdjustments||[]).map(r=>[r.id,r.date,r.amountCents,r.voidedAt||null])]),status:entry.amountCents>0&&balance.settledCents===entry.amountCents?(balance.paidCents===entry.amountCents?'paid':'credit'):balance.settledCents?'partial':'unpaid'};
 };
 export async function readReturnFinanceV976(db,company,source,state,read,now){
  const id=loadSaleKeys(source.kind==='order'?'order-sale:'+source.id:source.id).entryId;

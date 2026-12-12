@@ -67,7 +67,7 @@ function createReturnCalculatorV973(options){
    if(el('previewVolume'))el('previewVolume').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
    if(el('previewTotal'))el('previewTotal').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
    if(el('previewValor')){el('previewValor').textContent=money(credit);if(el('previewValor').previousElementSibling)el('previewValor').previousElementSibling.textContent='Crédito a gerar';}
-   if(creditPreview)creditPreview.textContent=projection?(source.financial?.status==='paid'?'Documento pago. ':source.financial?.status==='partial'?'Documento parcialmente pago. ':'Nenhum pagamento registrado. ')+'Valor do material: '+money(projection.materialCents)+' · Abatimento previsto: '+money(projection.debtReductionCents)+' · Crédito previsto: '+money(projection.creditCents):'Crédito previsto: selecione a quantidade que está sendo devolvida.';
+   if(creditPreview)creditPreview.textContent=projection?(source.financial?.status==='paid'?'Documento pago. ':source.financial?.status==='credit'?'Documento quitado com crédito. ':source.financial?.status==='partial'?'Documento parcialmente pago. ':'Nenhum pagamento registrado. ')+'Valor do material: '+money(projection.materialCents)+' · Abatimento previsto: '+money(projection.debtReductionCents)+' · Crédito previsto: '+money(projection.creditCents):'Crédito previsto: selecione a quantidade que está sendo devolvida.';
    if(el('labelPreview1'))el('labelPreview1').textContent='Quantidade a devolver';
    if(el('labelPreview2'))el('labelPreview2').textContent='Devolução atual';
    if(el('precoM3'))el('precoM3').value=String(line.materialCents/100/(line.soldUnits/line.scale));

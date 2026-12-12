@@ -53,9 +53,9 @@ export async function saveSaleReceipt(db,identity,input,now=Date.now(),promissor
      const payment=settlement.payments.find(p=>p.id===input.paymentId);if(!payment||payment.voidedAt)throw Error('Recebimento não encontrado ou já anulado.');payment.voidedAt=now;payment.voidedBy=identity.uid;
     }else{if(!paymentDateV757(input.dueDate)||input.dueDate<sale.date)throw Error('Confira o vencimento.');settlement.dueDate=input.dueDate;}
    }
-   saleReceivedCentsV807({...sale,settlement});
+   saleBalanceV976({...sale,settlement});
   }catch(e){throw new PlatformError(400,e.message);}
-  const next={id:sale.id,type:'sale',date:sale.date,description:sale.description,partner:sale.partner||'',reference:sale.reference||'',amountCents:sale.amountCents,signature:input.signature,loadId:input.loadId||null,settlement,status:'active',revision:input.revision+1,createdAt:old?.createdAt||now,createdBy:old?.createdBy||identity.uid,updatedAt:now,updatedBy:identity.uid};
+  const next={...(old?.creditCustomerId?{creditCustomerId:old.creditCustomerId}:{}),id:sale.id,type:'sale',date:sale.date,description:sale.description,partner:sale.partner||'',reference:sale.reference||'',amountCents:sale.amountCents,signature:input.signature,loadId:input.loadId||null,settlement,status:'active',revision:input.revision+1,createdAt:old?.createdAt||now,createdBy:old?.createdBy||identity.uid,updatedAt:now,updatedBy:identity.uid};
   tx.set(ref,next);tx.create(opRef,{signature:operationSignature,entryId:sale.id,at:now,by:identity.uid});tx.create(db.doc(ref.path+'/versoes/'+next.revision),{action:'sale-receipt.'+input.action,at:now,by:identity.uid,previous:old,next});return {...context,entry:next};
  });
 }
