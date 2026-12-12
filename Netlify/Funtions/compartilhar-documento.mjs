@@ -1,3 +1,4 @@
+import {persistentDocumentV979,sharedDocumentAvailableV979} from './lib/persistent-document.mjs';
 import {createHash,randomBytes} from 'node:crypto';
 import {prepareSharedDocument} from './lib/document-share.mjs';
 import {authenticate,failure,json,PlatformError,serverDb} from './lib/platform-auth.mjs';
@@ -18,9 +19,10 @@ export default async function handler(req){
     if(input?.action==='view'){
       if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(input.token))throw new PlatformError(404,'Link inválido.');
       const saved=(await refFor(serverDb(),input.token).get()).data();
-      if(!saved||saved.expiresAt<=Date.now())throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');
-      return json(200,{document:saved.document});
+      if(!sharedDocumentAvailableV979(saved))throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');
+      return json(200,{document:saved.document,updatedAt:saved.updatedAt||null,transferCopy:saved.persistent===true});
     }
+    if(['reuse','update','disable'].includes(input?.action)){const identity=await authenticate(req,false,{requireMembership:false});return json(200,await persistentDocumentV979(identity.db,identity,input));}
     if(input?.action!=='create')throw new PlatformError(400,'Documento inválido.');
     const identity=await authenticate(req,false,{requireMembership:false});
     const {db}=identity;
@@ -30,3 +32,4 @@ export default async function handler(req){
     return json(200,{empresaId,token,expiresAt});
   }catch(error){return failure(error);}
 }
+

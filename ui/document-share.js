@@ -146,6 +146,7 @@ function documentoCompartilhadoWhatsAppV959(button){
 }
 
 async function abrirCompartilhamentoDocumento(button){
+  if(button.dataset.shareDocument==='resumo'&&destinoSelecionado()==='transferencia')return abrirCopiaTransferenciaV979(button);
   if(document.querySelector('.share-document-dialog'))return;
   const dialog=document.createElement('dialog');
   dialog.className='share-document-dialog';

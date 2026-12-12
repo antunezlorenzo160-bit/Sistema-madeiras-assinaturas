@@ -75,6 +75,8 @@ async function load(){
     if(!response.ok)throw new Error(result.error||'Não foi possível abrir o documento.');
     if(version!==requestVersion)return;
     show(result.document);
+    if(result.transferCopy)document.querySelector('#title').textContent=document.title='Cópia da transferência';
+    if(result.updatedAt)append(document.querySelector('#info'),'p','Cópia atualizada em '+new Date(result.updatedAt).toLocaleString('pt-BR'));
     status.hidden=true;
   }catch(error){
     if(version===requestVersion)status.textContent=error.message;

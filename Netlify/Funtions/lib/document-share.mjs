@@ -29,12 +29,12 @@ export function normalizeSharedDocument(input){
   return {tipo:input.tipo,nome,cliente,entrega,itens,totais,totaisProdutos,...(input.clienteDetalhes?{clienteDetalhes:text(input.clienteDetalhes,1200)}:{}),...(input.acrescimoDescricao?{acrescimoDescricao:text(input.acrescimoDescricao,300)}:{})};
 }
 
-export async function prepareSharedDocument(db,identity,input){
+export async function prepareSharedDocument(db,identity,input,read=ref=>ref.get()){
   const document=normalizeSharedDocument(input);
-  const member=(await db.doc('membros/'+identity.uid).get()).data();
+  const member=(await read(db.doc('membros/'+identity.uid))).data();
   if(member?.ativo!==true||!/^[-\w]{1,120}$/.test(member.empresaId||''))throw new PlatformError(403,'Conta sem empresa ativa.');
   const empresaId=member.empresaId;
-  const [company,policy]=await Promise.all([db.doc('empresas/'+empresaId).get(),billingAccessRef(db,empresaId).get()]);
+  const [company,policy]=await Promise.all([read(db.doc('empresas/'+empresaId)),read(billingAccessRef(db,empresaId))]);
   const role=resolveCompanyMemberRole(member,company.data(),identity).member;
   const summaryArea=Object.hasOwn(summaryAreas,input.destino)?summaryAreas[input.destino]:null;
   const allowed=document.tipo==='resumo'
