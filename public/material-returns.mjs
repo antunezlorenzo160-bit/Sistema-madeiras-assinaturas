@@ -59,15 +59,47 @@ export function materialReturnV970(source,state,input){
   const basis=input.refundServices?line.totalCents:line.materialCents;
   if(!Number.isSafeInteger(basis)||basis<0)throw Error('O valor do material e dos serviços precisa de conferência na entrega original.');
   const amountCents=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
-  let physical=item.condition==='available'&&!measured?returnStockV970(line,units):null;
+  let physical=null;
+  if(item.condition==='available'&&!measured){
+   if(input.calculator&&item.closed===true&&(line.physical.tipoMedida||line.physical.tipoCadastro||'m3')==='m3'&&line.scale===1000000&&(line.physical.vendaFechadaM3||line.physical.lastroM3V825)){
+    if(!line.physical.madeiraId)throw Error('Confira o cadastro do material.');
+    physical={...line.physical,quantidade:0,volume:units/line.scale,volumeReal:units/line.scale,lastroM3V825:true,lastrosV826:1,vendaFechadaM3:false,returnClosedVolumeV973:true};
+   }else physical=returnStockV970(line,units);
+  }
   const physicalRows=measured&&item.condition==='available'?measured.rows.map(piece=>{
    const p={...line.physical,...piece,volumeReal:piece.volume};
    delete p.lastroM3V825;delete p.lastrosV826;delete p.vendaFechadaM3;
    return returnStockV970({physical:p,scale:1},piece.quantidade);
   }):null;
   next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(measured?{pieces:measured.rows,physicalRows}:{} )};
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
  return {lines,returned:next,creditCents,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
+}
+
+
+// Original calculator fields interpreted against one immutable sold line.
+export function returnCalculatorEntryV973(line,state,fields){
+ const kind=line.physical.tipoMedida||line.physical.tipoCadastro||'m3',mode=fields.mode;
+ const n=key=>Number(String(fields[key]??'').replace(',','.'));
+ let quantity,pieces,closed=false;
+ if(kind==='m3'&&mode==='m3fechado'){
+  if(line.scale!==1000000||!line.physical.vendaFechadaM3&&!line.physical.lastroM3V825)throw Error('Este material foi vendido por peças. Lance as medidas originais.');
+  if(['espessura','largura','comprimento'].some(key=>fields[key]!==undefined&&String(fields[key]).trim()!==''&&Math.abs(n(key)-Number(line.physical[key]||0))>1e-9))throw Error('No volume fechado, mantenha as medidas da venda. Para informar outras medidas, mude para peças.');
+  quantity=n('volume');closed=true;
+ }else if(kind==='m3'&&mode==='m3'){
+  pieces=[{espessura:n('espessura'),largura:n('largura'),comprimento:n('comprimento'),quantidade:n('quantidade')}];
+  quantity=returnPiecesV971(line,pieces).quantity;
+ }else if(kind===mode){
+  if(kind==='granel'||kind==='linear'&&line.physical.linearTotalV744)quantity=n('volume');
+  else{
+   quantity=n('quantidade');
+   const keys=kind==='unidade'?['espessura','largura','comprimento'].filter(key=>Number(line.physical[key])>0):kind==='m2'?['largura','comprimento']:kind==='linear'?['comprimento']:[];
+   if(keys.some(key=>Math.abs(n(key)-Number(line.physical[key]))>1e-9))throw Error('Use as medidas da linha original da venda.');
+  }
+ }else throw Error('Selecione o modo correspondente ao material original.');
+ const units=returnUnitsV970(quantity,line.scale),previous=state.returned[line.key]||0;
+ if(previous+units>line.soldUnits)throw Error('A quantidade ultrapassa o saldo disponível para devolver.');
+ return {key:line.key,quantity,condition:fields.condition,...(pieces?{pieces}:{}),...(closed?{closed:true}:{})};
 }

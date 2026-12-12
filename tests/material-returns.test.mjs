@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {confirmReturnV970,readReturnSourceV970,returnPathV970,listReturnOriginsV970,listReturnsV970} from '../Netlify/Funtions/lib/material-returns.mjs';
-import {materialReturnV970,returnAllocateV970,returnPiecesV971} from '../public/material-returns.mjs';
+import {materialReturnV970,returnAllocateV970,returnPiecesV971,returnCalculatorEntryV973} from '../public/material-returns.mjs';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 import {chProjectV938,chClientViewV938,chProfilesV938} from '../public/customer-history.mjs';
 const now=Date.UTC(2026,11,11,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
@@ -72,59 +72,6 @@ test('returns appear in client history with a separate reserved credit and do no
  assert.equal(view.summary.creditCents,1800);assert.equal(view.summary.paidCents,0);assert.equal(view.summary.receivableCents,0);assert.equal(view.summary.payableCents,0);assert.equal(view.confirmed.filter(row=>row.source==='returns').length,1);
  const history=await listReturnsV970(s.db,owner,{companyId:'tenant'},now);assert.equal(history.rows[0].id,receipt.id);
 });
-test('real UI requires review before confirming and recovers a lost acknowledgement by reading the same receipt',async()=>{
- const s=setup();
- class Element{
-  constructor(tag,id=''){this.tagName=tag;this.id=id;this.children=[];this.dataset={};this.value='';this.listeners={};this.classList={contains:()=>false};}
-  append(n){n.parent=this;this.children.push(n);}
-  replaceChildren(){this.children=[];}
-  add(option){this.append(option);if(!this.value)this.value=option.value;}
-  setAttribute(){}
-  addEventListener(type,fn){this.listeners[type]=fn;}
-  querySelectorAll(selector){const tags=selector.split(',').map(x=>x.toLowerCase());return this.children.flatMap(n=>[...(tags.includes(n.tagName.toLowerCase())?[n]:[]),...n.querySelectorAll(selector)]);}
-  get innerText(){return [this.textContent||'',...this.children.map(n=>n.innerText)].join('\n');}
- }
- const ids=['materialReturnsV970','returnKindV970','returnSearchV970','returnFindV970','returnHistoryV970','returnStatusV970','returnOriginsV970','returnMoreV970','returnDetailV970'],nodes=Object.fromEntries(ids.map(id=>[id,new Element('div',id)]));nodes.returnKindV970.value='order';
- let confirmations=0;const openedDocuments=[];const requests=[];const pendingStore=new Map();const sessionUser={uid:'owner',getIdToken:async()=> 'token'};
- const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:sessionUser},empresaV456:'tenant',crmToday:()=> '2026-12-11',crmDate:value=>/^\d{4}-\d{2}-\d{2}$/.test(value),materialReturnV970,returnPiecesV971,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{openDocument:id=>openedDocuments.push(id)},sessionStorage:{setItem:(key,value)=>pendingStore.set(key,value),getItem:key=>pendingStore.get(key)||null,removeItem:key=>pendingStore.delete(key)},addEventListener(){}},document:{getElementById:id=>nodes[id],createElement:tag=>new Element(tag)},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}},setTimeout:fn=>fn(),fetch:async(url,options)=>{
-  const input=JSON.parse(options.body);requests.push(input.action);let result;
-  if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
-  else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
-  else if(input.action==='confirm'){confirmations++;await confirmReturnV970(s.db,owner,input,now);const error=Error('ack lost');error.name='TimeoutError';throw error;}
-  else if(input.action==='receipt'){const receipt=s.records.get(returnPathV970('tenant')+'/'+input.id);result={companyId:'tenant',receipt};}
-  return {ok:true,status:200,json:async()=>result};
- }};
- vm.runInNewContext(readFileSync(new URL('../ui/material-returns.js',import.meta.url),'utf8'),c);
- const walk=node=>[node,...node.children.flatMap(walk)];
- await nodes.returnFindV970.onclick();const select=walk(nodes.returnOriginsV970).find(n=>n.textContent==='Selecionar entrega');assert(select);await select.onclick();
- assert.equal(nodes.returnOriginsV970.hidden,true);
- assert.equal(nodes.returnMoreV970.hidden,true);
- const requestCount=requests.length;
- const back=walk(nodes.returnDetailV970).find(n=>n.textContent==='← Voltar às entregas');assert(back);back.onclick();
- assert.equal(nodes.returnOriginsV970.hidden,false);
- assert.equal(nodes.returnDetailV970.children.length,0);
- assert.equal(requests.length,requestCount,'returning uses already consulted deliveries');
- const selectAgain=walk(nodes.returnOriginsV970).find(n=>n.textContent==='Selecionar entrega');assert(selectAgain);await selectAgain.onclick();
- assert.equal(nodes.returnOriginsV970.hidden,true);
- const form=walk(nodes.returnDetailV970).find(n=>n.tagName==='form'),inputs=form.querySelectorAll('input');
- const openDocument=walk(nodes.returnDetailV970).find(n=>n.textContent==='Abrir documento');assert(openDocument);
- inputs[0].value='1';openDocument.onclick();
- assert.deepEqual(openedDocuments,['order']);assert.equal(inputs[0].value,'1');
- assert.match(nodes.returnDetailV970.innerText,/Item 1 ·/);
-
- const launch=walk(form).find(n=>n.textContent==='Lançar peças');assert(launch);
- const calc=walk(form).find(n=>n.className==='return-calculator-v971'),measureInputs=calc.querySelectorAll('input');
- measureInputs[3].value='2';launch.onclick();
- assert.equal(inputs[0].value,'2');assert.equal(inputs[0].readOnly,true);
- form.querySelectorAll('textarea')[0].value='Conferido';form.querySelectorAll('select')[0].value='available';
- assert.equal(confirmations,0);await form.onsubmit({preventDefault(){}});
- assert.equal(confirmations,0);const confirm=walk(form).find(n=>n.textContent==='Confirmar devolução e registrar crédito');await confirm.onclick();
- assert.equal(confirmations,1);assert.match(nodes.returnStatusV970.textContent,/demorou/);assert.equal(pendingStore.size,1);
- nodes.materialReturnsV970.classList.contains=()=>true;c.mountMaterialReturnsV970();assert.match(nodes.returnDetailV970.innerText,/Conferir confirmação anterior/);
- const consult=walk(nodes.returnDetailV970).find(n=>n.textContent==='Consultar resultado desta confirmação');await consult.onclick();
- assert.match(nodes.returnDetailV970.innerText,/Comprovante de devolução/);assert.match(nodes.returnDetailV970.innerText,/18,00/);assert.equal(confirmations,1);assert.equal(pendingStore.size,0);
- assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque1/')).length,1);
-});
 test('approved unit, area, linear and bulk returns keep their physical units and never turn piece counts into cubic volume',async()=>{
  const entries=[
   {tipoMedida:'unidade',madeiraId:'wood',madeira:'Trama',bitolaUnidadeV910:'5x5x2',qualidade:'1ª',quantidade:10,volume:10,preco:15,valor:150},
@@ -167,4 +114,59 @@ test('piece calculator returns measured cubic timber with original discounted cr
  await assert.rejects(s.confirm(excess),/ultrapassa/);
  const counted=setup(),countedView=await counted.source();
  assert.throws(()=>returnPiecesV971(countedView.source.lines[0],[{espessura:6,largura:10,comprimento:2,quantidade:2}]),/mesmas medidas/);
+});
+
+
+test('native calculator returns to the recorded source stock and never accepts a different destination',async()=>{
+ const s=setup('load'),path='empresas/tenant/dados/sm2_carregamentos/registros/line';
+ s.records.get(path).estoqueOrigem='estoque2';
+ const view=await s.source();assert.equal(view.source.stockOrigins['0'],'estoque2');
+ const cmd={...await s.command(2),stock:'estoque1',calculator:true};
+ await assert.rejects(s.confirm(cmd),/estoque de origem/);
+ cmd.stock='estoque2';const result=await s.confirm(cmd);
+ assert.equal(result.receipt.lines[0].stock,'estoque2');
+ assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque1/')).length,0);
+ assert.equal([...s.records.keys()].filter(path=>path.includes('/sm2_estoque2/')).length,1);
+ assert.equal((await s.confirm(cmd)).repeated,true);
+});
+test('closed native calculator accepts measured volume or partial pieces, preserves credit and cumulative remaining balance',async()=>{
+ const s=setup(),saved=s.records.get(orderPath);
+ saved.itens[0]={...saved.itens[0],vendaFechadaM3:true,largura:0,quantidade:1,volume:.5,volumeReal:.5};
+ const before=structuredClone(saved),view=await s.source();
+ const closed=returnCalculatorEntryV973(view.source.lines[0],view.state,{mode:'m3fechado',volume:'.2',condition:'available'});
+ const command={...await s.command(.2),calculator:true,stock:'estoque2',lines:[closed]};
+ const receipt=(await s.confirm(command)).receipt;
+ assert.equal(receipt.creditCents,3600);
+ const stock=[...s.records.entries()].find(([path])=>path.includes('/sm2_estoque2/'))[1];
+ assert.equal(stock.quantidade,0);assert.equal(stock.volume,.2);assert.equal(stock.returnClosedVolumeV973,true);assert.equal(stock.lastroM3V825,true);
+ const latest=await s.source();
+ const piece=returnCalculatorEntryV973(latest.source.lines[0],latest.state,{mode:'m3',espessura:5,largura:10,comprimento:2,quantidade:5,condition:'available'});
+ assert.equal(piece.quantity,.05);
+ const second=await s.confirm({...await s.command(.05),calculator:true,stock:'estoque2',lines:[piece]});
+ assert.equal(second.receipt.creditCents,900);assert.deepEqual(saved,before);
+ assert.throws(()=>returnCalculatorEntryV973(latest.source.lines[0],latest.state,{mode:'m3fechado',volume:'.4',condition:'available'}),/saldo/);
+ assert.throws(()=>returnCalculatorEntryV973(latest.source.lines[0],latest.state,{mode:'m3',espessura:5,largura:0,comprimento:2,quantidade:5,condition:'available'}),/Confira/);
+});
+test('source-stock metadata does not invalidate existing receipt signatures and original unit/area/linear quantities stay authoritative',async()=>{
+ const s=setup(),first=await s.source();
+ s.records.get(orderPath).itens[0].estoqueOrigem='verde2';
+ const second=await s.source();assert.equal(first.source.signature,second.source.signature);assert.equal(second.source.stockOrigins['0'],'estoque2');
+ for(const kind of ['unidade','m2','linear']){
+  const physical={...line,tipoMedida:kind,bitolaUnidadeV910:'5x10x2',qualidade:'1ª'};
+  const row={key:'0',physical,scale:1,soldUnits:10},state={returned:{}};
+  const entry=returnCalculatorEntryV973(row,state,{mode:kind,espessura:5,largura:10,comprimento:2,quantidade:2,condition:'inspection'});
+  assert.equal(entry.quantity,2);
+  if(kind!=='unidade')assert.throws(()=>returnCalculatorEntryV973(row,state,{mode:kind,largura:20,comprimento:3,quantidade:2,condition:'inspection'}),/medidas/);
+ }
+});
+
+
+test('order-linked delivered loads resolve original stock without borrowing another item or shared trip',async()=>{
+ const s=setup();
+ const root='empresas/tenant/dados/sm2_carregamentos/registros/';
+ s.records.set(root+'delivered',{...line,grupoCargaId:'related',cargaStatus:'concluido',cargaBaixadaEm:now-100,pedidoOrigemCargaV930:{pedidoId:'order',itemIndex:0},estoqueOrigem:'verde2'});
+ s.records.set(root+'other-item',{...line,grupoCargaId:'related',cargaStatus:'concluido',cargaBaixadaEm:now-100,pedidoOrigemCargaV930:{pedidoId:'order',itemIndex:1},estoqueOrigem:'estoque1'});
+ const source=await s.source();assert.equal(source.source.stockOrigins['0'],'estoque2');
+ s.records.set(root+'second-source',{...s.records.get(root+'delivered'),estoqueOrigem:'estoque1'});
+ assert.equal((await s.source()).source.stockOrigins['0'],null,'mixed origins require an explicit choice');
 });

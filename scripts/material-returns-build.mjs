@@ -9,7 +9,13 @@ export function applyMaterialReturnsV970(app){
  if(!shortcut.test(app))throw Error('Devoluções: atalho inicial ausente.');
  app=app.replace(shortcut,match=>'<button type="button" class="inicio-atalho-v464" data-inicio-destino="materialReturnsV970"><strong>Trocas e devoluções</strong><span>Pedidos e carregamentos</span></button>'+match);
  replace('<section id="cadastro" class="tab">',read('ui/material-returns.html')+'\n<section id="cadastro" class="tab">');
- replace('function calcPreview(){','// MATERIAL_RETURNS_V970\n'+read('public/material-returns.mjs').replaceAll('export ','')+'\n'+read('ui/material-returns.js')+'\nfunction calcPreview(){');
+ replace('function calcPreview(){','// MATERIAL_RETURNS_V970\n'+read('public/material-returns.mjs').replaceAll('export ','')+'\n'+read('ui/material-return-calculator.js')+'\n'+read('ui/material-returns.js')+'\nfunction calcPreview(){');
+ // Route every native launch before any ordinary budget, stock, batch or load side effects.
+ replace('async function lancar(){','async function lancar(){\n if(window.__smReturnCalcV973?.active())return window.__smReturnCalcV973.launch();');
+ replace('function lancarComPacotesDigitados(){','function lancarComPacotesDigitados(){if(window.__smReturnCalcV973?.active())return window.__smReturnCalcV973.launch();');
+ replace('function calcPreview(){','function calcPreview(){if(window.__smReturnCalcV973?.preview())return;');
+ replace('function calcPreviewBaseV710(){','function calcPreviewBaseV710(){if(window.__smReturnCalcV973?.preview())return;');
+ replace('function unitCalcPreviewV912(){','function unitCalcPreviewV912(){if(window.__smReturnCalcV973?.preview())return;');
  replace('</head>','<style id="material-returns-style-v970">'+read('ui/material-returns.css')+'</style></head>');
  // Unknown routes are owner-only in the existing employee navigation policy.
  replace(" if(control.id==='sairInicioV492')return true;"," if(control.id==='sairInicioV492')return true;\n if(control.closest('#materialReturnsV970'))return parent.__smEmployeeMember()?.papel==='admin';");

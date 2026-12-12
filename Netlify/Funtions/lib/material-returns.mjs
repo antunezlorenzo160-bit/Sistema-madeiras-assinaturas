@@ -18,7 +18,7 @@ const originKey=(kind,id)=>hash([kind,id]);
 const physical=item=>Object.fromEntries(RETURN_PHYSICAL_FIELDS_V970.filter(key=>item[key]!==undefined).map(key=>[key,item[key]]));
 async function readSource(db,company,kind,id,read=ref=>ref.get()){
  if(!['order','load'].includes(kind)||!valid(id))throw new PlatformError(400,'Escolha Pedido ou Carregamento e um registro válido.');
- let items,customer,date,values;
+ let items,customer,date,values,stockOrigins={};
  if(kind==='order'){
   const row=data(await read(db.doc(sourcePath(company,kind)+'/'+id)));
   if(!row||row.excluido||row.status!=='entregue'||row.empresaId&&row.empresaId!==company)throw new PlatformError(409,'Selecione um pedido entregue desta empresa.');
@@ -50,7 +50,19 @@ async function readSource(db,company,kind,id,read=ref=>ref.get()){
   const result={key:String(index),description,physical:physical(item),soldUnits,scale,unit:amount.unit,...values[index]};
   return result;
  });
- const result={kind,id,customer,date,lines};return {...result,signature:hash({...result,lines:result.lines.map(({description,...line})=>line)}),originKey:originKey(kind,id)};
+ // Presentation metadata stays outside the existing signature so old receipts remain readable.
+ const stockName=value=>['estoque1','verde1'].includes(value)?'estoque1':['estoque2','verde2'].includes(value)?'estoque2':null;
+ for(const [index,item]of items.entries())stockOrigins[String(index)]=stockName(item.estoqueOrigem);
+ if(kind==='order'&&Object.values(stockOrigins).some(value=>!value)){
+  const related=await read(db.collection(sourcePath(company,'load')).where('pedidoOrigemCargaV930.pedidoId','==',id).limit(201));
+  if(related.docs.length<=200)for(const line of lines){
+   if(stockOrigins[line.key])continue;
+   const candidates=related.docs.map(doc=>doc.data()).filter(row=>!row.excluido&&row.cargaStatus==='concluido'&&row.cargaBaixadaEm&&String(row.pedidoOrigemCargaV930?.itemIndex)===line.key);
+   const origins=[...new Set(candidates.map(row=>stockName(row.estoqueOrigem)))];
+   if(candidates.length&&origins.length===1&&origins[0])stockOrigins[line.key]=origins[0];
+  }
+ }
+ const result={kind,id,customer,date,lines};return {...result,stockOrigins,signature:hash({...result,lines:result.lines.map(({description,...line})=>line)}),originKey:originKey(kind,id)};
 }
 export async function readReturnSourceV970(db,identity,input,now=Date.now()){
  const ctx=await financeOwnerContext(db,identity,undefined,false,now);if(input.companyId!==ctx.empresaId)throw new PlatformError(403,'A empresa da tela mudou.');
@@ -83,8 +95,8 @@ export async function readReturnReceiptV970(db,identity,input,now=Date.now()){
  const receipt=data(await db.doc(returnPathV970(ctx.empresaId)+'/'+input.id).get());const latest=await financeOwnerContext(db,identity,undefined,false,now);if(latest.empresaId!==ctx.empresaId)throw new PlatformError(403,'A empresa mudou.');return {companyId:ctx.empresaId,receipt};
 }
 export async function confirmReturnV970(db,identity,input,now=Date.now()){
- const keys=['action','companyId','id','kind','sourceId','signature','revision','date','reason','stock','refundServices','lines','acknowledged','pickupCents'];
- if(!input||Object.keys(input).some(key=>!keys.includes(key))||!uuid(input.id)||!valid(input.sourceId)||!['order','load'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.signature||'')||!Number.isSafeInteger(input.revision)||input.revision<0||input.acknowledged!==true||input.refundServices!==false||!Number.isSafeInteger(input.pickupCents)||input.pickupCents<0||input.pickupCents>100000000000||!crmDate(input.date)||input.date>crmToday(now))throw new PlatformError(400,'Confira a devolução, data e confirmação.');
+ const keys=['action','companyId','id','kind','sourceId','signature','revision','date','reason','stock','refundServices','lines','acknowledged','pickupCents','calculator'];
+ if(!input||input.calculator!==undefined&&input.calculator!==true||Object.keys(input).some(key=>!keys.includes(key))||!uuid(input.id)||!valid(input.sourceId)||!['order','load'].includes(input.kind)||!/^[a-f0-9]{64}$/.test(input.signature||'')||!Number.isSafeInteger(input.revision)||input.revision<0||input.acknowledged!==true||input.refundServices!==false||!Number.isSafeInteger(input.pickupCents)||input.pickupCents<0||input.pickupCents>100000000000||!crmDate(input.date)||input.date>crmToday(now))throw new PlatformError(400,'Confira a devolução, data e confirmação.');
  const ctx=await financeOwnerContext(db,identity,undefined,true,now);if(input.companyId!==ctx.empresaId)throw new PlatformError(403,'A empresa da tela mudou.');
  const signature=hash(input);
  return db.runTransaction(async tx=>{
@@ -101,13 +113,15 @@ export async function confirmReturnV970(db,identity,input,now=Date.now()){
   if(stockLines.length>50)throw new PlatformError(400,'Registre no máximo 50 medidas por devolução.');
   for(const [index,line]of stockLines.entries()){
    if(line.condition!=='available')continue;
+   const target=input.calculator?(source.stockOrigins[line.key]||input.stock):projection.stock;
+   if(input.calculator&&source.stockOrigins[line.key]&&input.stock!==target)throw new PlatformError(409,'O material deve voltar ao estoque de origem. Consulte a entrega novamente.');
    const stockId='devolucao-'+input.id+'-'+index,movementId='devolucao-mov-'+input.id+'-'+index;
-   const stockRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_'+projection.stock+'/registros/'+stockId),movementRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_movimentos/registros/'+movementId);
+   const stockRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_'+target+'/registros/'+stockId),movementRef=db.doc('empresas/'+ctx.empresaId+'/dados/sm2_movimentos/registros/'+movementId);
    const [stock,movement]=await Promise.all([tx.get(stockRef),tx.get(movementRef)]);if(stock.exists||movement.exists)throw new PlatformError(409,'Entrada da devolução já existente. Consulte o comprovante.');
    const catalog=data(await tx.get(db.doc('empresas/'+ctx.empresaId+'/dados/sm2_madeiras/registros/'+line.physical.madeiraId)));
    if(!catalog||catalog.excluido||line.physical.tipoMedida==='unidade'&&catalog.qualidade!==line.physical.qualidade||(catalog.tipoCadastro||'m3')!==(line.physical.tipoMedida||line.physical.tipoCadastro||'m3'))throw new PlatformError(409,'O produto mudou no cadastro. Selecione Em avaliação para conferir antes de disponibilizar.');
    const physicalRow={...line.physical,preco:0,valor:0,valorMaterial:0,valorServicos:0,endireitamento:false,aplainamento:false,encaixe:false,friso:false,compensarPerda:false,returnReceiptV970:input.id,atualizadoEm:now};
-   stocks.push({stockRef,movementRef,stock:{...physicalRow,id:stockId,destino:projection.stock,fornecedorOrigem:source.customer.name},movement:{...physicalRow,id:movementId,tipoCadastro:line.physical.tipoMedida||'m3',tipo:'entrada',origem:projection.stock==='estoque2'?'Estoque 2':'Estoque 1',origemMovimentacao:'Devolução de cliente',data:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'}).format(new Date(now)),costRecordedAtV728:now}});
+   stocks.push({stockRef,movementRef,stock:{...physicalRow,id:stockId,destino:target,fornecedorOrigem:source.customer.name},movement:{...physicalRow,id:movementId,tipoCadastro:line.physical.tipoMedida||'m3',tipo:'entrada',origem:target==='estoque2'?'Estoque 2':'Estoque 1',origemMovimentacao:'Devolução de cliente',data:new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'}).format(new Date(now)),costRecordedAtV728:now}});
   }
   const receipt={id:input.id,companyId:ctx.empresaId,originKey:source.originKey,kind:source.kind,sourceId:source.id,sourceSignature:source.signature,requestSignature:signature,date:input.date,customer:source.customer,lines:projection.lines.map(({physical,physicalRows,...line})=>line),creditCents:projection.creditCents,reason:projection.reason,refundServices:projection.refundServices,stock:projection.stock,pickupCents:input.pickupCents,status:'confirmed',creditStatus:'reserved',createdAt:now,updatedAt:now,createdBy:identity.uid};
   for(const row of stocks){tx.create(row.stockRef,row.stock);tx.create(row.movementRef,row.movement);}

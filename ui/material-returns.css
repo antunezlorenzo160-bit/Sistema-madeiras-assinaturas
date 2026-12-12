@@ -12,3 +12,24 @@
 
 #materialReturnsV970 .return-calculator-v971{margin-top:12px;padding:12px;border:1px solid #657b6c;border-radius:12px}
 #materialReturnsV970 .return-piece-v971{border-bottom:1px solid #657b6c;padding-bottom:8px;margin-bottom:8px}
+
+body.return-mode-v973 #calculadora .destinos-lancamento,
+body.return-mode-v973 #cargaEstoqueEscolha,
+body.return-mode-v973 #transferenciaEstoqueEscolha,
+body.return-mode-v973 #madeiraVerdeEscolha,
+body.return-mode-v973 #stockPurchaseV728,
+body.return-mode-v973 #painelPacotesM2,
+body.return-mode-v973 #resumoCalculadoraExport,
+body.return-mode-v973 #calculadora .row-actions:has(#btnGuardarResumoCalc),
+body.return-mode-v973 #servicosM3Lancamento,
+body.return-mode-v973 #calculadora #unitCalcDetailsV912{display:none!important}
+#returnCalcPanelV973{padding:8px 12px!important;margin:4px 0 8px!important}
+#returnCalcPanelV973>summary{cursor:pointer;font-weight:700;color:var(--accent,#dfab40);padding:4px}
+#returnCalcPanelV973 label{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+#returnCalcPanelV973 select,#returnCalcPanelV973 input{width:100%;box-sizing:border-box}
+#returnCalcPanelV973 p{margin:6px 0}
+#returnCalcPanelV973 button{margin:4px}
+#returnCalcRegisteredV973{margin-top:12px}
+#returnCalcRegisteredV973 [hidden],#returnCalcPanelV973 [hidden]{display:none!important}
+
+body.return-mode-v973 #identificacaoMovimento{display:none!important}
