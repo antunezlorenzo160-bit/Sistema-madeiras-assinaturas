@@ -45,7 +45,7 @@ function render(){
   });
   $('subscription-simulation').hidden=true;
   $('total-companies').textContent=state.companies.length;
-  const active=state.subscriptions.filter(s=>s.status==='active');$('total-active').textContent=active.length;
+  const active=state.subscriptions.filter(s=>s.status==='active'&&!state.companies.some(c=>(c.id===s.empresaId||c.empresaId===s.empresaId)&&c.ownerExempt===true));$('total-active').textContent=active.length;
   $('total-monthly').textContent=money(Math.round(active.reduce((sum,s)=>{const p=state.plans.find(p=>p.id===s.planId);return sum+(p?(p.interval==='yearly'?p.amountCents/12:p.amountCents):0);},0)));
   companyManagement.render(state);
   list('contract-requests-list',[...(state.contractRequests||[])].sort((a,b)=>b.requestedAt-a.requestedAt),(host,r)=>{
@@ -240,10 +240,11 @@ $('charge-form').onsubmit=async event=>{
 
 $('invite-form').onsubmit=async event=>{
  event.preventDefault();const button=event.target.querySelector('button'),f=new FormData(event.target);button.disabled=true;status('Gerando convite…');
- try{const result=await api({action:'invitation.create',name:f.get('name'),email:f.get('email'),trialDays:Number(f.get('trialDays'))});const inviteUrl=new URL('/cadastro/',location.origin);inviteUrl.hash=new URL(result.url).hash;$('invite-url').value=inviteUrl.href;$('invite-result').hidden=false;$('invite-copy-status').textContent='';status('Convite pronto. Copie e envie ao responsável.');}
+ try{const result=await api({action:'invitation.create',name:f.get('name'),email:f.get('email'),trialDays:Number(f.get('trialDays'))});const inviteUrl=new URL('/cadastro/',location.origin);inviteUrl.hash=new URL(result.url).hash;$('invite-url').value="Olá! 👋 Quero apresentar o *Sistema de Madeiras*, criado por quem conhece e vive a realidade de uma madeireira. 🪵\n\nEle nasceu da experiência no ramo, pensando nas medidas, nos cálculos e nas necessidades de quem trabalha com madeira todos os dias.\n\n📲 Pelo celular ou computador, você calcula peças, monta orçamentos e acompanha clientes, pedidos, estoque e entregas.\n\n🚚 *Mais agilidade no carregamento:* lance as peças enquanto a carga é montada, acompanhe medidas e volumes e guarde para continuar depois. Tudo organizado para facilitar a conferência e reduzir anotações e retrabalho.\n\nConheça o sistema pelo convite abaixo:\n👇\n"+inviteUrl.href+"\n\nQualquer dúvida, chama no WhatsApp:\nhttps://wa.me/5549991214233";$('invite-result').hidden=false;$('invite-copy-status').textContent='';status('Convite pronto. Copie e envie ao responsável.');}
  catch(error){status(error.message,true);}finally{button.disabled=false;}
 };
-$('invite-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('invite-url').value);$('invite-copy-status').textContent='Link copiado.';}catch{$('invite-url').focus();$('invite-url').select();$('invite-copy-status').textContent='Selecione e copie o link acima.';}};
+$('invite-url').oninput=()=>{$('invite-copy-status').textContent='Mensagem alterada. Toque em Copiar convite para copiar a versão editada.';};
+$('invite-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('invite-url').value);$('invite-copy-status').textContent='Mensagem e link copiados.';}catch{$('invite-url').focus();$('invite-url').select();$('invite-copy-status').textContent='Selecione e copie a mensagem com o link acima.';}};
 
 let legacyCompany=null;
 $('legacy-inspect').onclick=async()=>{

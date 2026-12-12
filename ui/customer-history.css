@@ -1,0 +1,33 @@
+#consultaClientesV938 .ch-actions,.customer-history-dialog .ch-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#consultaClientesV938 input,#consultaClientesV938 select{width:100%;box-sizing:border-box}
+#consultaClientesV938 .ch-result{display:block;text-align:left;width:100%;margin:8px 0;white-space:normal;overflow-wrap:anywhere}
+#consultaClientesV938 .ch-result[aria-pressed=true]{outline:2px solid var(--accent);background:var(--accent);color:#17291e}
+#consultaClientesV938 .ch-result small{display:block;color:inherit;margin-top:5px}
+#consultaClientesV938 .ch-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+#consultaClientesV938 .ch-stat,#consultaClientesV938 .ch-record{border:1px solid #64796c66;border-radius:12px;padding:12px;margin:9px 0;overflow-wrap:anywhere}
+#consultaClientesV938 .ch-stat strong{display:block;font-size:1.25em;margin-top:6px}
+#consultaClientesV938 summary{cursor:pointer;font-weight:700;padding:14px 0}
+#consultaClientesV938 .ch-review{border-left:4px solid #d6a435;padding-left:12px}
+.customer-history-dialog{box-sizing:border-box;width:min(680px,94vw);max-height:90dvh;overflow:auto;background:#18362a;color:#fff;border:1px solid #84998c;border-radius:16px;padding:20px}
+.customer-history-dialog::backdrop{background:#0009}
+.customer-history-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#chResultsV938{scroll-margin-top:210px}
+
+/* Desktop customer lookup: fixed controls and independently scrolling results. */
+@media screen and (min-width:901px){
+ body:has(#consultaClientesV938.active)>header h1.marca-v474{display:none!important}
+ body:has(#consultaClientesV938.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+ #consultaClientesV938.active>.card{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;max-height:48dvh;overflow:hidden;box-sizing:border-box}
+ #consultaClientesV938.active>.card>h2,#consultaClientesV938.active>.card>p,#consultaClientesV938.active>.card>label,#chResultsV938{grid-column:1/-1}
+ #consultaClientesV938.active>.card>h2,#consultaClientesV938.active>.card>p{margin:0}
+ #consultaClientesV938.active>.card>.ch-actions{margin:0;align-items:center}
+ #consultaClientesV938.active #chResultsV938{min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-margin-top:0}
+ #consultaClientesV938.active:has(#chCustomerV938:empty)>.card{max-height:calc(100dvh - 110px)}
+}
+
+/* Hide the header logo in customer lookup on phones as well. */
+@media screen{
+ body:has(#consultaClientesV938.active)>header h1.marca-v474{display:none!important}
+ body:has(#consultaClientesV938.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
+}

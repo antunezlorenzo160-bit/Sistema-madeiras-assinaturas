@@ -4,11 +4,11 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {applyOfflineBoot} from '../scripts/offline-boot.mjs';
 const origin='https://preview.example',source=readFileSync(new URL('../public/sw.js',import.meta.url),'utf8');
-function worker(){
- const handlers={},stores=new Map();let online=true,status=200,claims=0,fetches=0,slow=false;const backgrounds=[],release=[];
+function worker(stores=new Map(),revision=null){
+ const handlers={};let online=true,status=200,claims=0,fetches=0,slow=false;const backgrounds=[],release=[];
  const key=r=>new URL(typeof r==='string'?r:r.url,origin).href;
- const caches={async open(name){if(!stores.has(name))stores.set(name,new Map());const entries=stores.get(name);return {async match(r){return entries.get(key(r))?.clone()},async put(r,v){entries.set(key(r),v.clone())}}},async keys(){return [...stores.keys()]},async delete(k){return stores.delete(k)}};
- vm.runInNewContext(source,{self:{location:{origin},navigator:{get onLine(){return online}},clients:{async claim(){claims++}},async skipWaiting(){},addEventListener:(type,fn)=>handlers[type]=fn},caches,URL,Request,AbortController,setTimeout,clearTimeout,fetch:async r=>{fetches++;if(!online)throw Error('offline');if(slow)await new Promise(resolve=>release.push(resolve));return new Response('public-asset:'+key(r),{status})}});
+ const caches={async match(request){for(const entries of stores.values()){const response=entries.get(key(request));if(response)return response.clone();}},async open(name){if(!stores.has(name))stores.set(name,new Map());const entries=stores.get(name);return {async match(r){return entries.get(key(r))?.clone()},async put(r,v){entries.set(key(r),v.clone())}}},async keys(){return [...stores.keys()]},async delete(k){return stores.delete(k)}};
+ vm.runInNewContext(revision?source.replace(/const RELEASE = '[^']*';/,"const RELEASE = '"+revision+"';"):source,{self:{location:{origin},navigator:{get onLine(){return online}},clients:{async claim(){claims++}},async skipWaiting(){},addEventListener:(type,fn)=>handlers[type]=fn},caches,URL,Request,AbortController,setTimeout,clearTimeout,fetch:async r=>{fetches++;if(!online)throw Error('offline');if(slow)await new Promise(resolve=>release.push(resolve));return new Response('public-asset:'+key(r)+(revision?':'+revision:''),{status})}});
  async function lifecycle(type){let p;handlers[type]({waitUntil(v){p=v}});await p}
  async function fetchPath(path,mode='navigate',method='GET'){let p;handlers.fetch({request:{url:new URL(path,origin).href,method,mode},respondWith(v){p=v},waitUntil(v){backgrounds.push(v)}});return p}
  return {stores,lifecycle,fetchPath,handlers,slow(){slow=true},async finish(){release.splice(0).forEach(fn=>fn());await Promise.all(backgrounds)},offline(){online=false},online(){online=true},badNetwork(){status=503},get fetches(){return fetches},get claims(){return claims}};
@@ -35,4 +35,9 @@ test('online navigation waits for the current release instead of immediately ret
  await new Promise(resolve=>setTimeout(resolve,30));assert.equal(resolved,false);
  await w.finish();const response=await navigation;assert.match(await response.text(),/versao_atual=current/);
  w.offline();const saved=await w.fetchPath('/');assert.match(await saved.text(),/versao_atual=current/);
+});
+
+test('a new release refreshes its shell, reuses only versioned public SDK files, and switches offline cache after preparation',async()=>{
+ const a=worker();await a.lifecycle('install');await a.lifecycle('activate');const old=[...a.stores.keys()][0];a.stores.set('other-app',new Map());
+ const b=worker(a.stores,'upgrade924');await b.lifecycle('install');assert.equal(b.fetches,2);assert(b.stores.has(old));await b.lifecycle('activate');assert(!b.stores.has(old));assert(b.stores.has('other-app'));b.offline();assert.match(await (await b.fetchPath('/')).text(),/upgrade924/);let reply;b.handlers.message({data:{type:'SM_RELEASE_STATUS'},ports:[{postMessage:value=>reply=value}]});assert.equal(reply.release,'upgrade924');
 });

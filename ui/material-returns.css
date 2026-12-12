@@ -1,0 +1,55 @@
+#materialReturnsV970 .return-toolbar-v970{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
+#materialReturnsV970 label{display:flex;flex-direction:column;gap:5px;min-width:0}
+#materialReturnsV970 input,#materialReturnsV970 select,#materialReturnsV970 textarea{box-sizing:border-box;width:100%;min-width:0}
+#materialReturnsV970 .return-origin-v970,#materialReturnsV970 .return-line-v970{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+#materialReturnsV970 .return-line-grid-v970{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+#materialReturnsV970 [hidden]{display:none!important}
+#materialReturnsV970 .return-actions-v970{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#materialReturnsV970 .return-summary-v970{border-left:4px solid var(--accent,#dca53e);padding:10px}
+@media screen{body:has(#materialReturnsV970.active)>header h1.marca-v474{display:none!important}body:has(#materialReturnsV970.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}}
+
+#returnDetailV970,#returnOriginsV970{scroll-margin-top:110px}
+
+#materialReturnsV970 .return-calculator-v971{margin-top:12px;padding:12px;border:1px solid #657b6c;border-radius:12px}
+#materialReturnsV970 .return-piece-v971{border-bottom:1px solid #657b6c;padding-bottom:8px;margin-bottom:8px}
+
+body.return-mode-v973 #calculadora .destinos-lancamento,
+body.return-mode-v973 #cargaEstoqueEscolha,
+body.return-mode-v973 #transferenciaEstoqueEscolha,
+body.return-mode-v973 #madeiraVerdeEscolha,
+body.return-mode-v973 #stockPurchaseV728,
+body.return-mode-v973 #painelPacotesM2,
+body.return-mode-v973 #resumoCalculadoraExport,
+body.return-mode-v973 #calculadora .row-actions:has(#btnGuardarResumoCalc),
+body.return-mode-v973 #servicosM3Lancamento,
+body.return-mode-v973 #calculadora #unitCalcDetailsV912{display:none!important}
+#returnCalcPanelV973{padding:8px 12px!important;margin:4px 0 8px!important}
+#returnCalcPanelV973>summary{cursor:pointer;font-weight:700;color:var(--accent,#dfab40);padding:4px}
+#returnCalcPanelV973 label{display:flex;flex-direction:column;gap:4px;margin:8px 0}
+#returnCalcPanelV973 select,#returnCalcPanelV973 input{width:100%;box-sizing:border-box}
+#returnCalcPanelV973 p{margin:6px 0}
+#returnCalcPanelV973 button{margin:4px}
+#returnCalcRegisteredV973{margin-top:12px}
+#returnCalcRegisteredV973 [hidden],#returnCalcPanelV973 [hidden]{display:none!important}
+
+body.return-mode-v973 #identificacaoMovimento{display:none!important}
+
+.return-document-v974{width:min(1100px,96vw);max-width:96vw;max-height:90dvh;padding:12px;border:1px solid var(--line,#657b6c);border-radius:12px;background:var(--bg,#15231d);color:var(--text,#fff);overflow:auto}
+.return-document-v974::backdrop{background:#000b}
+.return-document-header-v974{position:sticky;top:-12px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg,#15231d);padding:10px 0}
+body.return-all-v974 #calculadora .madeira-total-row>div:first-child,
+body.return-all-v974 #campoEspessura,
+body.return-all-v974 #campoVolumeFechadoV387,
+body.return-all-v974 #campoGranelV384,
+body.return-all-v974 #campoTipoLinear,
+body.return-all-v974 #unitCatalogFieldsV962,
+body.return-all-v974 #calculadora .largura-lancar-row,
+body.return-all-v974 #calculadora .comprimento-servicos-row,
+body.return-all-v974 #calculadora .quantidade-row,
+body.return-mode-v973 #btnLimparLancamentos,
+body.return-mode-v973 #btnGuardarResumoCalc,
+body.return-mode-v973 #btnNovoResumoCalc{display:none!important}
+body.return-all-v974 #calculadora .madeira-total-row{grid-template-columns:1fr!important}
+#returnAllActionV974[hidden]{display:none!important}
+#returnAllActionV974{padding:10px;margin:6px 0}
+#returnAllActionV974 button{display:block;width:100%;margin-top:8px}
