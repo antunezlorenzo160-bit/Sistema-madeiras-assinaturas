@@ -198,3 +198,9 @@ test('original delivery annotates fresh partial and total returns without rewrit
  t.nodes.volumeFechadoV387.value='.3';await t.launch();const total=await readReturnDocumentSummaryV991(t.s.db,owner,input,now);assert.equal(total.status,'total');assert.equal(total.lines[0].remaining,0);assert.deepEqual(t.s.records.get(orderPath),original);
  const n=t.s.writes.length;await assert.rejects(readReturnDocumentSummaryV991(t.s.db,owner,{...input,companyId:'other'},now),/empresa/);await assert.rejects(readReturnDocumentSummaryV991(t.s.db,{uid:'seller',emailVerified:true},input,now),/exclusivo/);assert.equal(t.s.writes.length,n);
 });
+
+test('planed return control offers both original services only for eligible timber and persists the confirmed option',async()=>{
+ const item={...line,vendaFechadaM3:false,quantidade:10,largura:10,volume:.2,volumeReal:.2,valor:100,valorMaterial:100,aplainamento:true,precoAplainamento:20,endireitamento:true,precoEndireitamento:10};const t=setup({items:[item]});await t.open();t.start();
+ const control=t.walk(t.get('returnCalcPanelV973')).find(n=>n.tagName==='label'&&n.textContent.startsWith('Devolver aplainamento'));assert(control);assert.equal(control.hidden,false);const checkbox=control.children[0];assert.equal(checkbox.checked,false);
+ t.nodes.quantidade.value='2';checkbox.checked=true;checkbox.onchange();assert.equal(t.nodes.previewValor.textContent,'R$ 23,40');await t.launch();const input=t.requests.find(r=>r.action==='confirm');assert.equal(input.refundProcessingV992,true);assert.match(input.processingSignature,/^[a-f0-9]{64}$/);const receipt=[...t.s.records.entries()].find(([path])=>path.includes('DevolucoesV970/')&&!path.includes('Origens'))[1];assert.equal(receipt.servicesCents,540);const stock=[...t.s.records.entries()].find(([path])=>path.includes('/sm2_estoque2/'))[1];assert.equal(stock.acabamentoV992,'aplainado');
+});

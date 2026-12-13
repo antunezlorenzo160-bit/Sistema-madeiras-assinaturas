@@ -25,6 +25,7 @@ export async function readReturnFinanceV976(db,company,source,state,read,now){
  let previous=0;
  for(const line of source.lines){
   const units=state.returned?.[line.key]||0;
+  previous+=state.servicesReturnedV992?.[line.key]||0;
   if(units)previous+=returnRoundV970(line.materialCents,units,line.soldUnits);
  }
  // Migrate only immutable, confirmed material returns, with their real dates/IDs.
@@ -34,17 +35,17 @@ export async function readReturnFinanceV976(db,company,source,state,read,now){
   const history=await read(db.collection(path).where('originKey','==',source.originKey).limit(501));
   if(history.docs.length>500)throw new PlatformError(409,'Histórico de devoluções acima do limite de conferência.');
   const adjustments=history.docs.map(doc=>({...doc.data(),id:doc.id})).filter(row=>row.status==='confirmed'&&row.kind===source.kind&&row.sourceId===source.id);
-  settlement.returnAdjustments=adjustments.map(row=>({id:row.id,date:row.date,amountCents:row.materialCents??row.creditCents,createdAt:row.createdAt||null,createdBy:row.createdBy||null}));
+  settlement.returnAdjustments=adjustments.map(row=>({id:row.id,date:row.date,amountCents:row.returnCents??row.materialCents??row.creditCents,createdAt:row.createdAt||null,createdBy:row.createdBy||null}));
   if(saleReturnedCentsV976({...entry,settlement})!==previous)throw new PlatformError(409,'O histórico físico e financeiro das devoluções precisa de conferência.');
  }
  const receipt={...(old||{}),revision:old?.revision||0,settlement};
  return {entry,old,receipt,saleRef,receiptRef,createSale:source.kind==='order'&&!savedSale,stateRevision:state.revision||0,view:viewFor(entry,receipt,now)};
 }
 export function writeReturnFinanceV976(tx,db,company,source,context,input,projection,identity,now){
- if(!projection.materialCents)return context.view;
+ if(!(projection.returnCents??projection.materialCents))return context.view;
  const adjustments=[...(context.receipt.settlement.returnAdjustments||[])];
  if(adjustments.length>=500)throw new PlatformError(409,'Venda atingiu o limite de 500 devoluções.');
- adjustments.push({id:input.id,date:input.date,amountCents:projection.materialCents,createdAt:now,createdBy:identity.uid});
+ adjustments.push({id:input.id,date:input.date,amountCents:projection.returnCents??projection.materialCents,createdAt:now,createdBy:identity.uid});
  const entry={...context.entry,...(context.createSale?{createdBy:identity.uid,updatedBy:identity.uid}:{})};
  const receipt={...(context.old||{}),id:entry.id,type:'sale',date:entry.date,description:entry.description,partner:entry.partner||'',reference:entry.reference||'',amountCents:entry.amountCents,signature:saleReceiptSignatureV807(entry),loadId:source.kind==='load'?source.id:null,status:'active',revision:(context.old?.revision||0)+1,settlement:{...context.receipt.settlement,returnAdjustments:adjustments,returnStateRevision:context.stateRevision+1},createdAt:context.old?.createdAt||now,createdBy:context.old?.createdBy||identity.uid,updatedAt:now,updatedBy:identity.uid};
  const view=viewFor(entry,receipt,now); // Validate before scheduling any write.
@@ -67,7 +68,7 @@ export async function hydrateSaleReturnsV976(db,company,entry,old,read=ref=>ref.
  const adjustments=new Map((old?.settlement?.returnAdjustments||[]).map(row=>[row.id,row]));
  for(const doc of history.docs){
   const row=doc.data();if(row.status!=='confirmed'||row.kind!==kind||row.sourceId!==id)continue;
-  const amountCents=row.materialCents??row.creditCents;
+  const amountCents=row.returnCents??row.materialCents??row.creditCents;
   if(!amountCents)continue;
   const previous=adjustments.get(doc.id);
   if(previous&&(previous.amountCents!==amountCents||previous.date!==row.date))throw new PlatformError(409,'O histórico financeiro da devolução precisa de conferência.');

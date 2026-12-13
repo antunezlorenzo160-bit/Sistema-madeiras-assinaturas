@@ -26,7 +26,7 @@ export async function prepareExchangeV990(db,c,order,read){
  const source=first.kind==='order'?(await read(db.doc('empresas/'+c+'/dados/sm2_orcamentos_guardados/registros/'+first.sourceId))).data():null;
  const client=source?.clienteIdV938||(link?.active?link.clientId:null)||first.customer?.clientId;
  if(!client||client!==order.clienteIdV938)throw new PlatformError(409,'Vincule a entrega original ao cadastro correto na Consulta do cliente antes de confirmar a troca.');
- return {kind:first.kind,sourceId:first.sourceId,returnIds:[...ids],materialCents:receipts.reduce((s,r)=>s+(r.materialCents??r.creditCents),0),debtReductionCents:receipts.reduce((s,r)=>s+(r.debtReductionCents||0),0),creditLimitCents:receipts.reduce((s,r)=>s+r.creditCents,0),returned:receipts.flatMap(r=>r.lines),replacementCents:orderCommercialV767({...order,status:'confirmado'},true).totalCents};
+ return {kind:first.kind,sourceId:first.sourceId,returnIds:[...ids],servicesCents:receipts.reduce((s,r)=>s+(r.servicesCents||0),0),materialCents:receipts.reduce((s,r)=>s+(r.materialCents??r.creditCents),0),debtReductionCents:receipts.reduce((s,r)=>s+(r.debtReductionCents||0),0),creditLimitCents:receipts.reduce((s,r)=>s+r.creditCents,0),returned:receipts.flatMap(r=>r.lines),replacementCents:orderCommercialV767({...order,status:'confirmado'},true).totalCents};
 }
 export function writeExchangeV990(tx,db,c,exchange,order,result,now,uid){
  const record={...exchange,companyId:c,orderId:order.id,customerId:order.clienteIdV938,customer:order.cliente,status:'confirmed',appliedCents:result.amountCents,differenceCents:exchange.replacementCents-result.amountCents,operationId:result.id,date:result.date,createdAt:now,createdBy:uid};

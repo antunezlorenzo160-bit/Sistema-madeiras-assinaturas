@@ -55,7 +55,8 @@ export function materialReturnV970(source,state,input){
   const remaining=source.lines.filter(line=>line.soldUnits>(state?.returned?.[line.key]||0));
   if(input.lines.length!==remaining.length||remaining.some(line=>!input.lines.some(item=>item.key===line.key)))throw Error('Selecione todos os materiais com saldo para a devolução total.');
  }
- const selected=new Set(),next={...(state?.returned||{})};let creditCents=0;
+ if(input.refundProcessingV992&&!input.lines.some(item=>source.processing?.[item.key]?.aplainado))throw Error('A devolução dos serviços está disponível somente para materiais aplainados.');
+ const selected=new Set(),next={...(state?.returned||{})};let creditCents=0;const servicesReturnedV992={...(state?.servicesReturnedV992||{})};
  const lines=input.lines.map(item=>{
   const line=source.lines.find(row=>row.key===item.key);if(!line||selected.has(line.key))throw Error('Material inválido ou repetido.');selected.add(line.key);
   if(!['available','inspection','damaged'].includes(item.condition))throw Error('Confira a condição do material.');
@@ -67,7 +68,12 @@ export function materialReturnV970(source,state,input){
   if(input.calculator&&item.stock!==undefined&&(!['estoque1','estoque2'].includes(item.stock)||source.stockOrigins?.[line.key]&&source.stockOrigins[line.key]!==item.stock))throw Error('Confira o estoque de origem do material.');
   const basis=input.refundServices?line.totalCents:line.materialCents;
   if(!Number.isSafeInteger(basis)||basis<0)throw Error('O valor do material e dos serviços precisa de conferência na entrega original.');
-  const amountCents=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
+  const materialAmountV992=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
+  const processing=source.processing?.[line.key],serviceBasis=input.refundProcessingV992&&processing?.aplainado?processing.servicesCents:0;
+  if(!Number.isSafeInteger(serviceBasis)||serviceBasis<0)throw Error('Confira os valores originais de aplainamento e endireitamento antes de devolver serviços.');
+  const servicesCents=returnRoundV970(serviceBasis,previous+units,line.soldUnits)-returnRoundV970(serviceBasis,previous,line.soldUnits),amountCents=materialAmountV992+servicesCents;
+  if(servicesCents)servicesReturnedV992[line.key]=(servicesReturnedV992[line.key]||0)+servicesCents;
+
   let physical=null;
   if(item.condition==='available'&&!measured){
    if(input.calculator&&item.closed===true&&(line.physical.tipoMedida||line.physical.tipoCadastro||'m3')==='m3'&&line.scale===1000000&&(line.physical.vendaFechadaM3||line.physical.lastroM3V825)){
@@ -81,18 +87,18 @@ export function materialReturnV970(source,state,input){
    return returnStockV970({physical:p,scale:1},piece.quantidade);
   }):null;
   next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||item.stock||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,materialCents:materialAmountV992,...(servicesCents?{servicesCents,returnCents:amountCents}:{}),...(processing?.aplainado?{acabamentoV992:'aplainado'}:{}),physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||item.stock||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
- const materialCents=creditCents;
+ const returnCents=creditCents,materialCents=lines.reduce((sum,line)=>sum+line.materialCents,0),servicesCents=returnCents-materialCents;
  let financial=null;
  if(source.financial){
-  financial=returnAllocationV976(source.financial,materialCents);
+  financial=returnAllocationV976(source.financial,returnCents);
   let debt=financial.debtReductionCents;
-  for(const line of lines){line.materialCents=line.creditCents;line.debtReductionCents=Math.min(debt,line.materialCents);line.creditCents=line.materialCents-line.debtReductionCents;debt-=line.debtReductionCents;}
+  for(const line of lines){line.debtReductionCents=Math.min(debt,line.returnCents??line.materialCents);line.creditCents=(line.returnCents??line.materialCents)-line.debtReductionCents;debt-=line.debtReductionCents;}
   creditCents=financial.creditCents;
  }
- return {lines,returned:next,materialCents,creditCents,debtReductionCents:financial?.debtReductionCents||0,financial,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
+ return {lines,returned:next,servicesReturnedV992,servicesCents,returnCents,materialCents,creditCents,debtReductionCents:financial?.debtReductionCents||0,financial,reason:input.reason.trim(),stock:input.stock,refundServices:input.refundServices};
 }
 
 

@@ -4,7 +4,8 @@ function createReturnCalculatorV973(options){
  const button=(host,text,fn)=>{const n=add(host,'button',text);n.type='button';n.className='btn btn-secondary';n.onclick=fn;return n;};
  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fieldIds=['calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado'];
- let creditPreview=null;
+ let creditPreview=null,refundProcessing=null,processingLabel=null;
+ const refundProcessingEnabled=()=>Boolean(refundProcessing?.checked&&(allSelected?source.lines.some(line=>source.processing?.[line.key]?.aplainado):source.processing?.[lineKey]?.aplainado));
  let allSelected=false,allHost=null,totalButton=null,selectAllButton=null;
  let running=false,busy=false,snapshot=null,source=null,state=null,lineKey='',details=null,selector=null,stock=null,condition=null,reason=null,date=null,message=null,registered=null,receipts=[],recoverButton=null,retryButton=null,applying=false;
  const current=()=>source?.lines.find(row=>row.key===lineKey);
@@ -50,6 +51,7 @@ function createReturnCalculatorV973(options){
    check();
    const line=current();if(!line)return true;
    const p=line.physical;
+   if(processingLabel)processingLabel.hidden=!(allSelected?source.lines.some(row=>source.processing?.[row.key]?.aplainado):source.processing?.[lineKey]?.aplainado);
    if(el('calcMadeira')){el('calcMadeira').value=String(p.madeiraId||'');el('calcMadeira').disabled=true;}
    for(const id of ['calcTipoM3V829','unitSpeciesV962','unitProductV962'])if(el(id))el(id).disabled=true;
    if(el('btnLancar')){el('btnLancar').textContent=busy?'Registrando devolução…':'Lançar devolução';el('btnLancar').disabled=busy||options.hasPending();}
@@ -57,7 +59,7 @@ function createReturnCalculatorV973(options){
    try{
     entries=allSelected?returnAllEntriesV974(source,state,condition.value,validStock()):[returnCalculatorEntryV973(line,state,fields())];
     entry=entries[0];
-    projection=materialReturnV970(source,state,{lines:entries,reason:reason.value||'Devolução de material',stock:validStock(),refundServices:false,calculator:true,...(allSelected?{all:true}:{})});credit=projection.creditCents;
+    projection=materialReturnV970(source,state,{lines:entries,reason:reason.value||'Devolução de material',stock:validStock(),refundServices:false,...(refundProcessingEnabled()?{refundProcessingV992:true}:{}),calculator:true,...(allSelected?{all:true}:{})});credit=projection.creditCents;
    }catch(error){problem=error.message;}
    let amount=entry?Number(entry.quantity):0;
    let suffix=line.unit;
@@ -67,7 +69,8 @@ function createReturnCalculatorV973(options){
    if(el('previewVolume'))el('previewVolume').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
    if(el('previewTotal'))el('previewTotal').textContent=amount.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+suffix;
    if(el('previewValor')){el('previewValor').textContent=money(credit);if(el('previewValor').previousElementSibling)el('previewValor').previousElementSibling.textContent='Crédito a gerar';}
-   if(creditPreview)creditPreview.textContent=projection?(source.financial?.status==='paid'?'Documento pago. ':source.financial?.status==='credit'?'Documento quitado com crédito. ':source.financial?.status==='partial'?'Documento parcialmente pago. ':'Nenhum pagamento registrado. ')+'Valor do material: '+money(projection.materialCents)+' · Abatimento previsto: '+money(projection.debtReductionCents)+' · Crédito previsto: '+money(projection.creditCents):'Crédito previsto: selecione a quantidade que está sendo devolvida.';
+   if(creditPreview)creditPreview.textContent=projection?(source.financial?.status==='paid'?'Documento pago. ':source.financial?.status==='credit'?'Documento quitado com crédito. ':source.financial?.status==='partial'?'Documento parcialmente pago. ':'Nenhum pagamento registrado. ')+'Valor do material: '+money(projection.materialCents)+(projection.servicesCents?' · Serviços a devolver: '+money(projection.servicesCents):'')+' · Abatimento previsto: '+money(projection.debtReductionCents)+' · Crédito previsto: '+money(projection.creditCents):'Crédito previsto: selecione a quantidade que está sendo devolvida.';
+   if(creditPreview&&(allSelected?source.lines.some(row=>source.processing?.[row.key]?.aplainado):source.processing?.[lineKey]?.aplainado))creditPreview.textContent+=refundProcessingEnabled()?' · Aplainamento e endireitamento incluídos na devolução.':' · Serviços não incluídos. Para devolver os serviços, marque a opção no painel Devolução.';
    if(el('labelPreview1'))el('labelPreview1').textContent='Quantidade a devolver';
    if(el('labelPreview2'))el('labelPreview2').textContent='Devolução atual';
    if(el('precoM3'))el('precoM3').value=String(line.materialCents/100/(line.soldUnits/line.scale));
@@ -96,7 +99,7 @@ function createReturnCalculatorV973(options){
   if(!receipts.length)add(registered,'p','Os materiais aparecerão aqui conforme forem lançados.');
   for(const receipt of receipts){
    const row=add(registered,'div');row.className='return-origin-v970';
-   for(const line of receipt.lines){add(row,'strong',line.description);add(row,'p',line.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · Crédito: '+money(line.creditCents)+(line.debtReductionCents?' · Abatimento: '+money(line.debtReductionCents):'')+' · '+({available:'Retorno ao '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'),inspection:'Em avaliação',damaged:'Danificado'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}
+   for(const line of receipt.lines){add(row,'strong',line.description);add(row,'p',line.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · Crédito: '+money(line.creditCents)+(line.debtReductionCents?' · Abatimento: '+money(line.debtReductionCents):'')+' · '+({available:'Retorno ao '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1')+(line.acabamentoV992==='aplainado'?' · Aplainados':''),inspection:'Em avaliação',damaged:'Danificado'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}
    button(row,'Ver comprovante',()=>{try{stop();options.showReceipt(receipt);abrirInicioDestinoV492('materialReturnsV970');}catch(error){details.open=true;message.textContent=error.message;}});
   }
   if(receipts.length&&window.__smExchangeV990)button(registered,'Escolher materiais substitutos',()=>window.__smExchangeV990.begin([...receipts]).catch(error=>{details.open=true;message.textContent=error.message;}));
@@ -107,7 +110,7 @@ function createReturnCalculatorV973(options){
   const receipt=result.receipt;
   if(!receipts.some(row=>row.id===receipt.id)){
    receipts.push(receipt);
-   if(result.state){state.returned={...result.state.returned};state.revision=result.state.revision;}
+   if(result.state){state.returned={...result.state.returned};state.revision=result.state.revision;if(result.state.servicesReturnedV992)state.servicesReturnedV992={...result.state.servicesReturnedV992};}
    else{for(const line of receipt.lines)state.returned[line.key]=(state.returned[line.key]||0)+line.units;state.revision++;}
    if(result.financial)source.financial=result.financial;
   }
@@ -128,13 +131,13 @@ function createReturnCalculatorV973(options){
    if(!crmDate(date.value)||date.value<source.date||date.value>crmToday())throw Error('Confira a data da devolução.');
    // Freeze controls before awaiting any network request. The immutable command is persisted first.
    freeze(true);
-   const result=await options.confirm({entries,all:allSelected,stock:validStock(),condition:condition.value,reason:reason.value.trim()||'Devolução de material',date:date.value});
+   const result=await options.confirm({entries,all:allSelected,stock:validStock(),condition:condition.value,reason:reason.value.trim()||'Devolução de material',date:date.value,refundProcessingV992:refundProcessingEnabled()});
    accept(result);
   }catch(error){failure=error.message;details.open=true;message.textContent=failure;recoverButton.hidden=!options.hasPending();}
   finally{busy=false;if(running){freeze(options.hasPending());if(!options.hasPending())preview();if(failure)message.textContent=failure;}}
  }
  function freeze(disabled){
-  for(const n of [selector,condition,reason,date])n.disabled=disabled;
+  for(const n of [selector,condition,reason,date,...(refundProcessing?[refundProcessing]:[])])n.disabled=disabled;
   stock.disabled=disabled||(allSelected?!missingOrigins():Boolean(source?.stockOrigins?.[lineKey]));
   if(totalButton)totalButton.disabled=disabled;
   if(selectAllButton)selectAllButton.disabled=disabled;
@@ -162,7 +165,7 @@ function createReturnCalculatorV973(options){
   details=document.createElement('details');details.id='returnCalcPanelV973';details.className='card';details.open=true;host.prepend(details);
   add(details,'summary','Devolução');
   add(details,'strong',source.customer.name);add(details,'p',(source.kind==='order'?'Pedido: ':'Carregamento: ')+source.id);
-  add(details,'p','Cada lançamento devolve o material com desconto, abate o saldo a pagar e gera crédito apenas sobre o que já foi pago. Serviços e frete ficam fora.');
+  add(details,'p','Cada lançamento devolve o material com desconto, abate o saldo a pagar e gera crédito apenas sobre o que já foi pago. Frete e acréscimos ficam fora. Nos aplainados, o responsável pode optar por devolver os serviços originais.');
   const label=(name)=>add(details,'label',name);
   selector=add(label('Material da venda'),'select');selector.add(new Option('Selecionar tudo — devolução total','__all__'));
   for(const line of source.lines)selector.add(new Option('Item '+(Number(line.key)+1)+' · '+line.description,line.key));
@@ -170,6 +173,8 @@ function createReturnCalculatorV973(options){
   selectAllButton=button(details,'Selecionar tudo',selectAll);
   stock=add(label('Estoque de retorno'),'select');stock.add(new Option('Escolha a origem não registrada…',''));stock.add(new Option('Estoque 1','estoque1'));stock.add(new Option('Estoque 2','estoque2'));stock.add(new Option('Automático: estoque de origem de cada item','auto'));
   condition=add(label('Condição'),'select');for(const [v,t]of [['available','Aprovado para retornar ao estoque'],['inspection','Em avaliação'],['damaged','Danificado']])condition.add(new Option(t,v));condition.value='available';
+  processingLabel=label('Devolver aplainamento e endireitamento cobrados na venda');processingLabel.hidden=true;
+  refundProcessing=add(processingLabel,'input');refundProcessing.type='checkbox';refundProcessing.checked=false;refundProcessing.onchange=()=>preview();
   reason=add(label('Motivo'),'input');reason.value='Sobra de material na obra';reason.maxLength=1000;
   date=add(label('Data'),'input');date.type='date';date.value=crmToday();date.min=source.date;date.max=crmToday();
   for(const n of [stock,condition,reason,date])n.oninput=()=>preview();

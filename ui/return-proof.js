@@ -14,7 +14,7 @@ function mountReturnProofV980(host,receipt,request){
    if(exchange){
     const exchangeStart=host.querySelector?.('[data-exchange-start-v990]');if(exchangeStart)exchangeStart.hidden=true;
     const heading=host.querySelector?.('h3');if(heading)heading.textContent='Comprovante de troca';
-    add(box,'h4','Troca de materiais confirmada');const exchangeLines=['Pedido substituto: '+exchange.orderId,'Material devolvido nesta troca: '+money(exchange.materialCents),'Dívida original abatida: '+money(exchange.debtReductionCents),'Total dos substitutos: '+money(exchange.replacementCents),'Crédito usado nesta troca: '+money(exchange.appliedCents),'Diferença a pagar na confirmação: '+money(exchange.differenceCents),...(exchange.balanceCents!==null?['Saldo atual do pedido substituto: '+money(exchange.balanceCents)]:[])];
+    add(box,'h4','Troca de materiais confirmada');const exchangeLines=['Pedido substituto: '+exchange.orderId,'Material devolvido nesta troca: '+money(exchange.materialCents),...(exchange.servicesCents?['Serviços devolvidos nesta troca: '+money(exchange.servicesCents)]:[]),'Dívida original abatida: '+money(exchange.debtReductionCents),'Total dos substitutos: '+money(exchange.replacementCents),'Crédito usado nesta troca: '+money(exchange.appliedCents),'Diferença a pagar na confirmação: '+money(exchange.differenceCents),...(exchange.balanceCents!==null?['Saldo atual do pedido substituto: '+money(exchange.balanceCents)]:[])];
     for(const text of exchangeLines)add(box,'p',text);lines.push('TROCA DE MATERIAIS',...exchangeLines,'Materiais devolvidos:');
     for(const item of exchange.returned)lines.push(item.description+' · '+item.quantity+' '+item.unit);
     lines.push('Materiais substitutos:');

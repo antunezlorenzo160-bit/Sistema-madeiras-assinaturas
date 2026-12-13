@@ -1,0 +1,1 @@
+export function planedStockMatchesV992(item,mode){const kind=item.tipoMedida||item.tipoCadastro||'m3',planed=item.acabamentoV992==='aplainado';return mode==='aplainados'?kind==='m3'&&planed:kind===mode&&(mode!=='m3'||!planed);}
