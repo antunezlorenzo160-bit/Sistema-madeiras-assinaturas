@@ -12,3 +12,8 @@ test('failed query is a conferir and receipt uses sharing button with no false a
  const host=new Element('div'),ctx={document:{createElement:t=>new Element(t)},window:{addEventListener(){}}};vm.createContext(ctx);vm.runInContext(source,ctx);const proof=ctx.mountReturnProofV980(host,{id:'r',kind:'order'},async()=>{throw Error('Sem conexão');});await tick();assert.match(host.text,/Acerto a conferir/);assert(!host.text.includes('Acerto concluído'));assert.match(proof.lines[0],/conferir/);
  const receipt=readFileSync(new URL('../ui/material-returns.js',import.meta.url),'utf8');assert.match(receipt,/button\(actions,'Compartilhar link'/);assert(!receipt.includes("button(actions,'Copiar comprovante'"));assert(!receipt.includes('Não houve reembolso ou movimentação de dinheiro.'));
 });
+
+test('PDF puts configured company first and uses public wording while the internal return view keeps its stock',()=>{
+ const ctx={window:{addEventListener(){}},lerEmpresaDocumentoV421:()=>({nome:'Madeireira Exemplo'})};vm.createContext(ctx);vm.runInContext(source,ctx);const text=ctx.returnReceiptPrintTextV981('COMPROVANTE DE DEVOLUÇÃO\nMaterial aprovado',['Acerto concluído']);assert(text.startsWith('Madeireira Exemplo\nCOMPROVANTE DE DEVOLUÇÃO'));assert.match(text,/Acerto concluído/);
+ const receipt=readFileSync(new URL('../ui/material-returns.js',import.meta.url),'utf8');assert.match(receipt,/pre.textContent=returnReceiptPrintTextV981/);const printText=receipt.slice(receipt.indexOf('const receiptText='),receipt.indexOf('const actions=',receipt.indexOf('const receiptText=')));assert(!printText.includes('Estoque disponível'));assert(!printText.includes('Estoque 1'));assert.match(receipt,/Estoque de retorno/);
+});

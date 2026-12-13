@@ -19,7 +19,7 @@ function show(data){
   const title={resumo:'Resumo dos lançamentos',orcamento:'Orçamento','orcamento-salvo':'Orçamento',pedido:'Pedido',devolucao:'Comprovante de devolução'}[data.tipo];
   document.querySelector('#title').textContent=document.title=title;
   const info=document.querySelector('#info');
-  if(data.nome)append(info,'p',data.nome);
+  if(data.nome&&!(data.tipo==='devolucao'&&data.nome==='Comprovante de devolução'))append(info,'p',data.nome);
   if(data.cliente)append(info,'p','Cliente: '+data.cliente);
   if(data.clienteDetalhes)append(info,'p',data.clienteDetalhes);
   if(data.acrescimoDescricao)append(info,'p','Descrição do acréscimo: '+data.acrescimoDescricao);
@@ -43,11 +43,12 @@ function show(data){
   for(const item of data.itens){
     const row=append(body,'tr'),product=append(row,'td');
     append(product,'div',item.produto,'product');
-    if(item.medidas)append(product,'div',item.medidas);
+    const medidas=data.tipo==='devolucao'?String(item.medidas||'').replace(/(?:Retorno|Origem|Destino):\s*Estoque\s*[12]\s*(?:[·•]\s*)?/gi,'').trim():item.medidas;
+    if(medidas)append(product,'div',medidas);
     if(priced&&item.servicos)append(product,'small',item.servicos,'services');
     if(packets)append(row,'td',item.pacotes||'—','packet-count');
     append(row,'td',item.quantidade);
-    append(row,'td',item.volume);
+    append(row,'td',data.tipo==='devolucao'&&item.volume==='Estoque disponível'?'Material aprovado':item.volume);
     if(priced){
       const price=append(row,'td',null,'material-value');
       append(price,'div',item.valor);
