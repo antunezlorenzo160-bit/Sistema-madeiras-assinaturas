@@ -29,9 +29,9 @@
  #crmV913 .crm-header input,#crmV913 .crm-header select{min-height:30px;padding:4px 8px}
  #crmV913 #crmSearchHintV913{flex:0 0 auto}
  #crmV913 #crmSearchHintV913:empty{display:none}
- body.crm-fixed-v955 #crmV913 #crmBoardV913{display:block!important;flex:none!important;min-height:0!important;overflow:hidden!important;box-sizing:border-box}
- body.crm-fixed-v955 #crmV913 #crmBoardV913>.crm-column{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:100%;min-height:0;overflow:hidden;box-sizing:border-box}
- body.crm-fixed-v955 #crmV913 .crm-column-cards{height:auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable}
+ body.crm-fixed-v955 #crmV913 #crmBoardV913{display:block!important;flex:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;scrollbar-gutter:stable;box-sizing:border-box}
+ body.crm-fixed-v955 #crmV913 #crmBoardV913>.crm-column{display:block;height:auto;min-height:0;overflow:visible;box-sizing:border-box}
+ body.crm-fixed-v955 #crmV913 .crm-column-cards{height:auto;min-height:0;overflow:visible}
 }
 
 /* Compact desktop CRM filters in one horizontal row. */
@@ -73,3 +73,5 @@ body .crm-agenda-entry-v960[hidden]{display:none!important}
  body:has(#crmV913.active)>header h1.marca-v474{display:none!important}
  body:has(#crmV913.active)>header .marca-boasvindas-v476{margin:0!important;padding:0!important;min-height:0!important}
 }
+
+#crmV913 #crmSummaryV989{margin:0;font-size:13px;grid-column:1/-1}

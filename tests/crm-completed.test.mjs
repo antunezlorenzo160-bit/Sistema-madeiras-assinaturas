@@ -42,8 +42,8 @@ test('local reducer rejects all completed forms before creating an offline alter
  }
 });
 test('real card action renderer keeps only history and document on a completed card, while active cards retain editing',()=>{
- const source=readFileSync(new URL('../ui/crm.js',import.meta.url),'utf8'),a=source.indexOf("    const actions=add(card,'div',null,'crm-actions');"),b=source.indexOf('  if(!mobileV959)cardsV955',a);
- const block=source.slice(a,b);
+ const source=readFileSync(new URL('../ui/crm.js',import.meta.url),'utf8'),a=source.indexOf("    const actions=add(card,'div',null,'crm-actions');"),b=source.indexOf('  board.scrollTop=cardScrollV957.list',a);
+ assert(a>=0&&b>a);const block=source.slice(a,b);
  const render=row=>{
   const labels=[],c={rows:[row],card:{},hasConflict:false,writable:true,crmCompletedV963,core:{canReadOrders:()=>true},add:()=>({}),button:(parent,label)=>{labels.push(label);return {};},history(){},editor(){},field:()=>({add(){}}),CRM_STAGES:{novo:'Novo',enviado:'Enviado'},Option:class{},movement(){}};
   vm.runInNewContext('for(const row of rows){'+block,c);return labels;

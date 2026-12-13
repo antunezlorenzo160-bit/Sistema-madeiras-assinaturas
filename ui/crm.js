@@ -173,7 +173,7 @@ function mountCrmV913(){
   }
   const board=el('crmBoardV913'),ownerKeyV957=JSON.stringify([identity().companyId,identity().uid]),filterKeyV957=JSON.stringify([el('crmSearchV913').value,el('crmOwnerV913').value,el('crmStageV913').value,situation,el('crmOverdueV913').checked]);
   if(ownerKeyV957!==cardOwnerV957){selectedCardV957='';cardScrollV957={};cardOwnerV957=ownerKeyV957;}
-  if(filterKeyV957===cardFilterV957){const previous=board.querySelector?.('.crm-column-cards');if(previous&&previous.dataset.crmCardId)cardScrollV957[previous.dataset.crmCardId]=previous.scrollTop;}else cardScrollV957={};
+  if(filterKeyV957===cardFilterV957){const previous=board.querySelector?.('.crm-column-cards');if(previous)cardScrollV957.list=board.scrollTop;}else cardScrollV957={};
   cardFilterV957=filterKeyV957;
   const stageOrderV957=Object.keys(CRM_STAGES);
   cardRowsV957=[...filtered].sort((a,b)=>stageOrderV957.indexOf(a.stage)-stageOrderV957.indexOf(b.stage)||(a.status==='aberta'&&b.status==='aberta'?a.nextDate.localeCompare(b.nextDate)||b.updatedAt-a.updatedAt:b.updatedAt-a.updatedAt)||a.id.localeCompare(b.id));
@@ -185,7 +185,7 @@ function mountCrmV913(){
   board.replaceChildren();
   const mobileV959=mobileCrmV959();
   if(mobileV959){const details=panel.querySelector('.crm-more-filters-v957');if(details)details.open=true;}
-  const column=add(board,'section',null,'crm-column');add(column,'h3',mobileV959?(CRM_STAGES[el('crmStageV913').value]||'Atendimentos'):selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');add(column,'p',cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0)),'crm-stage-total');
+  const column=add(board,'section',null,'crm-column');add(column,'h3',mobileV959?(CRM_STAGES[el('crmStageV913').value]||'Atendimentos'):selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');el('crmSummaryV989').textContent=cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0));
   const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Lista de atendimentos');
   if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
   for(const row of (mobileV959?cardRowsV957:[selectedV957])){
@@ -225,7 +225,7 @@ function mountCrmV913(){
      const select=field(card,'Mover etapa','select');for(const [key,title]of Object.entries(CRM_STAGES))select.add(new Option(title,key));select.value=row.stage;select.disabled=!writable;select.onchange=()=>{const next=select.value;select.value=row.stage;movement(row.id,next);};
     }}
    }
-  if(!mobileV959)cardsV955.scrollTop=cardScrollV957[selectedCardV957]||0;
+  board.scrollTop=cardScrollV957.list||0;
  }
  window.__smCRM={
   openOpportunity(id){
