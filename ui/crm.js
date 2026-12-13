@@ -185,7 +185,7 @@ function mountCrmV913(){
   board.replaceChildren();
   const mobileV959=mobileCrmV959();
   if(mobileV959){const details=panel.querySelector('.crm-more-filters-v957');if(details)details.open=true;}
-  const column=add(board,'section',null,'crm-column');add(column,'h3',mobileV959?(CRM_STAGES[el('crmStageV913').value]||'Atendimentos'):selectedV957?'Etapa: '+CRM_STAGES[selectedV957.stage]:'Atendimentos');el('crmSummaryV989').textContent=cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0));
+  const column=add(board,'section',null,'crm-column');el('crmListTitleV994').textContent='· '+(CRM_STAGES[el('crmStageV913').value]||'Atendimentos');el('crmSummaryV989').textContent=cardRowsV957.length+' atendimento(s) encontrado(s) · Total '+money(cardRowsV957.reduce((sum,row)=>sum+row.estimatedCents,0));
   const cardsV955=add(column,'div',null,'crm-column-cards');cardsV955.dataset.crmCardId=selectedCardV957;cardsV955.tabIndex=0;cardsV955.setAttribute('aria-label','Lista de atendimentos');
   if(!selectedV957){add(cardsV955,'p','Nenhum atendimento neste filtro.');return;}
   for(const row of (mobileV959?cardRowsV957:[selectedV957])){
