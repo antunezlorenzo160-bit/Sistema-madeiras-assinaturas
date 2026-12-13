@@ -223,3 +223,24 @@ test('finishing is visible and read-only for every selected line, independently 
  condition.value='damaged';condition.oninput();assert.match(panel.innerText,/Material danificado: fica fora do estoque disponível/);assert.equal(finish.value,'Endireitado · Sem aplainamento');
  select.value='2';select.onchange();assert.equal(finish.value,'Sem aplainamento');condition.value='available';condition.oninput();select.value='__all__';select.onchange();assert.match(finish.value,/Aplainado/);assert.match(finish.value,/Sem aplainamento/);assert.match(panel.innerText,/Cada material aprovado seguirá/);assert.equal(t.confirmations(),0);assert.equal(JSON.stringify([...t.s.records]),before);
 });
+
+test('missing destination stays visible outside the disclosure across previews; damaged return never enters available stock',async()=>{
+ const t=setup({unknown:true});await t.open();t.start();
+ const panel=t.get('returnCalcPanelV973'),selects=panel.querySelectorAll('select'),destination=selects[1],condition=selects[2];
+ condition.value='damaged';condition.oninput();
+ const status=t.get('returnLaunchStatusV999');assert.equal(status.hidden,false);assert.match(status.textContent,/Escolha o destino/);assert.match(status.textContent,/fora do estoque disponível/);
+ await t.launch();assert.equal(t.confirmations(),0);assert.match(status.textContent,/não entra no estoque disponível/);
+ panel.open=false;t.c.window.__smReturnCalcV973.preview();assert.equal(status.hidden,false);assert.match(status.textContent,/não entra no estoque disponível/);
+ destination.value='estoque2';destination.oninput();await t.launch();assert.equal(t.confirmations(),1);
+ const cmd=t.requests.find(row=>row.action==='confirm');assert.equal(cmd.stock,'estoque2');assert.equal(cmd.lines[0].condition,'damaged');
+ assert(![...t.s.records.keys()].some(path=>/\/sm2_(estoque1|estoque2|movimentos)\//.test(path)));
+ assert.match(t.get('returnCalcRegisteredV973').innerText,/Danificado/);
+ t.c.window.__smReturnCalcV973.stop();assert.equal(t.get('returnLaunchStatusV999'),undefined);
+});
+
+test('uncertain confirmation remains visible near calculator without a second transaction',async()=>{
+ const t=setup({lost:true});await t.open();t.start();await t.launch();
+ const status=t.get('returnLaunchStatusV999');assert.equal(status.hidden,false);assert(status.textContent.length>0);
+ t.get('returnCalcPanelV973').open=false;t.c.window.__smReturnCalcV973.preview();assert.equal(status.hidden,false);assert.equal(t.nodes.btnLancar.disabled,true);
+ await t.launch();assert.equal(t.confirmations(),1);assert.equal(t.store.size,1);
+});

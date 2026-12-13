@@ -5,7 +5,9 @@ function createReturnCalculatorV973(options){
  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fieldIds=['calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado'];
  let originInfo=null,autoDestination=null,finishInfo=null,finishDestination=null;
- let creditPreview=null,refundProcessing=null,processingLabel=null;
+ let creditPreview=null,refundProcessing=null,processingLabel=null,launchStatus=null,launchFailure='';
+ const needsDestination=()=>!['estoque1','estoque2'].includes(stock.value)&&!(allSelected&&stock.value==='auto'&&!missingOrigins());
+ function showLaunchStatus(text){if(launchStatus){launchStatus.textContent=text;launchStatus.hidden=!text;}}
  const refundProcessingEnabled=()=>Boolean(refundProcessing?.checked&&(allSelected?source.lines.some(line=>source.processing?.[line.key]?.aplainado):source.processing?.[lineKey]?.aplainado));
  let allSelected=false,allHost=null,totalButton=null,selectAllButton=null;
  let running=false,busy=false,snapshot=null,source=null,state=null,lineKey='',details=null,selector=null,stock=null,condition=null,reason=null,date=null,message=null,registered=null,receipts=[],recoverButton=null,retryButton=null,applying=false;
@@ -68,6 +70,7 @@ function createReturnCalculatorV973(options){
   try{
    check();
    const line=current();if(!line)return true;
+   showLaunchStatus(launchFailure||(busy?'Registrando devolução…':options.hasPending()?'Confirmação pendente. Abra Devolução e use Conferir lançamento pendente antes de tentar novamente.':needsDestination()?'Escolha o destino no painel Devolução antes de lançar. '+(condition.value==='available'?'':'Material danificado ou em avaliação fica fora do estoque disponível.') :''));
    const p=line.physical;showFinish();
    if(processingLabel)processingLabel.hidden=!(allSelected?source.lines.some(row=>source.processing?.[row.key]?.aplainado):source.processing?.[lineKey]?.aplainado);
    if(el('calcMadeira')){el('calcMadeira').value=String(p.madeiraId||'');el('calcMadeira').disabled=true;}
@@ -132,6 +135,7 @@ function createReturnCalculatorV973(options){
    else{for(const line of receipt.lines)state.returned[line.key]=(state.returned[line.key]||0)+line.units;state.revision++;}
    if(result.financial)source.financial=result.financial;
   }
+  launchFailure='';showLaunchStatus('Devolução registrada. Confira os materiais abaixo.');
   showReceipts();recoverButton.hidden=true;
   if(el('quantidade'))el('quantidade').value='1';
   if(el('volumeFechadoV387'))el('volumeFechadoV387').value='';
@@ -141,17 +145,17 @@ function createReturnCalculatorV973(options){
  }
  async function launch(){
   if(!running)return;
-  if(busy)return;busy=true;let failure='';
+  if(busy)return;busy=true;launchFailure='';let failure='';
   try{
    check();if(options.hasPending())throw Error('Confira a confirmação pendente antes de lançar novamente.');
+   if(needsDestination())throw Error('Escolha o destino da devolução: Estoque 1 ou Estoque 2.'+(condition.value==='available'?'':' O destino identifica onde o material será recebido; ele não entra no estoque disponível.'));
    const line=current(),entries=destinationEntries();
-   if(!['estoque1','estoque2'].includes(stock.value)&&!(allSelected&&stock.value==='auto'&&!missingOrigins()))throw Error('Escolha o destino da devolução: Estoque 1 ou Estoque 2.');
    if(!crmDate(date.value)||date.value<source.date||date.value>crmToday())throw Error('Confira a data da devolução.');
    // Freeze controls before awaiting any network request. The immutable command is persisted first.
-   freeze(true);
+   freeze(true);showLaunchStatus('Registrando devolução…');
    const result=await options.confirm({entries,all:allSelected,stock:validStock(),destinationV993:['estoque1','estoque2'].includes(stock.value),condition:condition.value,reason:reason.value.trim()||'Devolução de material',date:date.value,refundProcessingV992:refundProcessingEnabled()});
    accept(result);
-  }catch(error){failure=error.message;details.open=true;message.textContent=failure;recoverButton.hidden=!options.hasPending();}
+  }catch(error){failure=error.message;launchFailure=failure;showLaunchStatus(failure);details.open=true;message.textContent=failure;recoverButton.hidden=!options.hasPending();if(needsDestination())stock.focus?.();launchStatus?.scrollIntoView?.({block:'nearest',behavior:'smooth'});}
   finally{busy=false;if(running){freeze(options.hasPending());if(!options.hasPending())preview();if(failure)message.textContent=failure;}}
  }
  function freeze(disabled){
@@ -179,7 +183,7 @@ function createReturnCalculatorV973(options){
   snapshot={valueLabel:el('previewValor')?.previousElementSibling?.textContent,stock:typeof estoqueCargaAtual==='undefined'?null:estoqueCargaAtual,storedMode:window.__v456Local?.getItem('modo_medida_v1'),mode:modoMedida,destino:typeof destinoAtual==='undefined'?null:destinoAtual,fields:fieldIds.map(id=>{const n=el(id);return [id,n?{value:n.value,checked:n.checked,disabled:n.disabled}:null];}),radios:[...document.querySelectorAll('input[name="destinoLancamento"],input[name="estoqueCarga"]')].map(n=>[n,n.checked])};
   source=nextSource;state=nextState;lineKey=source.lines.find(line=>line.soldUnits>(state.returned[line.key]||0))?.key||source.lines[0]?.key;
   if(!lineKey){snapshot=null;throw Error('Não há materiais nesta entrega.');}
-  running=true;allSelected=false;receipts=[];document.body.classList.add('return-mode-v973');
+  running=true;allSelected=false;receipts=[];launchFailure='';document.body.classList.add('return-mode-v973');
   details=document.createElement('details');details.id='returnCalcPanelV973';details.className='card';details.open=true;host.prepend(details);
   add(details,'summary','Devolução');
   add(details,'strong',source.customer.name);add(details,'p',(source.kind==='order'?'Pedido: ':'Carregamento: ')+source.id);
@@ -212,6 +216,7 @@ function createReturnCalculatorV973(options){
   pendingObserver.observe(message,{childList:true,characterData:true,subtree:true});details._pendingObserver=pendingObserver;
   allHost=document.createElement('div');allHost.id='returnAllActionV974';allHost.className='card';allHost.hidden=true;
   add(allHost,'strong','Todas as espécies e bitolas — saldo restante do documento');totalButton=button(allHost,'Lançar devolução total',launch);host.prepend(allHost);host.prepend(details);
+  launchStatus=document.createElement('p');launchStatus.id='returnLaunchStatusV999';launchStatus.className='card';launchStatus.setAttribute('role','status');launchStatus.setAttribute('aria-live','polite');launchStatus.hidden=true;host.append(launchStatus);
   creditPreview=document.createElement('p');creditPreview.id='returnCreditPreviewV976';creditPreview.className='card';creditPreview.setAttribute('role','status');host.append(creditPreview);
   registered=document.createElement('div');registered.id='returnCalcRegisteredV973';registered.className='card';host.append(registered);showReceipts();
   try{abrirInicioDestinoV492('calculadora');selectLine();details.open=false;}
@@ -220,7 +225,7 @@ function createReturnCalculatorV973(options){
  function stop(force=false){
   if(!running)return;
   if(busy&&!force)throw Error('Aguarde o registro da devolução antes de sair.');
-  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();allHost?.remove();creditPreview?.remove();document.body.classList.remove('return-mode-v973');document.body.classList.remove('return-all-v974');
+  running=false;cancelarCalculoEntradaV904();details?._pendingObserver?.disconnect();details?.remove();registered?.remove();allHost?.remove();creditPreview?.remove();launchStatus?.remove();document.body.classList.remove('return-mode-v973');document.body.classList.remove('return-all-v974');
   const previous=snapshot;snapshot=null;
   if(previous){
    modoMedida=previous.mode;
