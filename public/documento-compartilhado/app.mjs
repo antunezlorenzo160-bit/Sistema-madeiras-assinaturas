@@ -1,3 +1,4 @@
+import {returnMeasureDisplayV996} from '../return-measure-display.mjs';
 // V909: catalog labels may already contain the product; keep each adjacent segment once.
 function nomeProdutoSemRepeticaoV909(value){
  const parts=String(value||'').split(/\s+[—–·]\s+/),clean=[];
@@ -44,7 +45,8 @@ function show(data){
     const row=append(body,'tr'),product=append(row,'td');
     append(product,'div',item.produto,'product');
     const medidas=data.tipo==='devolucao'?String(item.medidas||'').replace(/(?:Retorno|Origem|Destino):\s*Estoque\s*[12]\s*(?:[·•]\s*)?/gi,'').trim():item.medidas;
-    if(medidas)append(product,'div',medidas);
+    const detail=data.tipo==='devolucao'?returnMeasureDisplayV996({...item,medidas}):medidas;
+    if(detail)append(product,'div',detail);
     if(priced&&item.servicos)append(product,'small',item.servicos,'services');
     if(packets)append(row,'td',item.pacotes||'—','packet-count');
     append(row,'td',item.quantidade);
