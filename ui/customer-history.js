@@ -29,13 +29,13 @@ function mountCustomerHistoryV938(){
   const host=el('chResultsV938');host.replaceChildren();const q=el('chSearchV938').value,all=profiles(),results=chSearchV938(all,q);
   if(!q.trim()){add(host,'p','Digite o nome, telefone ou documento do cliente.');return;}
   const chosen=all.find(c=>c.id===selected),compact=!resultsExpanded&&chosen;
-  if(compact)button(host,'← Voltar aos clientes encontrados',()=>{resultsExpanded=true;renderResults();host.scrollIntoView({block:'start',behavior:'smooth'});});
+  if(compact){button(host,'← Voltar aos clientes encontrados',()=>{resultsExpanded=true;renderResults();host.scrollIntoView({block:'start',behavior:'smooth'});});return;}
   else if(results.length)add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
   else if(running)add(host,'p','Buscando o cliente nos documentos. Aguarde a conclusão da consulta.');
   else if(!navigator.onLine)add(host,'p','Sem conexão. Nenhum cliente nesta cópia guardada; os documentos ainda precisam ser conferidos.');
   else if(!complete())add(host,'p',paused?'Consulta pausada. Toque em Continuar consulta para buscar nos documentos.':q.trim().length<3?'Digite pelo menos 3 caracteres ou toque em Consultar histórico.':'Os registros ainda não foram conferidos neste aparelho. A busca consultará os documentos do cliente.');
   else add(host,'p',freshness==='current'?'Nenhum cliente encontrado nos registros consultados. Confira o nome, telefone ou documento.':'Nenhum cliente nesta cópia guardada. A busca conferirá as novidades ao conectar.');
-  for(const c of (compact?[chosen]:results.slice(0,resultLimit))){const b=button(host,c.nome,()=>{selected=c.id;resultsExpanded=false;historyLimit=40;render();host.scrollIntoView({block:'start',behavior:'smooth'});if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));b.setAttribute('aria-controls','chCustomerV938');add(b,'small',identityText(c));}
+  for(const c of results.slice(0,resultLimit)){const b=button(host,c.nome,()=>{selected=c.id;resultsExpanded=false;historyLimit=40;render();host.scrollIntoView({block:'start',behavior:'smooth'});if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));b.setAttribute('aria-controls','chCustomerV938');add(b,'small',identityText(c));}
   if(!compact&&results.length>resultLimit)button(host,'Mostrar mais clientes',()=>{resultLimit+=25;renderResults();});
  }
  function detail(record){
