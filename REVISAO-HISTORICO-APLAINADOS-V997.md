@@ -1,0 +1,7 @@
+# Aplainados no histórico e volume fechado sem rótulo de lastro
+
+O Histórico de movimentações passa a ter o filtro m³ Aplainados, inclusive no cabeçalho móvel. A seleção fica persistida e funciona nos dois estoques. O histórico m³ Madeira exclui entradas identificadas como aplainadas; o novo filtro mostra essas entradas com a mesma organização por espécie, espessura, data e comprimento. A identificação Aplainados acompanha o bloco ao copiar ou gerar PDF. Não se presume acabamento por coincidência de medidas.
+
+Retornos explicitamente marcados returnClosedVolumeV973 mostram quantidade em m³ e Volume fechado, em vez de 1 Lstr. Quando a largura não foi especificada, o histórico mostra Largura mista. A coluna de quantidade passa a Qtd. A apresentação também reconhece grupos do estoque compostos somente de retornos fechados. Lastros físicos legítimos permanecem com sua identificação anterior. Volumes, quantidades físicas, flags de compatibilidade, movimentos e valores armazenados não são alterados.
+
+Validação: build completo com 40 scripts; sete suítes pertinentes aprovadas. Teste do renderizador real do histórico confirma a aba móvel, separação de aplainado/bruto, volume fechado, lastro legítimo e ausência de mutação. Teste do formatador inclui grupos homogêneos e mistos. Validação visual de navegador indisponível neste ambiente. Nenhum dado real foi lido ou alterado por ferramentas.
