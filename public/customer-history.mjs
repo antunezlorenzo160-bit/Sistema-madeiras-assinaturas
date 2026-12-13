@@ -118,7 +118,19 @@ export function chProfilesV938(records,localClients=[]){
   if(c.clientId&&!map.has(c.clientId))map.set(c.clientId,{id:c.clientId,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,archived:true});
   if(!c.clientId&&!knownNames.has(chNameV938(c.name))&&!(chDocV938(c.document)&&knownDocs.has(chDocV938(c.document)))){const key='contato:'+JSON.stringify([chNameV938(c.name),c.phone,c.document]);if(!map.has(key))map.set(key,{id:key,nome:c.name,telefone:c.phone,documento:c.document,cidade:c.city,virtual:true});}
  }
- return [...map.values()].filter(c=>c.nome);
+ const profiles=[...map.values()].filter(c=>c.nome),links=records.filter(r=>r.source==='links'&&r.active);
+ for(const profile of profiles)delete profile.historyAliasesV985;
+ if(!links.length||!profiles.some(c=>c.virtual))return profiles;
+ const normalized=chRecordsV938(records),resolved=chResolveV938(normalized,profiles,links,false),targets=new Map(profiles.filter(c=>!c.virtual&&!c.archived).map(c=>[c.id,c])),groups=new Map();
+ const signature=c=>JSON.stringify([chNameV938(c.name||c.nome),crmPhone(c.phone||c.telefone),chDocV938(c.document||c.documento)]);
+ for(const row of normalized){if(row.source==='crm')continue;for(const contact of row.contacts||[row.contact]){
+  if(!contact?.name)continue;const key=signature(contact);if(!groups.has(key))groups.set(key,{owners:new Set(),uncertain:false});const group=groups.get(key),owners=resolved.owners.get(row.key);
+  if(owners?.size===1&&targets.has([...owners][0]))group.owners.add([...owners][0]);else group.uncertain=true;
+ }}
+ return profiles.filter(c=>{
+  if(!c.virtual)return true;const group=groups.get(signature(c));if(!group||group.uncertain||group.owners.size!==1)return true;
+  const target=targets.get([...group.owners][0]);target.historyAliasesV985=[...(target.historyAliasesV985||[]),{nome:c.nome,telefone:c.telefone,documento:c.documento}];return false;
+ });
 }
 export function chResolveV938(records,profiles,links=[],catalogComplete=true){
  const owners=new Map(),reason=new Map(),byDoc=new Map(),accounts=new Map(),manual=new Map(links.filter(l=>l.active).map(l=>[l.targetKey,l]));
@@ -154,7 +166,7 @@ export function chMatchV938(record,client,resolved){
 }
 export function chSearchV938(profiles,query){
  const q=chNameV938(query),digits=chDigitsV938(query);if(!q)return [];
- return profiles.filter(c=>chNameV938(c.nome).includes(q)||digits.length>=3&&[c.telefone,c.documento].some(v=>chDigitsV938(v).includes(digits))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ return profiles.filter(c=>[c,...(c.historyAliasesV985||[])].some(alias=>chNameV938(alias.nome).includes(q)||digits.length>=3&&[alias.telefone,alias.documento].some(v=>chDigitsV938(v).includes(digits)))).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 }
 export function chClientViewV938(input,client,{today=crmToday(),complete=false,finance=true}={}){
  const records=chRecordsV938(input),profiles=chProfilesV938(input),links=input.filter(r=>r.source==='links'),resolved=chResolveV938(records,profiles,links,complete),confirmed=[],possible=[];

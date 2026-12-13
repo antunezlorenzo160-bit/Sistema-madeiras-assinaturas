@@ -162,3 +162,13 @@ test('customer consultation translates stored situation codes without changing t
  assert.equal(label('loads','aguardando_conferencia'),'Aguardando conferência');assert.equal(label('finance','future-internal-code'),'Situação a conferir');assert.equal(label('finance',''),'');
  assert.equal(date('2026-12-06'),'06/12/2026');assert.equal(date('2026-02-31'),'Data a conferir');assert.equal(date(''),'');assert.equal(timestamp(1e25),'Data a conferir');
 });
+
+test('confirmed legacy aliases collapse into existing customer only after every matching document is safely linked, and unlink restores review',()=>{
+ const registered=project('clients','main',{nome:'Cadastro principal',telefone:'54999990000'}),one=order('one',{clienteIdV938:null,cliente:'Nome antigo',telefone:'55988880000'}),two=order('two',{clienteIdV938:null,cliente:'Nome antigo',telefone:'55988880000'}),base=[registered,one,two];
+ const bind1=project('links','l1',{source:'orders',recordId:'one',clientId:'main',active:true,revision:1}),bind2=project('links','l2',{source:'orders',recordId:'two',clientId:'main',active:true,revision:1});assert.equal(profiles(base).filter(c=>c.virtual).length,1);assert.equal(profiles([...base,bind1]).filter(c=>c.virtual).length,1);
+ const all=profiles([...base,bind1,bind2]);assert.equal(all.length,1);assert.equal(all[0].id,'main');assert.equal(search(all,'Nome antigo')[0].id,'main');assert.equal(search(all,'5598888')[0].id,'main');assert.equal(view([...base,bind1,bind2],all[0],{today,complete:true}).confirmed.filter(r=>r.source==='orders').length,2);
+ assert.equal(profiles([...base,bind1,{...bind2,active:false}]).filter(c=>c.virtual).length,1);assert.equal(JSON.stringify(base).includes('historyAliasesV985'),false);
+});
+test('homonyms and competing confirmed links never collapse distinct legacy identities or confirm by name alone',()=>{
+ const main=project('clients','main',{nome:'Principal'}),other=project('clients','other',{nome:'Outro'}),one=order('one',{clienteIdV938:null,cliente:'Nome antigo',telefone:''}),two=order('two',{clienteIdV938:null,cliente:'Nome antigo',telefone:''});const links=[project('links','l1',{source:'orders',recordId:'one',clientId:'main',active:true}),project('links','l2',{source:'orders',recordId:'two',clientId:'other',active:true})];assert(profiles([main,other,one,two,...links]).some(c=>c.virtual));
+});

@@ -11,7 +11,7 @@ import {orderReceiptAction} from '../Netlify/Funtions/lib/order-receipts.mjs';
 import {customerHistoryDb} from './fixtures/customer-history-db.mjs';
 import {customerHistoryWatchFixture} from './fixtures/customer-history-watch.mjs';
 class Element{
- constructor(tag='div'){this.tag=tag;this.children=[];this.dataset={};this.className='';this.value='';this.ownText='';this.attributes={};this.open=false;this.classList={contains:c=>this.className.split(' ').includes(c),add:c=>{this.className+=' '+c;}};}
+ constructor(tag='div'){this.tag=tag;this.style={};this.children=[];this.dataset={};this.className='';this.value='';this.ownText='';this.attributes={};this.open=false;this.classList={contains:c=>this.className.split(' ').includes(c),add:c=>{this.className+=' '+c;}};}
  set textContent(v){this.ownText=String(v);this.children=[];}get textContent(){return this.ownText+this.children.map(c=>c.textContent).join('');}
  append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.ownText='';this.children=[...nodes];}
  showModal(){this.open=true;}close(){this.open=false;}remove(){}setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
@@ -243,4 +243,15 @@ test('queued lookup cannot cross company sessions and offline fresh search does 
 
 test('a restored search field also starts the first consultation when opening the tab on a fresh device',async()=>{
  const s=await setup({autoRefresh:false,select:false,localClients:[],clientName:'Emanuel Eliceo antunez'});s.node('chSearchV938').value='Emanuel Eliceo antunez';await s.window.__smCustomerHistoryV938.open();assert.equal(s.queryReads.length,0);assert.equal(s.searchTimers.size,1);await s.flushSearch();assert.match(s.node('chResultsV938').textContent,/Emanuel Eliceo antunez/);assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'current');
+});
+
+test('legacy document with different name and phone can be explicitly assigned to an existing cadastro without rewriting the sale or payment',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[]}),path='empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',order=s.records.get(path);order.cliente='Nome antigo do documento';s.records.set(path,order);await s.window.__smCustomerHistoryV938.refresh();
+ s.node('chSearchV938').value='Nome antigo do documento';s.node('chSearchV938').oninput();const legacy=walk(s.node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result'));assert(legacy);legacy.onclick();
+ const card=s.tree.find(n=>n.tag==='article'&&n.children.some(c=>c.tag==='strong'&&c.textContent==='Orçamentos e pedidos'));assert(card);const select=walk(card).find(n=>n.tag==='select'&&n.attributes['aria-label']==='Cadastro correto para este registro');assert(select);select.value='client1';const before=structuredClone([...s.records].filter(([p])=>!p.includes('consultaClientesPreviaV938'))),button=walk(card).find(n=>n.tag==='button'&&n.textContent==='Confirmar vínculo deste registro');await button.onclick();
+ assert.equal(s.window.__smCustomerHistoryV938.snapshot().selected,'client1');assert(s.confirmations.at(-1).includes('Nome antigo do documento'));assert(s.fetchCalls.some(c=>c.action==='link'&&c.recordId==='paid-order'&&c.clientId==='client1'));assert.deepEqual([...s.records].filter(([p])=>!p.includes('consultaClientesPreviaV938')),before);assert(s.tree.some(n=>n.className==='ch-stat'&&n.textContent.includes('2.500,00')));
+});
+test('legacy association requires a selected cadastro and remains unavailable to a read-only employee',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[]}),path='empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',order=s.records.get(path);order.cliente='Contato antigo diferente';s.records.set(path,order);await s.window.__smCustomerHistoryV938.refresh();s.node('chSearchV938').value='Contato antigo diferente';s.node('chSearchV938').oninput();walk(s.node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result')).onclick();const button=s.tree.find(n=>n.tag==='button'&&n.textContent==='Confirmar vínculo deste registro');assert(button);await button.onclick();assert.equal(s.fetchCalls.filter(c=>c.action==='link').length,0);assert.match(s.node('chStatusV938').textContent,/Selecione um cadastro/);
+ const read=await setup({readonly:true});assert(!read.tree.some(n=>n.tag==='button'&&n.textContent==='Confirmar vínculo deste registro'));
 });
