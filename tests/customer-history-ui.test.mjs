@@ -17,9 +17,9 @@ class Element{
  showModal(){this.open=true;}close(){this.open=false;}remove(){}setAttribute(k,v){this.attributes[k]=v;}add(option){this.append(option);}scrollIntoView(){this.scrolled=true;}
 }
 const walk=node=>[node,...node.children.flatMap(walk)];
-async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false,streamFailsInitially=false}={}){
+async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoRefresh,backend=null,linked=false,storageFail=false,streamFailsInitially=false,localClients=null,clientName='Cliente de teste pago'}={}){
  const fixture=backend?.fixture||customerHistoryDb(),owner={uid:'owner',emailVerified:true};
- const client={nome:'Cliente de teste pago',telefone:'5548999990002'},document={numeroPedido:'24680',snapshot:{cliente:{nome:client.nome,telefone:'5511999990001'},total:250000},vencimento:'2026-12-30',parcelas:[{numero:1,centavos:250000,vencimento:'2026-12-30'}]};
+ const client={nome:clientName,telefone:'5548999990002'},document={numeroPedido:'24680',snapshot:{cliente:{nome:client.nome,telefone:'5511999990001'},total:250000},vencimento:'2026-12-30',parcelas:[{numero:1,centavos:250000,vencimento:'2026-12-30'}]};
  if(!backend){
  fixture.records.set('empresas/tenant/dados/sm2_clientes/registros/client1',client);
  fixture.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/paid-order',{...(linked?{clienteIdV938:'client1'}:{}),cliente:client.nome,telefone:'5511999990001',status:'confirmado',itens:[{tipoMedida:'unidade',quantidade:1,valor:2500}]});
@@ -33,14 +33,14 @@ async function setup({readonly=false,cacheMap=null,autoRefresh=true,select=autoR
  const original=structuredClone([...fixture.records]),nodes=new Map(),confirmations=[],identity=readonly?{uid:'seller',emailVerified:true}:owner;
  const node=id=>{if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id);};
  node('consultaClientesV938').className='tab active';
- const window={addEventListener(){}};
- const context={...history,...caching,...(cacheMap?{createChCacheStorageV941:()=>({get:async key=>structuredClone(cacheMap.get(key)),set:async(key,value)=>{if(storageFail)throw Error('Quota cheia');cacheMap.set(key,structuredClone(value));},delete:async key=>cacheMap.delete(key)})}:{}),CRM_STAGES,crmToday,Date,Intl,JSON,Boolean,Map,Set,Number,String,AbortSignal,console,window,document:{getElementById:node,readyState:'complete',createElement:tag=>new Element(tag),body:new Element('body')},navigator:{onLine:true},parent:{__smEmployeeCan:()=>true,__smEmployeeMember:()=>({uid:identity.uid})},empresaV456:'tenant',authV456:{currentUser:{uid:identity.uid,getIdToken:async()=>identity.uid}},listaClientesV492:()=>[{id:'client1',...client}],MutationObserver:class{observe(){}},setInterval(){},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},confirm:text=>{confirmations.push(text);return true;},fetch:async(url,options)=>{const input=JSON.parse(options.body);try{const result=await(input.action==='link'?linkCustomerHistoryV938:readCustomerHistoryV938)(fixture.db,identity,input,serviceOptions);return {ok:true,json:async()=>result};}catch(error){return {ok:false,status:error.status||500,json:async()=>({error:error.message})};}}};
+ const window={addEventListener(){}};const searchTimers=new Map(),fetchCalls=[];let searchTimerId=0;
+ const context={...history,...caching,...(cacheMap?{createChCacheStorageV941:()=>({get:async key=>structuredClone(cacheMap.get(key)),set:async(key,value)=>{if(storageFail)throw Error('Quota cheia');cacheMap.set(key,structuredClone(value));},delete:async key=>cacheMap.delete(key)})}:{}),CRM_STAGES,crmToday,Date,Intl,JSON,Boolean,Map,Set,Number,String,AbortSignal,console,window,document:{getElementById:node,readyState:'complete',createElement:tag=>new Element(tag),body:new Element('body')},navigator:{onLine:true},parent:{__smEmployeeCan:()=>true,__smEmployeeMember:()=>({uid:identity.uid})},empresaV456:'tenant',authV456:{currentUser:{uid:identity.uid,getIdToken:async()=>identity.uid}},listaClientesV492:()=>localClients??[{id:'client1',...client}],MutationObserver:class{observe(){}},setInterval(){},setTimeout:fn=>{searchTimers.set(++searchTimerId,fn);return searchTimerId;},clearTimeout:id=>searchTimers.delete(id),Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},confirm:text=>{confirmations.push(text);return true;},fetch:async(url,options)=>{const input=JSON.parse(options.body);fetchCalls.push(input);try{const result=await(input.action==='link'?linkCustomerHistoryV938:readCustomerHistoryV938)(fixture.db,identity,input,serviceOptions);return {ok:true,json:async()=>result};}catch(error){return {ok:false,status:error.status||500,json:async()=>({error:error.message})};}}};
  vm.createContext(context);vm.runInContext(readFileSync(new URL('../ui/customer-history.js',import.meta.url),'utf8'),context);
  if(autoRefresh)await window.__smCustomerHistoryV938.refresh();
  const choose=()=>{node('chSearchV938').value=client.nome;node('chSearchV938').oninput();
  const choose=walk(node('chResultsV938')).find(n=>n.tag==='button'&&n.className.includes('ch-result'));assert(choose);choose.onclick();};
  if(select)choose();
- return {...fixture,fixture,backend:{fixture,watch},watch,serviceOptions,context,choose,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
+ return {...fixture,fixture,fetchCalls,searchTimers,async flushSearch(){const pending=[...searchTimers.values()];searchTimers.clear();for(const fn of pending)await fn();await settled({window});},backend:{fixture,watch},watch,serviceOptions,context,choose,original,node,window,confirmations,get tree(){return walk(node('chCustomerV938'));}};
 }
 test('UI highlights unlinked paid history instead of four definitive zero balances; note confirmation reuses the payment',async()=>{
  const s=await setup(),stats=()=>s.tree.filter(n=>n.className==='ch-stat').map(n=>n.children.find(c=>c.tag==='strong').textContent);
@@ -220,4 +220,27 @@ test('return projection upgrade refreshes only return records in an existing sav
  await second.window.__smCustomerHistoryV938.open();second.choose();await settled(second);
  const reads=second.queryReads.slice(before);assert(reads.length>0);assert(reads.every(query=>query.path.includes('DevolucoesV970')),JSON.stringify(reads));
  assert.equal([...cacheMap.values()].find(snapshot=>snapshot.fingerprint===second.window.__smCustomerHistoryV938.snapshot().context.fingerprint).returnsProjection,977);
+});
+
+test('fresh PC search discovers a customer from documents without requiring a preloaded customer choice or linking names',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[],clientName:'Emanuel Eliceo antunez'});s.records.delete('empresas/tenant/dados/sm2_clientes/registros/client1');
+ s.node('chSearchV938').value='Emanuel Eliceo antunez';s.node('chSearchV938').oninput();assert(!s.node('chResultsV938').textContent.includes('0 cliente'));assert.equal(s.queryReads.length,0);assert.equal(s.searchTimers.size,1);
+ await s.flushSearch();assert.match(s.node('chResultsV938').textContent,/Emanuel Eliceo antunez/);assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'current');assert.equal(s.window.__smCustomerHistoryV938.snapshot().selected,'');assert.equal(s.fetchCalls.filter(c=>c.action==='link').length,0);assert.equal(s.writes.length,0);
+});
+test('typing coalesces first lookup, current cache searches locally, and Enter can explicitly refresh',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[]});for(const text of ['Cli','Cliente','Cliente de teste']){s.node('chSearchV938').value=text;s.node('chSearchV938').oninput();}assert.equal(s.searchTimers.size,1);assert.equal(s.fetchCalls.length,0);await s.flushSearch();assert.equal(s.fetchCalls.filter(c=>c.action==='page'&&c.source==='orders').length,1);
+ const reads=s.fetchCalls.length;s.node('chSearchV938').value='outro nome';s.node('chSearchV938').oninput();assert.equal(s.searchTimers.size,0);assert.equal(s.fetchCalls.length,reads);assert.match(s.node('chResultsV938').textContent,/Nenhum cliente encontrado nos registros consultados/);
+ let prevented=false;s.node('chSearchV938').onkeydown({key:'Enter',preventDefault(){prevented=true;}});await settled(s);assert(prevented);assert(s.fetchCalls.length>reads);
+});
+test('another device with an old saved consultation discovers a newly added customer through delta without rescanning all collections',async()=>{
+ const cacheMap=new Map(),first=await setup({cacheMap,linked:true});const second=await setup({cacheMap,backend:first.backend,autoRefresh:false,select:false,localClients:[]});await second.window.__smCustomerHistoryV938.open();const reads=first.queryReads.length;
+ first.watch.put('empresas/tenant/dados/sm2_orcamentos_guardados/registros/later-order',{cliente:'Cliente novo do celular',telefone:'49988887777',status:'entregue',itens:[{tipoMedida:'unidade',quantidade:1,valor:100}],criadoEm:Date.now(),entregueEm:Date.now()});second.node('chSearchV938').value='Cliente novo do celular';second.node('chSearchV938').oninput();await second.flushSearch();assert.match(second.node('chResultsV938').textContent,/Cliente novo do celular/);assert.equal(first.queryReads.length,reads);assert.equal(second.fetchCalls.filter(c=>c.action==='page').length,0);assert(second.fetchCalls.some(c=>c.action==='delta'));
+});
+test('queued lookup cannot cross company sessions and offline fresh search does not state a definitive zero',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[]});s.node('chSearchV938').value='Emanuel';s.node('chSearchV938').oninput();s.context.empresaV456='other';await s.flushSearch();assert.equal(s.fetchCalls.length,0);
+ const offline=await setup({autoRefresh:false,select:false,localClients:[]});offline.context.navigator.onLine=false;offline.node('chSearchV938').value='Emanuel';offline.node('chSearchV938').oninput();await offline.flushSearch();assert.equal(offline.fetchCalls.length,0);assert.match(offline.node('chStatusV938').textContent,/Sem conexão/);assert(!offline.node('chResultsV938').textContent.includes('0 cliente'));
+});
+
+test('a restored search field also starts the first consultation when opening the tab on a fresh device',async()=>{
+ const s=await setup({autoRefresh:false,select:false,localClients:[],clientName:'Emanuel Eliceo antunez'});s.node('chSearchV938').value='Emanuel Eliceo antunez';await s.window.__smCustomerHistoryV938.open();assert.equal(s.queryReads.length,0);assert.equal(s.searchTimers.size,1);await s.flushSearch();assert.match(s.node('chResultsV938').textContent,/Emanuel Eliceo antunez/);assert.equal(s.window.__smCustomerHistoryV938.snapshot().freshness,'current');
 });

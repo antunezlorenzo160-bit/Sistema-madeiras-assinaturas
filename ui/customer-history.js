@@ -3,11 +3,14 @@ function mountCustomerHistoryV938(){
  const el=id=>document.getElementById(id),add=(p,tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;p.append(n);return n;},money=c=>c==null?'A conferir':(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),button=(p,text,fn)=>{const b=add(p,'button',text,'btn btn-secondary');b.type='button';b.onclick=fn;return b;};
  const session=()=>({uid:authV456.currentUser?.uid||'',companyId:empresaV456,read:parent.__smEmployeeCan('clients'),role:JSON.stringify(parent.__smEmployeeMember?.()||{})});
  let bound='',context=null,rows=[],states={},work={},selected='',resultsExpanded=true,running=false,paused=false,version=0,finishedAt=0,resultLimit=25,historyLimit=40,freshness='empty',cacheKey='',hydratedKey='',booting=null,cacheWarning='';
+ let searchTimer=null,searchSerial=0;
+ function cancelSearch(){if(searchTimer!==null)clearTimeout(searchTimer);searchTimer=null;searchSerial++;}
  const cache=createChCacheStorageV941();let viewMemo=null;
  const stamp=s=>JSON.stringify([s.uid,s.companyId,s.read,s.role]),active=()=>panel.classList.contains('active'),status=t=>el('chStatusV938').textContent=t;
  function reset(purge=false){
+  cancelSearch();
   const oldKey=cacheKey;if(purge&&oldKey)cache.delete(oldKey).catch(()=>{});
-  version++;viewMemo=null;bound=stamp(session());context=null;rows=[];states={};work={};selected='';resultsExpanded=true;finishedAt=0;freshness='empty';cacheKey='';hydratedKey='';booting=null;running=false;cacheWarning='';
+  version++;viewMemo=null;bound=stamp(session());context=null;rows=[];states={};work={};selected='';resultsExpanded=true;finishedAt=0;freshness='empty';cacheKey='';hydratedKey='';booting=null;running=false;paused=false;cacheWarning='';
   el('chRefreshV938').disabled=false;el('chRefreshV938').textContent='Consultar histórico';el('chPauseV938').hidden=true;
   el('chCustomerV938').replaceChildren();el('chResultsV938').replaceChildren();
  }
@@ -27,7 +30,11 @@ function mountCustomerHistoryV938(){
   if(!q.trim()){add(host,'p','Digite o nome, telefone ou documento do cliente.');return;}
   const chosen=all.find(c=>c.id===selected),compact=!resultsExpanded&&chosen;
   if(compact)button(host,'← Voltar aos clientes encontrados',()=>{resultsExpanded=true;renderResults();host.scrollIntoView({block:'start',behavior:'smooth'});});
-  else add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
+  else if(results.length)add(host,'p',results.length+' cliente(s) encontrado(s). Confira os dados para distinguir nomes iguais.');
+  else if(running)add(host,'p','Buscando o cliente nos documentos. Aguarde a conclusão da consulta.');
+  else if(!navigator.onLine)add(host,'p','Sem conexão. Nenhum cliente nesta cópia guardada; os documentos ainda precisam ser conferidos.');
+  else if(!complete())add(host,'p',paused?'Consulta pausada. Toque em Continuar consulta para buscar nos documentos.':q.trim().length<3?'Digite pelo menos 3 caracteres ou toque em Consultar histórico.':'Os registros ainda não foram conferidos neste aparelho. A busca consultará os documentos do cliente.');
+  else add(host,'p',freshness==='current'?'Nenhum cliente encontrado nos registros consultados. Confira o nome, telefone ou documento.':'Nenhum cliente nesta cópia guardada. A busca conferirá as novidades ao conectar.');
   for(const c of (compact?[chosen]:results.slice(0,resultLimit))){const b=button(host,c.nome,()=>{selected=c.id;resultsExpanded=false;historyLimit=40;render();host.scrollIntoView({block:'start',behavior:'smooth'});if(!running&&(freshness!=='current'||Date.now()-finishedAt>15000))refresh();});b.classList.add('ch-result');b.setAttribute('aria-pressed',String(c.id===selected));b.setAttribute('aria-controls','chCustomerV938');add(b,'small',identityText(c));}
   if(!compact&&results.length>resultLimit)button(host,'Mostrar mais clientes',()=>{resultLimit+=25;renderResults();});
  }
@@ -142,7 +149,7 @@ function mountCustomerHistoryV938(){
     }catch(error){cacheWarning='Não foi possível guardar a consulta neste aparelho.';}
    }
    try{render();}catch(error){if(freshness!=='cached')throw error;await cache.delete(cacheKey).catch(()=>{});rows=[];states={};finishedAt=0;freshness='empty';render();}
-   if(!running){status(complete()?'Consulta guardada disponível. Escolha o cliente para conferir somente as novidades.':'Pesquise e escolha o cliente. A primeira consulta prepara os registros neste aparelho.');el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Consultar histórico';}
+   if(!running){status(complete()?'Consulta guardada disponível. Escolha o cliente para conferir somente as novidades.':'Digite o nome do cliente. A primeira consulta busca os documentos e prepara os registros neste aparelho.');el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Consultar histórico';queueSearch();}
   })();
   booting=job;try{return await job;}finally{if(booting===job)booting=null;}
  }
@@ -181,6 +188,7 @@ function mountCustomerHistoryV938(){
   throw Error('Não foi possível concluir a conferência desta área. A cópia anterior foi preservada.');
  }
  async function refresh(){
+  cancelSearch();
   if(running)return;if(booting){await booting.catch(()=>{});if(running)return;}if(stamp(session())!==bound)reset();const run=++version;running=true;paused=false;el('chPauseV938').hidden=false;el('chRefreshV938').disabled=true;
   try{
    await authorize();checkRun(run);freshness='checking';render();
@@ -198,7 +206,19 @@ function mountCustomerHistoryV938(){
    if(run===version){running=false;el('chPauseV938').hidden=true;el('chRefreshV938').disabled=false;el('chRefreshV938').textContent=complete()?'Atualizar novidades':'Continuar consulta';render();}
   }
  }
- el('chSearchV938').oninput=()=>{resultLimit=25;resultsExpanded=true;renderResults();};
+ function searchWhenNeeded(){
+  if(!el('chSearchV938').value.trim()||!active()||running||paused)return;
+  if(!navigator.onLine){status('Sem conexão. A busca mostra apenas os registros já guardados neste aparelho.');return;}
+  if(!complete()||freshness!=='current'||Date.now()-finishedAt>15000)return refresh();
+ }
+ function queueSearch(){
+  cancelSearch();
+  const query=el('chSearchV938').value.trim(),ticket=searchSerial,binding=stamp(session());
+  if(query.length<3||running||paused||complete()&&freshness==='current'&&Date.now()-finishedAt<=15000)return;
+  searchTimer=setTimeout(()=>{searchTimer=null;if(ticket!==searchSerial||stamp(session())!==binding||el('chSearchV938').value.trim()!==query)return;return searchWhenNeeded();},400);
+ }
+ el('chSearchV938').oninput=()=>{resultLimit=25;resultsExpanded=true;renderResults();queueSearch();};
+ el('chSearchV938').onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();cancelSearch();if(el('chSearchV938').value.trim())refresh();}};
  el('chRefreshV938').onclick=refresh;
  el('chPauseV938').onclick=()=>{paused=true;status('Consulta pausada. Os dados guardados foram preservados.');};
  reset();
