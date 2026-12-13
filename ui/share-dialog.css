@@ -1,0 +1,16 @@
+/* Shared link controls: readable mobile actions, with secondary operations tucked away. */
+.share-document-dialog,#returnProofDialogV980{box-sizing:border-box;width:min(480px,calc(100vw - 24px))!important;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto;padding:20px!important;border:1px solid #60776a!important;border-radius:16px;box-shadow:0 16px 64px #0006}
+.share-document-dialog::backdrop,#returnProofDialogV980::backdrop{background:#0009}
+.share-document-dialog h3,#returnProofDialogV980 h3{margin:0 0 14px;line-height:1.25}
+.share-document-dialog p,#returnProofDialogV980 p{margin:12px 0;line-height:1.45}
+.share-document-dialog input,#returnProofDialogV980 input{display:block;box-sizing:border-box;width:100%!important;min-width:0;max-width:100%;margin:10px 0 16px;font-size:16px}
+.share-primary-v983,.share-options-actions-v983,.share-document-dialog .row-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px!important;align-items:stretch;margin:14px 0}
+.share-document-dialog a.btn,.share-document-dialog button.btn,#returnProofDialogV980 a.btn,#returnProofDialogV980 button.btn{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-width:0;width:100%;min-height:48px;margin:0;padding:12px 14px;line-height:1.3;text-align:center;text-decoration:none;white-space:normal;word-break:normal;overflow-wrap:normal;font-size:1rem}
+.share-document-dialog [hidden],#returnProofDialogV980 [hidden]{display:none!important}
+.share-options-v983{margin:18px 0;padding:12px;border:1px solid #78908066;border-radius:10px}
+.share-options-v983 summary{cursor:pointer;font-weight:600;padding:4px 0}
+.share-options-actions-v983{margin-bottom:0}
+.share-options-v983:not([open])>.share-options-actions-v983{display:none!important}
+.share-document-dialog .share-danger-v983,#returnProofDialogV980 .share-danger-v983{color:#fff;background:#934343;border-color:#934343}
+.share-primary-v983>button:nth-child(3):last-child{grid-column:1/-1}
+@media(max-width:520px){.share-primary-v983,.share-options-actions-v983,.share-document-dialog .row-actions{grid-template-columns:minmax(0,1fr)}}

@@ -156,7 +156,7 @@ async function abrirCompartilhamentoDocumento(button){
     <div data-share-ready hidden>
       <p>O link mostra uma cópia deste documento e vale por 30 dias. Quem tiver o link pode abrir.</p>
       <label style="color:#16231b">Link do documento<input type="url" readonly></label>
-      <div class="row-actions"><a class="btn btn-primary" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
+      <div class="row-actions share-primary-v983"><a class="btn btn-primary" target="_blank" rel="noopener noreferrer">Enviar pelo WhatsApp</a>
       <button type="button" class="btn btn-secondary" data-link-copy>Copiar link</button></div>
     </div><button type="button" class="btn btn-secondary" data-link-close>Fechar</button>`;
   document.body.append(dialog);

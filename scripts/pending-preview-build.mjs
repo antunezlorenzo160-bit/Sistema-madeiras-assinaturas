@@ -335,6 +335,7 @@ export function applyPendingPreview(html){
  if(financePreviewContext(process.env.CONTEXT))app=applyMaterialReturnsV970(app);
  app=applyCustomerHistoryV938(app,{enabled:financePreviewContext(process.env.CONTEXT)});
  app=applyBudgetExtrasV950(app);
+ app=app.replace('</head>','<style id="share-dialog-v983">'+read('ui/share-dialog.css')+'</style></head>');
  app=applyClosedOrderDisplayV972(app);
  if(financePreviewContext(process.env.CONTEXT))app=applyCustomerCreditV978(app);
  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));
