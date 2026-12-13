@@ -87,7 +87,7 @@ export function materialReturnV970(source,state,input){
    return returnStockV970({physical:p,scale:1},piece.quantidade);
   }):null;
   next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,materialCents:materialAmountV992,...(servicesCents?{servicesCents,returnCents:amountCents}:{}),...(processing?.aplainado?{acabamentoV992:'aplainado'}:{}),physical,...(input.calculator?{stock:input.destinationV993?input.stock:source.stockOrigins?.[line.key]||item.stock||input.stock,...(input.destinationV993?{originStockV993:source.stockOrigins?.[line.key]||null}:{}),closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,materialCents:materialAmountV992,endireitadoV992:processing?.endireitado===true,...(servicesCents?{servicesCents,returnCents:amountCents}:{}),...(processing?.aplainado?{acabamentoV992:'aplainado'}:{}),physical,...(input.calculator?{stock:input.destinationV993?input.stock:source.stockOrigins?.[line.key]||item.stock||input.stock,...(input.destinationV993?{originStockV993:source.stockOrigins?.[line.key]||null}:{}),closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
  const returnCents=creditCents,materialCents=lines.reduce((sum,line)=>sum+line.materialCents,0),servicesCents=returnCents-materialCents;

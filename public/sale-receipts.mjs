@@ -62,7 +62,7 @@ export function returnAllocationV976(financial,materialCents){
  const {amountCents,paidCents,returnedCents}=financial;const funded=paidCents+(financial.appliedIncomingCents||0);
  if(![amountCents,paidCents,returnedCents,materialCents].every(Number.isSafeInteger)||Math.min(amountCents,paidCents,returnedCents,materialCents)<0||paidCents>amountCents||returnedCents+materialCents>amountCents)throw Error('Confira os valores e recebimentos da venda antes de devolver.');
  const balanceBeforeCents=Math.max(0,amountCents-funded-returnedCents),debtReductionCents=Math.min(materialCents,balanceBeforeCents),creditCents=materialCents-debtReductionCents;
- return {materialCents,debtReductionCents,creditCents,balanceBeforeCents,balanceAfterCents:balanceBeforeCents-debtReductionCents,paidCents};
+ return {materialCents,debtReductionCents,creditCents,balanceBeforeCents,balanceAfterCents:balanceBeforeCents-debtReductionCents,paidCents,appliedIncomingCents:financial.appliedIncomingCents||0};
 }
 export function saleInstallmentsV976(entry,installments,to='9999-12-31'){
  const total=entry.amountCents,paid=saleReceivedCentsV807(entry,to);let pool=paid;

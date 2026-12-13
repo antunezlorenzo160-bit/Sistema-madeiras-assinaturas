@@ -6,8 +6,9 @@ function mountReturnProofV980(host,receipt,request){
  async function refresh(){
   if(box.isConnected===false)return;const version=++ticket;box.replaceChildren();add(box,'p','Conferindo acertos do '+origin+'…');
   try{
-   const {summary,exchange}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
+   const {summary,exchange,presentation}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
    box.replaceChildren();add(box,'h4','Acertos do '+origin+' de origem');add(box,'strong',summary.status);
+   state.presentation=presentation;if(presentation?.unpaid){const note=add(box,'p',presentation.note);}
    const lines=['Acertos do '+origin+' de origem: '+summary.status];
    if(summary.availableCents!==null){lines.push('Dinheiro já devolvido: '+money(summary.refundCents),'Crédito usado em outros pedidos: '+money(summary.appliedCents),'Crédito ainda disponível: '+money(summary.availableCents));for(const text of lines.slice(1))add(box,'p',text);}
    for(const event of summary.events){const text=(event.type==='refund'?'Dinheiro devolvido':'Crédito usado')+' · '+money(event.amountCents)+' · '+event.date.split('-').reverse().join('/')+(event.method?' · '+({pix:'Pix',cash:'Dinheiro',transfer:'Transferência'})[event.method]:'');add(box,'p',text);lines.push(text);}
@@ -24,7 +25,7 @@ function mountReturnProofV980(host,receipt,request){
    const note='Os acertos acima pertencem ao '+origin+' e podem incluir outras devoluções desse documento.';add(box,'small',note);state.lines=[...lines,note];
   }catch(error){if(version===ticket){box.replaceChildren();add(box,'p','Acerto a conferir: '+error.message);state.lines=['Acerto a conferir. Consulte o saldo atualizado.'];}}
  }
- window.__smReturnProofRefreshV980=refresh;refresh();
+ window.__smReturnProofRefreshV980=refresh;state.ready=refresh();
  state.share=async()=>{
   if(document.getElementById('returnProofDialogV980'))return;
   const dialog=document.createElement('dialog');dialog.id='returnProofDialogV980';dialog.style.cssText='width:min(480px,90vw);max-height:85vh;overflow:auto;padding:20px;background:var(--panel,#18392d);color:inherit;border-radius:14px';

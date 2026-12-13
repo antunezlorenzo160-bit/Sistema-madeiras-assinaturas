@@ -180,3 +180,8 @@ export async function readReturnDocumentSummaryV991(db,identity,input,now=Date.n
   return {companyId:ctx.empresaId,kind:source.kind,sourceId:source.id,status:lines.some(l=>l.returned>0)?lines.every(l=>l.remaining===0)?'total':'partial':'none',lines};
  });
 }
+
+export async function returnOriginalProcessingV995(db,company,receipt,read){
+ if(receipt.lines.every(line=>typeof line.endireitadoV992==='boolean'))return {};
+ try{const source=await readSource(db,company,receipt.kind,receipt.sourceId,read);return source.signature===receipt.sourceSignature?source.processing:{};}catch{return {};}
+}

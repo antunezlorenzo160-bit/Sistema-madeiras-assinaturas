@@ -1,3 +1,5 @@
+import {persistentLinkRefV979} from '../Netlify/Funtions/lib/persistent-document.mjs';
+import {returnReceiptBodyV995,returnFinishTextV995,returnUnpaidV995} from '../public/return-presentation.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {createHash,randomUUID} from 'node:crypto';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';import {seedReturnPayment} from './fixtures/return-finance.mjs';
 import {readReturnSourceV970,confirmReturnV970} from '../Netlify/Funtions/lib/material-returns.mjs';
@@ -46,4 +48,19 @@ test('raw goods cannot request a planing refund and uncertain/damaged goods neve
  for(const key of [...s.records.keys()])if(key.startsWith(financeCollectionPath('tenant')+'/')||key.includes('VendasRecebimentos/'))s.records.delete(key);seedReturnPayment(s,'order','origin',now);
  const cmd=await s.command(2,true),n=s.writes.length;await assert.rejects(s.confirm(cmd),/somente para materiais aplainados/);assert.equal(s.writes.length,n);
  const damaged=setup(),input=await damaged.command(2,true);input.lines[0].condition='damaged';await damaged.confirm(input);assert(![...damaged.records.keys()].some(key=>key.includes('/sm2_estoque2/')));
+});
+
+test('unpaid proof keeps all displayed settlement amounts at zero and describes finishes instead of refunded services',async()=>{
+ const s=setup(0),r=await s.confirm(await s.command(2,true)),input={companyId:'tenant',id:r.receipt.id,action:'settlement'},before=structuredClone([...s.records]);
+ const result=await returnProofV980(s.db,owner,input,now);assert.equal(result.presentation.unpaid,true);assert.match(result.presentation.note,/Documento em aberto/);assert.match(result.presentation.note,/não havia pagamento/);assert.equal(result.presentation.servicesCreditCents,0);assert.deepEqual([...s.records],before);
+ const body=returnReceiptBodyV995(r.receipt,result.presentation);assert.match(body,/Aplainado · Endireitado/);assert(!body.includes('Serviços devolvidos'));assert(!body.includes('Serviços incluídos no crédito'));assert(!body.includes('23,40'));assert.match(body,/Crédito registrado: R\$\s0,00/);
+ const link=await returnProofV980(s.db,owner,{...input,action:'proof-link'},now),ref=persistentLinkRefV979(s.db,link.token),doc=s.records.get(ref.path).document;assert.match(doc.clienteDetalhes,/Documento em aberto/);assert.match(doc.itens[0].medidas,/Aplainado · Endireitado/);assert(doc.totais.filter(row=>row.valor.startsWith('R$')).every(row=>/0,00/.test(row.valor)));assert(!doc.totais.some(row=>/Serviços devolvidos/.test(row.rotulo)));assert.match(doc.itens[0].valor,/0,00/);
+ // Correct an existing copy from V992 using only presentation metadata; retain its token and settlements.
+ const old=s.records.get(ref.path);delete old.presentationV995;old.document.itens[0].medidas='';old.document.clienteDetalhes='Devolução '+r.receipt.id;old.document.totais.unshift({rotulo:'Serviços devolvidos: aplainamento e endireitamento',valor:'R$ 5,40'});s.records.set(ref.path,old);
+ const stored=s.records.get(financeCollectionPath('tenant')+'DevolucoesV970/'+r.receipt.id);delete stored.lines[0].endireitadoV992;delete stored.paymentSnapshot.appliedIncomingCents;s.records.set(financeCollectionPath('tenant')+'DevolucoesV970/'+r.receipt.id,stored);
+ const financialBefore=structuredClone([...s.records].filter(([key])=>key.startsWith(financeCollectionPath('tenant'))));const again=await returnProofV980(s.db,owner,{...input,action:'proof-link'},now);assert.equal(again.token,link.token);const corrected=s.records.get(ref.path).document;assert.match(corrected.itens[0].medidas,/Aplainado · Endireitado/);assert.match(corrected.clienteDetalhes,/não havia pagamento/);assert(!corrected.totais.some(row=>/Serviços devolvidos/.test(row.rotulo)));assert.deepEqual([...s.records].filter(([key])=>key.startsWith(financeCollectionPath('tenant'))),financialBefore);
+});
+test('straightened-only finish stays distinct and store-credit payments are not called unpaid',()=>{
+ assert.equal(returnFinishTextV995({endireitadoV992:true}),'Endireitado');assert.equal(returnFinishTextV995({acabamentoV992:'aplainado',endireitadoV992:true}),'Aplainado · Endireitado');
+ assert.equal(returnUnpaidV995({paymentSnapshot:{paidCents:0,appliedIncomingCents:1000},debtReductionCents:1000,creditCents:0}),false);assert.equal(returnUnpaidV995({paymentSnapshot:{paidCents:1000,appliedIncomingCents:0},debtReductionCents:1000,creditCents:0}),false);
 });
