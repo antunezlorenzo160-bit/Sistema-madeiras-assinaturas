@@ -4,12 +4,28 @@ function createReturnCalculatorV973(options){
  const button=(host,text,fn)=>{const n=add(host,'button',text);n.type='button';n.className='btn btn-secondary';n.onclick=fn;return n;};
  const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
  const fieldIds=['calcMadeira','espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','precoM3','calcTipoM3V829','lastroChooseV826','unitThicknessV962','unitWidthV962','unitLengthV962','unitSpeciesV962','unitProductV962','chkEndireitamento','chkAplainamento','chkVerdeFechado'];
- let originInfo=null,autoDestination=null;
+ let originInfo=null,autoDestination=null,finishInfo=null,finishDestination=null;
  let creditPreview=null,refundProcessing=null,processingLabel=null;
  const refundProcessingEnabled=()=>Boolean(refundProcessing?.checked&&(allSelected?source.lines.some(line=>source.processing?.[line.key]?.aplainado):source.processing?.[lineKey]?.aplainado));
  let allSelected=false,allHost=null,totalButton=null,selectAllButton=null;
  let running=false,busy=false,snapshot=null,source=null,state=null,lineKey='',details=null,selector=null,stock=null,condition=null,reason=null,date=null,message=null,registered=null,receipts=[],recoverButton=null,retryButton=null,applying=false;
  const current=()=>source?.lines.find(row=>row.key===lineKey);
+ function finishName(line){
+  const kind=line.physical.tipoMedida||line.physical.tipoCadastro||'m3';
+  if(kind!=='m3')return ({m2:'Beneficiado (m²)',linear:'Produto por metro linear',unidade:'Produto por unidade',granel:'A granel'})[kind]||'Acabamento a conferir';
+  const info=source.processing?.[line.key];if(!info)return 'Acabamento não informado';
+  return info.aplainado?(info.endireitado?'Aplainado · Endireitado':'Aplainado'):(info.endireitado?'Endireitado · Sem aplainamento':'Sem aplainamento');
+ }
+ function showFinish(){
+  if(!finishInfo||!current())return;
+  const lines=allSelected?source.lines.filter(line=>line.soldUnits>(state.returned[line.key]||0)):[current()];
+  finishInfo.value=[...new Set(lines.map(finishName))].join(' / ');
+  if(condition.value!=='available'){finishDestination.textContent=(condition.value==='damaged'?'Material danificado':'Material em avaliação')+': fica fora do estoque disponível.';return;}
+  if(allSelected){finishDestination.textContent='Cada material aprovado seguirá para a planilha do seu tipo e acabamento, no destino selecionado.';return;}
+  const line=current(),kind=line.physical.tipoMedida||line.physical.tipoCadastro||'m3',plan=kind==='m3'?(source.processing?.[line.key]?(source.processing[line.key].aplainado?'Aplainados':'Madeira normal'):'Acabamento a conferir'):kind==='m2'?'Beneficiados':kind==='linear'?'Metro linear':kind==='unidade'?'Unidades':'A granel',dest=stock.value==='estoque2'?'Estoque 2':stock.value==='estoque1'?'Estoque 1':'destino a escolher';
+  finishDestination.textContent='Se aprovado: '+plan+' · '+dest+'. O acabamento vem do documento; devolver o valor dos serviços é uma escolha separada.';
+ }
+
  const validStock=()=>['estoque1','estoque2'].includes(stock.value)?stock.value:'estoque1';
  const missingOrigins=()=>source.lines.some(line=>line.soldUnits>(state.returned[line.key]||0)&&!source.stockOrigins?.[line.key]);
  const formatTotals=totals=>Object.entries(totals).map(([unit,value])=>Number(value).toLocaleString('pt-BR',{minimumFractionDigits:unit==='un.'?0:4,maximumFractionDigits:4})+' '+unit).join(' · ')||'0,0000 m³';
@@ -52,7 +68,7 @@ function createReturnCalculatorV973(options){
   try{
    check();
    const line=current();if(!line)return true;
-   const p=line.physical;
+   const p=line.physical;showFinish();
    if(processingLabel)processingLabel.hidden=!(allSelected?source.lines.some(row=>source.processing?.[row.key]?.aplainado):source.processing?.[lineKey]?.aplainado);
    if(el('calcMadeira')){el('calcMadeira').value=String(p.madeiraId||'');el('calcMadeira').disabled=true;}
    for(const id of ['calcTipoM3V829','unitSpeciesV962','unitProductV962'])if(el(id))el(id).disabled=true;
@@ -170,11 +186,13 @@ function createReturnCalculatorV973(options){
   add(details,'p','Cada lançamento devolve o material com desconto, abate o saldo a pagar e gera crédito apenas sobre o que já foi pago. Frete e acréscimos ficam fora. Nos aplainados, o responsável pode optar por devolver os serviços originais.');
   const label=(name)=>add(details,'label',name);
   selector=add(label('Material da venda'),'select');selector.add(new Option('Selecionar tudo — devolução total','__all__'));
-  for(const line of source.lines)selector.add(new Option('Item '+(Number(line.key)+1)+' · '+line.description,line.key));
+  for(const line of source.lines)selector.add(new Option('Item '+(Number(line.key)+1)+' · '+line.description+' · '+finishName(line),line.key));
   selector.value=lineKey;selector.onchange=()=>{if(selector.value==='__all__')selectAll();else{lineKey=selector.value;selectLine();}};
   selectAllButton=button(details,'Selecionar tudo',selectAll);
   originInfo=add(label('Origem registrada no documento'),'input');originInfo.readOnly=true;originInfo.placeholder='Origem não registrada';originInfo.value='';
   stock=add(label('Destino da devolução'),'select');stock.add(new Option('Escolha o destino…',''));stock.add(new Option('Estoque 1','estoque1'));stock.add(new Option('Estoque 2','estoque2'));autoDestination=new Option('Retornar cada material à sua origem registrada','auto');stock.add(autoDestination);
+  finishInfo=add(label('Acabamento do item — conforme documento'),'input');finishInfo.readOnly=true;
+  finishDestination=add(details,'p');finishDestination.setAttribute('role','status');
   condition=add(label('Condição'),'select');for(const [v,t]of [['available','Aprovado para retornar ao estoque'],['inspection','Em avaliação'],['damaged','Danificado']])condition.add(new Option(t,v));condition.value='available';
   processingLabel=label('Devolver aplainamento e endireitamento cobrados na venda');processingLabel.hidden=true;
   refundProcessing=add(processingLabel,'input');refundProcessing.type='checkbox';refundProcessing.checked=false;refundProcessing.onchange=()=>preview();
