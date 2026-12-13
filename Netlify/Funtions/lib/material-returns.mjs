@@ -158,3 +158,20 @@ export async function confirmReturnV970(db,identity,input,now=Date.now()){
   return {companyId:ctx.empresaId,receipt,state:{revision:state.revision+1,returned:projection.returned},financial:nextFinancial,repeated:false};
  });
 }
+// Read-only annotation of the original delivery; commercial values and signature stay intact.
+export async function readReturnDocumentSummaryV991(db,identity,input,now=Date.now()){
+ return db.runTransaction(async tx=>{
+  const ctx=await financeOwnerContext(db,identity,ref=>tx.get(ref),false,now);if(input.companyId!==ctx.empresaId)throw new PlatformError(403,'A empresa mudou.');
+  const source=await readSource(db,ctx.empresaId,input.kind,input.sourceId,ref=>tx.get(ref));
+  const state=data(await tx.get(db.doc(returnPathV970(ctx.empresaId)+'Origens/'+source.originKey)))||{returned:{}};
+  if(state.signature&&state.signature!==source.signature)throw new PlatformError(409,'O documento mudou após uma devolução. Confira o histórico antes de usar as quantidades.');
+  const number=value=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:6});
+  const lines=source.lines.map(line=>{
+   const units=state.returned[line.key]||0;
+   if(!Number.isSafeInteger(units)||units<0||units>line.soldUnits)throw new PlatformError(409,'As quantidades devolvidas precisam de conferência.');
+   const p=line.physical,closed=p.vendaFechadaM3||p.lastroM3V825,measures=closed?[p.espessura?number(p.espessura)+' cm esp.':'',p.largura?number(p.largura)+' cm larg.':'largura mista',p.comprimento?number(p.comprimento)+' m':'','Volume fechado'].filter(Boolean).join(' · '):'';
+   return {key:line.key,description:line.description,measures,unit:line.unit,sold:line.soldUnits/line.scale,returned:units/line.scale,remaining:(line.soldUnits-units)/line.scale};
+  });
+  return {companyId:ctx.empresaId,kind:source.kind,sourceId:source.id,status:lines.some(l=>l.returned>0)?lines.every(l=>l.remaining===0)?'total':'partial':'none',lines};
+ });
+}

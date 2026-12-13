@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
-import {confirmReturnV970,readReturnSourceV970,listReturnOriginsV970,readReturnReceiptV970,returnPathV970} from '../Netlify/Funtions/lib/material-returns.mjs';
+import {readReturnDocumentSummaryV991,confirmReturnV970,readReturnSourceV970,listReturnOriginsV970,readReturnReceiptV970,returnPathV970} from '../Netlify/Funtions/lib/material-returns.mjs';
 import {materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974} from '../public/material-returns.mjs';
 const now=Date.UTC(2026,11,12,12),owner={uid:'owner',emailVerified:true},orderPath='empresas/tenant/dados/sm2_orcamentos_guardados/registros/order';
 const line={madeiraId:'wood',madeira:'Cedrinho',tipoMedida:'m3',espessura:4,largura:0,comprimento:5,quantidade:1,vendaFechadaM3:true,volume:.5,volumeReal:.5,valor:2000,valorMaterial:2000,estoqueOrigem:'estoque2'};
@@ -41,7 +41,8 @@ function setup({lost=false,unknown=false,store=new Map(),dbState=null,items=null
  const c={console,Intl,Date,Number,Object,String,Map,Set,JSON,Promise,crypto:{randomUUID},navigator:{onLine:true},AbortSignal:{timeout(){}},authV456:{currentUser:{uid:'owner',getIdToken:async()=> 'token'}},empresaV456:'tenant',crmToday:()=> '2026-12-12',crmDate:v=>/^\d{4}-\d{2}-\d{2}$/.test(v),materialReturnV970,returnPiecesV971,returnCalculatorEntryV973,returnAllEntriesV974,returnRemainingTotalsV974,parent:{__smEmployeeMember:()=>({papel:'admin'})},window:{__smCrmCoreV913:{openDocument:id=>opened.push(id)},sessionStorage:{setItem:(k,v)=>store.set(k,v),getItem:k=>store.get(k)||null,removeItem:k=>store.delete(k)},__v456Local:{setItem:(k,v)=>local.set(k,v),getItem:k=>local.get(k)||null,removeItem:k=>local.delete(k)},addEventListener(){}},document:{body,getElementById:get,createElement:tag=>new Element(tag),querySelectorAll:()=>radios},Option:class extends Element{constructor(text,value){super('option');this.textContent=text;this.value=value;}},MutationObserver:class{observe(){}disconnect(){}},setTimeout:fn=>fn(),openReturnDocumentV974:source=>opened.push(source.id),modoMedida:'linear',destinoAtual:'carga',cancelarCalculoEntradaV904(){},abrirInicioDestinoV492:tab=>routes.push(tab),calcPreview:()=>{},aplicarModoMedida:()=>{if(['granel','m3fechado'].includes(c.modoMedida)){c.destinoAtual='orcamento';radios[0].checked=false;radios[1].checked=true;}},fetch:async(url,options)=>{
   const input=JSON.parse(options.body);requests.push(input);
   let result;
-  if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
+  if(input.action==='document-returns')result=await readReturnDocumentSummaryV991(s.db,owner,input,now);
+  else if(input.action==='origins')result=await listReturnOriginsV970(s.db,owner,input,now);
   else if(input.action==='source')result=await readReturnSourceV970(s.db,owner,input,now);
   else if(input.action==='confirm'){confirmations++;result=await confirmReturnV970(s.db,owner,input,now);if(lost){lost=false;const error=Error('Lost acknowledgement');error.name='TimeoutError';throw error;}}
   else if(input.action==='settlement'||input.action==='proof-link')result=await returnProofV980(s.db,owner,input,now);
@@ -182,4 +183,18 @@ test('partial unpaid returns update financial state for the next launch without 
  t.nodes.volumeFechadoV387.value='.3';await t.launch();assert.equal(t.confirmations(),2);
  assert.equal([...t.s.records.values()].filter(row=>row.financialPolicy===976).reduce((sum,row)=>sum+row.creditCents,0),0);
  assert.match(t.get('returnCalcRegisteredV973').innerText,/Abatimento da dívida registrado: R\$ 1.800,00/);
+});
+
+test('original delivery annotates fresh partial and total returns without rewriting sale, signature, stock or finance',async()=>{
+ const t=setup();await t.open();const original=structuredClone(t.s.records.get(orderPath)),input={companyId:'tenant',kind:'order',sourceId:'order'};
+ assert.equal((await readReturnDocumentSummaryV991(t.s.db,owner,input,now)).status,'none');
+ t.start();t.nodes.volumeFechadoV387.value='.2';await t.launch();
+ const before=JSON.stringify([...t.s.records]),partial=await readReturnDocumentSummaryV991(t.s.db,owner,input,now);
+ assert.equal(partial.status,'partial');assert.equal(partial.lines[0].returned,.2);assert.equal(partial.lines[0].remaining,.3);assert.match(partial.lines[0].measures,/largura mista/);assert.match(partial.lines[0].measures,/5 m/);assert.equal(JSON.stringify([...t.s.records]),before);
+ t.c.orcamentosGuardados=[{...original,id:'order'}];t.c.htmlPlanilhaOrcamentoGuardado=()=>'<p>Original assinado</p>';
+ vm.runInContext(readFileSync(new URL('../ui/material-return-document.js',import.meta.url),'utf8'),t.c);
+ const dialog=t.c.openReturnDocumentV974({kind:'order',id:'order',customer:{name:'Cliente Teste'}});await new Promise(setImmediate);
+ assert.match(dialog.children[1].innerText,/Devolução parcial registrada/);assert.match(dialog.children[1].innerText,/Devolvido: 0,2 m³/);assert.match(dialog.children[1].innerText,/Permanece com o cliente: 0,3 m³/);assert.equal(dialog.children[1].innerHTML,'<p>Original assinado</p>');dialog.close();
+ t.nodes.volumeFechadoV387.value='.3';await t.launch();const total=await readReturnDocumentSummaryV991(t.s.db,owner,input,now);assert.equal(total.status,'total');assert.equal(total.lines[0].remaining,0);assert.deepEqual(t.s.records.get(orderPath),original);
+ const n=t.s.writes.length;await assert.rejects(readReturnDocumentSummaryV991(t.s.db,owner,{...input,companyId:'other'},now),/empresa/);await assert.rejects(readReturnDocumentSummaryV991(t.s.db,{uid:'seller',emailVerified:true},input,now),/exclusivo/);assert.equal(t.s.writes.length,n);
 });
