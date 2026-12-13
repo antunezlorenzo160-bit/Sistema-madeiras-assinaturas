@@ -64,7 +64,7 @@ test('document selection stays compact and native return calculator defaults to 
  t.findButton(t.nodes.returnDetailV970,'Abrir documento').onclick();assert.deepEqual(t.opened,['order']);
  t.start();assert.equal(t.c.modoMedida,'m3fechado');assert.equal(t.nodes.volumeFechadoV387.value,'0.5');assert.equal(t.get('returnCalcPanelV973').open,false);
  assert.equal(t.nodes.previewValor.textContent,'R$ 1.800,00');assert.equal(JSON.stringify([...t.s.records]),before);
- const selects=t.get('returnCalcPanelV973').querySelectorAll('select');assert.equal(selects[1].value,'estoque2');assert.equal(selects[1].disabled,true);
+ const selects=t.get('returnCalcPanelV973').querySelectorAll('select');assert.equal(selects[1].value,'estoque2');assert.equal(selects[1].disabled,false);
  await t.launch();assert.equal(t.confirmations(),1);assert.equal(t.store.size,0);
  const stock=[...t.s.records.entries()].find(([path])=>path.includes('/sm2_estoque2/'))[1];assert.equal(stock.volume,.5);assert.equal(stock.quantidade,0);
  assert.equal(t.s.records.get(orderPath).itens[0].volume,.5);
@@ -85,7 +85,7 @@ test('switching native mode to pieces registers only the partial quantity, uses 
 test('legacy source requires explicit stock choice, uncertain acknowledgement freezes launches and recovers the same receipt',async()=>{
  const t=setup({lost:true,unknown:true});await t.open();t.start();
  const selects=t.get('returnCalcPanelV973').querySelectorAll('select');assert.equal(selects[1].value,'');assert.equal(selects[1].disabled,false);
- await t.launch();assert.equal(t.confirmations(),0);assert.match(t.get('returnCalcPanelV973').innerText,/Escolha Estoque 1 ou Estoque 2/);
+ await t.launch();assert.equal(t.confirmations(),0);assert.match(t.get('returnCalcPanelV973').innerText,/Escolha o destino da devolução: Estoque 1 ou Estoque 2/);
  selects[1].value='estoque1';t.nodes.volumeFechadoV387.value='.2';
  await t.launch();assert.equal(t.confirmations(),1);assert.equal(t.store.size,1);assert.equal(t.nodes.btnLancar.disabled,true);
  await t.launch();assert.equal(t.confirmations(),1);
@@ -203,4 +203,13 @@ test('planed return control offers both original services only for eligible timb
  const item={...line,vendaFechadaM3:false,quantidade:10,largura:10,volume:.2,volumeReal:.2,valor:100,valorMaterial:100,aplainamento:true,precoAplainamento:20,endireitamento:true,precoEndireitamento:10};const t=setup({items:[item]});await t.open();t.start();
  const control=t.walk(t.get('returnCalcPanelV973')).find(n=>n.tagName==='label'&&n.textContent.startsWith('Devolver aplainamento'));assert(control);assert.equal(control.hidden,false);const checkbox=control.children[0];assert.equal(checkbox.checked,false);
  t.nodes.quantidade.value='2';checkbox.checked=true;checkbox.onchange();assert.equal(t.nodes.previewValor.textContent,'R$ 23,40');await t.launch();const input=t.requests.find(r=>r.action==='confirm');assert.equal(input.refundProcessingV992,true);assert.match(input.processingSignature,/^[a-f0-9]{64}$/);const receipt=[...t.s.records.entries()].find(([path])=>path.includes('DevolucoesV970/')&&!path.includes('Origens'))[1];assert.equal(receipt.servicesCents,540);const stock=[...t.s.records.entries()].find(([path])=>path.includes('/sm2_estoque2/'))[1];assert.equal(stock.acabamentoV992,'aplainado');
+});
+
+test('origin is read-only while destination may differ; approved returns use chosen destination and preserve original delivery',async()=>{
+ const t=setup();await t.open();const original=structuredClone(t.s.records.get(orderPath));t.start();const panel=t.get('returnCalcPanelV973'),origin=t.walk(panel).find(n=>n.tagName==='label'&&n.textContent==='Origem registrada no documento').children[0];assert.equal(origin.readOnly,true);assert.equal(origin.value,'Estoque 2');
+ const dest=panel.querySelectorAll('select')[1];assert.equal(dest.disabled,false);dest.value='estoque1';await t.launch();const cmd=t.requests.find(r=>r.action==='confirm');assert.equal(cmd.destinationV993,true);assert.equal(cmd.stock,'estoque1');assert.equal(cmd.lines[0].stock,'estoque1');const stock=[...t.s.records.entries()].filter(([path])=>path.includes('/sm2_estoque1/'));assert.equal(stock.length,1);assert(![...t.s.records.keys()].some(path=>path.includes('/sm2_estoque2/')));assert.deepEqual(t.s.records.get(orderPath),original);
+ const receipt=[...t.s.records.entries()].find(([path])=>path.includes('DevolucoesV970/')&&!path.includes('Origens'))[1];assert.equal(receipt.lines[0].stock,'estoque1');assert.equal(receipt.lines[0].originStockV993,'estoque2');
+});
+test('total mixed return can use one destination for raw, benefited and planed materials without changing origin or finishing',async()=>{
+ const items=[{...line,volume:.5,estoqueOrigem:'estoque2'}, {...line,madeiraId:'area',madeira:'Forro',tipoMedida:'m2',vendaFechadaM3:false,quantidade:10,largura:10,comprimento:2,volume:2,valor:100,estoqueOrigem:'estoque2'}, {...line,vendaFechadaM3:false,quantidade:10,largura:10,comprimento:2,volume:.08,valor:100,aplainamento:true,precoAplainamento:10,estoqueOrigem:'estoque1'}];const t=setup({items});await t.open();t.start();t.findButton(t.get('returnCalcPanelV973'),'Selecionar tudo').onclick();const dest=t.get('returnCalcPanelV973').querySelectorAll('select')[1];assert.equal(dest.disabled,false);dest.value='estoque1';await t.launch();assert.equal(t.confirmations(),1);const receipt=[...t.s.records.entries()].find(([path])=>path.includes('DevolucoesV970/')&&!path.includes('Origens'))[1];assert.deepEqual(receipt.lines.map(l=>l.stock),['estoque1','estoque1','estoque1']);assert.deepEqual(receipt.lines.map(l=>l.originStockV993),['estoque2','estoque2','estoque1']);const rows=[...t.s.records.entries()].filter(([path])=>path.includes('/sm2_estoque1/')).map(([,r])=>r);assert.equal(rows.length,3);assert(rows.some(row=>row.tipoMedida==='m2'));assert(rows.some(row=>row.acabamentoV992==='aplainado'));assert(![...t.s.records.keys()].some(path=>path.includes('/sm2_estoque2/')));
 });

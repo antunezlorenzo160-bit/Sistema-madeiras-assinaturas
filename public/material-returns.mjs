@@ -65,7 +65,7 @@ export function materialReturnV970(source,state,input){
   if(measured&&returnUnitsV970(item.quantity,line.scale)!==units)throw Error('A quantidade não confere com as peças informadas.');
   if(!Number.isSafeInteger(previous)||previous<0||previous+units>line.soldUnits)throw Error('A quantidade ultrapassa o que ainda pode ser devolvido.');
   if(input.all===true&&previous+units!==line.soldUnits)throw Error('A devolução total deve incluir todo o saldo restante de cada material.');
-  if(input.calculator&&item.stock!==undefined&&(!['estoque1','estoque2'].includes(item.stock)||source.stockOrigins?.[line.key]&&source.stockOrigins[line.key]!==item.stock))throw Error('Confira o estoque de origem do material.');
+  if(input.calculator&&item.stock!==undefined&&(!['estoque1','estoque2'].includes(item.stock)||(!input.destinationV993&&source.stockOrigins?.[line.key]&&source.stockOrigins[line.key]!==item.stock)||(input.destinationV993&&item.stock!==input.stock)))throw Error('Confira o estoque de origem do material.');
   const basis=input.refundServices?line.totalCents:line.materialCents;
   if(!Number.isSafeInteger(basis)||basis<0)throw Error('O valor do material e dos serviços precisa de conferência na entrega original.');
   const materialAmountV992=returnRoundV970(basis,previous+units,line.soldUnits)-returnRoundV970(basis,previous,line.soldUnits);
@@ -87,7 +87,7 @@ export function materialReturnV970(source,state,input){
    return returnStockV970({physical:p,scale:1},piece.quantidade);
   }):null;
   next[line.key]=previous+units;creditCents+=amountCents;
-  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,materialCents:materialAmountV992,...(servicesCents?{servicesCents,returnCents:amountCents}:{}),...(processing?.aplainado?{acabamentoV992:'aplainado'}:{}),physical,...(input.calculator?{stock:source.stockOrigins?.[line.key]||item.stock||input.stock,closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
+  return {key:line.key,description:line.description,quantity:units/line.scale,units,scale:line.scale,unit:line.unit,condition:item.condition,creditCents:amountCents,materialCents:materialAmountV992,...(servicesCents?{servicesCents,returnCents:amountCents}:{}),...(processing?.aplainado?{acabamentoV992:'aplainado'}:{}),physical,...(input.calculator?{stock:input.destinationV993?input.stock:source.stockOrigins?.[line.key]||item.stock||input.stock,...(input.destinationV993?{originStockV993:source.stockOrigins?.[line.key]||null}:{}),closed:item.closed===true}:{}),...(measured?{pieces:measured.rows,physicalRows}:{} )};
  });
  if(!Number.isSafeInteger(creditCents)||creditCents<0||creditCents>100000000000000)throw Error('Valor da devolução acima do limite.');
  const returnCents=creditCents,materialCents=lines.reduce((sum,line)=>sum+line.materialCents,0),servicesCents=returnCents-materialCents;

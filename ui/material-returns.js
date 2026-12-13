@@ -13,9 +13,9 @@ function mountMaterialReturnsV970(){
   openDocument,
   showReceipt:renderReceipt,
   resume(){if(pending)activate();else if(selected)renderSource();},
-  async confirm({entry,entries,all,stock,reason,date,refundProcessingV992}){
+  async confirm({entry,entries,all,stock,reason,date,refundProcessingV992,destinationV993}){
    if(pending)throw Error('Confira a confirmação anterior.');
-   const input={id:crypto.randomUUID(),kind:selected.kind,sourceId:selected.id,signature:selected.signature,revision:state.revision,...(selected.financial?.signature?{financialSignature:selected.financial.signature}:{}),date,reason,stock,refundServices:false,...(refundProcessingV992?{refundProcessingV992:true,processingSignature:selected.processingSignature}:{}),pickupCents:0,lines:entries||[entry],acknowledged:true,calculator:true,...(all?{all:true}:{})};
+   const input={id:crypto.randomUUID(),kind:selected.kind,sourceId:selected.id,signature:selected.signature,revision:state.revision,...(selected.financial?.signature?{financialSignature:selected.financial.signature}:{}),date,reason,stock,...(destinationV993?{destinationV993:true}:{}),refundServices:false,...(refundProcessingV992?{refundProcessingV992:true,processingSignature:selected.processingSignature}:{}),pickupCents:0,lines:entries||[entry],acknowledged:true,calculator:true,...(all?{all:true}:{})};
    materialReturnV970(selected,state,input);
    savePending(input);pending=input;
    try{const result=await request({action:'confirm',...input});clearPending();return result;}
