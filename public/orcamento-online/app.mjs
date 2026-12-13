@@ -12,7 +12,7 @@ $('quote-mode').onchange=()=>{if(busy||pending){$('quote-mode').value=mode;retur
 function selectModeProducts(){
  const products=publicModeProducts(catalog.products,mode);$('product').replaceChildren(...products.map(row=>new Option(row.nome,row.id)));$('add-form').hidden=!products.length;$('mode-empty').hidden=!!products.length;
  $('mode-empty').textContent='A madeireira ainda não publicou produtos para '+PUBLIC_QUOTE_MODES[mode]+'. Você pode escolher outra modalidade.';
- $('mode-note').textContent=mode==='granel'?'Informe o volume em m³ ou meça a pilha em metros.':mode==='m3fechado'?'Informe o volume fechado em m³ e as medidas de referência. Não é uma contagem de peças.':mode==='m3'?'Espessura e largura em cm; comprimento em metros.':mode==='m2'?'Largura em cm e comprimento em metros.':mode==='linear'?'Comprimento em metros e quantidade de peças.':mode==='unidade'?'Preço por unidade do produto cadastrado.':'';
+ $('mode-note').textContent=mode==='granel'?'Informe o volume em m³ ou meça a pilha em metros.':mode==='m3fechado'?'Informe o volume fechado em m³ e as medidas de referência. O comprimento informado não garante que todo o volume seja fornecido nessa medida. O balanço entre comprimentos será definido com o vendedor e poderá alterar o valor.':mode==='m3'?'Espessura e largura em cm; comprimento em metros.':mode==='m2'?'Largura em cm e comprimento em metros.':mode==='linear'?'Comprimento em metros e quantidade de peças.':mode==='unidade'?'Preço por unidade do produto cadastrado.':'';
  $('quantity').value='1';productChanged();
 }
 
