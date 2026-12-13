@@ -16,7 +16,7 @@ export function creditEventsV978(rows,to='9999-12-31',kind='incoming'){
  if(!Number.isSafeInteger(total))throw Error('Limite do crédito atingido.');return total;
 }
 export function creditOrderSnapshotV978(order){
- const value={id:order.id,clientId:order.clienteIdV938||null,cliente:order.cliente||'',telefone:order.telefone||'',status:order.status||'pendente',excluded:order.excluido===true,itens:order.itens||[],desconto:order.desconto||0,acrescimo:order.acrescimoV950||null};
+ const value={id:order.id,clientId:order.clienteIdV938||null,cliente:order.cliente||'',telefone:order.telefone||'',status:order.status||'pendente',excluded:order.excluido===true,itens:order.itens||[],desconto:order.desconto||0,acrescimo:order.acrescimoV950||null,...(order.exchangeV990?{exchangeV990:order.exchangeV990}: {})};
  const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k,sort(v[k])])):v;
  return JSON.stringify(sort(value));
 }

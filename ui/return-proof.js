@@ -6,11 +6,21 @@ function mountReturnProofV980(host,receipt,request){
  async function refresh(){
   if(box.isConnected===false)return;const version=++ticket;box.replaceChildren();add(box,'p','Conferindo acertos do '+origin+'…');
   try{
-   const {summary}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
+   const {summary,exchange}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
    box.replaceChildren();add(box,'h4','Acertos do '+origin+' de origem');add(box,'strong',summary.status);
    const lines=['Acertos do '+origin+' de origem: '+summary.status];
    if(summary.availableCents!==null){lines.push('Dinheiro já devolvido: '+money(summary.refundCents),'Crédito usado em outros pedidos: '+money(summary.appliedCents),'Crédito ainda disponível: '+money(summary.availableCents));for(const text of lines.slice(1))add(box,'p',text);}
    for(const event of summary.events){const text=(event.type==='refund'?'Dinheiro devolvido':'Crédito usado')+' · '+money(event.amountCents)+' · '+event.date.split('-').reverse().join('/')+(event.method?' · '+({pix:'Pix',cash:'Dinheiro',transfer:'Transferência'})[event.method]:'');add(box,'p',text);lines.push(text);}
+   if(exchange){
+    const exchangeStart=host.querySelector?.('[data-exchange-start-v990]');if(exchangeStart)exchangeStart.hidden=true;
+    const heading=host.querySelector?.('h3');if(heading)heading.textContent='Comprovante de troca';
+    add(box,'h4','Troca de materiais confirmada');const exchangeLines=['Pedido substituto: '+exchange.orderId,'Material devolvido nesta troca: '+money(exchange.materialCents),'Dívida original abatida: '+money(exchange.debtReductionCents),'Total dos substitutos: '+money(exchange.replacementCents),'Crédito usado nesta troca: '+money(exchange.appliedCents),'Diferença a pagar na confirmação: '+money(exchange.differenceCents),...(exchange.balanceCents!==null?['Saldo atual do pedido substituto: '+money(exchange.balanceCents)]:[])];
+    for(const text of exchangeLines)add(box,'p',text);lines.push('TROCA DE MATERIAIS',...exchangeLines,'Materiais devolvidos:');
+    for(const item of exchange.returned)lines.push(item.description+' · '+item.quantity+' '+item.unit);
+    lines.push('Materiais substitutos:');
+    for(const item of exchange.items){const text=String(item.madeira||item.especie||item.produto||'Material')+' · '+(item.vendaFechadaM3?Number(item.volume||item.volumeFechado).toLocaleString('pt-BR')+' m³ · Volume fechado':item.quantidade+(item.tipoMedida==='unidade'?' un.':' pç'))+' · '+[item.espessura?item.espessura+' cm esp.':'',item.largura?item.largura+' cm larg.':item.vendaFechadaM3?'largura mista':'',item.comprimento?item.comprimento+' m':''].filter(Boolean).join(' · ');add(box,'p',text);lines.push(text);}
+    const open=add(box,'button','Abrir pedido da troca');open.type='button';open.className='btn btn-secondary';open.onclick=()=>window.__smCrmCoreV913.openDocument(exchange.orderId);
+   }
    const note='Os acertos acima pertencem ao '+origin+' e podem incluir outras devoluções desse documento.';add(box,'small',note);state.lines=[...lines,note];
   }catch(error){if(version===ticket){box.replaceChildren();add(box,'p','Acerto a conferir: '+error.message);state.lines=['Acerto a conferir. Consulte o saldo atualizado.'];}}
  }

@@ -99,6 +99,7 @@ function createReturnCalculatorV973(options){
    for(const line of receipt.lines){add(row,'strong',line.description);add(row,'p',line.quantity.toLocaleString('pt-BR',{maximumFractionDigits:6})+' '+line.unit+' · Crédito: '+money(line.creditCents)+(line.debtReductionCents?' · Abatimento: '+money(line.debtReductionCents):'')+' · '+({available:'Retorno ao '+(line.stock==='estoque2'?'Estoque 2':'Estoque 1'),inspection:'Em avaliação',damaged:'Danificado'})[line.condition]);for(const piece of line.pieces||[])add(row,'p',piece.quantidade+' pç · '+piece.espessura+' × '+piece.largura+' cm × '+piece.comprimento+' m');}
    button(row,'Ver comprovante',()=>{try{stop();options.showReceipt(receipt);abrirInicioDestinoV492('materialReturnsV970');}catch(error){details.open=true;message.textContent=error.message;}});
   }
+  if(receipts.length&&window.__smExchangeV990)button(registered,'Escolher materiais substitutos',()=>window.__smExchangeV990.begin([...receipts]).catch(error=>{details.open=true;message.textContent=error.message;}));
   const abated=receipts.reduce((sum,r)=>sum+(r.debtReductionCents||0),0);if(abated)add(registered,'p','Abatimento da dívida registrado: '+money(abated));
   add(registered,'strong','Crédito registrado nesta devolução: '+money(receipts.reduce((sum,r)=>sum+r.creditCents,0)));
  }

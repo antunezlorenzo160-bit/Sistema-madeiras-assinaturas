@@ -1,0 +1,64 @@
+// A replacement is a separate native order. Returning goods is never undone by leaving the draft.
+let exchangeDraftV990=null,exchangeBalanceV990=null,exchangeSessionV990='';
+function exchangeCurrentV990(){return [empresaV456,authV456.currentUser?.uid||''].join(':');}
+function exchangeRestoreV990(order={},contactOnly=false){
+ if(contactOnly)return;
+ exchangeDraftV990=order.exchangeV990&&!order.exchangeV990.confirmed?JSON.parse(JSON.stringify(order.exchangeV990)):null;
+ exchangeBalanceV990=null;exchangeSessionV990=exchangeCurrentV990();
+ if(exchangeDraftV990)exchangeRefreshV990();else exchangeRenderV990();
+}
+async function exchangeRefreshV990(){
+ if(!exchangeDraftV990)return;const draft=exchangeDraftV990,session=exchangeCurrentV990();
+ try{const result=await creditRequestV978({action:'balance',kind:draft.kind,sourceId:draft.sourceId});if(exchangeDraftV990!==draft||session!==exchangeCurrentV990())return;exchangeBalanceV990=result.availableCents;exchangeRenderV990();}
+ catch(error){if(exchangeDraftV990===draft){exchangeBalanceV990=null;exchangeRenderV990(error.message);}}
+}
+function exchangeSnapshotV990(){
+ if(!exchangeDraftV990)return null;
+ if(exchangeSessionV990!==exchangeCurrentV990()||!finOwnerV722())throw Error('Reabra a troca na conta do responsável.');
+ if(customerIdForBudgetV938()!==exchangeDraftV990.customerId)throw Error('Mantenha o cliente cadastrado da troca.');
+ if(exchangeBalanceV990===null)throw Error('Confira o saldo da troca antes de guardar.');
+ const amount=Math.min(exchangeBalanceV990,exchangeDraftV990.creditLimitCents,creditBudgetTotalV978()||0);
+ const field=document.getElementById('creditBudgetAmountV978');if(field)field.value=amount?(amount/100).toFixed(2).replace('.',','):'';
+ // Existing credit guard validates the same customer, total and aggregate wallet before saving.
+ return {returnIds:[...exchangeDraftV990.returnIds],kind:exchangeDraftV990.kind,sourceId:exchangeDraftV990.sourceId,customerId:exchangeDraftV990.customerId,creditLimitCents:exchangeDraftV990.creditLimitCents};
+}
+function exchangeRenderV990(error=''){
+ if(exchangeDraftV990&&exchangeSessionV990!==exchangeCurrentV990()){exchangeDraftV990=null;exchangeBalanceV990=null;}
+ const creditInput=document.getElementById('creditBudgetAmountV978');if(creditInput)creditInput.readOnly=Boolean(exchangeDraftV990);
+ for(const [id,route]of [['exchangeCalcV990','calculadora'],['exchangeBudgetV990','orcamento']]){
+  let host=document.getElementById(id);if(!host){const parent=document.getElementById(route);if(!parent)continue;host=document.createElement('section');host.id=id;host.className='card no-print';parent.prepend(host);}
+  host.replaceChildren();host.hidden=!exchangeDraftV990;if(!exchangeDraftV990)continue;
+  const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;host.append(n);return n;};
+  add('strong','Troca — materiais substitutos');
+  const total=creditBudgetTotalV978()||0,credit=Math.min(total,exchangeBalanceV990||0,exchangeDraftV990.creditLimitCents);
+  add('p',error||('Lance os novos materiais no Orçamento. Substitutos: '+creditMoneyLabelV978(total)+' · Crédito previsto: '+creditMoneyLabelV978(credit)+' · Diferença a pagar: '+creditMoneyLabelV978(total-credit)));
+  add('p','A devolução já foi registrada. A troca e o uso do crédito serão confirmados ao confirmar o novo pedido; a entrega segue o fluxo normal.');
+  const refresh=add('button','Atualizar saldo da troca');refresh.type='button';refresh.className='btn btn-secondary';refresh.onclick=()=>exchangeRefreshV990();
+  const leave=add('button','Sair da preparação da troca');leave.type='button';leave.className='btn btn-secondary';leave.onclick=()=>{if(orcamento.length)return alert('Guarde ou limpe os materiais do orçamento antes de sair da preparação.');if(!confirm('Sair da preparação? A devolução já registrada será preservada.'))return;exchangeDraftV990=null;exchangeBalanceV990=null;if(creditInput)creditInput.value='';window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:$('orcDesconto').value}));exchangeRenderV990();};
+ }
+}
+async function beginExchangeV990(receipts){
+ if(!finOwnerV722())throw Error('A troca deve ser preparada pelo responsável.');
+ if(!receipts?.length)throw Error('Registre primeiro o material que voltou.');
+ if(orcamento.length||orcamentoGuardadoEmEdicao||exchangeDraftV990)throw Error('Guarde o orçamento em andamento antes de preparar a troca.');
+ if(receipts.some(r=>r.kind!==receipts[0].kind||r.sourceId!==receipts[0].sourceId))throw Error('Use materiais da mesma entrega.');
+ const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;dialog.append(n);return n;};
+ add('h3','Preparar troca de materiais');add('p','Escolha o cadastro do cliente da entrega. Se o documento antigo ainda não estiver vinculado, confirme o vínculo na Consulta do cliente antes da troca.');
+ const label=add('label','Cliente cadastrado'),select=document.createElement('select');label.append(select);select.add(new Option('Selecione o cliente',''));for(const c of listaClientesV492())select.add(new Option(c.nome,c.id));if(receipts[0].customer.clientId)select.value=receipts[0].customer.clientId;
+ const message=add('p',''),start=add('button','Escolher materiais substitutos');start.type='button';start.className='btn btn-primary';
+ start.onclick=async()=>{start.disabled=true;try{
+  const client=listaClientesV492().find(c=>String(c.id)===select.value);if(!client)throw Error('Selecione o cadastro do cliente.');
+  const session=exchangeCurrentV990();const check=await creditRequestV978({action:'balance',kind:receipts[0].kind,sourceId:receipts[0].sourceId});
+  if(session!==exchangeCurrentV990()||!finOwnerV722())throw Error('A sessão mudou. Reabra a troca.');
+  if(orcamento.length||orcamentoGuardadoEmEdicao||exchangeDraftV990)throw Error('Há outro orçamento em andamento.');
+  window.__smReturnCalcV973?.stop();fillBudgetExtrasV950({});
+  exchangeDraftV990={returnIds:receipts.map(r=>r.id),kind:receipts[0].kind,sourceId:receipts[0].sourceId,customerId:String(client.id),creditLimitCents:receipts.reduce((s,r)=>s+r.creditCents,0)};exchangeBalanceV990=check.availableCents;exchangeSessionV990=session;
+  $('orcCliente').dataset.customerIdV938=String(client.id);$('orcCliente').value=client.nome||'';$('orcTelefone').value=client.telefone||'';$('orcDesconto').value=0;
+  const target=document.querySelector('input[name="destinoLancamento"][value="orcamento"]');if(target){target.checked=true;target.dispatchEvent(new Event('change',{bubbles:true}));}
+  await creditRefreshV978(true);if(session!==exchangeCurrentV990())throw Error('A sessão mudou.');
+  window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:0}));
+  renderOrcamento();exchangeRenderV990();dialog.close();abrirInicioDestinoV492('calculadora');
+ }catch(error){message.textContent=error.message;start.disabled=false;}};
+ const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+}
+window.__smExchangeV990={begin:beginExchangeV990};

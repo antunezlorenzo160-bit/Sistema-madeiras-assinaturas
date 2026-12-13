@@ -64,10 +64,10 @@ async function creditConfirmOrderV978(order,next){
  if(order.creditAppliedV978)throw Error('O crédito já foi usado neste pedido. Atualize a lista.');
  const pending=creditPendingV978();
  if(pending){if(pending.action!=='confirm-order'||pending.orderId!==order.id)throw Error('Confira o acerto pendente em Créditos de clientes.');const result=await creditSendV978(pending);return result.order;}
- const intent=order.creditIntentV978;if(!intent?.amountCents)return null;
+ const intent=order.creditIntentV978;if(!intent?.amountCents&&!order.exchangeV990)return null;
  if(!navigator.onLine)throw Error('A confirmação com crédito precisa de internet. O orçamento foi preservado.');
  const bytes=new TextEncoder().encode(creditOrderSnapshotV978(order)),digest=await crypto.subtle.digest('SHA-256',bytes),orderSignature=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
- const result=await creditSendV978({action:'confirm-order',id:crypto.randomUUID(),clientId:intent.customerId,orderId:order.id,amountCents:intent.amountCents,orderSignature,dataEntrega:next.dataEntrega,urgencia:next.urgencia,ordemFila:next.ordemFila,acknowledged:true});return result.order;
+ const result=await creditSendV978({action:'confirm-order',id:crypto.randomUUID(),clientId:order.clienteIdV938,orderId:order.id,amountCents:intent?.amountCents||0,...(order.exchangeV990?{exchange:true}:{}),orderSignature,dataEntrega:next.dataEntrega,urgencia:next.urgencia,ordemFila:next.ordemFila,acknowledged:true});return result.order;
 }
 function openCreditV978(scope=null){
  let dialog=document.getElementById('creditDialogV978');if(dialog?.open)return;
@@ -80,7 +80,7 @@ function openCreditV978(scope=null){
  const body=add('div');const pendingHost=add('div');
  const key=creditPendingKeyV978(),session=creditSessionV978();
  const current=()=>!closed&&session===creditSessionV978();
- const showResult=result=>{if(!current())return;body.replaceChildren();add('h3',result.action==='refund'?'Devolução do dinheiro registrada':'Crédito aplicado ao pedido',body);add('p','Valor: '+creditMoneyLabelV978(result.amountCents)+' · '+result.date.split('-').reverse().join('/'),body);add('p','Referência: '+result.id,body);add('p','Saldo restante no acerto: '+creditMoneyLabelV978(result.availableCents),body);status.textContent='Acerto confirmado. A referência permanece no histórico.';pendingHost.replaceChildren();};
+ const showResult=result=>{if(!current())return;body.replaceChildren();add('h3',result.exchange?'Troca confirmada':result.action==='refund'?'Devolução do dinheiro registrada':'Crédito aplicado ao pedido',body);add('p','Valor: '+creditMoneyLabelV978(result.amountCents)+' · '+result.date.split('-').reverse().join('/'),body);add('p','Referência: '+result.id,body);add('p','Saldo restante no acerto: '+creditMoneyLabelV978(result.availableCents),body);status.textContent='Acerto confirmado. A referência permanece no histórico.';pendingHost.replaceChildren();};
  const pending=creditPendingV978();
  if(pending){add('p','Há um acerto pendente de conferência.',pendingHost);button('Conferir acerto pendente',async()=>{try{const found=await creditRequestV978({action:'operation',id:pending.id,...(pending.clientId?{clientId:pending.clientId}:{})});if(!current())return;if(found.operation){window.localStorage.removeItem(key);creditApplyLocalV978(found.operation);showResult(found.operation);}else{status.textContent='Acerto ainda não encontrado. Repita a mesma confirmação para conferir.';button('Repetir a mesma confirmação',async()=>{try{showResult(await creditSendV978(pending));}catch(e){if(current())status.textContent=e.message;}},pendingHost);}}catch(e){if(current())status.textContent=e.message;}},pendingHost);}
  button('Histórico dos acertos',async()=>{

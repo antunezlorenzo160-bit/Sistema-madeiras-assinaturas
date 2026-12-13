@@ -1,3 +1,4 @@
+import {prepareExchangeV990,writeExchangeV990} from './material-exchanges.mjs';
 import {createHash} from 'node:crypto';
 import {financeCollectionPath,financeOwnerContext} from './finance-access.mjs';
 import {saleReceiptPathV807,saleReceiptSignatureV807} from './sale-receipts.mjs';
@@ -79,12 +80,13 @@ async function wallet(db,c,input,read,now){
 }
 function publicRows(rows){return rows.map(r=>({kind:r.origin.kind,sourceId:r.origin.id,availableCents:r.balance.creditCents,partner:r.old.partner||r.entry.partner||'',date:r.entry.date}));}
 export async function customerCreditV978(db,identity,input,now=Date.now()){
+ if(input?.exchange!==undefined&&(input.exchange!==true||input.action!=='confirm-order'))throw new PlatformError(400,'Indicação de troca inválida.');
  if(!input||!['balance','refund','confirm-order','operation','history'].includes(input.action))throw new PlatformError(400,'Ação inválida.');
  const write=['refund','confirm-order'].includes(input.action);
- if(write&&(!uuid.test(input.id||'')||input.acknowledged!==true||!Number.isSafeInteger(input.amountCents)||input.amountCents<=0||input.amountCents>100000000000))throw new PlatformError(400,'Confira o valor e a confirmação do acerto.');
+ if(write&&(!uuid.test(input.id||'')||input.acknowledged!==true||!Number.isSafeInteger(input.amountCents)||(input.amountCents<0||input.amountCents===0&&!(input.action==='confirm-order'&&input.exchange===true))||input.amountCents>100000000000))throw new PlatformError(400,'Confira o valor e a confirmação do acerto.');
  if(input.action==='operation'&&!uuid.test(input.id||''))throw new PlatformError(400,'Referência inválida.');
  return db.runTransaction(async tx=>{
-  const context=await creditContext(db,identity,r=>tx.get(r),write,input.action==='refund'||!input.clientId,now),c=context.empresaId;
+  const context=await creditContext(db,identity,r=>tx.get(r),write,input.action==='refund'||input.exchange===true||!input.clientId,now),c=context.empresaId;
   if(input.companyId!==c)throw new PlatformError(403,'A empresa mudou.');
   const read=r=>tx.get(r),operationRef=input.id?db.doc(opPath(c)+'/'+input.id):null;
   const operation=operationRef?await get(read,operationRef):null;
@@ -100,7 +102,7 @@ export async function customerCreditV978(db,identity,input,now=Date.now()){
    if(input.cursor){if(!uuid.test(input.cursor))throw new PlatformError(400,'Página inválida.');query=query.orderBy('__name__').startAfter(input.cursor);}
    const result=await read(query.limit(51)),docs=result.docs.slice(0,50);return {companyId:c,operations:docs.map(d=>d.data().result),cursor:result.docs.length>50?docs.at(-1).id:null};
   }
-  let target=null,date=paymentTodayV757(now),targetRefs=null;
+  let target=null,date=paymentTodayV757(now),targetRefs=null,exchange=null;
   if(input.action==='refund'){
    date=input.date;
    if(!paymentDateV757(date)||date>paymentTodayV757(now)||!['pix','cash','transfer'].includes(input.method)||typeof input.reference!=='string'||input.reference.length>120)throw new PlatformError(400,'Confira data, forma e referência da devolução do dinheiro.');
@@ -111,16 +113,19 @@ export async function customerCreditV978(db,identity,input,now=Date.now()){
    if(!order||order.excluido||['confirmado','entregue'].includes(order.status)||order.clienteIdV938!==input.clientId)fail('Reabra o orçamento pendente do cliente cadastrado.');
    const orderSignature=createHash('sha256').update(creditOrderSnapshotV978({...order,id:input.orderId})).digest('hex');
    if(input.orderSignature!==orderSignature)fail('O orçamento mudou. Salve e confira novamente antes de confirmar.');
+   if(Boolean(order.exchangeV990)!==Boolean(input.exchange))fail('Confira a indicação de troca no pedido.');
+   if(input.exchange){exchange=await prepareExchangeV990(db,c,{...order,id:input.orderId},read);if(input.amountCents>exchange.creditLimitCents)fail('O crédito ultrapassa o valor disponível para esta troca.');}
    const amountCents=orderCommercialV767({...order,status:'confirmado'},true).totalCents;
-   if(input.amountCents>amountCents||input.amountCents!==order.creditIntentV978?.amountCents||order.creditIntentV978?.customerId!==input.clientId)fail('Salve o valor de crédito pretendido no orçamento antes de confirmar.');
+   if(input.amountCents>amountCents||input.amountCents!==(order.creditIntentV978?.amountCents||0)||input.amountCents>0&&order.creditIntentV978?.customerId!==input.clientId)fail('Salve o valor de crédito pretendido no orçamento antes de confirmar.');
    const id=loadSaleKeys('order-sale:'+input.orderId).entryId,saleRef=db.doc(financeCollectionPath(c)+'/'+id),receiptRef=db.doc(saleReceiptPathV807(c)+'/'+id);
    const [sale,receipt]=await Promise.all([get(read,saleRef),get(read,receiptRef)]);
    if(sale||receipt)fail('Já existe financeiro para este pedido. Confira antes de confirmar.');
    const entry={id,type:'sale',date,description:'Venda de pedido',partner:orderCustomerLabelV768(order),reference:'Pedido '+input.orderId.slice(-12),category:'wood',costCents:null,amountCents,status:'active',revision:1,createdAt:now,updatedAt:now,createdBy:identity.uid,updatedBy:identity.uid,source:{type:'order-sale',orderId:input.orderId}};
-   target={...order,id:input.orderId,status:'confirmado',dataEntrega:input.dataEntrega,urgencia:input.urgencia==='alta'?'alta':'baixa',ordemFila:input.ordemFila,confirmadoEm:now,reservaEncerradaEm:now,creditAppliedV978:{id:input.id,customerId:input.clientId,amountCents:input.amountCents,date}};
+   target={...order,id:input.orderId,status:'confirmado',dataEntrega:input.dataEntrega,urgencia:input.urgencia==='alta'?'alta':'baixa',ordemFila:input.ordemFila,confirmadoEm:now,reservaEncerradaEm:now,...(input.amountCents?{creditAppliedV978:{id:input.id,customerId:input.clientId,amountCents:input.amountCents,date}}:{}),...(exchange?{exchangeV990:{returnIds:exchange.returnIds,confirmed:true,operationId:input.id}}:{})};
    targetRefs={ref,entry,saleRef,receiptRef};
   }
-  const rows=await wallet(db,c,input,read,now),availableCents=rows.reduce((s,r)=>s+r.balance.creditCents,0);
+  const rows=await wallet(db,c,exchange?{kind:exchange.kind,sourceId:exchange.sourceId}:input,read,now),availableCents=rows.reduce((s,r)=>s+r.balance.creditCents,0);
+  if(exchange&&rows.some(r=>r.clientId!==input.clientId))fail('Confira o cadastro do cliente no crédito original.');
   if(!Number.isSafeInteger(availableCents))fail('Saldo acima do limite.');
   if(!write)return {companyId:c,availableCents,origins:context.owner?publicRows(rows):[],canWrite:context.canWrite};
   if(input.amountCents>availableCents)fail('O saldo disponível mudou. Consulte o crédito novamente.');
@@ -143,13 +148,14 @@ export async function customerCreditV978(db,identity,input,now=Date.now()){
   const result={companyId:c,id:input.id,action:input.action,amountCents:input.amountCents,date,availableCents:availableCents-input.amountCents,allocations:allocations.map(a=>({kind:a.row.origin.kind,sourceId:a.row.origin.id,amountCents:a.amountCents})),...(target?{order:target}:{method:input.method,reference:input.reference})};
   if(target){
    const {entry,ref,saleRef,receiptRef}=targetRefs;
-   const next={id:entry.id,type:'sale',date,description:entry.description,partner:entry.partner,reference:entry.reference,amountCents:entry.amountCents,signature:saleReceiptSignatureV807(entry),loadId:null,status:'active',revision:1,settlement:{mode:'credit',dueDate:input.dataEntrega,payments:[],creditApplications:[{id:input.id,date,amountCents:input.amountCents,allocations:result.allocations,createdAt:now,createdBy:identity.uid}]},createdAt:now,updatedAt:now,createdBy:identity.uid,updatedBy:identity.uid};
+   const next={id:entry.id,type:'sale',date,description:entry.description,partner:entry.partner,reference:entry.reference,amountCents:entry.amountCents,signature:saleReceiptSignatureV807(entry),loadId:null,status:'active',revision:1,settlement:{mode:'credit',dueDate:input.dataEntrega,payments:[],creditApplications:input.amountCents?[{id:input.id,date,amountCents:input.amountCents,allocations:result.allocations,createdAt:now,createdBy:identity.uid}]:[]},createdAt:now,updatedAt:now,createdBy:identity.uid,updatedBy:identity.uid};
    tx.set(ref,target);tx.create(saleRef,entry);tx.create(receiptRef,next);
    tx.create(db.doc(receiptRef.path+'/versoes/1'),{action:'customer-credit.apply',at:now,by:identity.uid,previous:null,next});
   }else{
    const cash={id:input.id,date,direction:'out',category:'expense',amountCents:input.amountCents,description:'Devolução de dinheiro ao cliente · '+({pix:'Pix',cash:'Dinheiro',transfer:'Transferência'}[input.method]),partner:String(rows[0]?.old.partner||rows[0]?.entry.partner||'').slice(0,120),clienteIdV938:input.clientId||rows[0]?.clientId||null,reference:input.reference,status:'active',revision:1,source:{type:'customer-credit-refund',operationId:input.id},createdAt:now,updatedAt:now,createdBy:identity.uid,updatedBy:identity.uid};
    const ref=db.doc(cashCollectionV759(c)+'/'+input.id);tx.create(ref,cash);tx.create(db.doc(ref.path+'/versoes/1'),{action:'customer-credit.refund',at:now,by:identity.uid,previous:null,next:cash});
   }
+  if(exchange)result.exchange=writeExchangeV990(tx,db,c,exchange,target,result,now,identity.uid);
   tx.create(operationRef,{id:input.id,clientId:input.clientId||rows[0]?.clientId||null,kind:input.kind||null,sourceId:input.sourceId||null,signature,result,at:now,by:identity.uid});return result;
  });
 }
