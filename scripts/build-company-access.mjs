@@ -1,3 +1,4 @@
+import {aplicarHistorico} from './historico-pedido.mjs';
 import {applyReadableCopy} from './copy-readable-build.mjs';
 import {applyInconsistentLoadArchive} from './archive-inconsistent-load-build.mjs';
 import {applyAccessStartupDeadline} from './access-startup-build.mjs';
@@ -13,7 +14,7 @@ export function buildCompanyAccess(input=new URL('../public/index.html',import.m
  const marker='const TEMPLATE=',start=html.indexOf(marker)+marker.length;
  if(start<marker.length||html[start]!=='"')throw Error('Aplicação não encontrada.');
  let end=start+1;for(;end<html.length;end++){if(html[end]==='\\'){end++;continue;}if(html[end]==='"'){end++;break;}}
- let app=JSON.parse(html.slice(start,end));
+ let app=aplicarHistorico(JSON.parse(html.slice(start,end)));
  const helper=readFileSync(new URL('../ui/company-access.js',import.meta.url),'utf8');
  if(app.includes('// COMPANY_ACCESS_V707')){
   app=app.replace(/\/\/ COMPANY_ACCESS_V707\n[\s\S]*?\nacompanharAcessoEmpresaV707\(\);\n/,()=>`// COMPANY_ACCESS_V707\n${helper}\nacompanharAcessoEmpresaV707();\n`);
