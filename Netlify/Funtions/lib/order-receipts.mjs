@@ -1,3 +1,4 @@
+import {crmToday} from '../../../public/crm.mjs';
 import {hydrateSaleReturnsV976} from './return-finance.mjs';
 import {financeCollectionPath,financeOwnerContext} from './finance-access.mjs';
 import {loadSaleKeys} from './load-sales.mjs';
@@ -65,7 +66,9 @@ export async function orderReceiptAction(db,identity,input,now,readNote){
     if(!confirm||remaining===0)return {empresaId,amountCents:selectedAmount,paidCents:selectedPaid,balanceCents:remaining,returnedCents:installment?.returnedCents??balance.returnedCents,creditCents:balance.creditCents};
     if(input.amountCents!==remaining||remaining<0||remaining>balance.balanceCents)throw new PlatformError(409,'O saldo mudou. Confira o valor novamente.');
     if(sale&&input.date<sale.date)throw new PlatformError(400,'A data do recebimento é anterior à venda registrada.');
-    const entry=sale||{id,type:'sale',date:input.date,description:'Venda de pedido',partner,reference:'Pedido '+orderId.slice(-12),category:'wood',costCents:null,amountCents,status:'active',revision:1,createdAt:now,createdBy:identity.uid,updatedAt:now,updatedBy:identity.uid,source:{type:'order-sale',orderId}};
+    const commercialAt=[order.criadoEm,order.confirmadoEm,order.entregueEm].map(Number).find(n=>Number.isFinite(n)&&n>0&&n<=now),commercialDate=commercialAt?crmToday(commercialAt):null;
+    if(!sale&&commercialDate&&input.date<commercialDate)throw new PlatformError(400,'O recebimento não pode ser anterior à data do pedido.');
+    const entry=sale||{id,type:'sale',date:commercialDate||input.date,description:'Venda de pedido',partner,reference:'Pedido '+orderId.slice(-12),category:'wood',costCents:null,amountCents,status:'active',revision:1,createdAt:now,createdBy:identity.uid,updatedAt:now,updatedBy:identity.uid,source:{type:'order-sale',orderId,dateBasis:commercialDate?'order-document':'first-receipt'}};
     const revision=(receipt?.revision||0)+1;
     const payment={id:loadSaleKeys('order-receipt:'+orderId+':'+revision).entryId,date:input.date,amountCents:remaining,createdAt:now,createdBy:identity.uid,
       ...(installment?{source:{type:'promissoria',parcela:numero}}:{})};

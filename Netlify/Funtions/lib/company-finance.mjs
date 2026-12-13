@@ -1,3 +1,5 @@
+import {orderFinanceDatesV982} from './order-finance-dates.mjs';
+import {financeReturnsV982} from './finance-returns.mjs';
 import {projectSharedTripExpenses} from './shared-trips.mjs';
 import {readOpeningStockCost} from './opening-stock-cost.mjs';
 import {readMinimumProfitPolicy} from './minimum-profit.mjs';
@@ -9,17 +11,19 @@ import {PlatformError} from './platform.mjs';
 import {normalizeFinanceEntry} from '../../../public/company-finance.mjs';
 import {stockChartDate} from '../../../public/stock-charts.mjs';
 export {financeCollectionPath,financeOwnerContext} from './finance-access.mjs';
-export async function listFinanceEntries(db,identity,{from,to},now=Date.now()){
+export async function listFinanceEntries(db,identity,{from,to},now=Date.now(),options={}){
  if(typeof from!=='string'||typeof to!=='string'||stockChartDate(from)!==from||stockChartDate(to)!==to||from>to)throw new PlatformError(400,'Confira o período de consulta.');
  const context=await financeOwnerContext(db,identity,undefined,false,now);
  const snapshot=await db.collection(financeCollectionPath(context.empresaId)).where('date','>=',from).where('date','<=',to).orderBy('date','desc').limit(1001).get();
  if(snapshot.docs.length>1000)throw new PlatformError(409,'Há mais de 1.000 registros. Selecione um período menor para conferir todos os valores.');
- const manual=await projectSharedTripExpenses(db,context.empresaId,snapshot.docs.map(doc=>({...doc.data(),id:doc.id})));
+ let manual=await projectSharedTripExpenses(db,context.empresaId,snapshot.docs.map(doc=>({...doc.data(),id:doc.id})));
+ if(options.includeReturns!==false){const orders=await orderFinanceDatesV982(db,context.empresaId,{from,to});manual=[...manual.filter(row=>row.source?.type!=='order-sale'),...orders];}
  const [openingPolicy,profitPolicy]=await Promise.all([readOpeningStockCost(db,context.empresaId),readMinimumProfitPolicy(db,context.empresaId)]);
  const automatic=await projectLoadSales(db,context.empresaId,{from,to},openingPolicy);
  if(automatic.some(sale=>manual.some(entry=>entry.id===sale.id)))throw new PlatformError(409,'Há um conflito na identificação de uma venda. Consulte o suporte.');
+ const returns=options.includeReturns===false?{entries:[],movements:[]}:await financeReturnsV982(db,context.empresaId,{from,to});
  const latest=await financeOwnerContext(db,identity,undefined,false,now);if(latest.empresaId!==context.empresaId)throw new PlatformError(409,'O vínculo da conta mudou. Entre novamente.');
- return {...latest,preview:FINANCE_PREVIEW,profitPolicy,openingPolicy,entries:reviewLoadSaleDuplicates([...manual,...automatic]).sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt-a.updatedAt)};
+ return {...latest,preview:FINANCE_PREVIEW,profitPolicy,openingPolicy,creditMovements:returns.movements,entries:reviewLoadSaleDuplicates([...manual,...automatic,...returns.entries]).sort((a,b)=>b.date.localeCompare(a.date)||b.updatedAt-a.updatedAt)};
 }
 export async function saveFinanceEntry(db,identity,input,now=Date.now()){
  let entry;try{entry=normalizeFinanceEntry(input);}catch(e){throw new PlatformError(400,e.message);}
@@ -66,3 +70,4 @@ export async function cancelFinanceEntry(db,identity,input,now=Date.now()){
   tx.set(ref,entry);tx.create(db.doc(ref.path+'/versoes/'+entry.revision),{action:'cancel',at:now,by:identity.uid,previous,next:entry});return {empresaId:context.empresaId,entry};
  });
 }
+

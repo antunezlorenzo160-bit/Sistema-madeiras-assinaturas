@@ -133,6 +133,7 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
    status('Histórico consultado.');
   }catch(error){status(error.message);}finally{loading=false;}
  }
+ window.__smMaterialReturnsV982={async openReceipt(id){const result=await request({action:'receipt',id});if(!result.receipt)throw Error('Comprovante não encontrado.');abrirInicioDestinoV492('materialReturnsV970');renderReceipt(result.receipt);revealDetail();}};
  el('returnFindV970').onclick=()=>find();el('returnMoreV970').onclick=()=>find(true);el('returnSearchV970').oninput=()=>{if(selected&&!pending){calculator.stop();selected=null;state=null;el('returnDetailV970').replaceChildren();}showOrigins();};el('returnKindV970').onchange=()=>{if(pending){el('returnKindV970').value=listKind;status('Consulte o resultado da confirmação anterior.');return;}calculator.stop();origins=[];cursor=null;selected=null;state=null;showOrigins();el('returnDetailV970').replaceChildren();};
  el('returnHistoryV970').onclick=history;
  new MutationObserver(()=>{if(panel.classList.contains('active'))activate();}).observe(panel,{attributes:true,attributeFilter:['class']});

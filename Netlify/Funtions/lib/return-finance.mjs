@@ -17,7 +17,7 @@ export async function readReturnFinanceV976(db,company,source,state,read,now){
  const saleRef=db.doc(financeCollectionPath(company)+'/'+id),receiptRef=db.doc(saleReceiptPathV807(company)+'/'+id);
  const [saleSnap,receiptSnap]=await Promise.all([read(saleRef),read(receiptRef)]);
  const savedSale=data(saleSnap),old=data(receiptSnap);
- const entry=source.kind==='load'?source.expectedSale:savedSale||{id,type:'sale',date:source.date,description:'Venda de pedido',partner:source.customer.name,reference:'Pedido '+source.id.slice(-12),category:'wood',costCents:null,amountCents:source.saleAmountCents,status:'active',revision:1,createdAt:now,updatedAt:now,source:{type:'order-sale',orderId:source.id}};
+ const entry=source.kind==='load'?source.expectedSale:savedSale||{id,type:'sale',date:source.date,description:'Venda de pedido',partner:source.customer.name,reference:'Pedido '+source.id.slice(-12),category:'wood',costCents:null,amountCents:source.saleAmountCents,status:'active',revision:1,createdAt:now,updatedAt:now,source:{type:'order-sale',orderId:source.id,dateBasis:'delivery'}};
  if(!entry||entry.status!=='active'||entry.type!=='sale'||entry.amountCents!==source.saleAmountCents||source.kind==='order'&&(entry.source?.type!=='order-sale'||entry.source.orderId!==source.id)||source.kind==='load'&&savedSale)throw new PlatformError(409,'Confira o vínculo da venda e seus recebimentos antes da devolução.');
  if(source.kind==='order'&&old&&!savedSale)throw new PlatformError(409,'Recebimentos sem a venda correspondente. Confira o financeiro.');
  if(old&&(old.amountCents!==entry.amountCents||old.signature!==saleReceiptSignatureV807(entry)||old.status!=='active'))throw new PlatformError(409,'A venda mudou depois do pagamento. Confira os recebimentos.');

@@ -27,6 +27,7 @@ export function aggregateFinance(entries,{from,to,group='month'}){
   if(entry.date<from||entry.date>to)continue;
   if(entry.status==='pending-review'&&entry.source?.type==='load-sale'){const row=map.get(entry.date.slice(0,group==='month'?7:10));if(!row)throw Error('Data inválida na venda da carga.');row.pendingSales++;total.pendingSales++;continue;}
   if(entry.status!=='active'||entry.source?.type==='opening-payable')continue;
+  if(entry.type==='sale-return'&&entry.source?.type==='material-return'){if(!Number.isSafeInteger(entry.amountCents)||entry.amountCents<0)throw Error('Devolução financeira inconsistente.');const period=map.get(entry.date.slice(0,group==='month'?7:10));if(!period)throw Error('Data inválida na devolução.');for(const target of [period,total]){target.sale-=entry.amountCents;target.returnedCents=(target.returnedCents||0)+entry.amountCents;target.count++;target.returnCount=(target.returnCount||0)+1;target.pendingCosts++;}continue;}
   if(!Object.hasOwn(FINANCE_TYPES,entry.type)||!Number.isSafeInteger(entry.amountCents)||entry.amountCents<0)throw Error('Registro financeiro inconsistente. Atualize a lista.');
   const row=map.get(entry.date.slice(0,group==='month'?7:10));if(!row)throw Error('Data inválida na lista financeira.');
   for(const target of [row,total]){target[entry.type]+=entry.amountCents;target.count++;if(entry.type==='sale'){if(entry.costCents===null)target.pendingCosts++;else if(Number.isSafeInteger(entry.costCents)&&entry.costCents>=0)target.cost+=entry.costCents;else throw Error('Custo inválido na venda.');}}

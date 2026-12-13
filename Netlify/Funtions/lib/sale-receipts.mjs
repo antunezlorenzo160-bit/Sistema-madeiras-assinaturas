@@ -11,7 +11,7 @@ export const saleReceiptPathV807=id=>financeCollectionPath(id)+'VendasRecebiment
 const hash=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export const saleReceiptSignatureV807=entry=>hash([entry.id,entry.date,entry.amountCents,entry.source?.signature||null]);
 export async function listSaleReceipts(db,identity,range,now=Date.now()){
- const result=await listFinanceEntries(db,identity,range,now),sales=result.entries.filter(e=>e.type==='sale'&&e.source?.type!=='log-labour');
+ const result=await listFinanceEntries(db,identity,range,now,{includeReturns:false}),sales=result.entries.filter(e=>e.type==='sale'&&e.source?.type!=='log-labour');
  const rows=await Promise.all(sales.map(async e=>{const saved=await db.doc(saleReceiptPathV807(result.empresaId)+'/'+e.id).get(),receipt=saved.exists?saved.data():null;return {...e,revision:receipt?.revision||0,settlement:await hydrateSaleReturnsV976(db,result.empresaId,e,receipt),receiptSignature:saleReceiptSignatureV807(e),receiptChanged:!!receipt&&receipt.signature!==saleReceiptSignatureV807(e)};}));
  const latest=await financeOwnerContext(db,identity,undefined,false,now);if(latest.empresaId!==result.empresaId)throw new PlatformError(409,'A empresa mudou.');
  return {...latest,report:saleAccountsV807(rows,range)};
@@ -21,7 +21,7 @@ export async function saveSaleReceipt(db,identity,input,now=Date.now(),promissor
  if(!input||Object.keys(input).some(k=>!['companyId','entryId','revision','operationId','action','date','amountCents','paymentId','payment','dueDate','saleDate','loadId','signature','acknowledged'].includes(k))||!uuid.test(input.entryId||'')||!uuid.test(input.operationId||'')||!Number.isSafeInteger(input.revision)||input.revision<0||!['initialize','pay','void','due',...(promissoria?['promissoria']:[])].includes(input.action)||!paymentDateV757(input.saleDate)||typeof input.signature!=='string'||!/^[a-f0-9]{64}$/.test(input.signature)||input.loadId!=null&&!/^[-\w]{1,120}$/.test(input.loadId)||input.acknowledged!==true)throw new PlatformError(400,'Confira a venda e confirme que este recebimento ainda não foi lançado no caixa.');
  const initial=await financeOwnerContext(db,identity,undefined,true,now);if(input.companyId!==initial.empresaId)throw new PlatformError(403,'A empresa mudou.');
  // Apply the same duplicate-sale review as the financial report before allowing receipts.
- const view=await listFinanceEntries(db,identity,{from:input.saleDate,to:input.saleDate},now),visible=view.entries.find(e=>e.id===input.entryId);
+ const view=await listFinanceEntries(db,identity,{from:input.saleDate,to:input.saleDate},now,{includeReturns:false}),visible=view.entries.find(e=>e.id===input.entryId);
  if(!visible||visible.type!=='sale'||visible.source?.type==='log-labour')throw new PlatformError(409,'Venda não encontrada. Consulte as vendas novamente.');
  const operationSignature=hash(input);
  return db.runTransaction(async tx=>{
