@@ -62,3 +62,16 @@ async function beginExchangeV990(receipts){
  const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
 }
 window.__smExchangeV990={begin:beginExchangeV990};
+
+// Keep exchange preparation failures next to the receipt action, including on mobile.
+function mountReceiptExchangeActionV1000(actions,receipt){
+ const button=document.createElement('button');button.type='button';button.className='btn btn-secondary';button.textContent='Trocar materiais';button.dataset.exchangeStartV990='1';actions.append(button);
+ const message=document.createElement('p');message.setAttribute('role','status');message.setAttribute('aria-live','polite');message.hidden=true;actions.append(message);
+ button.onclick=async()=>{
+  if(button.disabled)return;button.disabled=true;message.hidden=false;message.textContent='Preparando troca…';
+  try{await beginExchangeV990([receipt]);message.textContent='';message.hidden=true;}
+  catch(error){message.textContent=error.message;message.scrollIntoView?.({block:'nearest',behavior:'smooth'});}
+  finally{button.disabled=false;}
+ };
+ return button;
+}

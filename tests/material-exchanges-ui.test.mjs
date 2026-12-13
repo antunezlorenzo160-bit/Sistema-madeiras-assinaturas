@@ -22,3 +22,19 @@ test('unverified credit, changed customer and changed company cannot save an exc
 test('exchange balance queries only its original delivery, never unrelated client credit; draft restore can be cleared',async()=>{
  const s=setup();await s.c.exchangeRefreshV990();assert.deepEqual(JSON.parse(JSON.stringify(s.calls)),[{action:'balance',kind:'order',sourceId:'original'}]);s.c.exchangeRestoreV990({});assert.equal(s.c.exchangeSnapshotV990(),null);
 });
+
+function receiptActionSetup(){
+ const s=setup();s.set('exchangeDraftV990',null);Object.assign(s.c,{orcamento:[],orcamentoGuardadoEmEdicao:null,listaClientesV492:()=>[{id:'client1',nome:'Cliente cadastrado'}]});
+ class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.value='';this.textContent='';this.listeners={};}append(n){this.children.push(n);}add(n){this.append(n);}setAttribute(){}addEventListener(k,f){this.listeners[k]=f;}showModal(){this.open=true;}scrollIntoView(){this.scrolled=true;}}
+ const body=new Node('body'),actions=new Node('div');Object.assign(s.c.document,{body,createElement:t=>new Node(t)});s.c.Option=class extends Node{constructor(text,value){super('option');this.textContent=text;this.value=value;}};
+ const receipt={id:'r1',kind:'order',sourceId:'original',customer:{clientId:'client1'},creditCents:2700};
+ const button=s.c.mountReceiptExchangeActionV1000(actions,receipt);return {...s,actions,body,button};
+}
+test('receipt exchange button exposes blocking budget beside the action without discarding or writing anything',async()=>{
+ const s=receiptActionSetup();s.c.orcamento.push({madeira:'Peça existente'});await s.button.onclick();
+ const message=s.actions.children[1];assert.equal(message.hidden,false);assert.match(message.textContent,/Guarde o orçamento em andamento/);assert.equal(message.scrolled,true);assert.equal(s.button.disabled,false);assert.equal(s.c.orcamento.length,1);assert.equal(s.calls.length,0);assert.equal(s.body.children.length,0);
+ s.c.orcamento=[];await s.button.onclick();assert.equal(s.body.children.length,1);assert.equal(s.body.children[0].open,true);assert.equal(message.hidden,true);assert.equal(s.calls.length,0);
+});
+test('receipt exchange authorization failure stays visible and never starts a replacement',async()=>{
+ const s=receiptActionSetup();s.c.finOwnerV722=()=>false;await s.button.onclick();assert.match(s.actions.children[1].textContent,/responsável/);assert.equal(s.body.children.length,0);assert.equal(s.calls.length,0);assert.equal(s.button.disabled,false);
+});

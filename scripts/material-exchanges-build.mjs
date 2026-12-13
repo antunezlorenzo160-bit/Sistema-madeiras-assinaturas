@@ -9,7 +9,7 @@ export function applyMaterialExchangesV990(app){
  replace('if(o.creditIntentV978?.amountCents){','if(o.creditIntentV978?.amountCents||o.exchangeV990){');
  replace('>Confirmar compra</button>','>${o.exchangeV990?"Confirmar troca":"Confirmar compra"}</button>');
  replace('${o.creditAppliedV978?','${o.exchangeV990?`<p>Troca de materiais · ${o.exchangeV990.confirmed?"Confirmada":"A confirmar"} · ${o.exchangeV990.returnIds.length} comprovante(s) de devolução</p>`:""}${o.creditAppliedV978?');
- replace("button(actions,'Voltar às entregas',backToOrigins);","const exchangeStartV990=button(actions,'Trocar materiais',()=>beginExchangeV990([receipt]).catch(error=>status(error.message)));exchangeStartV990.dataset.exchangeStartV990='1';\n  button(actions,'Voltar às entregas',backToOrigins);");
+ replace("button(actions,'Voltar às entregas',backToOrigins);","mountReceiptExchangeActionV1000(actions,receipt);\n  button(actions,'Voltar às entregas',backToOrigins);");
  replace("  button(box,'Devolver',", "  button(box,'Trocar materiais',()=>{try{calculator.start(selected,state);}catch(error){status(error.message);}},true);\n  button(box,'Devolver',");
  // Launches use only the budget destination; the native order handles stock during delivery.
  replace('async function lancar(){','async function lancar(){\n if(!window.__smReturnCalcV973?.active()&&exchangeDraftV990&&document.querySelector(\'input[name="destinoLancamento"]:checked\')?.value!=="orcamento")return alert("Na troca, lance os substitutos no Orçamento.");');
