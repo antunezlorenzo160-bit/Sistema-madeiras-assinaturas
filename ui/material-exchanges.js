@@ -24,6 +24,7 @@ function exchangeSnapshotV990(validate=true){
  return {returnIds:[...exchangeDraftV990.returnIds],kind:exchangeDraftV990.kind,sourceId:exchangeDraftV990.sourceId,customerId:exchangeDraftV990.customerId,creditLimitCents:exchangeDraftV990.creditLimitCents};
 }
 function exchangeRenderV990(error=''){
+ try{exchangeHydrateDraftV1006();exchangePublishDraftV1006();}catch(e){error=e.message;}
  if(exchangeDraftV990&&exchangeSessionV990!==exchangeCurrentV990()){exchangeDraftV990=null;exchangeBalanceV990=null;}
  const creditInput=document.getElementById('creditBudgetAmountV978');if(creditInput)creditInput.readOnly=Boolean(exchangeDraftV990);
  for(const [id,route]of [['exchangeCalcV990','calculadora'],['exchangeBudgetV990','orcamento']]){
@@ -78,4 +79,34 @@ function mountReceiptExchangeActionV1000(actions,receipt){
   finally{button.disabled=false;}
  };
  return button;
+}
+
+// Exchange context travels with its actual shared budget lines, never inferred from names or sizes.
+function exchangeEnvelopeV1006(value){
+ const key=v=>typeof v==='string'&&/^[-\w]{1,120}$/.test(v),m=value?.exchange;
+ if(value?.version!==1006||value.companyId!==empresaV456||!m||!['order','load'].includes(m.kind)||!key(m.sourceId)||!key(m.customerId)||!Array.isArray(m.returnIds)||!m.returnIds.length||m.returnIds.length>50||new Set(m.returnIds).size!==m.returnIds.length||m.returnIds.some(id=>!key(id))||!Number.isSafeInteger(m.creditLimitCents)||m.creditLimitCents<0||value.client?.id!==m.customerId||typeof value.client?.nome!=='string'||typeof value.client?.telefone!=='string')throw Error('Confira a referência da troca sincronizada.');
+ return {version:1006,companyId:value.companyId,exchange:{returnIds:[...m.returnIds],kind:m.kind,sourceId:m.sourceId,customerId:m.customerId,creditLimitCents:m.creditLimitCents},client:{id:value.client.id,nome:value.client.nome.slice(0,180),telefone:value.client.telefone.slice(0,60)}};
+}
+function exchangeHydrateDraftV1006(){
+ if(exchangeDraftV990||typeof orcamento==='undefined'||!orcamento.length||!finOwnerV722())return;
+ if(typeof orcamentoGuardadoEmEdicao!=='undefined'&&orcamentoGuardadoEmEdicao&&typeof orcamentosGuardados!=='undefined'&&orcamentosGuardados.find(o=>o.id===orcamentoGuardadoEmEdicao)?.exchangeV990?.confirmed)return;
+ if(!orcamento.some(row=>row.exchangeDraftV1006))return;
+ const contexts=orcamento.map(row=>exchangeEnvelopeV1006(row.exchangeDraftV1006)),first=contexts[0],signature=JSON.stringify(first);
+ if(contexts.some(value=>JSON.stringify(value)!==signature))throw Error('Os itens sincronizados pertencem a trocas diferentes. Confira o orçamento antes de continuar.');
+ exchangeDraftV990=first.exchange;exchangeSessionV990=exchangeCurrentV990();exchangeBalanceV990=null;
+ $('orcCliente').dataset.customerIdV938=first.client.id;$('orcCliente').value=first.client.nome;$('orcTelefone').value=first.client.telefone;
+ creditRestoreV978({clienteIdV938:first.client.id,creditIntentV978:{customerId:first.client.id,amountCents:Math.min(first.exchange.creditLimitCents,creditBudgetTotalV978()||0)}},false);
+ window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(false),cliente:first.client.nome,telefone:first.client.telefone,desconto:$('orcDesconto').value}));
+ exchangeRefreshV990();
+}
+function exchangePublishDraftV1006(){
+ if(!exchangeDraftV990||exchangeSessionV990!==exchangeCurrentV990()||typeof orcamento==='undefined'||!orcamento.length||!finOwnerV722()||typeof enfileirarOffline!=='function')return;
+ if(customerIdForBudgetV938()!==exchangeDraftV990.customerId)return;
+ const context=exchangeEnvelopeV1006({version:1006,companyId:empresaV456,exchange:exchangeDraftV990,client:{id:exchangeDraftV990.customerId,nome:$('orcCliente').value,telefone:$('orcTelefone').value}}),signature=JSON.stringify(context);let changed=false;
+ for(const row of orcamento)if(row.exchangeDraftV1006&&JSON.stringify(exchangeEnvelopeV1006(row.exchangeDraftV1006).exchange)!==JSON.stringify(context.exchange))throw Error('Há item de outra troca no orçamento. Confira antes de continuar.');
+ for(const row of orcamento){
+  if(JSON.stringify(row.exchangeDraftV1006)===signature)continue;
+  enfileirarOffline(COL.orcamento,row.id,{exchangeDraftV1006:context,atualizadoEm:Date.now()},'merge');row.exchangeDraftV1006=context;changed=true;
+ }
+ if(changed){window.__v456Local.setItem(STORAGE.orcamento,JSON.stringify(orcamento));if(typeof agendarSyncLancamentoV902==='function')agendarSyncLancamentoV902();}
 }
