@@ -169,6 +169,7 @@ async function abrirCompartilhamentoDocumento(button){
     if(!navigator.onLine)throw Error('Conecte-se à internet para criar o link.');
     const user=authV456.currentUser,company=empresaV456;
     if(!user)throw Error('Entre no sistema para compartilhar.');
+    if(typeof creditPrepareSharedDocumentV1003==='function'){status.textContent='Conferindo crédito da troca…';await creditPrepareSharedDocumentV1003(button);}
     flushLaunchPaintV831();
     const snapshot=documentoCompartilhadoDados(button);
     const recipient=documentoCompartilhadoWhatsAppV959(button);

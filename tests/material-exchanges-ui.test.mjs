@@ -38,3 +38,7 @@ test('receipt exchange button exposes blocking budget beside the action without 
 test('receipt exchange authorization failure stays visible and never starts a replacement',async()=>{
  const s=receiptActionSetup();s.c.finOwnerV722=()=>false;await s.button.onclick();assert.match(s.actions.children[1].textContent,/responsável/);assert.equal(s.body.children.length,0);assert.equal(s.calls.length,0);assert.equal(s.button.disabled,false);
 });
+
+test('exchange draft may autosave before balance is ready, but confirmation still requires verified balance',()=>{
+ const s=setup();s.set('exchangeBalanceV990',null);const before=JSON.stringify(s.c.exchangeSnapshotV990(false));assert.match(before,/return1/);assert.throws(()=>s.c.exchangeSnapshotV990(),/saldo/);assert.equal(s.calls.length,0);s.c.empresaV456='other';assert.equal(s.c.exchangeSnapshotV990(false),null);
+});

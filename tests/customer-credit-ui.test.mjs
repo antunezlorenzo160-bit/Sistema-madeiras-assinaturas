@@ -24,5 +24,20 @@ test('late response after company switch keeps original command for recovery and
 });
 test('original native final confirmation invokes server only for credit intent and retains normal confirmation path',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),app=JSON.parse(html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),start=app.indexOf('async function confirmarCompraOrcamento(id){'),end=app.indexOf('\nasync function ',start+1),native=app.slice(start,end);
- assert(native.indexOf('if(!confirm(')<native.indexOf('await creditConfirmOrderV978(o,atualizado)'));assert.match(native,/else\{await gravarDoc\(COL.orcamentosGuardados,id,atualizado\)\}/);assert.match(app,/creditIntentV978:creditIntentV978\(\)/);assert.match(app,/Crédito \/ devolver dinheiro/);assert.match(app,/Créditos de clientes/);
+ assert(native.indexOf('if(!confirm(')<native.indexOf('await creditConfirmOrderV978(o,atualizado)'));assert.match(native,/else\{await gravarDoc\(COL.orcamentosGuardados,id,atualizado\)\}/);assert.match(app,/creditIntentV978:creditIntentV978\(validateCredit\)/);assert.match(app,/Crédito \/ devolver dinheiro/);assert.match(app,/Créditos de clientes/);
+});
+
+test('restoring and autosaving a pending credit draft does not require balance; explicit save remains guarded',()=>{
+ const s=setup(),draft={creditIntentV978:{customerId:'client1',amountCents:2700},exchangeV990:{customerId:'client1'}};
+ s.c.creditRestoreV978(draft,false);assert.equal(s.node('creditBudgetAmountV978').value,'27,00');
+ assert.deepEqual(JSON.parse(JSON.stringify(s.c.creditIntentV978(false))),draft.creditIntentV978);assert.throws(()=>s.c.creditIntentV978(),/Confira o saldo/);assert.equal(s.calls.length,0);
+});
+test('sharing current budget waits for balance while a saved document does not query or consume credit',async()=>{
+ const s=setup();await s.c.creditRefreshV978(true);s.node('creditBudgetAmountV978').value='27,00';let done;s.setSend(()=>new Promise(resolve=>done=resolve));
+ const task=s.c.creditPrepareSharedDocumentV1003({dataset:{shareDocument:'orcamento'}});for(let i=0;i<10&&!done;i++)await Promise.resolve();assert(done);assert.throws(()=>s.c.creditIntentV978(),/Confira o saldo/);
+ done({companyId:'tenant',availableCents:2700});await task;assert.equal(s.c.creditIntentV978().amountCents,2700);const count=s.calls.length;await s.c.creditPrepareSharedDocumentV1003({dataset:{shareDocument:'pedido'}});assert.equal(s.calls.length,count);assert(s.calls.every(c=>c.action==='balance'));
+});
+test('failed balance during share is recoverable and preserves typed credit and local pending command',async()=>{
+ const s=setup();await s.c.creditRefreshV978(true);s.node('creditBudgetAmountV978').value='27,00';s.setSend(async()=>{throw Error('Offline');});
+ await assert.rejects(s.c.creditPrepareSharedDocumentV1003({dataset:{shareDocument:'orcamento'}}),/Atualizar saldo/);assert.equal(s.node('creditBudgetAmountV978').value,'27,00');assert.equal(s.c.creditIntentV978(false).amountCents,2700);assert.equal(s.storage.size,0);
 });

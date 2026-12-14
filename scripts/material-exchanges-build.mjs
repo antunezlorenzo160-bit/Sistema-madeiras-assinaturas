@@ -3,7 +3,7 @@ export function applyMaterialExchangesV990(app){
  if(app.includes('// MATERIAL_EXCHANGES_V990'))return app;
  const replace=(a,b)=>{if(!app.includes(a))throw Error('Troca: trecho ausente '+a.slice(0,100));app=app.replace(a,()=>b);};
  replace('function calcPreview(){','// MATERIAL_EXCHANGES_V990\n'+readFileSync(new URL('../ui/material-exchanges.js',import.meta.url),'utf8')+'\nfunction calcPreview(){');
- replace('function budgetExtraSnapshotV950(){return {','function budgetExtraSnapshotV950(){return {exchangeV990:exchangeSnapshotV990(),');
+ replace('function budgetExtraSnapshotV950(validateCredit=true){return {','function budgetExtraSnapshotV950(validateCredit=true){return {exchangeV990:exchangeSnapshotV990(validateCredit),');
  replace('function fillBudgetExtrasV950(order={},contactOnly=false){','function fillBudgetExtrasV950(order={},contactOnly=false){exchangeRestoreV990(order,contactOnly);');
  replace('function renderOrcamento(){','function renderOrcamento(){exchangeRenderV990();');
  replace('if(o.creditIntentV978?.amountCents){','if(o.creditIntentV978?.amountCents||o.exchangeV990){');

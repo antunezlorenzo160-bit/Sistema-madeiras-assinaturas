@@ -12,8 +12,9 @@ async function exchangeRefreshV990(){
  try{const result=await creditRequestV978({action:'balance',kind:draft.kind,sourceId:draft.sourceId});if(exchangeDraftV990!==draft||session!==exchangeCurrentV990())return;exchangeBalanceV990=result.availableCents;exchangeRenderV990();}
  catch(error){if(exchangeDraftV990===draft){exchangeBalanceV990=null;exchangeRenderV990(error.message);}}
 }
-function exchangeSnapshotV990(){
+function exchangeSnapshotV990(validate=true){
  if(!exchangeDraftV990)return null;
+ if(!validate)return exchangeSessionV990===exchangeCurrentV990()?{returnIds:[...exchangeDraftV990.returnIds],kind:exchangeDraftV990.kind,sourceId:exchangeDraftV990.sourceId,customerId:exchangeDraftV990.customerId,creditLimitCents:exchangeDraftV990.creditLimitCents}:null;
  if(exchangeSessionV990!==exchangeCurrentV990()||!finOwnerV722())throw Error('Reabra a troca na conta do responsável.');
  if(customerIdForBudgetV938()!==exchangeDraftV990.customerId)throw Error('Mantenha o cliente cadastrado da troca.');
  if(exchangeBalanceV990===null)throw Error('Confira o saldo da troca antes de guardar.');
@@ -34,7 +35,7 @@ function exchangeRenderV990(error=''){
   add('p',error||('Lance os novos materiais no Orçamento. Substitutos: '+creditMoneyLabelV978(total)+' · Crédito previsto: '+creditMoneyLabelV978(credit)+' · Diferença a pagar: '+creditMoneyLabelV978(total-credit)));
   add('p','A devolução já foi registrada. A troca e o uso do crédito serão confirmados ao confirmar o novo pedido; a entrega segue o fluxo normal.');
   const refresh=add('button','Atualizar saldo da troca');refresh.type='button';refresh.className='btn btn-secondary';refresh.onclick=()=>exchangeRefreshV990();
-  const leave=add('button','Sair da preparação da troca');leave.type='button';leave.className='btn btn-secondary';leave.onclick=()=>{if(orcamento.length)return alert('Guarde ou limpe os materiais do orçamento antes de sair da preparação.');if(!confirm('Sair da preparação? A devolução já registrada será preservada.'))return;exchangeDraftV990=null;exchangeBalanceV990=null;if(creditInput)creditInput.value='';window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:$('orcDesconto').value}));exchangeRenderV990();};
+  const leave=add('button','Sair da preparação da troca');leave.type='button';leave.className='btn btn-secondary';leave.onclick=()=>{if(orcamento.length)return alert('Guarde ou limpe os materiais do orçamento antes de sair da preparação.');if(!confirm('Sair da preparação? A devolução já registrada será preservada.'))return;exchangeDraftV990=null;exchangeBalanceV990=null;if(creditInput)creditInput.value='';window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(false),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:$('orcDesconto').value}));exchangeRenderV990();};
  }
  if(typeof creditRenderSummaryV1002==='function')creditRenderSummaryV1002();
 }
@@ -57,7 +58,7 @@ async function beginExchangeV990(receipts){
   $('orcCliente').dataset.customerIdV938=String(client.id);$('orcCliente').value=client.nome||'';$('orcTelefone').value=client.telefone||'';$('orcDesconto').value=0;
   const target=document.querySelector('input[name="destinoLancamento"][value="orcamento"]');if(target){target.checked=true;target.dispatchEvent(new Event('change',{bubbles:true}));}
   await creditRefreshV978(true);if(session!==exchangeCurrentV990())throw Error('A sessão mudou.');
-  window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:0}));
+  window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(false),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:0}));
   renderOrcamento();exchangeRenderV990();dialog.close();abrirInicioDestinoV492('calculadora');
  }catch(error){message.textContent=error.message;start.disabled=false;}};
  const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();

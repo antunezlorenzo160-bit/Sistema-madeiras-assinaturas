@@ -7,8 +7,11 @@ export function applyCustomerCreditV978(app){
  replace('<button class="pc-nav-btn" data-pcnav="materialReturnsV970">','<button type="button" class="pc-nav-btn" data-open-credit-v978>Créditos de clientes</button><button class="pc-nav-btn" data-pcnav="materialReturnsV970">');
  replace('<fieldset class="budget-fields-v950"><legend>Ajustes do orçamento</legend>','<fieldset id="creditBudgetV978" class="budget-fields-v950 no-print" hidden><legend>Crédito do cliente</legend><p id="creditBudgetStatusV978" role="status"></p><label>Crédito a usar neste pedido (R$)<input id="creditBudgetAmountV978" inputmode="decimal" placeholder="0,00"></label><button type="button" class="btn btn-secondary" id="creditBudgetRefreshV978">Atualizar saldo</button><button type="button" class="btn btn-secondary" id="creditBudgetAllV978">Usar todo o saldo</button><p>O crédito será usado apenas ao confirmar a compra. Guardar o orçamento não consome saldo.</p></fieldset><fieldset class="budget-fields-v950"><legend>Ajustes do orçamento</legend>');
  replace('function calcPreview(){','// CUSTOMER_CREDIT_V978\n'+read('ui/customer-credit.js')+'\nfunction calcPreview(){');
- replace('function budgetExtraSnapshotV950(){return {','function budgetExtraSnapshotV950(){return {creditIntentV978:creditIntentV978(),');
+ replace('function budgetExtraSnapshotV950(){return {','function budgetExtraSnapshotV950(validateCredit=true){return {creditIntentV978:creditIntentV978(validateCredit),');
  replace('function fillBudgetExtrasV950(order={},contactOnly=false){','function fillBudgetExtrasV950(order={},contactOnly=false){creditRestoreV978(order,contactOnly);');
+ // Saving local form state must not require a completed network balance query.
+ app=app.replaceAll('...budgetExtraSnapshotV950(),','...budgetExtraSnapshotV950(false),');
+ app=app.replaceAll('const extra=budgetExtraSnapshotV950();','const extra=budgetExtraSnapshotV950(false);');
  // Consume only inside the native final-confirmation branch, after all prompts/validation.
  const start=app.indexOf('async function confirmarCompraOrcamento(id){'),end=app.indexOf('\nasync function ',start+1);if(start<0||end<0)throw Error('Confirmação nativa ausente.');
  let confirmation=app.slice(start,end);
