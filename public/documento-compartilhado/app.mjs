@@ -30,7 +30,11 @@ function show(data){
   if(data.totais.length||data.totaisProdutos?.length){
     const totals=append(append(content,'section',null,'totals'),'dl');
     for(const row of data.totais){append(totals,'dt',row.rotulo);append(totals,'dd',row.valor);}
-    for(const row of data.totaisProdutos||[]){
+    const products=data.totaisProdutos||[];
+    // A single product that equals the document volume adds no new information below the amounts.
+    const volumeText=value=>String(value||'').trim().replace(/\s+/g,' ');
+    const repeatedVolume=['orcamento','orcamento-salvo','pedido'].includes(data.tipo)&&products.length===1&&data.totais.some(row=>row.rotulo==='Volume total'&&volumeText(row.valor)===volumeText(products[0].volume));
+    for(const row of repeatedVolume?[]:products){
       append(totals,'dt',nomeProdutoSemRepeticaoV909(row.produto));append(totals,'dd',row.volume);
     }
   }
