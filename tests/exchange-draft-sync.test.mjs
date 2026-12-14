@@ -23,3 +23,12 @@ test('foreign, mixed and incomplete references reject before applying customer o
  for(const contexts of [[envelope,{...envelope,companyId:'other'}],[envelope,{...envelope,exchange:{...meta,sourceId:'other'}}],[envelope,null]]){const s=device(items.map((row,i)=>({...row,...(contexts[i]?{exchangeDraftV1006:copy(contexts[i])}:{})})));assert.throws(()=>s.c.exchangeHydrateDraftV1006(),/referência|diferentes/);assert.equal(s.field('orcCliente').value,'');assert.equal(s.requests.length,0);assert.equal(s.writes.length,0);}
  const s=device([{...items[0]},{...items[1],exchangeDraftV1006:{...envelope,exchange:{...meta,sourceId:'other'}}}]);s.set('exchangeDraftV990',meta);s.set('exchangeSessionV990','tenant:owner');s.field('orcCliente').dataset.customerIdV938='client1';assert.throws(()=>s.c.exchangePublishDraftV1006(),/outra troca/);assert.equal(s.writes.length,0);
 });
+
+test('Firestore key ordering and harmless contact formatting do not queue unchanged exchange context again',()=>{
+ const s=device();s.set('exchangeDraftV990',meta);s.set('exchangeSessionV990','tenant:owner');s.field('orcCliente').dataset.customerIdV938='client1';s.field('orcCliente').value='Cliente da troca';s.field('orcTelefone').value='49999991234';s.c.exchangePublishDraftV1006();assert.equal(s.writes.length,2);
+ const server=v=>Array.isArray(v)?v.map(server):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,server(v[k])])):v;
+ for(let i=0;i<4;i++){s.c.orcamento=server(copy(s.c.orcamento));s.c.exchangePublishDraftV1006();}assert.equal(s.writes.length,2);assert.equal(s.scheduled(),1);
+ s.field('orcTelefone').value='(49) 99999-1234';s.c.exchangePublishDraftV1006();assert.equal(s.writes.length,2);
+ s.c.orcamento.push({id:'new-piece',quantidade:1,valor:20});s.c.exchangePublishDraftV1006();assert.equal(s.writes.length,3);assert.equal(s.writes.at(-1).id,'new-piece');assert.equal(s.scheduled(),2);
+ s.c.orcamento=server(copy(s.c.orcamento));s.c.exchangePublishDraftV1006();assert.equal(s.writes.length,3);
+});

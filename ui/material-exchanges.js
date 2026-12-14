@@ -104,10 +104,13 @@ function exchangeHydrateDraftV1006(){
 function exchangePublishDraftV1006(){
  if(!exchangeDraftV990||exchangeSessionV990!==exchangeCurrentV990()||typeof orcamento==='undefined'||!orcamento.length||!finOwnerV722()||typeof enfileirarOffline!=='function')return;
  if(customerIdForBudgetV938()!==exchangeDraftV990.customerId)return;
- const context=exchangeEnvelopeV1006({version:1006,companyId:empresaV456,exchange:exchangeDraftV990,client:{id:exchangeDraftV990.customerId,nome:$('orcCliente').value,telefone:$('orcTelefone').value}}),signature=JSON.stringify(context);let changed=false;
- for(const row of orcamento)if(row.exchangeDraftV1006&&JSON.stringify(exchangeEnvelopeV1006(row.exchangeDraftV1006).exchange)!==JSON.stringify(context.exchange))throw Error('Há item de outra troca no orçamento. Confira antes de continuar.');
+ let context=exchangeEnvelopeV1006({version:1006,companyId:empresaV456,exchange:exchangeDraftV990,client:{id:exchangeDraftV990.customerId,nome:$('orcCliente').value,telefone:$('orcTelefone').value}});
+ const existing=orcamento.filter(row=>row.exchangeDraftV1006).map(row=>exchangeEnvelopeV1006(row.exchangeDraftV1006));
+ if(existing.some(value=>JSON.stringify(value.exchange)!==JSON.stringify(context.exchange)))throw Error('Há item de outra troca no orçamento. Confira antes de continuar.');
+ // Reuse the sent identity snapshot; formatting changes in local fields are not new associations.
+ if(existing.length)context=existing[0];const signature=JSON.stringify(context);let changed=false;
  for(const row of orcamento){
-  if(JSON.stringify(row.exchangeDraftV1006)===signature)continue;
+  if(row.exchangeDraftV1006&&JSON.stringify(exchangeEnvelopeV1006(row.exchangeDraftV1006))===signature)continue;
   enfileirarOffline(COL.orcamento,row.id,{exchangeDraftV1006:context,atualizadoEm:Date.now()},'merge');row.exchangeDraftV1006=context;changed=true;
  }
  if(changed){window.__v456Local.setItem(STORAGE.orcamento,JSON.stringify(orcamento));if(typeof agendarSyncLancamentoV902==='function')agendarSyncLancamentoV902();}
