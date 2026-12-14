@@ -38,3 +38,25 @@ test('CRM reserves the actual viewport space below controls and responds to chan
  active=false;observers.find(x=>x.node===panel).fn();flush();
  assert.equal(body.classList.contains('crm-fixed-v955'),false);assert(!boardProperties.has('max-height'));wheel(event(-100));assert.equal(board.scrollTop,800);
 });
+
+test('desktop cursor edges scroll both ways, stop in center/at limits and never take over forms, clicks or other screens',()=>{
+ const source=readFileSync(new URL('../ui/crm-layout.js',import.meta.url),'utf8'),events={},frames=new Map();let sequence=0,active=true;
+ const classes=()=>{const set=new Set();return {contains:v=>set.has(v),toggle(v,on){on?set.add(v):set.delete(v);}};};
+ const board={scrollTop:200,scrollHeight:1400,clientHeight:400,getBoundingClientRect:()=>({top:180,bottom:580,left:200,right:1000}),style:{setProperty(){},removeProperty(){}}};
+ const panel={classList:{contains:()=>active},getBoundingClientRect:()=>({bottom:590}),closest:()=>({}),querySelector:()=>null,addEventListener:(k,f)=>events['panel:'+k]=f,contains:()=>true};
+ const body={classList:classes()},root={classList:classes(),style:{setProperty(){}}},header={getBoundingClientRect:()=>({bottom:70})};
+ const document={body,documentElement:root,hidden:false,getElementById:id=>id==='crmV913'?panel:id==='crmBoardV913'?board:null,querySelector:s=>s.includes('header')?header:null,addEventListener:(k,f)=>events['doc:'+k]=f};
+ const c={document,window:{visualViewport:{height:600,offsetTop:0,addEventListener(){}},addEventListener:(k,f)=>events['window:'+k]=f,scrollTo(){},matchMedia:()=>({matches:false})},innerWidth:1200,innerHeight:600,getComputedStyle:()=>({display:'none'}),requestAnimationFrame:f=>{frames.set(++sequence,f);return sequence;},cancelAnimationFrame:id=>frames.delete(id),setTimeout:f=>f(),MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}};
+ vm.runInNewContext(source,c);const step=time=>{const next=frames.entries().next().value;if(next){frames.delete(next[0]);next[1](time);}};step(0);
+ const move=(x,y,extra={})=>events['doc:pointermove']({clientX:x,clientY:y,pointerType:'mouse',buttons:0,target:{closest:()=>null},...extra});
+ move(500,575);step(16);assert(board.scrollTop>200);const down=board.scrollTop;step(32);assert(board.scrollTop>down);
+ move(500,350);assert.equal(frames.size,0);const center=board.scrollTop;step(48);assert.equal(board.scrollTop,center);
+ move(500,182);step(64);assert(board.scrollTop<center);events['doc:pointerdown']();assert.equal(frames.size,0);
+ const before=board.scrollTop;for(const extra of [{pointerType:'touch'},{buttons:1},{target:{closest:()=>({tagName:'INPUT'})}}])move(500,575,extra);assert.equal(frames.size,0);assert.equal(board.scrollTop,before);
+ move(100,575);assert.equal(frames.size,0);move(500,575);events['window:blur']();assert.equal(frames.size,0);
+ move(500,575);events['doc:pointerleave']();assert.equal(frames.size,0);
+ board.scrollTop=1000;move(500,575);step(80);assert.equal(board.scrollTop,1000);assert.equal(frames.size,0);
+ board.scrollTop=0;move(500,182);step(96);assert.equal(board.scrollTop,0);assert.equal(frames.size,0);
+ move(500,575);active=false;step(112);assert.equal(board.scrollTop,0);assert.equal(frames.size,0);
+ active=true;move(500,575);document.hidden=true;events['doc:visibilitychange']();assert.equal(frames.size,0);
+});
