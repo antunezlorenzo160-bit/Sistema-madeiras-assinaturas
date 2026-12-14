@@ -53,3 +53,12 @@ body.return-all-v974 #calculadora .madeira-total-row{grid-template-columns:1fr!i
 #returnAllActionV974[hidden]{display:none!important}
 #returnAllActionV974{padding:10px;margin:6px 0}
 #returnAllActionV974 button{display:block;width:100%;margin-top:8px}
+
+/* Keep live sync text and Chrome viewport changes from moving a mobile receipt. */
+@media screen and (max-width:760px){
+ html.rolagem-interna-abas body:has(#materialReturnsV970.active){height:100svh!important;max-height:100svh!important}
+ body:has(#materialReturnsV970.active)>header .sync-status-bar{flex-wrap:nowrap!important;white-space:nowrap!important;height:22px!important;min-height:22px!important;max-height:22px!important;line-height:22px!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%;box-sizing:border-box;scrollbar-width:none}
+ body:has(#materialReturnsV970.active)>header .sync-status-bar>span{flex:0 0 auto!important;white-space:nowrap!important}
+ body:has(#materialReturnsV970.active)>header .sync-status-bar::-webkit-scrollbar{display:none}
+ body:has(#materialReturnsV970.active)>main{overflow-anchor:none!important}
+}

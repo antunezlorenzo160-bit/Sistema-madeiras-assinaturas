@@ -2,12 +2,12 @@ function returnReceiptPrintTextV981(text,settlementLines){return [String(lerEmpr
 function mountReturnProofV980(host,receipt,request){
  const money=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),origin=receipt.kind==='order'?'pedido':'carregamento';
  const box=document.createElement('section');box.className='return-line-v970';box.setAttribute('aria-live','polite');host.append(box);
- const state={lines:['Acertos ainda não conferidos. Consulte o saldo atualizado.']},add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};let ticket=0;
+ const state={lines:['Acertos ainda não conferidos. Consulte o saldo atualizado.']},add=(parent,tag,text)=>{const n=document.createElement(tag);n.textContent=text;parent.append(n);return n;};let ticket=0,rendered=false,refreshError=null;
  async function refresh(){
-  if(box.isConnected===false)return;const version=++ticket;box.replaceChildren();add(box,'p','Conferindo acertos do '+origin+'…');
+  if(box.isConnected===false)return;const version=++ticket;if(!rendered){box.replaceChildren();add(box,'p','Conferindo acertos do '+origin+'…');}
   try{
    const {summary,exchange,presentation}=await request({action:'settlement',id:receipt.id});if(version!==ticket||box.isConnected===false)return;
-   box.replaceChildren();add(box,'h4','Acertos do '+origin+' de origem');add(box,'strong',summary.status);
+   box.replaceChildren();rendered=true;refreshError=null;add(box,'h4','Acertos do '+origin+' de origem');add(box,'strong',summary.status);
    state.presentation=presentation;if(presentation?.unpaid){const note=add(box,'p',presentation.note);}
    const lines=['Acertos do '+origin+' de origem: '+summary.status];
    if(summary.availableCents!==null){lines.push('Dinheiro já devolvido: '+money(summary.refundCents),'Crédito usado em outros pedidos: '+money(summary.appliedCents),'Crédito ainda disponível: '+money(summary.availableCents));for(const text of lines.slice(1))add(box,'p',text);}
@@ -23,7 +23,7 @@ function mountReturnProofV980(host,receipt,request){
     const open=add(box,'button','Abrir pedido da troca');open.type='button';open.className='btn btn-secondary';open.onclick=()=>window.__smCrmCoreV913.openDocument(exchange.orderId);
    }
    const note='Os acertos acima pertencem ao '+origin+' e podem incluir outras devoluções desse documento.';add(box,'small',note);state.lines=[...lines,note];
-  }catch(error){if(version===ticket){box.replaceChildren();add(box,'p','Acerto a conferir: '+error.message);state.lines=['Acerto a conferir. Consulte o saldo atualizado.'];}}
+  }catch(error){if(version===ticket&&box.isConnected!==false){if(!rendered){box.replaceChildren();refreshError=null;}if(!refreshError)refreshError=add(box,'p','');refreshError.textContent='Acerto a conferir: '+error.message;state.lines=['Acerto a conferir. Consulte o saldo atualizado.'];}}
  }
  window.__smReturnProofRefreshV980=refresh;state.ready=refresh();
  state.share=async()=>{

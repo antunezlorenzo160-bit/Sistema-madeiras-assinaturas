@@ -49,3 +49,13 @@ test('check link failure remains visible inside expanded link options and can be
  const proof=ctx.mountReturnProofV980(new Node('div'),{id:'r',kind:'order'},async input=>{if(input.action==='settlement')return {summary:{status:'ok',availableCents:0,refundCents:0,appliedCents:0,events:[]}};if(fail)throw Error('Sem conexão');return {token:'same',revision:1,updatedAt:1,disabled:false};});await proof.ready;await proof.share();fail=true;
  const check=walk(body).find(n=>n.textContent==='Conferir link');await check.onclick();const options=walk(body).find(n=>n.tag==='details');assert.match(options.text,/Sem conexão/);assert.equal(check.disabled,false);
 });
+
+test('refresh keeps existing settlement content while waiting, ignores obsolete replies and does not collapse on error',async()=>{
+ const host=new Element('div');let handler=async()=>({summary:{status:'Crédito disponível',availableCents:2700,refundCents:0,appliedCents:0,events:[]}});
+ const ctx={document:{createElement:t=>new Element(t)},window:{addEventListener(){}}};vm.createContext(ctx);vm.runInContext(source,ctx);
+ const proof=ctx.mountReturnProofV980(host,{id:'r',kind:'order'},()=>handler());await proof.ready;const box=host.children[0],before=[...box.children];
+ let resolve;handler=()=>new Promise(r=>resolve=r);const pending=ctx.window.__smReturnProofRefreshV980();assert.deepEqual(box.children,before);assert.match(host.text,/Crédito disponível/);
+ handler=async()=>{throw Error('Sem conexão');};await ctx.window.__smReturnProofRefreshV980();assert.match(host.text,/Crédito disponível/);assert.match(host.text,/Acerto a conferir: Sem conexão/);assert(box.children.includes(before[0]));
+ resolve({summary:{status:'Resposta antiga',availableCents:0,refundCents:0,appliedCents:0,events:[]}});await pending;assert(!host.text.includes('Resposta antiga'));
+ handler=async()=>({summary:{status:'Acerto concluído',availableCents:0,refundCents:2700,appliedCents:0,events:[]}});await ctx.window.__smReturnProofRefreshV980();assert.match(host.text,/Acerto concluído/);assert(!host.text.includes('Sem conexão'));assert(!host.text.includes('Crédito disponível'));
+});
