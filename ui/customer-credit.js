@@ -57,7 +57,7 @@ async function creditRefreshV978(force=false){
  creditV978.clientId=clientId;creditV978.available=null;creditV978.loadedFor=token;const generation=++creditV978.generation;
  host.hidden=!clientId;if(!clientId)return;
  label.textContent='Conferindo crédito do cliente…';
- try{const result=await creditRequestV978({action:'balance',clientId});if(generation!==creditV978.generation||session!==creditSessionV978())return;creditV978.available=result.availableCents;label.textContent=result.availableCents?'Este cliente tem '+creditMoneyLabelV978(result.availableCents)+' de crédito disponível.':'Este cliente não tem crédito disponível.';}
+ try{const result=await creditRequestV978({action:'balance',clientId});if(generation!==creditV978.generation||session!==creditSessionV978())return;creditV978.available=result.availableCents;creditRenderSummaryV1002();label.textContent=result.availableCents?'Este cliente tem '+creditMoneyLabelV978(result.availableCents)+' de crédito disponível.':'Este cliente não tem crédito disponível.';}
  catch(error){if(generation===creditV978.generation){label.textContent=error.message;creditV978.loadedFor='';}}
 }
 async function creditConfirmOrderV978(order,next){
@@ -120,10 +120,35 @@ window.__smCreditV978={open:openCreditV978};
 function mountCreditV978(){
  const input=document.getElementById('orcCliente'),amount=document.getElementById('creditBudgetAmountV978');if(!input||!amount)return;
  document.getElementById('creditBudgetRefreshV978').onclick=()=>creditRefreshV978(true);
- document.getElementById('creditBudgetAllV978').onclick=()=>{if(creditV978.available){try{const total=creditBudgetTotalV978();amount.value=(Math.min(creditV978.available,total??creditV978.available)/100).toFixed(2).replace('.',',');}catch(error){document.getElementById('creditBudgetStatusV978').textContent=error.message;}}};
- const changed=()=>setTimeout(()=>creditRefreshV978(),0);input.addEventListener('change',changed);input.addEventListener('input',changed);document.getElementById('orcTelefone')?.addEventListener('input',changed);
+ document.getElementById('creditBudgetAllV978').onclick=()=>{if(creditV978.available){try{const total=creditBudgetTotalV978();amount.value=(Math.min(creditV978.available,total??creditV978.available)/100).toFixed(2).replace('.',',');creditRenderSummaryV1002();}catch(error){document.getElementById('creditBudgetStatusV978').textContent=error.message;}}};
+ amount.addEventListener('input',creditRenderSummaryV1002);
+ const changed=()=>setTimeout(()=>{creditRefreshV978();creditRenderSummaryV1002();},0);input.addEventListener('change',changed);input.addEventListener('input',changed);document.getElementById('orcTelefone')?.addEventListener('input',changed);
  new MutationObserver(changed).observe(input,{attributes:true,attributeFilter:['data-customer-id-v938']});
  document.addEventListener('click',e=>{if(e.target.closest('[data-open-credit-v978]'))openCreditV978();if(e.target.closest('[data-tab="orcamento"]'))changed();});
  creditRefreshV978();
 }
 setTimeout(mountCreditV978,0);
+
+function creditCurrentDocumentV1002(total){
+ const editing=typeof orcamentoGuardadoEmEdicao==='undefined'?null:orcamentosGuardados.find(o=>o.id===orcamentoGuardadoEmEdicao);
+ if(editing?.creditAppliedV978)return editing;
+ if(typeof exchangeDraftV990!=='undefined'&&exchangeDraftV990){
+  if(exchangeSessionV990!==creditSessionV978()||exchangeBalanceV990===null)throw Error('Confira o saldo da troca.');
+  return {exchangeV990:exchangeDraftV990,creditIntentV978:{amountCents:Math.min(total,exchangeBalanceV990,exchangeDraftV990.creditLimitCents)}};
+ }
+ const value=document.getElementById('creditBudgetAmountV978')?.value.trim();
+ return value?{creditIntentV978:{amountCents:creditMoneyV978(value)}}:{};
+}
+function creditSummaryHtmlV1002(order,total){
+ return creditDocumentSummaryV1002(order,total).map(row=>'<div><span>'+row.label+'</span><strong>'+(row.cents<0?'− ':'')+creditMoneyLabelV978(Math.abs(row.cents))+'</strong></div>').join('');
+}
+function creditRenderSummaryV1002(){
+ const totalNode=document.getElementById('orcTotal');if(!totalNode?.parentElement?.parentElement)return;
+ let host=document.getElementById('creditSummaryV1002');
+ if(!host){host=document.createElement('div');host.id='creditSummaryV1002';host.className='stat';host.style.gridColumn='1 / -1';host.setAttribute('aria-live','polite');totalNode.parentElement.parentElement.append(host);}
+ try{
+  const total=creditBudgetTotalV978();if(total===null)throw Error('Confira o total do orçamento.');
+  const order=creditCurrentDocumentV1002(total),rows=creditDocumentSummaryV1002(order,total);host.hidden=!rows.length;host.replaceChildren();
+  for(const row of rows){const line=document.createElement('div');line.style.cssText='display:flex;justify-content:space-between;gap:12px;margin:6px 0';const label=document.createElement('span'),value=document.createElement('strong');label.textContent=row.label;value.textContent=(row.cents<0?'− ':'')+creditMoneyLabelV978(Math.abs(row.cents));line.append(label,value);host.append(line);}
+ }catch(error){host.hidden=false;host.replaceChildren();host.textContent=error.message;}
+}

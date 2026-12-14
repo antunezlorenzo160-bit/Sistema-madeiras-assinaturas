@@ -36,6 +36,7 @@ function exchangeRenderV990(error=''){
   const refresh=add('button','Atualizar saldo da troca');refresh.type='button';refresh.className='btn btn-secondary';refresh.onclick=()=>exchangeRefreshV990();
   const leave=add('button','Sair da preparação da troca');leave.type='button';leave.className='btn btn-secondary';leave.onclick=()=>{if(orcamento.length)return alert('Guarde ou limpe os materiais do orçamento antes de sair da preparação.');if(!confirm('Sair da preparação? A devolução já registrada será preservada.'))return;exchangeDraftV990=null;exchangeBalanceV990=null;if(creditInput)creditInput.value='';window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:$('orcDesconto').value}));exchangeRenderV990();};
  }
+ if(typeof creditRenderSummaryV1002==='function')creditRenderSummaryV1002();
 }
 async function beginExchangeV990(receipts){
  if(!finOwnerV722())throw Error('A troca deve ser preparada pelo responsável.');

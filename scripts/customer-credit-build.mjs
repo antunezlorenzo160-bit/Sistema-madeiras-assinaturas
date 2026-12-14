@@ -21,5 +21,9 @@ export function applyCustomerCreditV978(app){
  replace('async function guardarOrcamentoAtual(){','async function guardarOrcamentoAtual(){\n if(orcamentosGuardados.find(o=>o.id===(orcamentoGuardadoEmEdicao||window.__v456Session.getItem("sm_orcamento_guardado_em_edicao")))?.creditAppliedV978)return alert("Este pedido já tem crédito aplicado como pagamento. Preserve seus valores e cliente; registre devoluções pelo menu Trocas e devoluções.");');
  replace('${budgetContactHtmlV950(o.dadosCliente||o.clienteDados)}','${o.creditAppliedV978?`<p>Crédito usado como pagamento: ${moeda(o.creditAppliedV978.amountCents/100)}</p>`:o.creditIntentV978?.amountCents?`<p>Uso de crédito previsto: ${moeda(o.creditIntentV978.amountCents/100)} (somente ao confirmar)</p>`:""}${budgetContactHtmlV950(o.dadosCliente||o.clienteDados)}');
  replace("button(actions,'Compartilhar link'","button(actions,'Crédito / devolver dinheiro',()=>window.__smCreditV978.open({kind:receipt.kind,sourceId:receipt.sourceId}));\n  button(actions,'Compartilhar link'");
+ // Keep the credit and net difference together with totals in screen, print and shared copy.
+ replace("extraV950.centavos/100)\n}","extraV950.centavos/100);creditRenderSummaryV1002();\n}");
+ replace('<div><span>Total</span><strong>${moeda(t.total)}</strong></div>', '<div><span>Total</span><strong>${moeda(t.total)}</strong></div>${creditSummaryHtmlV1002(o,Math.round(t.total*100))}');
+ replace("{rotulo:'Total',valor:moeda(total.total)}]", "{rotulo:'Total',valor:moeda(total.total)},...creditDocumentSummaryV1002(extras,Math.round(total.total*100)).map(row=>({rotulo:row.label,valor:(row.cents<0?'− ':'')+moeda(Math.abs(row.cents)/100)}))]");
  return app;
 }

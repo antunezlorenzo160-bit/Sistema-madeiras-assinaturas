@@ -20,3 +20,14 @@ export function creditOrderSnapshotV978(order){
  const sort=v=>Array.isArray(v)?v.map(sort):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>[k,sort(v[k])])):v;
  return JSON.stringify(sort(value));
 }
+
+// Presentation only: credit is payment, never a reduction of the item's commercial price.
+export function creditDocumentSummaryV1002(order,totalCents){
+ const applied=order?.creditAppliedV978,credit=applied||order?.creditIntentV978;
+ if(!credit?.amountCents)return [];
+ if(!Number.isSafeInteger(totalCents)||totalCents<0||!Number.isSafeInteger(credit.amountCents)||credit.amountCents<0||credit.amountCents>totalCents)throw Error('Confira o crédito e o total deste documento.');
+ return [
+  {label:applied?(order.exchangeV990?'Crédito utilizado na troca':'Crédito utilizado'):(order.exchangeV990?'Crédito previsto da devolução':'Crédito previsto'),cents:-credit.amountCents},
+  {label:applied?'Diferença após crédito':'Diferença prevista a pagar',cents:totalCents-credit.amountCents}
+ ];
+}
