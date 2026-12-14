@@ -71,6 +71,14 @@ function historyProjectRowV941(ctx,source,id,row){
 }
 export async function readCustomerHistoryV938(db,identity,input,options={}){
  const ctx=await customerHistoryContextV938(db,identity,input.companyId);
+ if(input.action==='link-target'){
+  if(input.source!=='orders'||!ctx.sources.includes('orders')||!valid(input.recordId))throw new PlatformError(403,'Pedido indisponível para vínculo.');
+  const key=createHash('sha256').update('orders:'+input.recordId).digest('hex');
+  const [source,previous]=await Promise.all([db.doc(pathFor(db,ctx.companyId,'orders')+'/'+input.recordId).get(),db.doc(pathFor(db,ctx.companyId,'links')+'/'+key).get()]);
+  const row=data(source),old=data(previous);if(!row||row.excluido||row.empresaId&&row.empresaId!==ctx.companyId)throw new PlatformError(404,'Pedido não encontrado nesta empresa.');
+  const direct=chContactV938(row).clientId,clientId=direct||(old?.active?old.clientId:null)||null;
+  return {companyId:ctx.companyId,recordId:input.recordId,source:'orders',name:chContactV938(row).name,status:row.status||'',clientId,revision:old?.revision||0,canLink:ctx.writable.includes('orders')};
+ }
  if(input.action==='context')return {companyId:ctx.companyId,sources:ctx.sources,finance:ctx.finance,writable:ctx.writable,fingerprint:ctx.fingerprint,cacheAliases:ctx.cacheAliases,creditsProjection:ctx.creditsProjection,returnsProjection:ctx.returnsProjection};
  if(!['page','delta'].includes(input.action)||!ctx.sources.includes(input.source))throw new PlatformError(403,'Consulta indisponível para esta conta.');
  const secret=options.secret??historySyncSecretV941();

@@ -46,6 +46,7 @@ async function beginExchangeV990(receipts){
  if(orcamento.length||orcamentoGuardadoEmEdicao||exchangeDraftV990)throw Error('Guarde o orçamento em andamento antes de preparar a troca.');
  if(receipts.some(r=>r.kind!==receipts[0].kind||r.sourceId!==receipts[0].sourceId))throw Error('Use materiais da mesma entrega.');
  const linkedIds=[...new Set(receipts.map(r=>r.customer?.clientId).filter(Boolean))];if(linkedIds.length>1)throw Error('Os comprovantes estão vinculados a clientes diferentes. Confira a entrega original.');
+ if(!linkedIds.length&&receipts[0].kind==='order'&&typeof orderCustomerLinkRequestV1007==='function'){const target=await orderCustomerLinkRequestV1007({action:'link-target',source:'orders',recordId:receipts[0].sourceId});if(target.clientId)linkedIds.push(target.clientId);}
  const linkedClient=linkedIds.length?listaClientesV492().find(c=>String(c.id)===String(linkedIds[0])):null;
  const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;dialog.append(n);return n;};
  add('h3','Preparar troca de materiais');add('p',linkedClient?'Cliente da troca: '+linkedClient.nome:'Escolha o cadastro do cliente da entrega. Se o documento antigo ainda não estiver vinculado, confirme o vínculo na Consulta do cliente antes da troca.');
@@ -64,6 +65,7 @@ async function beginExchangeV990(receipts){
   window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(false),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:0}));
   renderOrcamento();exchangeRenderV990();dialog.close();abrirInicioDestinoV492('calculadora');
  }catch(error){message.textContent=error.message;start.disabled=false;}};
+ if(receipts[0].kind==='order'&&typeof openOrderCustomerLinkV1007==='function'){const link=add('button','Vincular cliente do pedido original');link.type='button';link.className='btn btn-secondary';link.onclick=()=>openOrderCustomerLinkV1007(receipts[0].sourceId,()=>{dialog.close();beginExchangeV990(receipts).catch(error=>alert(error.message));});}
  const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();if(linkedClient)await start.onclick();
 }
 window.__smExchangeV990={begin:beginExchangeV990};

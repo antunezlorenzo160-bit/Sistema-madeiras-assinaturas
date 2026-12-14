@@ -132,7 +132,7 @@ function mountCreditV978(){
  amount.addEventListener('input',creditRenderSummaryV1002);
  const changed=()=>setTimeout(()=>{creditRefreshV978();creditRenderSummaryV1002();},0);input.addEventListener('change',changed);input.addEventListener('input',changed);document.getElementById('orcTelefone')?.addEventListener('input',changed);
  new MutationObserver(changed).observe(input,{attributes:true,attributeFilter:['data-customer-id-v938']});
- document.addEventListener('click',e=>{if(e.target.closest('[data-open-credit-v978]'))openCreditV978();if(e.target.closest('[data-tab="orcamento"]'))changed();});
+ document.addEventListener('click',e=>{const link=e.target.closest('[data-order-customer-link-v1007]');if(link)openOrderCustomerLinkV1007(link.dataset.orderCustomerLinkV1007);if(e.target.closest('[data-open-credit-v978]'))openCreditV978();if(e.target.closest('[data-tab="orcamento"]'))changed();});
  creditRefreshV978();
 }
 setTimeout(mountCreditV978,0);

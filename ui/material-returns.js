@@ -113,6 +113,7 @@ if(stamp(session())!==stamp(s)){reset();throw Error('A sessão mudou. Reabra o m
   const proofV980=mountReturnProofV980(box,receipt,request);
   const receiptText=()=>returnReceiptBodyV995(receipt,proofV980.presentation);
   const actions=add(box,'div',undefined,'return-actions-v970');button(actions,'Imprimir / salvar PDF',async()=>{const win=window.open('about:blank','_blank');if(!win){status('Permita a abertura da janela para imprimir o comprovante.');return;}win.opener=null;await proofV980.ready;if(!proofV980.presentation){win.close();status('Confira os acertos do comprovante antes de imprimir.');return;}win.document.title='Devolução '+receipt.id;const pre=win.document.createElement('pre');pre.textContent=returnReceiptPrintTextV981(receiptText(),proofV980.lines);pre.style.cssText='white-space:pre-wrap;font:14px/1.5 sans-serif;margin:24px';win.document.body.append(pre);win.focus();win.print();});
+  if(receipt.kind==='order')button(actions,'Vincular cliente do pedido',()=>openOrderCustomerLinkV1007(receipt.sourceId));
   button(actions,'Compartilhar link',()=>proofV980.share());
   button(actions,'Voltar às entregas',backToOrigins);
  }

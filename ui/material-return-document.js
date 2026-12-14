@@ -18,6 +18,7 @@ function openReturnDocumentV974(source){
  const dialog=document.createElement('dialog');dialog.id='returnDocumentV974';dialog.className='return-document-v974';
  const heading=document.createElement('div');heading.className='return-document-header-v974';
  const title=document.createElement('strong');title.textContent=source.customer.name+' · '+(source.kind==='order'?'Pedido ':'Carregamento ')+source.id;heading.append(title);
+ if(source.kind==='order'&&typeof openOrderCustomerLinkV1007==='function'){const link=document.createElement('button');link.type='button';link.className='btn btn-secondary';link.textContent='Vincular cliente';link.onclick=()=>openOrderCustomerLinkV1007(source.id);heading.append(link);}
  const close=document.createElement('button');close.type='button';close.className='btn btn-secondary';close.textContent='Fechar documento';close.onclick=()=>dialog.close();heading.append(close);
  dialog.append(heading);dialog.append(content);dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
  refreshReturnDocumentV991(source,content,dialog);

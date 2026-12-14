@@ -76,3 +76,17 @@ test('exchange balance is scoped to the original document and verifies registere
  await assert.rejects(s.call({action:'balance',kind:'order',sourceId:'original',expectedClientId:'other'}),/não está vinculado/);assert.equal(s.writes.length,n);
  await assert.rejects(s.call({action:'refund',expectedClientId:'client1'}),/cliente e a origem/);
 });
+
+test('delivered signed legacy order can link to registered client through history without rewriting sale or return; credit becomes discoverable',async()=>{
+ const {linkCustomerHistoryV938,readCustomerHistoryV938}=await import('../Netlify/Funtions/lib/customer-history.mjs');const s=await setup();
+ const original=s.records.get(base+'original');delete original.clienteIdV938;original.assinaturaStatus='assinado';original.assinaturaImagem='preserve-signature';original.assinadoPor='Cliente original';original.assinadoEm=now-1;s.records.set(base+'original',original);
+ const receiptPath=exchangePathV990('tenant').replace('TrocasV990','DevolucoesV970')+'/'+s.receipt.id,receipt=s.records.get(receiptPath);receipt.customer.clientId=null;s.records.set(receiptPath,receipt);
+ const before=structuredClone(original),returnBefore=structuredClone(receipt),input={companyId:'tenant',source:'orders',recordId:'original'};
+ const target=await readCustomerHistoryV938(s.db,owner,{...input,action:'link-target'});assert.equal(target.clientId,null);assert.equal(target.status,'entregue');assert.equal(target.canLink,true);assert(!JSON.stringify(target).includes('preserve-signature'));
+ assert.equal((await s.call({action:'balance',clientId:'client1'})).availableCents,0);const writes=s.writes.length;
+ await linkCustomerHistoryV938(s.db,owner,{...input,action:'link',clientId:'client1',revision:target.revision,active:true});
+ assert.deepEqual(s.records.get(base+'original'),before);assert.deepEqual(s.records.get(receiptPath),returnBefore);assert(s.writes.slice(writes).every(path=>path.includes('/consultaClientesPreviaV938/')));
+ const linked=await readCustomerHistoryV938(s.db,owner,{...input,action:'link-target'});assert.equal(linked.clientId,'client1');assert.equal(linked.revision,1);assert.equal((await s.call({action:'balance',clientId:'client1'})).availableCents,10000);
+ assert.equal((await s.call({action:'balance',kind:'order',sourceId:'original',expectedClientId:'client1'})).availableCents,10000);
+ await assert.rejects(readCustomerHistoryV938(s.db,owner,{...input,companyId:'other',action:'link-target'}),/empresa/);
+});
