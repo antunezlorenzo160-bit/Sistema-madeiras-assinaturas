@@ -45,7 +45,12 @@ function creditIntentV978(validate=true){
  return {customerId,amountCents};
 }
 function creditRestoreV978(order,contactOnly){
- if(contactOnly){creditV978.restored=null;return;}
+ if(contactOnly){
+  const exchange=typeof exchangeDraftV990==='undefined'?null:exchangeDraftV990;
+  if(exchange&&customerIdForBudgetV938()===exchange.customerId){const value=document.getElementById('creditBudgetAmountV978')?.value.trim();if(value){try{creditV978.restored={customerId:exchange.customerId,amountCents:creditMoneyV978(value)};}catch{}}}
+  else creditV978.restored=null;
+  return;
+ }
  creditV978.restored=order?.creditAppliedV978?null:order?.creditIntentV978||null;
  const selectedId=order?.clienteIdV938||order?.exchangeV990?.customerId||order?.creditIntentV978?.customerId,customer=document.getElementById('orcCliente');if(selectedId&&customer?.dataset)customer.dataset.customerIdV938=String(selectedId);
  const input=document.getElementById('creditBudgetAmountV978');if(input)input.value=creditV978.restored?(creditV978.restored.amountCents/100).toFixed(2).replace('.',','):'';
@@ -168,4 +173,12 @@ async function creditPrepareSharedDocumentV1003(button){
   if(creditV978.available===null)throw Error('Não foi possível conferir o crédito. Use Atualizar saldo antes de compartilhar.');
  }
  if(session!==creditSessionV978())throw Error('A sessão mudou. Reabra o compartilhamento.');
+}
+
+function creditSelectCustomerV1004(client,apply){
+ try{
+  const exchange=typeof exchangeDraftV990==='undefined'?null:exchangeDraftV990;
+  if(exchange&&String(client.id)!==exchange.customerId)throw Error('Esta troca pertence a outro cliente. Escolha o cadastro original da troca.');
+  apply();
+ }catch(error){const status=document.getElementById('creditBudgetStatusV978');if(status)status.textContent=error.message;alert(error.message);}
 }
