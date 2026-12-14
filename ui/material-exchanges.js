@@ -44,11 +44,13 @@ async function beginExchangeV990(receipts){
  if(!receipts?.length)throw Error('Registre primeiro o material que voltou.');
  if(orcamento.length||orcamentoGuardadoEmEdicao||exchangeDraftV990)throw Error('Guarde o orçamento em andamento antes de preparar a troca.');
  if(receipts.some(r=>r.kind!==receipts[0].kind||r.sourceId!==receipts[0].sourceId))throw Error('Use materiais da mesma entrega.');
+ const linkedIds=[...new Set(receipts.map(r=>r.customer?.clientId).filter(Boolean))];if(linkedIds.length>1)throw Error('Os comprovantes estão vinculados a clientes diferentes. Confira a entrega original.');
+ const linkedClient=linkedIds.length?listaClientesV492().find(c=>String(c.id)===String(linkedIds[0])):null;
  const dialog=document.createElement('dialog');dialog.className='customer-history-dialog';const add=(tag,text)=>{const n=document.createElement(tag);n.textContent=text;dialog.append(n);return n;};
- add('h3','Preparar troca de materiais');add('p','Escolha o cadastro do cliente da entrega. Se o documento antigo ainda não estiver vinculado, confirme o vínculo na Consulta do cliente antes da troca.');
- const label=add('label','Cliente cadastrado'),select=document.createElement('select');label.append(select);select.add(new Option('Selecione o cliente',''));for(const c of listaClientesV492())select.add(new Option(c.nome,c.id));if(receipts[0].customer.clientId)select.value=receipts[0].customer.clientId;
+ add('h3','Preparar troca de materiais');add('p',linkedClient?'Cliente da troca: '+linkedClient.nome:'Escolha o cadastro do cliente da entrega. Se o documento antigo ainda não estiver vinculado, confirme o vínculo na Consulta do cliente antes da troca.');
+ const label=add('label','Cliente cadastrado'),select=document.createElement('select');label.append(select);select.add(new Option('Selecione o cliente',''));for(const c of listaClientesV492())select.add(new Option(c.nome,c.id));if(linkedClient){select.value=String(linkedClient.id);select.disabled=true;label.hidden=true;}else if(receipts[0].customer.clientId)select.value=receipts[0].customer.clientId;
  const message=add('p',''),start=add('button','Escolher materiais substitutos');start.type='button';start.className='btn btn-primary';
- start.onclick=async()=>{start.disabled=true;try{
+ start.onclick=async()=>{if(start.disabled)return;start.disabled=true;try{
   const client=listaClientesV492().find(c=>String(c.id)===select.value);if(!client)throw Error('Selecione o cadastro do cliente.');
   const session=exchangeCurrentV990();const check=await creditRequestV978({action:'balance',kind:receipts[0].kind,sourceId:receipts[0].sourceId});
   if(session!==exchangeCurrentV990()||!finOwnerV722())throw Error('A sessão mudou. Reabra a troca.');
@@ -61,7 +63,7 @@ async function beginExchangeV990(receipts){
   window.__v456Local.setItem(STORAGE.cliente,JSON.stringify({...budgetExtraSnapshotV950(false),cliente:$('orcCliente').value,telefone:$('orcTelefone').value,desconto:0}));
   renderOrcamento();exchangeRenderV990();dialog.close();abrirInicioDestinoV492('calculadora');
  }catch(error){message.textContent=error.message;start.disabled=false;}};
- const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+ const close=add('button','Fechar');close.type='button';close.onclick=()=>dialog.close();dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();if(linkedClient)await start.onclick();
 }
 window.__smExchangeV990={begin:beginExchangeV990};
 

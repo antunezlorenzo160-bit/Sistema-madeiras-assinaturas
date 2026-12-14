@@ -80,6 +80,7 @@ async function wallet(db,c,input,read,now){
 }
 function publicRows(rows){return rows.map(r=>({kind:r.origin.kind,sourceId:r.origin.id,availableCents:r.balance.creditCents,partner:r.old.partner||r.entry.partner||'',date:r.entry.date}));}
 export async function customerCreditV978(db,identity,input,now=Date.now()){
+ if(input?.expectedClientId!==undefined&&(input.action!=='balance'||!key.test(input.expectedClientId||'')||input.clientId||!['order','load'].includes(input.kind)||!key.test(input.sourceId||'')))throw new PlatformError(400,'Confira o cliente e a origem do crédito da troca.');
  if(input?.exchange!==undefined&&(input.exchange!==true||input.action!=='confirm-order'))throw new PlatformError(400,'Indicação de troca inválida.');
  if(!input||!['balance','refund','confirm-order','operation','history'].includes(input.action))throw new PlatformError(400,'Ação inválida.');
  const write=['refund','confirm-order'].includes(input.action);
@@ -125,6 +126,7 @@ export async function customerCreditV978(db,identity,input,now=Date.now()){
    targetRefs={ref,entry,saleRef,receiptRef};
   }
   const rows=await wallet(db,c,exchange?{kind:exchange.kind,sourceId:exchange.sourceId}:input,read,now),availableCents=rows.reduce((s,r)=>s+r.balance.creditCents,0);
+  if(input.expectedClientId&&rows.some(r=>r.clientId!==input.expectedClientId))fail('O crédito desta entrega não está vinculado ao cliente selecionado. Confira o vínculo do documento original na Consulta do cliente.');
   if(exchange&&rows.some(r=>r.clientId!==input.clientId))fail('Confira o cadastro do cliente no crédito original.');
   if(!Number.isSafeInteger(availableCents))fail('Saldo acima do limite.');
   if(!write)return {companyId:c,availableCents,origins:context.owner?publicRows(rows):[],canWrite:context.canWrite};

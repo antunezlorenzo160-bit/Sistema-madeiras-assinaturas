@@ -69,3 +69,10 @@ test('several launches form one exchange; each return receipt resolves the same 
  await confirmReturnV970(s.db,owner,{companyId:'tenant',id,kind:'order',sourceId:'original',signature:source.source.signature,revision:source.state.revision,date:'2026-12-12',reason:'Segunda medida',stock:'estoque1',refundServices:false,pickupCents:0,lines:[{key:'0',quantity:5,condition:'available'}],acknowledged:true},now);
  const order=s.draft(15000,10000);order.exchangeV990.returnIds.push(id);s.records.set(base+order.id,order);const result=await s.call(s.command(order));assert.equal(result.exchange.materialCents,10000);assert.equal(result.exchange.returnIds.length,2);const proof=await returnProofV980(s.db,owner,{companyId:'tenant',id,action:'settlement'},now);assert.equal(proof.exchange.returned.length,2);assert.equal(proof.exchange.appliedCents,10000);assert.equal(s.records.get(exchangePathV990('tenant')+'/'+id).exchangeId,s.receipt.id);
 });
+
+
+test('exchange balance is scoped to the original document and verifies registered customer without moving credit',async()=>{
+ const s=await setup(),n=s.writes.length;const result=await s.call({action:'balance',kind:'order',sourceId:'original',expectedClientId:'client1'});assert.equal(result.availableCents,10000);assert.equal(s.writes.length,n);
+ await assert.rejects(s.call({action:'balance',kind:'order',sourceId:'original',expectedClientId:'other'}),/não está vinculado/);assert.equal(s.writes.length,n);
+ await assert.rejects(s.call({action:'refund',expectedClientId:'client1'}),/cliente e a origem/);
+});

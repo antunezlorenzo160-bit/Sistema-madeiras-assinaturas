@@ -65,7 +65,7 @@ async function creditRefreshV978(force=false){
  creditV978.clientId=clientId;creditV978.available=null;creditV978.loadedFor=token;const generation=++creditV978.generation;
  host.hidden=!clientId;if(!clientId)return;
  label.textContent='Conferindo crédito do cliente…';
- try{const result=await creditRequestV978({action:'balance',clientId});if(generation!==creditV978.generation||session!==creditSessionV978())return;creditV978.available=result.availableCents;creditRenderSummaryV1002();label.textContent=result.availableCents?'Este cliente tem '+creditMoneyLabelV978(result.availableCents)+' de crédito disponível.':'Este cliente não tem crédito disponível.';}
+ try{const exchange=typeof exchangeDraftV990==='undefined'?null:exchangeDraftV990;const scope=exchange?{action:'balance',kind:exchange.kind,sourceId:exchange.sourceId,expectedClientId:clientId}:{action:'balance',clientId};if(exchange&&clientId!==exchange.customerId)throw Error('Mantenha o cliente cadastrado da troca.');const result=await creditRequestV978(scope);if(generation!==creditV978.generation||session!==creditSessionV978())return;creditV978.available=result.availableCents;creditRenderSummaryV1002();label.textContent=result.availableCents?'Este cliente tem '+creditMoneyLabelV978(result.availableCents)+' de crédito disponível.':'Este cliente não tem crédito disponível.';}
  catch(error){if(generation===creditV978.generation){label.textContent=error.message;creditV978.loadedFor='';}}
 }
 async function creditConfirmOrderV978(order,next){

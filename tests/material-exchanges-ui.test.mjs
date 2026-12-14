@@ -27,7 +27,7 @@ function receiptActionSetup(){
  const s=setup();s.set('exchangeDraftV990',null);Object.assign(s.c,{orcamento:[],orcamentoGuardadoEmEdicao:null,listaClientesV492:()=>[{id:'client1',nome:'Cliente cadastrado'}]});
  class Node{constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.value='';this.textContent='';this.listeners={};}append(n){this.children.push(n);}add(n){this.append(n);}setAttribute(){}addEventListener(k,f){this.listeners[k]=f;}showModal(){this.open=true;}scrollIntoView(){this.scrolled=true;}}
  const body=new Node('body'),actions=new Node('div');Object.assign(s.c.document,{body,createElement:t=>new Node(t)});s.c.Option=class extends Node{constructor(text,value){super('option');this.textContent=text;this.value=value;}};
- const receipt={id:'r1',kind:'order',sourceId:'original',customer:{clientId:'client1'},creditCents:2700};
+ const receipt={id:'r1',kind:'order',sourceId:'original',customer:{clientId:null},creditCents:2700};
  const button=s.c.mountReceiptExchangeActionV1000(actions,receipt);return {...s,actions,body,button};
 }
 test('receipt exchange button exposes blocking budget beside the action without discarding or writing anything',async()=>{
@@ -41,4 +41,16 @@ test('receipt exchange authorization failure stays visible and never starts a re
 
 test('exchange draft may autosave before balance is ready, but confirmation still requires verified balance',()=>{
  const s=setup();s.set('exchangeBalanceV990',null);const before=JSON.stringify(s.c.exchangeSnapshotV990(false));assert.match(before,/return1/);assert.throws(()=>s.c.exchangeSnapshotV990(),/saldo/);assert.equal(s.calls.length,0);s.c.empresaV456='other';assert.equal(s.c.exchangeSnapshotV990(false),null);
+});
+
+
+test('linked return customer starts replacement preparation automatically and persists the same registered client',async()=>{
+ const s=receiptActionSetup(),nodes=new Map(),saved=[];
+ const field=id=>{if(!nodes.has(id))nodes.set(id,{value:'',dataset:{}});return nodes.get(id);};
+ Object.assign(s.c,{$:field,fillBudgetExtrasV950(){},creditRefreshV978:async()=>{},budgetExtraSnapshotV950:()=>({clienteIdV938:field('orcCliente').dataset.customerIdV938}),renderOrcamento(){},abrirInicioDestinoV492:route=>saved.push(route),STORAGE:{cliente:'client'}});
+ s.c.document.querySelector=()=>null;s.c.window.__v456Local={setItem:(key,value)=>saved.push(JSON.parse(value))};
+ // Supply native dialog close behavior used when automatic preparation succeeds.
+ const create=s.c.document.createElement;s.c.document.createElement=tag=>{const n=create(tag);n.close=()=>{n.open=false;};return n;};
+ await s.c.beginExchangeV990([{id:'r1',kind:'order',sourceId:'original',customer:{clientId:'client1'},creditCents:2700}]);
+ assert.equal(field('orcCliente').dataset.customerIdV938,'client1');assert.equal(field('orcCliente').value,'Cliente cadastrado');assert.equal(saved[0].clienteIdV938,'client1');assert.equal(saved.at(-1),'calculadora');assert.equal(s.body.children[0].open,false);assert.equal(s.calls.length,1);assert.equal(s.calls[0].action,'balance');
 });
