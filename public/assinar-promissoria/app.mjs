@@ -30,7 +30,7 @@ async function request(action,additional={}){
 function renderDocument(){
   const result=saved;
   const {numeroPedido,snapshot,vencimento,local,emissao}=result.document;
-  preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents);
+  preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents,result.issuedCreditCentsV1011||0);
   const link=result.paymentLink;
   pay.hidden=!!result.payment||!link?.url?.startsWith('https://');
   if(pay.hidden)pay.removeAttribute('href');
@@ -181,3 +181,4 @@ try{
   setInterval(refreshVisiblePayment,15000);
   document.addEventListener('visibilitychange',refreshVisiblePayment);
 }catch(error){status.textContent=error.message;}
+

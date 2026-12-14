@@ -12,6 +12,16 @@ function promissoriaReminderUrl(record,link,today,now=Date.now()){
  return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
 }
 
+function promissoriaDraftCreditV1011(receipt,total,plan){
+ if(!receipt||receipt.totalCents!==total)return 0;
+ let credit=receipt.appliedIncomingCents||0;if(!plan)return credit;
+ const parts=calcularParcelasPromissoria(plan.input.map(row=>row.percentual),total);let paid=receipt.amountCents||0;
+ for(let index=0;index<parts.length;index++){
+  const usedCash=Math.min(paid,parts[index]);paid-=usedCash;const usedCredit=Math.min(credit,parts[index]-usedCash);credit-=usedCredit;
+  if(index+1===plan.selected.numero)return usedCredit;
+ }return 0;
+}
+
 function promissoriaButton(gid){
   return '<button type="button" class="btn btn-secondary" data-promissoria-load="'+esc(gid)+'">Promissória</button>';
 }
@@ -87,7 +97,7 @@ function promissoriaLinkPanel(dialog, source, prepare, onRecord, issuedOnly=fals
       new Option(vencimentoDaPromissoria(row.date)+' · '+valorPromissoria(row.amountCents)+' · ref. '+row.id.slice(-6),row.id)
     ));
     paymentStatus.textContent=payment?(payment.voided?'Recebimento anulado':'Pago em '+vencimentoDaPromissoria(payment.date))+' · '+valorPromissoria(payment.amountCents):'';
-    if(record?.orderCreditCents&&!payment)paymentStatus.textContent='Já recebido nos pedidos incluídos '+valorPromissoria(record.orderCreditCents)+'.';
+    if(record?.orderCreditCents&&!payment)paymentStatus.textContent='Já quitado no pedido ou nos pedidos incluídos '+valorPromissoria(record.orderCreditCents)+'.';
     if(record)paymentForm.querySelector('strong').textContent=valorPromissoria(record.remainingCents??record.parcela?.centavos??record.document.snapshot.total);
     chargePanel.hidden=!record?.chargeAmountCents;
     chargePanel.querySelector('strong').textContent=record?.chargeAmountCents?valorPromissoria(record.chargeAmountCents):'';
@@ -377,10 +387,10 @@ async function promissoriaOpen(gid, orderId, issuedOnly=false){
       }
       shown=JSON.stringify(snapshot);
       plan=draftPlan(snapshot.total);
-      const received=orderId?(draftReceipt?.amountCents===snapshot.total?draftReceipt:null):draftCredit;
+      const received=orderId?(draftReceipt?.totalCents===snapshot.total?draftReceipt:null):draftCredit;
       const credit=orderId?(received?.amountCents||0):received?.totalCents===snapshot.totalPedidos?received.amountCents:0;
       const payment=credit===snapshot.total?{date:received.date}:null;
-      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,fields.vencimento.value,fields.local.value.trim(),emissao,plan?.selected,payment,credit);
+      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,fields.vencimento.value,fields.local.value.trim(),emissao,plan?.selected,payment,credit,orderId?promissoriaDraftCreditV1011(received,snapshot.total,plan):0);
       submit.disabled=false;
       status.textContent='';
     }catch(error){
@@ -423,7 +433,7 @@ async function promissoriaOpen(gid, orderId, issuedOnly=false){
         selector.value=String(record.parcela.numero);
       }
       const {numeroPedido,snapshot,vencimento,local,emissao}=record.document;
-      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,record.parcela?{...record.parcela,quantidade:record.document.parcelas.length}:null,record.payment,record.orderCreditCents);
+      preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,record.parcela?{...record.parcela,quantidade:record.document.parcelas.length}:null,record.payment,record.orderCreditCents,record.issuedCreditCentsV1011||0);
       const image=preview.querySelector('.promissoria-sign img');
       if(record.signedAt){image.src=record.signature;image.hidden=false;}
       return;

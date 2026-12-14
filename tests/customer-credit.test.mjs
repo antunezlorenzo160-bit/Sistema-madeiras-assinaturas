@@ -98,3 +98,11 @@ test('promissory charges of the order and linked load deduct store credit withou
  const order=await ctx.notePaymentOptions(s.db,{empresaId:'tenant',orderId:'new-order',document},document.parcelas[0]);assert.equal(order.remainingCents,0);assert.equal(order.orderCreditCents,10000);assert.equal(order.payment,null);
  const load=await ctx.notePaymentOptions(s.db,{empresaId:'tenant',loadId:'load',orders:[{orderId:'new-order',totalCents:10000}],document},document.parcelas[0]);assert.equal(load.remainingCents,0);assert.equal(load.orderCreditCents,10000);assert.equal(load.payment,null);
 });
+
+test('promissory issue stores 27 credit once and emits 81 face value for the 108 replacement',async()=>{
+ const s=await setup(),o=s.order(2700);o.itens=[{...line,quantidade:1,largura:12,comprimento:6,volume:.036,valorMaterial:90,valor:90,endireitamento:true,aplainamento:true,precoEndireitamento:10,precoAplainamento:10,valorEndireitamento:9,valorAplainamento:9}];s.records.set(base+o.id,o);await s.call(s.command(o));
+ const source=readFileSync(new URL('../Netlify/Funtions/assinatura-promissoria.mjs',import.meta.url),'utf8'),start=source.indexOf('async function settledOrderCredit('),end=source.indexOf('function paymentLinkView(',start),c={readOrderReceipt,readPromissoriaPaymentOptions:async()=>({payment:null}),PlatformError:Error};vm.createContext(c);vm.runInContext(source.slice(start,end),c);
+ const record={empresaId:'tenant',orderId:o.id,document:{snapshot:{total:10800,totalPedidos:0}}};const before=s.writes.length,credits=await c.noteIssuedCreditsV1011(s.db,record,r=>r.get());assert.equal(credits['0'],2700);assert.equal(s.writes.length,before);
+ const options=await c.notePaymentOptions(s.db,record,null,r=>r.get());assert.equal(options.remainingCents,8100);assert.equal(options.orderCreditCents,2700);assert.equal(options.payment,null);
+ record.document.parcelas=[{numero:1,centavos:5400,vencimento:'2026-12-15'},{numero:2,centavos:5400,vencimento:'2026-12-20'}];const split=await c.noteIssuedCreditsV1011(s.db,record,r=>r.get());assert.equal(split['1'],2700);assert.equal(split['2'],0);
+});

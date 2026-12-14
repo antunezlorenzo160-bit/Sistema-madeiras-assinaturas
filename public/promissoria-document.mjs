@@ -33,14 +33,16 @@ export const promissoriaCss = `
 @media print{.promissoria-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}.promissoria-order-items tr,.promissoria-note{break-inside:avoid}}
 `;
 
-export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emissao, parcela=null, pagamento=null, recebidoPedidos=0){
+export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emissao, parcela=null, pagamento=null, recebidoPedidos=0,creditoNaEmissao=0){
   const {cliente,empresa,produtos,calc,totalPedidos,total,transporte}=snapshot;
   const data=parcela?vencimentoDaPromissoria(parcela.vencimento):vencimento?escapePromissoria(vencimento.split('-').reverse().join('/')):'—';
   const logo=typeof empresa.logoDataUrl==='string'&&/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(empresa.logoDataUrl)?empresa.logoDataUrl:'';
   const cabecalho=[empresa.cnpj&&'CNPJ '+empresa.cnpj,[empresa.logradouro,empresa.numero,empresa.bairro].filter(Boolean).join(' · '),[empresa.cidade,empresa.uf].filter(Boolean).join(' / '),[empresa.telefone,empresa.email,empresa.site].filter(Boolean).join(' · ')].filter(Boolean);
 
   const valor=valorPromissoria(total);
-  const valorNota=parcela?valorPromissoria(parcela.centavos):valor;
+  const baseNota=parcela?parcela.centavos:total;
+  if(!Number.isSafeInteger(creditoNaEmissao)||creditoNaEmissao<0||creditoNaEmissao>baseNota)throw Error('Confira o crédito aplicado à promissória.');
+  const valorNota=valorPromissoria(baseNota-creditoNaEmissao);
   const endereco=[cliente.logradouro,cliente.numero,cliente.complemento,cliente.bairro,cliente.cep].filter(Boolean).join(' · ');
   const detailedItems=snapshot.origem==='pedido'||produtos.some(row=>row.medidas!==undefined);
   const rowsProdutos=produtos.map(({titulo,volume,centavos,quantidade,medidas,servicos,madeiraCentavos})=>{
@@ -77,7 +79,8 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
     <table${detailedItems?' class="promissoria-order-items"':''}><thead><tr><th>PRODUTO</th><th>${detailedItems?'VOLUME / ÁREA':'VOLUME'}</th><th>VALOR</th></tr></thead>
     <tbody>${rowsProdutos}</tbody><tfoot>${rows}</tfoot></table>
     <div class="promissoria-total">TOTAL DO PEDIDO: ${valor}</div>
-    ${recebidoPedidos>0&&!pagamento?`<div class="promissoria-total">RECEBIDO NOS PEDIDOS INCLUÍDOS: ${valorPromissoria(recebidoPedidos)}</div>`:''}
+    ${creditoNaEmissao>0?`<div class="promissoria-total">CRÉDITO UTILIZADO: − ${valorPromissoria(creditoNaEmissao)}</div><div class="promissoria-total">VALOR DA PROMISSÓRIA APÓS CRÉDITO: ${valorNota}</div>`:''}
+    ${recebidoPedidos>0&&!pagamento&&!creditoNaEmissao?`<div class="promissoria-total">${snapshot.origem==='pedido'?'CRÉDITO UTILIZADO NO PEDIDO':'RECEBIDO NOS PEDIDOS INCLUÍDOS'}: ${valorPromissoria(recebidoPedidos)}</div>`:''}
     <hr class="promissoria-cut">
     <section class="promissoria-note"><div class="promissoria-band promissoria-side">REPÚBLICA FEDERATIVA DO BRASIL</div><div>
       <h3>NOTA PROMISSÓRIA${parcela?` · PARCELA ${parcela.numero}/${parcela.quantidade}`: ''}</h3>
@@ -179,3 +182,4 @@ export function promissoriaPrint(dialog, sheet, numeroPedido, status){
   dialog.querySelector('iframe')?.remove();
   dialog.append(frame);
 }
+

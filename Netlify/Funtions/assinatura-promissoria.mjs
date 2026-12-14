@@ -92,7 +92,7 @@ function parcelaSelecionada(record,numero){
 }
 
 function recordView(record,parcela=null,assinatura=record){
-  return {document:record.document,parcela,signature:assinatura?.signature??null,signedAt:assinatura?.signedAt??null,expiresAt:record.expiresAt};
+  return {document:record.document,parcela,...(record.noteCreditsV1011?{issuedCreditCentsV1011:record.noteCreditsV1011[String(parcela?.numero??0)]||0}:{}),signature:assinatura?.signature??null,signedAt:assinatura?.signedAt??null,expiresAt:record.expiresAt};
 }
 
 async function readParcela(db,ref,record,numero,read){
@@ -222,6 +222,16 @@ async function notePaymentOptions(db,record,parcela,read=ref=>ref.get()){
   return options;
 }
 
+async function noteIssuedCreditsV1011(db,record,read){
+  const current=record.orderId?await readOrderReceipt(db,record.empresaId,record.orderId,read):null;
+  if(current&&current.totalCents!==record.document.snapshot.total)throw new PlatformError(409,'O valor original mudou. Confira o pedido antes de emitir a promissória.');
+  const result={};for(const part of record.document.parcelas||[null]){
+    const options=await notePaymentOptions(db,record,part,read),amount=part?.centavos??record.document.snapshot.total;
+    const credit=options.orderCreditCents||0;if(!Number.isSafeInteger(credit)||credit<0||credit>amount)throw new PlatformError(409,'Confira o crédito da promissória.');
+    result[String(part?.numero??0)]=credit;
+  }return result;
+}
+
 function paymentLinkView(record,parcela,options,links=record.paymentLinks){
   const chargeAmountCents=options.payment?0:(options.remainingCents??parcela?.centavos??record.document.snapshot.total);
   const saved=links?.[String(parcela?.numero??0)];
@@ -317,6 +327,10 @@ export default async function handler(req){
           }
           const view=await readParcela(db,ref,record,input.parcela,child=>tx.get(child));
           const paymentOptions=await notePaymentOptions(db,record,view.parcela,child=>tx.get(child));
+          if(orderId&&canWrite&&!record.noteCreditsV1011&&!record.signedAt&&(!record.document.parcelas||(await tx.get(db.collection(ref.path+'/parcelas').limit(1))).empty)){
+            record.noteCreditsV1011=await noteIssuedCreditsV1011(db,record,child=>tx.get(child));updates.noteCreditsV1011=record.noteCreditsV1011;
+            view.issuedCreditCentsV1011=record.noteCreditsV1011[String(view.parcela?.numero??0)]||0;
+          }
           if(editingLink){
             if(record.document.parcelas&&input.parcela===undefined)throw new PlatformError(400,'Selecione a parcela da cobrança.');
             const key=String(view.parcela?.numero??0);
@@ -359,6 +373,7 @@ export default async function handler(req){
         if(loadId&&document.snapshot.totalPedidos)record.orders=(await loadDocumentOrders(db,empresaId,loadId,child=>tx.get(child))).orders.map(({orderId,totalCents})=>({orderId,totalCents}));
         const parcela=parcelaSelecionada(record,input.parcela);
         const paymentOptions=await notePaymentOptions(db,record,parcela,child=>tx.get(child));
+        if(orderId)record.noteCreditsV1011=await noteIssuedCreditsV1011(db,record,child=>tx.get(child));
         tx.create(ref,record);
         return {...recordView(record,parcela,null),token,empresaId,...paymentOptions,...paymentLinkView(record,parcela,paymentOptions)};
       });
