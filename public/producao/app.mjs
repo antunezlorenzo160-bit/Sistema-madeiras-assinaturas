@@ -1,4 +1,4 @@
-import {mountProductionMeasuresV1013} from '/production-measure-editor.mjs?v=1013';
+import {mountProductionMeasuresV1013} from '/production-measure-editor.mjs?v=1014';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import {initializeAuth,browserLocalPersistence,inMemoryPersistence,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
 import {getFirestore,doc,onSnapshot} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js';
