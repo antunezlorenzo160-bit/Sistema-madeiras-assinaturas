@@ -51,10 +51,10 @@ test('451-piece regression resumes after a partial load and preserves 15.43917 m
 function setupExecutor({storageFailure=false,renderFailure=false}={}){
  const s=setup(),c=s.context,alerts=[];
  const html=applyLoadDeductionSafety(readFileSync(new URL('../public/index.html',import.meta.url),'utf8')),app=template(html);
- const start=app.indexOf('  const baixasEmCurso=new Set();'),end=app.indexOf('  async function ajusteRapidoEDarBaixaCargaV390',start);
+ const start=app.indexOf('async function executarBaixaConferidaCargaV390('),end=app.indexOf('  async function ajusteRapidoEDarBaixaCargaV390',start);
  Object.assign(c,{loadCompletionMessageV792,salvarCargaComBaixaV387:c.salvarCargaComBaixa,nomeUsuarioCargaV388:()=> 'Owner',employeeLoadActor:()=>({uid:'owner'}),iniciarMutacaoCargaV396(){},finalizarMutacaoCargaV396(){},save(){},console:{error(){}},alert:m=>alerts.push(m),fecharModalAjusteRapidoV390(){},atualizarFluxoCargaV388(){if(renderFailure)throw Error('render failed');},setTimeout});
  if(storageFailure)c.window.__smLoadDeductionJournal.commit=()=>{throw Object.assign(Error('local storage full'),{name:'QuotaExceededError'});};
- vm.runInContext(app.slice(start,end),c);return {...s,alerts};
+ vm.runInContext('const baixasEmCurso=new Set();'+app.slice(start,end),c);return {...s,alerts};
 }
 test('complete offline executor persists one deduction and reports successful completion',async()=>{
  const {context:c,item,alerts}=setupExecutor();await c.executarBaixaConferidaCargaV390('group',[item]);

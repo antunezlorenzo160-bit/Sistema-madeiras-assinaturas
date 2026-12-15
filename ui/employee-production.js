@@ -22,6 +22,7 @@ function employeeProductionControls(){
  if(parent.__smEmployeeMember()?.papel==='admin')return;
  const writable=employeeProductionWritable&&parent.__smEmployeeCan('production',true);
  document.querySelectorAll('#listaProducaoCompartilhada input,#listaProducaoCompartilhada textarea').forEach(input=>{input.readOnly=!writable;});
+ document.querySelectorAll('#listaProducaoCompartilhada select').forEach(input=>{input.disabled=!writable;});
  document.querySelectorAll('#listaProducaoCompartilhada button').forEach(button=>{if(!writable)button.disabled=true;});
 }
 function employeeProductionChange(id,action,extra={}){

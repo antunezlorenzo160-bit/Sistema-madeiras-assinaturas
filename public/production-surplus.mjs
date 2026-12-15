@@ -44,8 +44,20 @@ function specsMaterialUsado(texto,item){
   return {req,specs,atendidas,restantes,erros};
 }
 export function baixaCalculadaMaterial(item,texto){
-  const c=specsMaterialUsado(texto,item);
-  const linhas=c.specs.map(x=>({quantidade:x.qtd,espessura:x.esp,largura:x.larg,comprimento:x.comp,origem:'informado',equiv:x.equiv}));
+  let c=specsMaterialUsado(texto,item);
+  const ready=item.aplainadosProntosV1012;
+  if(ready?.text){
+    const text=/^\s*\d+\s*$/.test(ready.text)?`[ ${ready.text.trim()} × ${c.req.esp} × ${c.req.larg} × ${c.req.comp} ]`:ready.text;
+    const parsed=specsMaterialUsado(text,item);
+    const specs=parsed.specs.map(x=>({...x,acabamentoV992:'aplainado',estoqueOrigem:ready.stock}));
+    const errors=[...c.erros,...parsed.erros];
+    if(!['estoque1','estoque2'].includes(ready.stock))errors.push('Escolha o estoque dos aplainados prontos.');
+    if(specs.some(x=>!Number.isSafeInteger(x.qtd)||x.esp<c.req.esp||x.larg<c.req.larg||x.comp<c.req.comp))errors.push('Confira as medidas reais das peças aplainadas.');
+    const all=[...c.specs,...specs],equiv=all.reduce((sum,x)=>sum+x.equiv,0);
+    if(equiv>c.req.qtd)errors.push('O material normal e os aplainados ultrapassam a quantidade do pedido.');
+    c={...c,specs:all,erros:errors,atendidas:Math.min(c.req.qtd,equiv),restantes:Math.max(0,c.req.qtd-equiv)};
+  }
+  const linhas=c.specs.map(x=>({quantidade:x.qtd,espessura:x.esp,largura:x.larg,comprimento:x.comp,origem:'informado',equiv:x.equiv,...(x.acabamentoV992?{acabamentoV992:x.acabamentoV992,estoqueOrigem:x.estoqueOrigem}:{})}));
   if(c.restantes>0)linhas.push({quantidade:c.restantes,espessura:c.req.esp,largura:c.req.larg,comprimento:c.req.comp,origem:'restante',equiv:c.restantes});
 
   // V174 — sobras de produção: cálculo físico das peças remanescentes.
@@ -82,3 +94,4 @@ export function baixaCalculadaMaterial(item,texto){
 export function productionSurplusFingerprint(calc){
   return JSON.stringify([calc.linhas,calc.sobras]);
 }
+

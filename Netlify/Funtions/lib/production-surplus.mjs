@@ -65,9 +65,9 @@ export async function settleProductionSurplus(db,identity,input,now=Date.now()){
       const data=new Date(now).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
       stockRow={...measures,id,madeira:source.madeira||item.madeira||item.especie||'',madeiraId:source.madeiraId,
         especie:source.especie||item.especie||'',produto:source.produto||'',qualidade:source.qualidade||'',tipoMedida:'m3',destino:input.stock,
-        estadoMadeira:green?'verde':'seca',volume,preco,valor:volume*preco,data,atualizadoEm:now,sobraProducao:{pedidoId:input.orderId,itemIndex:input.itemIndex}};
+        ...(source.acabamentoV992==='aplainado'?{acabamentoV992:'aplainado',endireitadoV992:source.endireitadoV992===true}:{}),estadoMadeira:green?'verde':'seca',volume,preco,valor:volume*preco,data,atualizadoEm:now,sobraProducao:{pedidoId:input.orderId,itemIndex:input.itemIndex}};
       movement={...measures,id,data,madeira:stockRow.madeira,madeiraId:stockRow.madeiraId,especie:stockRow.especie,produto:stockRow.produto,
-        qualidade:stockRow.qualidade,tipo:'entrada',origem:input.stock==='estoque1'?'Estoque 1':'Estoque 2',origemMovimentacao:'Sobra de produção',tipoCadastro:'m3',volume,atualizadoEm:now,sobraProducao:stockRow.sobraProducao};
+        qualidade:stockRow.qualidade,...(stockRow.acabamentoV992?{acabamentoV992:stockRow.acabamentoV992,endireitadoV992:stockRow.endireitadoV992}:{}),tipo:'entrada',origem:input.stock==='estoque1'?'Estoque 1':'Estoque 2',origemMovimentacao:'Sobra de produção',tipoCadastro:'m3',volume,atualizadoEm:now,sobraProducao:stockRow.sobraProducao};
     }
     const entry={fingerprint,rows:{...decision?.rows,[input.surplusIndex]:{action:input.action,...(stockRow?{stock:input.stock}:{}),at:now,by:identity.uid}}};
     if(stockRow){tx.create(stockRef,stockRow);tx.create(moveRef,movement);}
@@ -76,3 +76,4 @@ export async function settleProductionSurplus(db,identity,input,now=Date.now()){
     return {empresaId:companyId,itemIndex:input.itemIndex,entry};
   });
 }
+

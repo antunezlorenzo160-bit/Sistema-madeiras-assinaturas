@@ -35,3 +35,8 @@ test('order preparation takes CMDP stock length and resets service flags for eve
  item.compensarPerda=false;s.c.prepararMaterialProducaoNaCalculadora('o',0,0);assert.equal(s.fields.comprimento.value,3.25);
  item.compensarPerda=true;s.c.baixaCalculadaMaterial=()=>({linhas:[{quantidade:1,espessura:8,largura:30,comprimento:4,equiv:2,origem:'informado'}]});s.c.prepararMaterialProducaoNaCalculadora('o',0,0);assert.equal(s.fields.comprimento.value,4);
 });
+
+test('ready planed production prepares actual source length and warehouse without substituting ordered dimensions',()=>{
+ const s=setup('pin');s.c.orcamentosGuardados[0].itens[0].comprimento=4.5;s.c.baixaCalculadaMaterial=()=>({erros:[],linhas:[{quantidade:1,espessura:5,largura:15,comprimento:5,equiv:1,origem:'informado',acabamentoV992:'aplainado',estoqueOrigem:'estoque2'}]});const stock={checked:false,dispatchEvent(){}};s.c.document.querySelector=selector=>selector.includes('estoqueCarga')?stock:{checked:false,dispatchEvent(){}};
+ s.c.prepararMaterialProducaoNaCalculadora('o',0,0);assert.equal(s.fields.comprimento.value,5);assert.equal(s.fields.quantidade.value,1);assert.equal(stock.checked,true);assert.equal(s.c.producaoCalcPendente.acabamentoV992,'aplainado');assert.equal(s.c.producaoCalcPendente.estoqueOrigem,'estoque2');assert.equal(s.c.orcamentosGuardados[0].itens[0].comprimento,4.5);
+});

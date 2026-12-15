@@ -51,3 +51,11 @@ test('physical pieces prepared from a closed-volume order keep their source thro
  const stored=JSON.parse(s.values.get('carregamentos_lancamentos_v1'));assert(stored.every(row=>row.pedidoOrigemCargaV930.volumePedido===5&&row.cargaBaixadaEm===100));
  await s.c.commitLoadBatchV833('group',s.items,100,'Owner');assert.equal(s.c.estoque1Lancamentos[0].quantidade,5);assert.equal(s.c.movimentos.length,3);
 });
+
+test('mixed production deducts four normal 4.5m pieces and one ready planed actual 5m piece from its chosen warehouse exactly once',async()=>{
+ const s=setup(2),dims={madeiraId:'wood',madeira:'Garapeira',tipoMedida:'m3',espessura:5,largura:15};Object.assign(s.items[0],dims,{comprimento:4.5,quantidade:4,volume:.135});Object.assign(s.items[1],dims,{comprimento:5,quantidade:1,volume:.0375,estoqueOrigem:'estoque2',acabamentoV992:'aplainado'});
+ s.c.estoque1Lancamentos=[{...dims,id:'raw',comprimento:4.5,quantidade:10,volume:.3375},{...dims,id:'other-warehouse',comprimento:5,quantidade:9,volume:.3375,acabamentoV992:'aplainado'}];s.c.estoque2Lancamentos=[{...dims,id:'ready',comprimento:5,quantidade:1,volume:.0375,acabamentoV992:'aplainado'},{...dims,id:'wrong-finish',comprimento:5,quantidade:8,volume:.3},{...dims,id:'wrong-length',comprimento:4.5,quantidade:6,volume:.2025,acabamentoV992:'aplainado'}];
+ await s.c.commitLoadBatchV833('group',s.items,100,'Owner');assert.equal(s.c.estoque1Lancamentos.find(r=>r.id==='raw').quantidade,6);assert.equal(s.c.estoque1Lancamentos.find(r=>r.id==='other-warehouse').quantidade,9);assert(!s.c.estoque2Lancamentos.some(r=>r.id==='ready'));assert.equal(s.c.estoque2Lancamentos.find(r=>r.id==='wrong-finish').quantidade,8);assert.equal(s.c.estoque2Lancamentos.find(r=>r.id==='wrong-length').quantidade,6);
+ const move=s.c.movimentos.find(r=>r.acabamentoV992==='aplainado');assert.equal(move.comprimento,5);assert.equal(move.quantidade,1);assert.equal(move.origem,'Estoque 2');assert.equal(move.volume,.0375);
+ const before=JSON.stringify([s.c.estoque1Lancamentos,s.c.estoque2Lancamentos,s.c.movimentos]);await s.c.commitLoadBatchV833('group',s.items,100,'Owner');assert.equal(JSON.stringify([s.c.estoque1Lancamentos,s.c.estoque2Lancamentos,s.c.movimentos]),before);
+});
