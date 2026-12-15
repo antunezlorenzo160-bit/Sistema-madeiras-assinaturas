@@ -10,6 +10,7 @@ export function measureEditorDocument(){
   dispatchEvent(event){if(!event.target)Object.defineProperty(event,'target',{value:this});for(const fn of this.listeners[event.type]||[])fn(event);if(event.bubbles&&this.parentNode)this.parentNode.dispatchEvent(event);return !event.defaultPrevented;}
   querySelectorAll(tag){return this.children.flatMap(child=>[...(child.tagName===tag?[child]:[]),...child.querySelectorAll(tag)]);}
   replaceChildren(){this.children=[];}
+  removeChild(child){this.children.splice(this.children.indexOf(child),1);child.parentNode=null;}
   contains(node){return this===node||this.children.some(child=>child.contains(node));}
   setSelectionRange(a,b){this.selectionStart=a;this.selectionEnd=b;}
   focus(){if(doc.activeElement===this)return;const old=doc.activeElement;doc.activeElement=this;if(old)old.dispatchEvent(event('focusout',{relatedTarget:this,bubbles:true}));this.dispatchEvent(event('focus'));}
