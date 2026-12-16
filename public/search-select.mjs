@@ -77,7 +77,9 @@ export function installSearchSelectV1016(doc,{describeOptions=()=>()=>null,conte
   let observer;dialog.addEventListener('close',()=>{observer?.disconnect();if(current?.dialog===dialog)current=null;dialog.remove();});doc.body.append(dialog);current={source:select,dialog};refresh();dialog.showModal();search.focus({preventScroll:true});
   const Observer=doc.defaultView?.MutationObserver;if(Observer){observer=new Observer(refresh);observer.observe(select,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','selected','label','value','hidden']});}
  }
- function trigger(event){const select=event.target?.closest?.('select');if(!select||select.matches(':disabled')||select.dataset.nativeSelect==='1')return;if(event.type==='keydown'&&!['Enter',' ','ArrowDown','ArrowUp'].includes(event.key))return;event.preventDefault();open(select);}
+ function trigger(event){const select=event.target?.closest?.('select');if(!select||select.matches(':disabled')||select.dataset.nativeSelect==='1')return;if(event.type==='keydown'&&!['Enter',' ','ArrowDown','ArrowUp'].includes(event.key))return;event.preventDefault();if(event.type==='pointerdown'||event.type==='mousedown')return;open(select);}
+ // Prevent the native popup on press, but open our dialog only after the tap completes.
+ // Opening on pointerdown lets its release land on the new backdrop/options.
  for(const type of ['pointerdown','mousedown','click','keydown'])doc.addEventListener(type,trigger,true);
  doc.__searchSelectV1016={open,close:()=>current?.dialog.close()};return doc.__searchSelectV1016;
 }
