@@ -72,6 +72,7 @@ function employeeActionAllowed(target){
  if(parent.__smEmployeeMember()?.papel==='admin')return true;
  const control=target?.closest?.('button,[role="button"],input[type="submit"],[onclick],a');if(!control)return true;
  if(control.closest?.('#telaProducaoCompartilhada')){if(control.textContent.trim()==='Fechar'||control.dataset.employeeProductionRefresh)return parent.__smEmployeeCan('production');return employeeProductionWritable&&parent.__smEmployeeCan('production',true)&&!String(control.getAttribute('onclick')||'').includes('direcionarPedidoProducaoPC');}
+ const picker=control.closest?.('[data-sm-select-picker]');if(picker){if(/^(fechar|cancelar|voltar)$/i.test(control.textContent.trim()))return true;const source=picker.__smSelectSourceV1016;return !!source?.isConnected&&!source.matches(':disabled')&&employeeActionAllowed(source);}
  const tab=employeeNavigationRoute(control);
  if(tab)return employeeNavigationAllowed(control);
  if(control.id==='sairInicioV492')return true;
