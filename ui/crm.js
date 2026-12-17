@@ -32,7 +32,7 @@ function mountCrmV913(){
  }
  function modal(title){
   const dialog=document.createElement('dialog');dialog.className='crm-dialog';dialog.setAttribute('aria-label',title);add(dialog,'h3',title);const message=add(dialog,'p','','crm-modal-status');message.setAttribute('role','status');
-  dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();return {dialog,message};
+  dialog.addEventListener('close',()=>{if(!dialog.open&&!dialog.dataset.crmRetainedV1019)dialog.remove();});document.body.append(dialog);dialog.showModal();return {dialog,message};
  }
  function field(parent,label,type='text',value=''){
   const wrap=add(parent,'label',label),node=document.createElement(type==='textarea'?'textarea':type==='select'?'select':'input');if(!['textarea','select'].includes(type))node.type=type;node.value=value;wrap.append(node);return node;
@@ -91,8 +91,8 @@ function mountCrmV913(){
  function startBudget(id){
   try{const row=rowFor(id),draft=ensure().snapshot().draft;core.checkStart(id,draft?.opportunityId);command('start',id,{nextAction:'Preparar e enviar o orçamento',nextDate:row.nextDate||crmToday()});store.setDraft(id);core.startBudget(row,draft?.opportunityId);window.__smCRM.renderBudgetDelivery();}catch(error){errorBox(error);}
  }
- async function preservedProposalV953(id,pointer){
-  const {dialog,message}=modal('Proposta preservada');message.textContent='Carregando a cópia…';cancel(dialog,dialog);
+ async function preservedProposalV953(id,pointer,{onReturn}={}){
+  const {dialog,message}=modal('Proposta preservada');message.textContent='Carregando a cópia…';if(onReturn){button(dialog,'Voltar ao histórico',()=>dialog.close()).dataset.crmRead='1';dialog.addEventListener('close',onReturn);}else cancel(dialog,dialog);
   try{
    const archive=await ensure().proposal(id,pointer.id);if(!dialog.open)return;const proposal=archive.snapshot;
    message.textContent='Cópia preservada em '+new Date(archive.capturedAt).toLocaleString('pt-BR');
@@ -117,10 +117,21 @@ function mountCrmV913(){
  }
  async function history(id){
   const {dialog,message}=modal('Histórico do atendimento');message.textContent='Carregando histórico…';cancel(dialog,dialog);
+  function openFromHistoryV1019(openChild,trigger){
+   const session=core.identity(),stamp=s=>JSON.stringify([s.companyId,s.uid]),scroll={top:dialog.scrollTop,left:dialog.scrollLeft},background=[document.scrollingElement,document.querySelector('main'),document.getElementById('crmBoardV913')].filter(Boolean).map(node=>({node,top:node.scrollTop,left:node.scrollLeft}));let returned=false;
+   const restore=()=>{
+    if(returned)return;returned=true;delete dialog.dataset.crmRetainedV1019;
+    const current=core.identity();if(stamp(current)!==stamp(session)||!current.read||!core.canReadOrders()){dialog.remove();return;}
+    document.body.append(dialog);dialog.showModal();
+    requestAnimationFrame(()=>{if(!dialog.open)return;trigger?.focus?.({preventScroll:true});for(const item of background){item.node.scrollTop=item.top;item.node.scrollLeft=item.left;}dialog.scrollTop=scroll.top;dialog.scrollLeft=scroll.left;});
+   };
+   dialog.dataset.crmRetainedV1019='1';dialog.close();
+   try{openChild(restore);}catch(error){restore();message.textContent=error.message||String(error);}
+  }
   try{const result=await ensure().history(id);if(!dialog.open)return;message.textContent=result.offline?'Sem conexão. Mostrando o histórico salvo neste aparelho e alterações pendentes.':'';
    const labels=CRM_ACTIVITY_LABELS,events=crmProcessHistoryV940(result.rows);
    const value=(change,item)=>{if(item===''||item==null)return 'Não informado';if(['nextDate','deliveryDate','document.deliveryDate'].includes(change.field)&&/^\d{4}-\d{2}-\d{2}$/.test(String(item)))return String(item).split('-').reverse().join('/');if(change.field==='estimatedCents')return money(item);if(change.field==='stage')return CRM_STAGES[item]||item;if(change.field==='document.status')return ({pendente:'Orçamento em preparação',confirmado:'Pedido confirmado',entregue:'Entregue',cancelado:'Cancelado'})[item]||item;if(change.field==='status')return ({aberta:'Aberta',perdida:'Perdida',concluida:'Concluída'})[item]||item;if(change.field==='loss.reason')return CRM_LOSSES[item]||item;if(change.field.endsWith('At'))return item?new Date(item).toLocaleString('pt-BR'):'Não informado';return String(item);};
-   const latest=typeof rowFor==='function'?rowFor(id)?.proposalArchiveV953:null;if(latest&&core.canReadOrders())button(dialog,'Ver última proposta preservada',()=>preservedProposalV953(id,latest));
+   const latest=typeof rowFor==='function'?rowFor(id)?.proposalArchiveV953:null;if(latest&&core.canReadOrders())button(dialog,'Ver última proposta preservada',event=>openFromHistoryV1019(onReturn=>preservedProposalV953(id,latest,{onReturn}),event?.currentTarget));
    for(const event of events){
     const block=add(dialog,'div',null,'crm-history');add(block,'strong',labels[event.type]||event.type);add(block,'p',new Date(event.at).toLocaleString('pt-BR')+' · '+event.actorName);
     if(Array.isArray(event.changes)&&event.changes.length){
@@ -143,9 +154,9 @@ function mountCrmV913(){
      if(event.type==='reopen'&&event.quoteSourceId)add(block,'p','Proposta anterior: '+money(event.previousEstimatedCents)+' · Valor atualizado: '+money(event.estimatedCents));
      if(event.loss)add(block,'p','Motivo: '+CRM_LOSSES[event.loss.reason]+(event.loss.detail?' — '+event.loss.detail:''));
     }
-    if(event.proposalArchiveV953&&core.canReadOrders())button(block,'Ver proposta preservada',()=>preservedProposalV953(id,event.proposalArchiveV953));
+    if(event.proposalArchiveV953&&core.canReadOrders())button(block,'Ver proposta preservada',click=>openFromHistoryV1019(onReturn=>preservedProposalV953(id,event.proposalArchiveV953,{onReturn}),click?.currentTarget));
     if(event.pending)add(block,'p','Pendente de sincronização','crm-pending');
-    const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',()=>core.openDocument(documentId));
+    const documentId=event.documentId||event.previousDocumentId;if(documentId&&core.canReadOrders())button(block,'Abrir documento',click=>openFromHistoryV1019(onReturn=>core.openDocument(documentId,{onReturn}),click?.currentTarget));
    }
    if(!events.length)add(dialog,'p','Nenhuma alteração de processo registrada.');
 

@@ -78,3 +78,8 @@ body .crm-agenda-entry-v960[hidden]{display:none!important}
 
 #crmV913 .crm-list-title-v994{font-size:.8em;font-weight:500;white-space:normal}
 body.crm-fixed-v955 #crmV913 #crmBoardV913{padding-bottom:12px;scroll-padding-bottom:12px;touch-action:pan-y}
+
+/* History opens one document at a time; the same history nodes are restored on return. */
+.crm-document-dialog-v1019{width:min(980px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;box-sizing:border-box}
+.crm-document-heading-v1019{position:sticky;top:0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel,#15281d);z-index:1;padding:8px 0;margin-bottom:12px}
+.crm-document-heading-v1019 h3{margin:0}.crm-document-heading-v1019 button{flex-shrink:0}.crm-document-content-v1019{min-width:0}.crm-document-content-v1019 .orc-pedido-card{margin-bottom:0}

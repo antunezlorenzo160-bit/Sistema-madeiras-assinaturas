@@ -50,9 +50,10 @@ window.__smCrmCoreV913={
   if(!this.closedLoadItems(row).some(item=>item.index===index))throw Error('Vincule um pedido confirmado desta empresa para preparar a carga.');
   prepareClosedOrderLoadV930(row.document.id,index);
  },
- openDocument(id){
+ openDocument(id,{onReturn}={}){
   if(!parent.__smEmployeeCan('orders'))throw Error('Sem permissão de consultar Pedidos.');
-  const record=orcamentosGuardados.find(row=>String(row.id)===String(id)&&!row.excluido);if(!record)throw Error('Documento não está disponível no aparelho. Sincronize os pedidos.');
+  const record=orcamentosGuardados.find(row=>String(row.id)===String(id)&&!row.excluido&&(!row.empresaId||row.empresaId===empresaV456));if(!record)throw Error('Documento não está disponível no aparelho. Sincronize os pedidos.');
+  if(typeof onReturn==='function')return openCrmDocumentV1019(record,onReturn);
   abrirInicioDestinoV492('pedidos');if(record.status==='entregue')abrirSubabaOrcamento('entregas');
   setTimeout(()=>document.getElementById('orcGuardado_'+id)?.scrollIntoView({block:'start',behavior:'smooth'}),100);
  }
