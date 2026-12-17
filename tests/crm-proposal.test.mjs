@@ -1,3 +1,4 @@
+import {closedVolumeDisplayV986} from '../public/closed-volume-display.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {readFileSync} from 'node:fs';import vm from 'node:vm';
 import {mutateCrm,readCrm,syncCrmDocument,crmCollection} from '../Netlify/Funtions/lib/crm.mjs';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
@@ -35,5 +36,15 @@ test('a failed archive transaction creates neither a partial copy nor a document
 });
 test('preserved proposal viewer renders text and measurements without reopening the source document',async()=>{
  const source=readFileSync(new URL('../ui/crm.js',import.meta.url),'utf8'),a=source.indexOf(' async function preservedProposalV953('),b=source.indexOf(' async function history(id){',a),texts=[],archive={capturedAt:now,snapshot:{customer:'Cliente teste',totalCents:15000,items:order().itens}};
- const ctx={Date,Number,modal:()=>({dialog:{open:true},message:{}}),cancel(){},ensure:()=>({proposal:async()=>archive}),money:n=>'R$ '+(n/100).toFixed(2),add:(parent,tag,text)=>{if(text!=null)texts.push(text);return {};}};vm.createContext(ctx);vm.runInContext(source.slice(a,b)+'\nthis.run=preservedProposalV953;',ctx);await ctx.run('op',{id:'copy'});assert(texts.includes('Valor total da proposta: R$ 150.00'));assert(texts.includes('Quantidade: 12 pç'));assert(texts.some(t=>t.includes('Largura: 20 cm')));assert(!texts.some(t=>t.includes('privateCost')));
+ const ctx={closedVolumeDisplayV986,Date,Number,modal:()=>({dialog:{open:true},message:{}}),cancel(){},ensure:()=>({proposal:async()=>archive}),money:n=>'R$ '+(n/100).toFixed(2),add:(parent,tag,text)=>{if(text!=null)texts.push(text);return {};}};vm.createContext(ctx);vm.runInContext(source.slice(a,b)+'\nthis.run=preservedProposalV953;',ctx);await ctx.run('op',{id:'copy'});assert(texts.includes('Valor total da proposta: R$ 150.00'));assert(texts.includes('Quantidade: 12 pç'));assert(texts.some(t=>t.includes('Largura: 20 cm')));assert(!texts.some(t=>t.includes('privateCost')));
+});
+
+test('closed-volume preserved proposals display cubic quantity once, keep physical pieces untouched and never rewrite the archive',async()=>{
+ const source=readFileSync(new URL('../ui/crm.js',import.meta.url),'utf8'),a=source.indexOf(' async function preservedProposalV953('),b=source.indexOf(' async function history(id){',a);
+ for(const sample of [{volume:5,volumeFechado:5,expected:'5 m³'},{volume:0,volumeFechado:5,expected:'5 m³'},{volume:0,volumeFechado:0,expected:'Volume a conferir'}]){
+  const texts=[],item={madeira:'Garapeira',produto:'Prancha',tipoMedida:'m3',vendaFechadaM3:true,quantidade:1,espessura:4,largura:0,comprimento:5,volume:sample.volume,volumeFechado:sample.volumeFechado,valor:12500},archive={capturedAt:now,snapshot:{customer:'Lorenzo',totalCents:1250000,items:[item]}},before=JSON.stringify(archive);let reads=0;
+  const ctx={closedVolumeDisplayV986,Date,Number,modal:()=>({dialog:{open:true},message:{}}),cancel(){},ensure:()=>({proposal:async()=>{reads++;return archive;}}),money:n=>'R$ '+(n/100).toFixed(2),add:(parent,tag,text)=>{if(text!=null)texts.push(text);return {};}};
+  vm.createContext(ctx);vm.runInContext(source.slice(a,b)+'\nthis.run=preservedProposalV953;',ctx);await ctx.run('op',{id:'copy'});
+  assert(texts.includes('Quantidade: '+sample.expected));assert(!texts.some(text=>text.includes('1 pç')));assert(!texts.some(text=>text.startsWith('Medida total registrada:')));assert(texts.includes('Volume fechado'));assert(texts.includes('Espessura: 4 cm · Comprimento: 5 m'));assert(texts.includes('Valor registrado da linha: R$ 12500.00'));assert.equal(reads,1);assert.equal(JSON.stringify(archive),before);assert.equal(item.quantidade,1);
+ }
 });

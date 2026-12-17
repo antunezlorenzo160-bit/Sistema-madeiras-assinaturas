@@ -102,11 +102,12 @@ function mountCrmV913(){
    const number=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4});
    for(const item of proposal.items){
     const block=add(dialog,'div',null,'crm-history');add(block,'strong',[item.madeira||item.especie||'Produto',item.produto,item.bitolaUnidadeV910,item.qualidade].filter(Boolean).join(' · '));
-    const kind=item.tipoMedida||item.tipoCadastro||'m3';
-    if(Number(item.quantidade)>0)add(block,'p','Quantidade: '+number(item.quantidade)+(kind==='unidade'?' un.':' pç'));
+    const kind=item.tipoMedida||item.tipoCadastro||'m3',closed=closedVolumeDisplayV986(item);
+    if(closed)add(block,'p','Quantidade: '+closed.quantidade);
+    else if(Number(item.quantidade)>0)add(block,'p','Quantidade: '+number(item.quantidade)+(kind==='unidade'?' un.':' pç'));
     if(Number(item.pacotes)>0)add(block,'p','Pacotes: '+number(item.pacotes));
     const measures=[Number(item.espessura)>0?'Espessura: '+number(item.espessura)+' cm':'',Number(item.largura)>0?'Largura: '+number(item.largura)+' cm':'',Number(item.comprimento)>0?'Comprimento: '+number(item.comprimento)+' m':''].filter(Boolean);if(measures.length)add(block,'p',measures.join(' · '));
-    if(Number(item.volume)>0)add(block,'p','Medida total registrada: '+number(item.volume)+' '+(kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³'));
+    if(!closed&&Number(item.volume)>0)add(block,'p','Medida total registrada: '+number(item.volume)+' '+(kind==='unidade'?'un.':kind==='linear'?'m':kind==='m2'?'m²':'m³'));
     if(item.vendaFechadaM3)add(block,'p','Volume fechado');
     if(item.valor!==undefined)add(block,'p','Valor registrado da linha: '+money(Math.round(Number(item.valor)*100)));
     for(const [flag,key,label]of [['endireitamento','precoEndireitamento','Endireitamento'],['aplainamento','precoAplainamento','Aplainamento'],['encaixe','encaixePercentual','Encaixe'],['friso','frisoPercentual','Friso']])if(item[flag])add(block,'p',label+(item[key]!==undefined?': +'+number(item[key])+'%':''));
