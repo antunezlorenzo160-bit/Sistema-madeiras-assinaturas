@@ -149,13 +149,19 @@ export function applyPendingPreview(html){
     '.v392-carga-acoes{grid-column:1/-1;min-width:0;display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-start}');
   replace('display:block;width:300px;max-width:100%;height:auto;background:#fff;border:1px solid #bbb',
     'display:block;width:min(100%,220px);height:auto;aspect-ratio:3/1;object-fit:contain;box-sizing:border-box;padding:3px;background:#fff;border:1px solid #bbb');
+
+ }
   replace('Será criado um link de confirmação para o cliente. O pedido ficará entregue e aguardará a assinatura.','O cliente pode confirmar o recebimento pelo link da promissória.');
   replace('Conecte à internet para gerar o link e registrar a entrega com segurança.','Conecte à internet para registrar a entrega.');
   replace('convite=await parent.__v456CreateDeliverySignature(id);\n  }catch(e)',"convite=await parent.__v456CreateDeliverySignature(id,'mark-delivered');\n  }catch(e)");
   replace('Não foi possível registrar a entrega nem gerar o link.','Não foi possível registrar a entrega.');
   replace('  window.mostrarConviteAssinaturaV683?.(convite);\n}', '}');
-  replace('>Ver link e código da assinatura</button>','>Link de entrega avulso</button>');
- }
+  const legacyButton=/<button class="btn btn-secondary" onclick="reabrirConviteAssinaturaV683\('[^']*'\)">Ver link e código da assinatura<\/button>/;
+  if(!legacyButton.test(app))throw Error('Botão antigo de assinatura não encontrado.');
+  app=app.replace(legacyButton,'<span>A entrega é confirmada pelo link da promissória.</span>');
+  const legacyFunction=/async function reabrirConviteAssinaturaV683\(id\)\{[\s\S]*?\nwindow\.reabrirConviteAssinaturaV683=reabrirConviteAssinaturaV683;/;
+  if(!legacyFunction.test(app))throw Error('Ação antiga de assinatura não encontrada.');
+
  replace('<div class="row-actions no-print" style="margin:0"><button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">', '<div class="row-actions no-print" style="margin:0">${status===\'entregue\'&&o.assinaturaStatus===\'assinado\'?`<button type="button" class="btn btn-primary" data-delivery-receipt-v765="${esc(o.id)}">Compartilhar comprovante</button>`:\'\'}<button class="btn btn-secondary" onclick="copiarBloco(\'orcGuardado_${o.id}\')">');
  replace(" if(control.dataset?.employeeContinueLoad)", " if(control.dataset?.deliveryReceiptV765)return parent.__smEmployeeCan('orders');\n if(control.dataset?.employeeContinueLoad)");
  replace(`onclick="copiarBloco('resumoCalculadoraExport')">Copiar resumo</button>`,'data-share-document="resumo">Compartilhar link</button>');
@@ -337,6 +343,7 @@ export function applyPendingPreview(html){
  app=applyUnitCalculatorV912(app);
  app=applyLinearReferenceV919(app);
  app=applyCrmV913(app,{enabled:financePreviewContext(process.env.CONTEXT)});
+  app=app.replace(legacyFunction,'');
  if(financePreviewContext(process.env.CONTEXT))app=applyMaterialReturnsV970(app);
  app=applyCustomerHistoryV938(app,{enabled:financePreviewContext(process.env.CONTEXT)});
  app=applyBudgetExtrasV950(app);
