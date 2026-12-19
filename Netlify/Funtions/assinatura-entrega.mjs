@@ -71,7 +71,7 @@ async function createInvite({ db, key, uid, empresaId, orderId, siteUrl, markOnl
   if (!siteUrl || !/^https:\/\//.test(siteUrl)) throw new ApiError(503, 'Endereço do site não configurado no servidor.');
   const now = Date.now();
   const result = await db.runTransaction(async tx => {
-    if(markOnly){
+    {
       const context=await deliveryReadContextV765(db,uid,ref=>tx.get(ref),now,true).catch(error=>{throw new ApiError(403,error.message);});
       if(context.empresaId!==empresaId)throw new ApiError(409,'A empresa mudou. Entre novamente.');
     }
@@ -142,7 +142,7 @@ export async function signDelivery({ db, token, recipientName, signatureImage, p
     if (!orderSnap.exists || orderSnap.data().status !== 'entregue') return { error: new ApiError(409, 'O pedido não está marcado como entregue.') };
     const profile=await tx.get(db.doc(`empresas/${empresaId}/dados/sm2_empresas_perfis_dev/registros/${empresaId}`));
     const pedido=deliveryProjectionV765(orderSnap.data(),profile.exists?profile.data():{});
-    if(previewHash!==undefined&&previewHash!==deliveryDigestV765(pedido))return {error:new ApiError(409,'O pedido mudou. Toque em Recarregar pedido e confira novamente antes de assinar.')};
+    if(typeof previewHash!=='string'||previewHash!==deliveryDigestV765(pedido))return {error:new ApiError(409,'O pedido mudou. Toque em Recarregar pedido e confira novamente antes de assinar.')};
     let receiptV765;try{receiptV765=createDeliveryReceiptV765({orderId:inv.orderId,pedido,recipientName:recipientName.trim(),signatureImage,signedAt:now});}catch(e){return {error:new ApiError(409,e.message)};}
     tx.update(inviteRef, { status: 'signed', signedName: recipientName.trim(), signedAt: now, updatedAt: now,receiptV765 });
     tx.update(orderRef, { assinaturaStatus: 'assinado', assinadoPor: recipientName.trim(), assinadoEm: now, assinaturaCodigoVerificado: false, assinaturaMetodo: 'link_nome_assinatura', assinaturaImagem: signatureImage, atualizadoEm: now });

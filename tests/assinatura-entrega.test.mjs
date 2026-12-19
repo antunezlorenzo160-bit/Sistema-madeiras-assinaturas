@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash, createHmac } from 'node:crypto';
+import {deliveryProjectionV765,deliveryDigestV765} from '../Netlify/Funtions/lib/delivery-receipt.mjs';
 // Exercise the real handler with in-memory Firestore and auth services only.
 let source=readFileSync(new URL('../Netlify/Funtions/assinatura-entrega.mjs',import.meta.url),'utf8');
-source=source.replace("'./assinatura-imagem.mjs'",JSON.stringify(new URL('../Netlify/Funtions/assinatura-imagem.mjs',import.meta.url).href));
+source=source.replace(/from '(\.[^']+)'/g,(_,path)=>'from '+JSON.stringify(new URL('../Netlify/Funtions/'+path,import.meta.url).href));
 source=source.replace(/^import .* from 'firebase-admin\/.*';\n/gm,'');
 source=source.replace(/function services\(\) \{[\s\S]*?\n\}\n\nfunction digest/, 'function services(){return globalThis.signatureTestServices;}\n\nfunction digest');
 const {default:handler}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
@@ -21,7 +22,7 @@ function setup(){
  }};
  globalThis.signatureTestServices={db,key,auth:{}};return records;
 }
-const submit=async overrides=>handler(new Request('http://local.test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...fixture,...overrides})}));
+const submit=async overrides=>handler(new Request('http://local.test',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...fixture,previewHash:deliveryDigestV765(deliveryProjectionV765({status:'entregue'})),...overrides})}));
 test('saves image, name and timestamp together in the correct order; prevents overwrite',async()=>{
  const records=setup();const response=await submit({});assert.equal(response.status,200);
  const order=records.get(paths.order);assert.equal(order.assinaturaImagem,fixture.signatureImage);assert.equal(order.assinaturaStatus,'assinado');assert.equal(order.assinadoPor,fixture.recipientName);assert.ok(order.assinadoEm>0);
@@ -33,7 +34,8 @@ test('wrong token and undelivered orders cannot be signed',async()=>{const recor
 
 test('new and reopened invitations stay on the request site instead of the production URL',async()=>{
  const records=new Map([
-  ['membros/employee',{ativo:true,empresaId:'company'}],
+  ['membros/employee',{ativo:true,empresaId:'company',papel:'employee',permissionsVersion:2,permissoes:{orders:{read:true,write:true}}}],
+  ['empresas/company',{ownerUid:'owner'}],
   ['empresas/company/dados/sm2_orcamentos_guardados/registros/order',{status:'confirmado'}],
  ]);
  const snap=path=>({exists:records.has(path),data:()=>records.get(path)});

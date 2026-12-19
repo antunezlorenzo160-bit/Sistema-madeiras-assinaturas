@@ -8,7 +8,7 @@ const image=png(),token='A'.repeat(43),company='tenant',orderId='order-1',invite
 function setup(){const iv=Buffer.alloc(12,3),cipher=createCipheriv('aes-256-gcm',key,iv),body=Buffer.concat([cipher.update(token,'utf8'),cipher.final()]),tokenCipher=Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64url');
  const records=new Map([['membros/owner',{ativo:true,empresaId:company,papel:'admin'}],['empresas/'+company,{ownerUid:'owner'}],[orderPath,{status:'entregue',assinaturaStatus:'pendente',cliente:'Cliente',desconto:10,itens:[{madeira:'Pinus',tipoMedida:'m3',quantidade:10,volume:2,valor:4000}]}],[invitePath,{empresaId:company,orderId,status:'pending',tokenCipher}],[tokenPath,{empresaId:company,inviteId,status:'pending'}],[`empresas/${company}/dados/sm2_empresas_perfis_dev/registros/${company}`,{nome:'Madeireira',cnpj:'123',segredo:'never project'}]]),writes=[];
  const snap=path=>({id:path.split('/').at(-1),exists:records.has(path),data:()=>structuredClone(records.get(path))});
- const db={doc:path=>({path,get:async()=>snap(path)}),runTransaction:async fn=>{db.before?.();let writing=false;const pending=[];const result=await fn({get:async ref=>{assert(!writing);return snap(ref.path);},update:(ref,data)=>{writing=true;pending.push([ref.path,data]);},set:(ref,data)=>{writing=true;pending.push([ref.path,data]);},create:(ref,data)=>{assert(!records.has(ref.path));writing=true;pending.push([ref.path,data]);}});for(const [p,v]of pending){records.set(p,{...records.get(p),...structuredClone(v)});writes.push(p);}return result;}};
+ const db={doc:path=>({path,get:async()=>snap(path)}),collection:path=>({doc:id=>({path:path+'/'+id})}),runTransaction:async fn=>{db.before?.();let writing=false;const pending=[];const result=await fn({get:async ref=>{assert(!writing);return snap(ref.path);},update:(ref,data)=>{writing=true;pending.push([ref.path,data]);},set:(ref,data)=>{writing=true;pending.push([ref.path,data]);},create:(ref,data)=>{assert(!records.has(ref.path));writing=true;pending.push([ref.path,data]);}});for(const [p,v]of pending){records.set(p,{...records.get(p),...structuredClone(v)});writes.push(p);}return result;}};
  const c={Buffer,createHash,randomBytes,createCipheriv,createDecipheriv,validateSignatureImage,deliveryProjectionV765,deliveryDigestV765,createDeliveryReceiptV765,readDeliveryReceiptV765,deliveryReadContextV765,Date,Response,URL,console};vm.createContext(c);const code=readFileSync(new URL('../Netlify/Funtions/assinatura-entrega.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replaceAll('export default ','').replaceAll('export ','');vm.runInContext(code,c);return {db,records,writes,c};}
 async function sign(s,extra={}){const p=await s.c.previewDelivery({db:s.db,token});return s.c.signDelivery({db:s.db,token,recipientName:'Recebedor',signatureImage:image,previewHash:p.previewHash,...extra});}
 test('receipt freezes the confirmed data and signature privately; repeat and later public order changes cannot alter it',async()=>{const s=setup(),before=await s.c.previewDelivery({db:s.db,token});assert.equal(before.pedido.total,3600);assert(!before.receipt);assert(!JSON.stringify(before).includes('never project'));await sign(s);const count=s.writes.length,receipt=s.records.get(invitePath).receiptV765;assert(receipt.hash);assert.equal(receipt.signatureImage,image);assert.equal(receipt.pedido.total,3600);assert(!s.records.get(orderPath).receiptV765);await sign(s);assert.equal(s.writes.length,count);
@@ -78,4 +78,30 @@ test('legacy signature with missing cipher or missing index recovers without inv
 test('fallback cannot manufacture a signature for unsigned or missing-evidence orders',async()=>{
  const s=setup();delete s.records.get(invitePath).tokenCipher;await assert.rejects(()=>s.c.receiptLinkV765({db:s.db,key,uid:'owner',orderId,siteUrl:'https://preview.example'}),/ainda não/);assert.equal(s.writes.length,0);
  s.records.get(invitePath).status='signed';await assert.rejects(()=>s.c.receiptLinkV765({db:s.db,key,uid:'owner',orderId,siteUrl:'https://preview.example'}),/sem assinatura/);assert.equal(s.writes.length,0);
+});
+
+test('missing or invalid preview cannot sign a pending order or write any records',async()=>{
+ for(const previewHash of [undefined,null,'',123,{},'outdated']){
+  const s=setup();await assert.rejects(()=>sign(s,{previewHash}),/pedido mudou/);
+  assert.equal(s.writes.length,0);assert.equal(s.records.get(invitePath).status,'pending');
+ }
+});
+test('creating an invitation enforces orders write, current company and active plan before any writes',async()=>{
+ for(const markOnly of [false,true]){
+  for(const denied of ['read-only','no-orders','inactive','other-company','blocked-plan']){
+   const s=setup();
+   const member={ativo:true,empresaId:company,papel:'employee',permissionsVersion:2,permissoes:{orders:{read:true,write:true}}};
+   if(denied==='read-only')member.permissoes.orders.write=false;
+   if(denied==='no-orders')member.permissoes={};
+   if(denied==='inactive')member.ativo=false;
+   if(denied==='other-company'){member.empresaId='other';s.records.set('empresas/other',{ownerUid:'worker'});}
+   s.records.set('membros/worker',member);
+   if(denied==='blocked-plan')s.records.set(`empresas/${company}/acesso/plano`,{enabled:true,endsAt:1,graceEndsAt:1+5*86400000,consultEndsAt:1+35*86400000});
+   await assert.rejects(()=>s.c.createInvite({db:s.db,key,uid:'worker',empresaId:company,orderId,siteUrl:'https://preview.example',markOnly}));
+   assert.equal(s.writes.length,0,denied);
+  }
+ }
+ const s=setup();s.records.set('membros/worker',{ativo:true,empresaId:company,papel:'employee',permissionsVersion:2,permissoes:{orders:{read:true,write:true}}});
+ const result=await s.c.createInvite({db:s.db,key,uid:'worker',empresaId:company,orderId,siteUrl:'https://preview.example'});
+ assert(result.link);assert.equal(s.records.get(orderPath).status,'entregue');
 });

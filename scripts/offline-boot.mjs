@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 export function applyOfflineBoot(html){
  const marker='const TEMPLATE=',start=html.indexOf(marker);if(start<0)throw Error('Offline shell missing');
- let prefix=html.slice(0,start),tail=html.slice(start);
+ let prefix=html.slice(0,start).replaceAll('/sw.js?revisao=4','/sw.js?revisao=5'),tail=html.slice(start);
  prefix=prefix.replace(/<script id="offline-boot-v5">[\s\S]*?<\/script>/,'');
  const target='<script type="module">';if(!prefix.includes(target))throw Error('Offline module bootstrap missing');
  prefix=prefix.replace(target,'<script id="offline-boot-v5">'+readFileSync(new URL('../ui/offline-auth-network.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../ui/offline-boot.js',import.meta.url),'utf8')+'</script>'+target);

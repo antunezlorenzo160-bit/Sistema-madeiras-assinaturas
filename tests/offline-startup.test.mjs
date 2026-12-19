@@ -41,3 +41,16 @@ test('a new release refreshes its shell, reuses only versioned public SDK files,
  const a=worker();await a.lifecycle('install');await a.lifecycle('activate');const old=[...a.stores.keys()][0];a.stores.set('other-app',new Map());
  const b=worker(a.stores,'upgrade924');await b.lifecycle('install');assert.equal(b.fetches,2);assert(b.stores.has(old));await b.lifecycle('activate');assert(!b.stores.has(old));assert(b.stores.has('other-app'));b.offline();assert.match(await (await b.fetchPath('/')).text(),/upgrade924/);let reply;b.handlers.message({data:{type:'SM_RELEASE_STATUS'},ports:[{postMessage:value=>reply=value}]});assert.equal(reply.release,'upgrade924');
 });
+
+test('offline build unifies both outer registrations without changing the embedded interface',()=>{
+ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const marker='const TEMPLATE=',start=html.indexOf(marker),valueStart=start+marker.length;
+ let end=valueStart+1;for(;end<html.length;end++){if(html[end]==='\\'){end++;continue}if(html[end]==='"'){end++;break}}
+ const originalTemplate=html.slice(valueStart,end);
+ const prefix=html.slice(0,start).replaceAll('/sw.js?revisao=5','/sw.js?revisao=4');
+ const result=applyOfflineBoot(prefix+html.slice(start));
+ assert(!result.slice(0,result.indexOf(marker)).includes('/sw.js?revisao=4'));
+ assert(result.slice(0,result.indexOf(marker)).includes('/sw.js?revisao=5'));
+ assert.equal(result.slice(result.indexOf(marker)+marker.length,result.indexOf(marker)+marker.length+originalTemplate.length),originalTemplate);
+ assert.equal(applyOfflineBoot(result),result);
+});
