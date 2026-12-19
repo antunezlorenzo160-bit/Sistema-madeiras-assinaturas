@@ -1,3 +1,4 @@
+import {applyHtmlTextSafetyV1020} from './html-text-safety-build.mjs';
 import {applySearchSelectV1016} from './search-select-build.mjs';
 import {applyProductionMeasuresV1013} from './production-measures-build.mjs';
 import {applyProductionPlanedV1012} from './production-planed-build.mjs';
@@ -349,6 +350,7 @@ export function applyPendingPreview(html){
  app=applyBudgetExtrasV950(app);
  app=app.replace('</head>','<style id="share-dialog-v983">'+read('ui/share-dialog.css')+'</style></head>');
  app=applyClosedOrderDisplayV972(app);
+ app=applyHtmlTextSafetyV1020(app);
  if(financePreviewContext(process.env.CONTEXT))app=applyCustomerCreditV978(app);
  if(financePreviewContext(process.env.CONTEXT))app=applyMaterialExchangesV990(app);
  if(financePreviewContext(process.env.CONTEXT)){app=applyPlanedStockV992(app);app=applyProductionPlanedV1012(app);app=applyProductionMeasuresV1013(app);app=applySearchSelectV1016(app);}
