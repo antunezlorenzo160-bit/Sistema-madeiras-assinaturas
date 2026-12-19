@@ -1,0 +1,7 @@
+# V983 — Organização das janelas de compartilhamento
+
+As janelas de comprovante de devolução, cópia de transferência e compartilhamento comum recebem tamanho limitado à tela, box-sizing correto, borda discreta e botões de largura consistente. Em celulares, ações ficam em uma coluna com espaçamento e área de toque de pelo menos 48px; em telas maiores, a grade usa duas colunas quando couber. Links de abrir/enviar recebem a mesma apresentação dos botões, sem sublinhado nem quebra inesperada entre controles. O campo de URL não empurra o diálogo para fora da tela.
+
+Abrir, WhatsApp e Copiar link ficam no grupo principal. Atualizar cópia, Conferir link e Desativar link ficam na seção recolhível Opções do link; a ação de desativação é diferenciada em vermelho. Fechar fica separado ao final. A cópia de transferência conserva Criar nova cópia apenas quando o link está desativado. Instruções de recuperação indicam onde fica Conferir link.
+
+Mudança de apresentação e estrutura dos controles; APIs, tokens, versões e regras dos acertos financeiros permanecem nos mesmos handlers. Regressão: 5 suítes existentes de compartilhamento/comprovante/fluxo de devolução aprovadas; build e sintaxe dos 40 scripts aprovados. A tentativa de abrir Chromium headless falhou no ambiente (browser closed durante launch), portanto não há alegação de conferência visual ou de medições reais em viewport. Não foram alterados dados Firebase por ferramentas.

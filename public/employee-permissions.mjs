@@ -1,4 +1,4 @@
-export const EMPLOYEE_AREAS=Object.freeze({clients:'Clientes',catalog:'Cadastro de madeiras',calculator:'Calculadora',budgets:'Orçamentos',orders:'Pedidos',production:'Produção',stock:'Estoque e histórico',loads:'Carregamentos em montagem',services:'Serviços e toras'});
+export const EMPLOYEE_AREAS=Object.freeze({crm:'CRM / Funil de vendas',clients:'Clientes',catalog:'Cadastro de madeiras',calculator:'Calculadora',budgets:'Orçamentos',orders:'Pedidos',production:'Produção',stock:'Estoque e histórico',loads:'Carregamentos em montagem',services:'Serviços e toras'});
 export function expandEmployeePermissions(input={},version=2){
  const result={...input};
  if(version===1){result.orders={...(input.budgets||{})};result.production={...(input.budgets||{})};}
@@ -18,7 +18,7 @@ export function normalizePermissions(input){
 }
 export function permissionPreset(role='Venda'){
  const p={};const allow=(area,write=false)=>p[area]={read:true,write};
- if(role==='Venda'){allow('calculator',true);allow('clients',true);allow('budgets',true);allow('orders',true);}
+ if(role==='Venda'){allow('crm',true);allow('calculator',true);allow('clients',true);allow('budgets',true);allow('orders',true);}
  else if(role==='Estoque'){allow('calculator',true);allow('stock',true);allow('loads',true);}
  else if(role==='Produção')allow('production',true);
  return normalizePermissions(p);

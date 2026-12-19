@@ -4,7 +4,7 @@ from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from threading import Thread
 from playwright.sync_api import sync_playwright
-root=Path(__file__).resolve().parents[1];s=(root/'public/index.html').read_text();t=json.loads(re.search(r'const TEMPLATE=(".*?");\nlet credentials',s,re.S)[1])
+root=Path(__file__).resolve().parents[1];s=(root/'public/index.html').read_text();t=json.loads(re.search(r'const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")',s)[1])
 t=t.replace('parent.__v456Ready({',"window.__testLinear=()=>{pcAbrirDestinoTelaCompleta('calculadora');modoMedida='linear';madeiras=[{id:'rod',nome:'Pinus',tipoCadastro:'linear',regrasLinear:[{tipo:'Rodapé',precoVarejo:10}]}];aplicarModoMedida();$('calcMadeira').value='rod';preencherTiposLinearV381();$('tipoLinear').value='0';$('comprimento').value='4';$('quantidade').value='23';document.querySelector('input[name=destinoLancamento][value=orcamento]').checked=true;destinoAtual='orcamento';orcamento=[];calcPreview();};window.__itensLinear=()=>orcamento;parent.__v456Ready({")
 class Handler(BaseHTTPRequestHandler):
  def log_message(self,*args):pass
@@ -60,3 +60,4 @@ try:
 finally:server.shutdown()
 
 print('PASS: linear quantity visible, 23 pieces x 4m = 92m, preview and saved quantity/meters/value agree')
+

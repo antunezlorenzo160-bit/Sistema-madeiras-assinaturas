@@ -37,3 +37,31 @@
 
 /termos/*
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/assinar-promissoria/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+
+/documento-compartilhado/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+
+
+/previa-linear-v919.html
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/orcamento-online/*
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/public-quote.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/linear-reference.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate
+
+/document-pricing.mjs
+  Cache-Control: no-cache, max-age=0, must-revalidate

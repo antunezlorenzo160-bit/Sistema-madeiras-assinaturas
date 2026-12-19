@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {employeeCan,normalizePermissions} from '../public/employee-permissions.mjs';
 function setup(){
  const member={papel:'employee',ativo:true,permissionsVersion:1,permissoes:normalizePermissions({calculator:{write:true},clients:{write:true},budgets:{write:true},stock:{read:true},loads:{write:true}})};
- const context={parent:{__smEmployeeMember:()=>member,__smEmployeeCan:(area,write)=>employeeCan(member,area,write)},document:{addEventListener(){},createElement:()=>({}),head:{append(){}}},window:{addEventListener(){}},setTimeout(){}};
+ const context={parent:{__smEmployeeMember:()=>member,__smEmployeeCan:(area,write)=>employeeCan(member,area,write)},document:{querySelector:()=>null,addEventListener(){},createElement:()=>({}),head:{append(){}}},window:{addEventListener(){}},setTimeout(){}};
  vm.createContext(context);vm.runInContext(readFileSync(new URL('../ui/employee-frame.js',import.meta.url),'utf8'),context);
  const control=(dataset={},id='',section='inicio')=>({dataset,id,textContent:'Atalho',getAttribute:()=>'',matches:()=>false,closest:selector=>selector==='section.tab'?{id:section}:null});
  const allowed=button=>context.employeeActionAllowed({closest:()=>button});

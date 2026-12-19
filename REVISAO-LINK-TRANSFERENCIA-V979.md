@@ -1,0 +1,11 @@
+# V979 — Link permanente da cópia da transferência
+
+Na prévia PR12, o compartilhamento do resumo da calculadora com destino Transferência passa a reutilizar um único endereço da cópia. O conteúdo permanece como enviado até o usuário confirmar **Atualizar cópia**; a nova versão preserva o endereço e mostra a data da atualização. **Desativar link** impede o acesso público sem apagar o histórico. Depois de desativar, **Criar nova cópia** gera outro endereço, sem reativar o anterior.
+
+A referência é conservada por transferência, empresa e remetente. Adicionar ou remover peças mantém a referência enquanto houver lançamentos em comum; uma nova transferência sem lançamentos em comum recebe outra referência. A referência inicial vem do ID do lançamento; remessas e empresas não compartilham índices. Sem dados identificáveis de lançamento ou armazenamento disponível, não cria link com identidade incerta.
+
+O servidor resolve o índice privado e o token público numa transação. Reabrir consulta o registro sem sobrescrever o documento. Atualização e desativação exigem a revisão atual, validam empresa, membro/plano e as permissões de calculadora/estoque; tentativas simultâneas não substituem versões novas nem geram tokens duplicados. Cada alteração preserva histórico. Nenhum token é recuperável pelo hash público: índices de reutilização são privados. Os novos links não têm prazo automático; quem possui o endereço acessa a cópia até desativação explícita.
+
+Outros resumos, pedidos e orçamentos conservam seu compartilhamento anterior. Links antigos conservam a validade original de 30 dias; não são convertidos automaticamente. Não há alteração de estoque, transferência física ou dados financeiros neste fluxo.
+
+Validação: 7 casos de domínio (reutilização/imutabilidade, atualização/revisão/histórico, desativação, concorrência, falha atômica, autorização/empresa/remetente e acesso público/expiração antiga) e 3 de interface (ações explícitas, referência persistida, troca de empresa) aprovados. Regressões de pacotes, totais por produto, permissões, cópia comercial e crédito do cliente aprovadas. Build completo e sintaxe dos 40 scripts aprovados. Banco/rede simulados; ferramentas não alteraram dados Firebase reais. Sem teste visual no Chromium deste ambiente.
