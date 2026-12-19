@@ -1,3 +1,4 @@
+import {safePaymentLinkUrlV1023} from '../payment-link-url.mjs';
 import {promissoriaCss,promissoriaSheet,promissoriaSignature,promissoriaPrint} from '../promissoria-document.mjs';
 
 const [token,parte]=location.hash.slice(1).split('/');
@@ -32,10 +33,11 @@ function renderDocument(){
   const {numeroPedido,snapshot,vencimento,local,emissao}=result.document;
   preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents,result.issuedCreditCentsV1011||0);
   const link=result.paymentLink;
-  pay.hidden=!!result.payment||!link?.url?.startsWith('https://');
+  const paymentUrl=safePaymentLinkUrlV1023(link?.url);
+  pay.hidden=!!result.payment||!paymentUrl;
   if(pay.hidden)pay.removeAttribute('href');
   else{
-    pay.href=link.url;
+    pay.href=paymentUrl;
     pay.textContent='Pagar '+money(link.amountCents);
   }
   if(result.signedAt){
