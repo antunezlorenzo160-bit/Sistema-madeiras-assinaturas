@@ -20,7 +20,13 @@ function restoreCommercialCopyV837(saved){
  if(estadoCargasV408.copia)form.copyViewSignatureV837=signature;
  if(!saved?.node||saved.gid!==gid||saved.signature!==signature)return;
  const index=form.id.match(/^copiaFormV400_(\d+)$/)?.[1],oldId=saved.node.id,newId=index!==undefined?idCopiaPainelV400(Number(index)):oldId;
- if(newId!==oldId){for(const button of saved.node.querySelectorAll('[onclick]'))button.setAttribute('onclick',button.getAttribute('onclick').split(oldId).join(newId));saved.node.id=newId;}
+ if(newId!==oldId){
+  for(const button of saved.node.querySelectorAll('[onclick]')){
+   button.setAttribute('onclick',button.getAttribute('onclick').split(oldId).join(newId));
+   for(const attribute of [...(button.attributes||[])])if(attribute.name.startsWith('data-html-')&&attribute.value===oldId)button.setAttribute(attribute.name,newId);
+  }
+  saved.node.id=newId;
+ }
  if(!card.contains(saved.node))card.appendChild(saved.node);saved.node.hidden=!estadoCargasV408.copia;
 }
 async function runCommercialCopyV837(gid,action,mark){
