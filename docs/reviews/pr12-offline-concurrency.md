@@ -1,5 +1,7 @@
 # PR 12 — diagnóstico de concorrência offline
 
+> Atualização de decisão: Lorenzo pediu ajuste automático para saída física conferida. O núcleo e o teste 10/12 estão em [pr12-offline-stock-10-12.md](pr12-offline-stock-10-12.md). A fila antiga ainda não foi migrada; os achados deste diagnóstico permanecem válidos para ela.
+
 Base: 4a85e0b. Branch: `chatgpt/seguranca-assinatura-regras`.
 
 ## Resultado: problema reproduzido; correção ainda não aplicada

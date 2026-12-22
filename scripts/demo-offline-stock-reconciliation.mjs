@@ -1,0 +1,5 @@
+// Controlled example: in-memory database only, with fictitious prices.
+import {fixture,cost,stockCount,movements} from '../tests/helpers/offline-stock-reconciliation-fixture.mjs';
+const state=fixture([12],10),first=await state.run(),computed=cost(state)[0];
+const writesBefore=state.writes.length,repeated=await state.run();
+console.log(JSON.stringify({simulacao:true,integradoNaFilaDoAplicativo:false,estoqueInicialPecas:10,carregadasEConferidasOffline:12,ajusteAutomaticoPecas:first.adjustedPieces,saidaRegistradaPecas:first.withdrawnPieces,estoqueFinalPecas:stockCount(state),referenciaDeCustoFicticia:{porPecaReais:20,estoqueInicialReais:200,ajusteEstimadoReais:computed.costCents===null?null:computed.costCents/100-200,custoDaSaidaReais:computed.costCents===null?null:computed.costCents/100,base:'cálculo existente de custo médio',gerouNovaCompra:false,gerouNovaDivida:false},reenvio:{reconhecido:repeated.alreadyApplied,gravacoesAdicionais:state.writes.length-writesBefore},movimentos:movements(state).map(row=>({tipo:row.tipo,pecas:row.quantidade,volumeM3:row.volume,ajusteDeConferencia:row.ajusteConferenciaV391===true}))},null,2));
