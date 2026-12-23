@@ -145,6 +145,25 @@ function documentoCompartilhadoWhatsAppV959(button){
   return /^[1-9]\d{11,14}$/.test(digits)?digits:'';
 }
 
+function documentoCompartilhadoFonte(button,snapshot){
+ if(snapshot.tipo!=='resumo'){
+  const orderId=button.closest('[id^="orcGuardado_"]')?.id.slice('orcGuardado_'.length);
+  if(button.dataset.shareDocument!=='pedido'||!orderId)throw Error('Guarde e sincronize o orçamento; depois gere o link em Orçamentos / pedidos.');
+  const saved=orcamentosGuardados.find(row=>String(row.id)===String(orderId));
+  if(!saved)throw Error('Reabra o orçamento salvo antes de compartilhar.');
+  return {orderId,revision:Number(saved.atualizadoEm||saved.criadoEm||0)};
+ }
+ const rows=fonteResumoAtual();
+ if(snapshot.destino!=='transferencia')return {ids:rows.map(row=>String(row.id||''))};
+ const used=new Set(),ids=[];
+ for(const row of rows){
+  const candidates=movimentos.filter(m=>m.transferencia===true&&m.tipo==='entrada'&&!used.has(m.id)&&m.madeiraId===row.madeiraId&&m.transferenciaDe===row.transferenciaDe&&m.transferenciaPara===row.transferenciaPara&&['quantidade','volume','espessura','largura','comprimento'].every(k=>Math.abs(Number(m[k]||0)-Number(row[k]||0))<1e-8));
+  if(!candidates.length)throw Error('Confira e sincronize os movimentos da transferência antes de compartilhar.');
+  used.add(candidates[0].id);ids.push(String(candidates[0].id));
+ }
+ return {ids};
+}
+
 async function abrirCompartilhamentoDocumento(button){
   if(button.dataset.shareDocument==='resumo'&&destinoSelecionado()==='transferencia')return abrirCopiaTransferenciaV979(button);
   if(document.querySelector('.share-document-dialog'))return;
@@ -172,6 +191,7 @@ async function abrirCompartilhamentoDocumento(button){
     if(typeof creditPrepareSharedDocumentV1003==='function'){status.textContent='Conferindo crédito da troca…';await creditPrepareSharedDocumentV1003(button);}
     flushLaunchPaintV831();
     const snapshot=documentoCompartilhadoDados(button);
+    snapshot.source=documentoCompartilhadoFonte(button,snapshot);
     const recipient=documentoCompartilhadoWhatsAppV959(button);
     const response=await fetch('/.netlify/functions/compartilhar-documento',{
       method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await user.getIdToken()},

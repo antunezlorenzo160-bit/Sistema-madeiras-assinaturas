@@ -65,9 +65,9 @@ test('pagination preserves totals beyond 200 records and exposes no private rece
  const second=await readCrm(s.db,owner,{companyId:'tenant',action:'list',cursor:first.nextCursor});assert.equal(second.rows.length,6);assert.equal(second.nextCursor,null);assert.equal(new Set([...first.rows,...second.rows].map(r=>r.id)).size,206);
  const history=await readCrm(s.db,owner,{companyId:'tenant',action:'history',opportunityId:s.op});assert(!('commandHash' in history.rows[0]));
 });
-test('read-only users may refresh source facts but cannot change commercial metadata; failed writes are atomic',async()=>{
+test('read-only users cannot synchronize source facts; failed writes are atomic',async()=>{
  const s=setup();await s.send(s.command('create',0,{fields:fields()}));s.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/order1',document());await s.send(s.command('link',1,{documentId:'order1'}));
- s.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/order1',document('confirmado',{confirmadoEm:now}));const r=await syncCrmDocument(s.db,{uid:'reader'},{companyId:'tenant',opportunityId:s.op},{now});assert.equal(r.row.stage,'confirmado');
+ s.records.set('empresas/tenant/dados/sm2_orcamentos_guardados/registros/order1',document('confirmado',{confirmadoEm:now}));const unchanged=JSON.stringify([...s.records]);await assert.rejects(syncCrmDocument(s.db,{uid:'reader'},{companyId:'tenant',opportunityId:s.op},{now}),/permissão/);assert.equal(JSON.stringify([...s.records]),unchanged);const r=await syncCrmDocument(s.db,owner,{companyId:'tenant',opportunityId:s.op},{now});assert.equal(r.row.stage,'confirmado');
  await assert.rejects(s.send(s.command('lost',r.row.revision,{reason:'preco'}),{uid:'reader'}),/permissão/);
  const before=JSON.stringify([...s.records]);s.db.failWrite=true;await assert.rejects(s.send(s.command('lost',r.row.revision,{reason:'preco'})),/unavailable/);assert.equal(JSON.stringify([...s.records]),before);
 });

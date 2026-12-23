@@ -13,6 +13,13 @@ const orderRef=(db,company,id)=>db.doc(`empresas/${company}/dados/sm2_orcamentos
 const clientRef=(db,company,id)=>db.doc(`empresas/${company}/dados/sm2_clientes/registros/${id}`);
 const indexRef=(db,company,id,preview)=>db.doc(`empresas/${company}/${preview?'crmDocumentosPreviaV913':'crmDocumentosV913'}/${id}`);
 const data=s=>s?.exists?s.data():null;
+export function crmVisibleRow(row,member){
+ if(!row||employeeCan(member,'orders'))return row;
+ const clean={...row};
+ for(const key of Object.keys(clean))if(/^(document|previousDocument|quoteSource|proposal)/.test(key))delete clean[key];
+ if(Array.isArray(clean.changes))clean.changes=clean.changes.filter(change=>! /^(document|quoteSource|proposal)(\.|$)/.test(change.field||''));
+ return clean;
+}
 export async function crmContext(db,identity,companyId,{write=false,read=r=>r.get(),now=Date.now()}={}){
  if(!crmId(companyId))throw new PlatformError(400,'Empresa ativa inválida.');
  const m=data(await read(db.doc('membros/'+identity.uid)));if(m?.ativo!==true||m.empresaId!==companyId)throw new PlatformError(403,'A empresa ativa mudou. Reabra o CRM.');
@@ -32,7 +39,7 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
  return db.runTransaction(async tx=>{
   const ctx=await crmContext(db,identity,input.companyId,{write:true,read:r=>tx.get(r),now}),ref=db.doc(crmCollection(ctx.companyId,preview)+'/'+command.opportunityId),eventRef=db.doc(ref.path+'/historico/'+command.id),operationRef=db.doc(ref.path+'/operacoes/'+command.id);
   const [saved,event,operation]=await Promise.all([tx.get(ref),tx.get(eventRef),tx.get(operationRef)]),hash=digest(command);let current=data(saved);const rawCurrent=current;current=await crmRestoreUnlinkedValueV953(db,ref,current,r=>tx.get(r));
-  if(event.exists||operation.exists){if((event.exists?event:operation).data().commandHash!==hash)throw new PlatformError(409,'Identificador de operação já utilizado.');return {companyId:ctx.companyId,row:current,duplicate:true};}
+  if(event.exists||operation.exists){if((event.exists?event:operation).data().commandHash!==hash)throw new PlatformError(409,'Identificador de operação já utilizado.');return {companyId:ctx.companyId,row:crmVisibleRow(current,ctx.member),duplicate:true};}
   if((current?.revision||0)!==command.expectedRevision)throw new PlatformError(409,'O atendimento mudou em outro aparelho. Atualize e revise a alteração.');
   let assignee=null,client=null,document=null;
   const assigneeUid=command.fields?.assigneeUid||current?.assigneeUid;
@@ -47,7 +54,7 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
   }
   const documentId=command.type==='link'?command.documentId:current?.document?.id||(['reopen','unlink','lost'].includes(command.type)?current?.quoteSource?.id:null);
   if(documentId){
-   if(command.type==='link'&&!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Libere a consulta de Pedidos para vincular documentos.');
+   if(!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Libere a consulta de Pedidos para alterar atendimentos vinculados.');
    try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,documentId);}catch(error){if(command.type==='link')throw error;}
   }
   if(crmCompletedV963(current)||(command.type!=='link'&&document?.status==='entregue'))throw new PlatformError(409,'Atendimento finalizado: disponível somente para consulta. Confira correções no documento original.');
@@ -77,13 +84,15 @@ export async function mutateCrm(db,identity,input,{preview=true,now=Date.now()}=
   tx.set(ref,result.row);
   if(command.type==='create'||result.event.changes.length)tx.create(eventRef,{...result.event,companyId:ctx.companyId,commandHash:hash});
   else tx.create(operationRef,{commandHash:hash,at:result.row.updatedAt});
-  return {companyId:ctx.companyId,row:result.row};
+  return {companyId:ctx.companyId,row:crmVisibleRow(result.row,ctx.member)};
  });
 }
 export async function syncCrmDocument(db,identity,input,{preview=true,now=Date.now()}={}){
  if(!uuid(input.opportunityId))throw new PlatformError(400,'Atendimento inválido.');
  return db.runTransaction(async tx=>{
-  const ctx=await crmContext(db,identity,input.companyId,{read:r=>tx.get(r),now}),ref=db.doc(crmCollection(ctx.companyId,preview)+'/'+input.opportunityId),current=data(await tx.get(ref));
+  const ctx=await crmContext(db,identity,input.companyId,{write:true,read:r=>tx.get(r),now});
+  if(!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Sem permissão de consultar Pedidos para sincronizar o CRM.');
+  const ref=db.doc(crmCollection(ctx.companyId,preview)+'/'+input.opportunityId),current=data(await tx.get(ref));
   if(!current||current.companyId!==ctx.companyId)throw new PlatformError(404,'Atendimento indisponível.');
   if(!current.document)return {companyId:ctx.companyId,row:current};
   let document;try{document=await loadDocument(db,r=>tx.get(r),ctx.companyId,current.document.id);}catch{return {companyId:ctx.companyId,row:current,documentUnavailable:true};}
@@ -101,7 +110,8 @@ export async function readCrm(db,identity,input,{preview=true,now=Date.now()}={}
  const ctx=await crmContext(db,identity,input.companyId,{now});
  if(input.action==='context'){
   const members=await db.collection('membros').where('empresaId','==',ctx.companyId).limit(201).get();if(members.docs.length>200)throw new PlatformError(409,'Atualize a lista de responsáveis com o administrador.');
-  return {companyId:ctx.companyId,canWrite:employeeCan(ctx.member,'crm',true),canReadClients:employeeCan(ctx.member,'clients'),canReadOrders:employeeCan(ctx.member,'orders'),assignees:members.docs.filter(x=>x.data().ativo===true).map(x=>({uid:x.id,name:String(x.data().nome||x.data().email||x.id).slice(0,160)}))};
+  const policy=data(await billingAccessRef(db,ctx.companyId).get());
+  return {companyId:ctx.companyId,canWrite:employeeCan(ctx.member,'crm',true)&&billingAccessState(policy,now).write,canReadClients:employeeCan(ctx.member,'clients'),canReadOrders:employeeCan(ctx.member,'orders'),assignees:members.docs.filter(x=>x.data().ativo===true).map(x=>({uid:x.id,name:String(x.data().nome||x.data().email||x.id).slice(0,160)}))};
  }
  if(input.action==='proposal'){
   if(!employeeCan(ctx.member,'orders'))throw new PlatformError(403,'Sem permissão de consultar as peças do documento.');
@@ -120,5 +130,5 @@ export async function readCrm(db,identity,input,{preview=true,now=Date.now()}={}
  query=db.collection(path).orderBy('__name__');if(input.cursor)query=query.startAfter(input.cursor);const snapshot=await query.limit(201).get(),docs=snapshot.docs.slice(0,200);
  const filtered=docs.filter(doc=>input.action==='clients'?!doc.data().excluido&&(!doc.data().empresaId||doc.data().empresaId===ctx.companyId):doc.data().companyId===ctx.companyId);
  const rows=await Promise.all(filtered.map(async doc=>input.action==='clients'?{id:doc.id,companyId:ctx.companyId,name:String(doc.data().nome||''),phone:crmPhone(doc.data().telefone)}:input.action==='history'?Object.fromEntries(Object.entries(doc.data()).filter(([key])=>key!=='commandHash')):await crmRestoreUnlinkedValueV953(db,db.doc(path+'/'+doc.id),{...doc.data(),id:doc.id})));
- return {companyId:ctx.companyId,rows,nextCursor:snapshot.docs.length>200?docs.at(-1).id:null};
+ return {companyId:ctx.companyId,rows:input.action==='clients'?rows:rows.map(row=>crmVisibleRow(row,ctx.member)),nextCursor:snapshot.docs.length>200?docs.at(-1).id:null};
 }

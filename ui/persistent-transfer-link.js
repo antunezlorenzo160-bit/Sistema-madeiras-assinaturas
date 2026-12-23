@@ -39,6 +39,7 @@ async function abrirCopiaTransferenciaV979(button){
   const current=fonteResumoAtual().map(r=>String(r.id||''));
   if(destinoSelecionado()!=='transferencia'||!scope.ids.some(id=>current.includes(id)))throw Error('A transferência mudou. Reabra o compartilhamento.');
   flushLaunchPaintV831();const snapshot=documentoCompartilhadoDados(button);
+  if(kind==='update'||kind==='reuse'&&!result)snapshot.source=documentoCompartilhadoFonte(button,snapshot);
   busy=true;lock();status.textContent='Conferindo…';
   try{
    const response=await fetch('/.netlify/functions/compartilhar-documento',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await user.getIdToken()},signal:AbortSignal.timeout(20000),body:JSON.stringify({action:kind,companyId:company,sourceKey:scope.sourceKey,document:snapshot,...(kind!=='reuse'?{revision:result.revision}:{})})});

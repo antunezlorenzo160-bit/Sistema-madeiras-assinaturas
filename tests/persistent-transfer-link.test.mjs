@@ -2,17 +2,17 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {persistentDocumentV979,persistentLinkRefV979,sharedDocumentAvailableV979} from '../Netlify/Funtions/lib/persistent-document.mjs';
 import {fakeCrmDb,fixtureCrmSeed} from './fixtures/crm-db.mjs';
 const owner={uid:'owner',emailVerified:true},now=Date.UTC(2026,11,12);
-const document={tipo:'resumo',destino:'transferencia',nome:'Transferência',itens:[{produto:'Garapeira',quantidade:'2',medidas:'5 × 10 × 2 m',volume:'0,0200 m³'}],totais:[{rotulo:'Volume',valor:'0,0200 m³'}]};
-function setup(){const s=fakeCrmDb(fixtureCrmSeed()),input={action:'reuse',companyId:'tenant',sourceKey:'transferencia:batch1',document},call=(patch={},id=owner,at=now)=>persistentDocumentV979(s.db,id,{...input,...patch},at);return {...s,input,call};}
+const document={tipo:'resumo',destino:'transferencia',source:{ids:['movement1']},nome:'Transferência',itens:[{produto:'Garapeira',quantidade:'2',medidas:'5 × 10 × 2 m',volume:'0,0200 m³'}],totais:[{rotulo:'Volume',valor:'0,0200 m³'}]};
+function setup(){const s=fakeCrmDb([...fixtureCrmSeed(),['empresas/tenant/dados/sm2_movimentos/registros/movement1',{madeira:'Garapeira',quantidade:2,volume:.02,espessura:5,largura:10,comprimento:2,tipo:'entrada',transferencia:true}]]),input={action:'reuse',companyId:'tenant',sourceKey:'transferencia:batch1',document},call=(patch={},id=owner,at=now)=>persistentDocumentV979(s.db,id,{...input,...patch},at);return {...s,input,call};}
 test('reopening returns the same permanent token and preserves snapshot despite changed calculator rows',async()=>{
  const s=setup(),first=await s.call(),writes=s.writes.length,next=await s.call({document:{...document,itens:[{...document.itens[0],quantidade:'99'}]}});
- assert.equal(next.token,first.token);assert.equal(next.revision,1);assert.equal(s.writes.length,writes);const saved=s.records.get(persistentLinkRefV979(s.db,first.token).path);assert.equal(saved.expiresAt,null);assert.equal(saved.persistent,true);assert.equal(saved.document.itens[0].quantidade,'2');
+ assert.equal(next.token,first.token);assert.equal(next.revision,1);assert.equal(s.writes.length,writes);const saved=s.records.get(persistentLinkRefV979(s.db,first.token).path);assert.equal(saved.expiresAt,null);assert.equal(saved.persistent,true);assert.equal(saved.document.itens[0].quantidade,'2 pç');
  assert.equal((await s.call({},owner,now+400*86400000)).token,first.token);
 });
 test('explicit update preserves address, increments revision, shows update date and retains original in history',async()=>{
- const s=setup(),first=await s.call(),updated=await s.call({action:'update',revision:1,document:{...document,itens:[{...document.itens[0],quantidade:'3'}]}},owner,now+1000);
+ const s=setup(),first=await s.call();s.records.get('empresas/tenant/dados/sm2_movimentos/registros/movement1').quantidade=3;const updated=await s.call({action:'update',revision:1,document:{...document,itens:[{...document.itens[0],quantidade:'3'}]}},owner,now+1000);
  assert.equal(updated.token,first.token);assert.equal(updated.revision,2);assert.equal(updated.updatedAt,now+1000);
- const ref=persistentLinkRefV979(s.db,first.token);assert.equal(s.records.get(ref.path).document.itens[0].quantidade,'3');assert.equal(s.records.get(ref.path+'/versoes/2').previous.document.itens[0].quantidade,'2');
+ const ref=persistentLinkRefV979(s.db,first.token);assert.equal(s.records.get(ref.path).document.itens[0].quantidade,'3 pç');assert.equal(s.records.get(ref.path+'/versoes/2').previous.document.itens[0].quantidade,'2 pç');
  const writes=s.writes.length;await assert.rejects(s.call({action:'update',revision:1}),/mudou/);assert.equal(s.writes.length,writes);
 });
 test('disable is durable, reuse does not reactivate, and only a new copy gets a new address',async()=>{

@@ -2,6 +2,7 @@ import {resolveCompanyMemberRole} from './company-session.mjs';
 import {billingAccessRef,billingAccessState} from './billing-access.mjs';
 import {PlatformError} from './platform.mjs';
 import {employeeCan} from '../../../public/employee-permissions.mjs';
+import {verifiedSharedDocument} from './verified-shared-document.mjs';
 
 const summaryAreas={orcamento:'budgets',carga:'loads',estoque1:'stock',estoque2:'stock',transferencia:'stock',plaina:'stock'};
 const text=(value,max)=>typeof value==='string'?value.trim().slice(0,max):'';
@@ -29,18 +30,25 @@ export function normalizeSharedDocument(input){
   return {tipo:input.tipo,nome,cliente,entrega,itens,totais,totaisProdutos,...(input.clienteDetalhes?{clienteDetalhes:text(input.clienteDetalhes,1200)}:{}),...(input.acrescimoDescricao?{acrescimoDescricao:text(input.acrescimoDescricao,300)}:{})};
 }
 
-export async function prepareSharedDocument(db,identity,input,read=ref=>ref.get()){
-  const document=normalizeSharedDocument(input);
+export async function authorizeSharedDocument(db,identity,input,read=ref=>ref.get()){
+  if(!input||!['resumo','orcamento','orcamento-salvo','pedido'].includes(input.tipo))throw new PlatformError(400,'Documento inválido.');
   const member=(await read(db.doc('membros/'+identity.uid))).data();
   if(member?.ativo!==true||!/^[-\w]{1,120}$/.test(member.empresaId||''))throw new PlatformError(403,'Conta sem empresa ativa.');
   const empresaId=member.empresaId;
   const [company,policy]=await Promise.all([read(db.doc('empresas/'+empresaId)),read(billingAccessRef(db,empresaId))]);
   const role=resolveCompanyMemberRole(member,company.data(),identity).member;
   const summaryArea=Object.hasOwn(summaryAreas,input.destino)?summaryAreas[input.destino]:null;
-  const allowed=document.tipo==='resumo'
-    ?employeeCan(role,'calculator')&&!!summaryArea&&employeeCan(role,summaryArea)&&(summaryArea!=='loads'||role.papel==='admin')
-    :employeeCan(role,document.tipo==='orcamento'?'budgets':'orders');
-  if(!allowed||!billingAccessState(policy.data()).read)throw new PlatformError(403,'Sem permissão para compartilhar este documento.');
-  return {empresaId,document};
+  const allowed=input.tipo==='resumo'
+    ?employeeCan(role,'calculator',true)&&!!summaryArea&&employeeCan(role,summaryArea,true)&&(summaryArea!=='loads'||role.papel==='admin')
+    :employeeCan(role,'orders',true);
+  const access=billingAccessState(policy.data());
+  if(!allowed||!access.read||!access.write)throw new PlatformError(403,'Sem permissão de alteração para compartilhar este documento.');
+  return {empresaId};
+}
+
+export async function prepareSharedDocument(db,identity,input,read=ref=>ref.get()){
+ const {empresaId}=await authorizeSharedDocument(db,identity,input,read);
+ const document=normalizeSharedDocument(await verifiedSharedDocument(db,empresaId,input,read));
+ return {empresaId,document};
 }
 

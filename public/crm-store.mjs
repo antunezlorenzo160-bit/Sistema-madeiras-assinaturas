@@ -50,8 +50,8 @@ export function createCrmStore({storage,identity,request,newId=()=>crypto.random
   const context=await call({action:'context'}),rows=await fetchAll('list');let clients=state.clients;
   if(context.canReadClients)clients=await fetchAll('clients');
   persist({...state,rows:rows.filter(row=>row.companyId===initial.companyId),clients,assignees:context.assignees});
-  // Reconciliation is read-derived and cannot mutate documents, payments or inventory.
-  for(const row of state.rows.filter(row=>row.document)){
+  // Synchronization writes CRM state and requires both permissions on the server.
+  for(const row of state.rows.filter(row=>context.canWrite&&context.canReadOrders&&row.document)){
    if(state.pending.some(entry=>entry.command.opportunityId===row.id))continue;
    const result=await call({action:'sync',opportunityId:row.id});if(result.row?.companyId===initial.companyId)persist({...state,rows:state.rows.map(item=>item.id===row.id?result.row:item)});
   }
@@ -59,6 +59,8 @@ export function createCrmStore({storage,identity,request,newId=()=>crypto.random
  }
  async function syncDocument(documentId){
   active();
+  const context=await call({action:'context'});
+  if(!context.canWrite||!context.canReadOrders)return;
   for(const row of state.rows.filter(row=>row.document?.id===documentId)){
    if(state.pending.some(entry=>entry.command.opportunityId===row.id))continue;
    const result=await call({action:'sync',opportunityId:row.id});if(result.row?.companyId===initial.companyId)persist({...state,rows:state.rows.map(item=>item.id===row.id?result.row:item)});

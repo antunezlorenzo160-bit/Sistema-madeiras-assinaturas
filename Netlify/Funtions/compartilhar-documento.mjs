@@ -26,9 +26,12 @@ export default async function handler(req){
     if(input?.action!=='create')throw new PlatformError(400,'Documento inválido.');
     const identity=await authenticate(req,false,{requireMembership:false});
     const {db}=identity;
-    const {empresaId,document}=await prepareSharedDocument(db,identity,input.document);
     const token=randomBytes(32).toString('base64url'),expiresAt=Date.now()+duration;
-    await refFor(db,token).create({empresaId,createdBy:identity.uid,expiresAt,document});
+    const {empresaId}=await db.runTransaction(async tx=>{
+      const {empresaId,document}=await prepareSharedDocument(db,identity,input.document,r=>tx.get(r));
+      tx.create(refFor(db,token),{empresaId,createdBy:identity.uid,expiresAt,document,verifiedSource:true});
+      return {empresaId};
+    });
     return json(200,{empresaId,token,expiresAt});
   }catch(error){return failure(error);}
 }
