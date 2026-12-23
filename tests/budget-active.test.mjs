@@ -4,6 +4,10 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {prepareBudgetSchema} from '../Netlify/Funtions/lib/budget-schema.mjs';
 import {PlatformError} from '../Netlify/Funtions/lib/platform.mjs';
+import {resolveCompanyMemberRole} from '../Netlify/Funtions/lib/company-session.mjs';
+import {employeeCan} from '../public/employee-permissions.mjs';
+import {billingAccessRef,billingAccessState} from '../Netlify/Funtions/lib/billing-access.mjs';
+import {billingAccessWindow,BILLING_ACCESS_DAY} from '../public/billing-access.mjs';
 
 function database(records){
  const paths=[],writes=[];let scanned=0,beforeTransaction=()=>{};
@@ -54,17 +58,52 @@ test('preparation failure falls back to full query so legacy records never vanis
  const s=client(true,Error('unavailable'));await vm.runInContext('prepararOrcamentoAtivoV704()',s.context);
  assert.equal(vm.runInContext("consultaColecaoAtivaV704('budget')",s.context),s.reference);
 });
-test('endpoint remains disabled pending rules and derives tenant from membership instead of request data',async()=>{
- let membership={ativo:true,empresaId:'tenant'},calls=0;
+function endpoint(){
+ const records=new Map([['membros/uid',{ativo:true,empresaId:'tenant',papel:'admin'}],['empresas/tenant',{ownerUid:'uid'}]]),calls=[],paths=[];
  const configuration={enabled:false};
- const db={doc:path=>{assert.equal(path,'membros/uid');return {get:async()=>({exists:true,data:()=>membership})};}};
- const context=vm.createContext({configuration,PlatformError,authenticate:async()=>({db,uid:'uid'}),
-  prepareBudgetSchema:async(database,tenant,uid)=>{calls++;assert.equal(database,db);assert.equal(tenant,'tenant');assert.equal(uid,'uid');return {ready:true};},
+ const db={doc:path=>{paths.push(path);return {get:async()=>({exists:records.has(path),data:()=>records.get(path)})};}};
+ const context=vm.createContext({configuration,PlatformError,resolveCompanyMemberRole,employeeCan,billingAccessRef,billingAccessState,authenticate:async()=>({db,uid:'uid'}),
+  prepareBudgetSchema:async(database,tenant,uid,now,options)=>{calls.push({tenant,uid,options});assert.equal(database,db);assert.equal(tenant,'tenant');assert.equal(uid,'uid');return {ready:true};},
   json:(status,data)=>({status,data}),failure:error=>({status:error.status||500})});
  const source=readFileSync(new URL('../Netlify/Funtions/budget-schema.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export default async function handler','async function handler');
  vm.runInContext(source,context);const handler=vm.runInContext('handler',context);
- const request={method:'POST',body:{empresaId:'other-company'}};
- assert.equal((await handler(request)).status,503);assert.equal(calls,0);
- configuration.enabled=true;assert.equal((await handler(request)).status,200);assert.equal(calls,1);
- membership={ativo:false,empresaId:'tenant'};assert.equal((await handler(request)).status,403);assert.equal(calls,1);
+ return {handler,records,calls,paths,configuration,request:{method:'POST',body:{empresaId:'other-company'}}};
+}
+test('endpoint respects rollout and derives tenant from membership instead of request data',async()=>{
+ const s=endpoint();assert.equal((await s.handler(s.request)).status,503);assert.equal(s.calls.length,0);
+ s.configuration.enabled=true;assert.equal((await s.handler(s.request)).status,200);assert.equal(s.calls.length,1);
+ assert(s.paths.every(path=>!path.includes('other-company')));
+ s.records.set('membros/uid',{ativo:false,empresaId:'tenant'});assert.equal((await s.handler(s.request)).status,403);assert.equal(s.calls.length,1);
+});
+test('endpoint denies missing membership, cross-path tenant IDs and missing budget permission',async()=>{
+ for(const member of [null,{ativo:true,empresaId:'../other'},{ativo:true,empresaId:'tenant',papel:'employee',permissionsVersion:2,permissoes:{}}]){
+  const s=endpoint();s.configuration.enabled=true;s.records.set('empresas/tenant',{ownerUid:'different-owner'});
+  if(member)s.records.set('membros/uid',member);else s.records.delete('membros/uid');
+  assert.equal((await s.handler(s.request)).status,403);assert.equal(s.calls.length,0);
+ }
+});
+test('employee with budget read permission can check readiness but cannot trigger migration',async()=>{
+ const s=endpoint();s.configuration.enabled=true;s.records.set('empresas/tenant',{ownerUid:'different-owner'});
+ s.records.set('membros/uid',{ativo:true,empresaId:'tenant',papel:'employee',permissionsVersion:2,permissoes:{budgets:{read:true,write:false}}});
+ assert.equal((await s.handler(s.request)).status,200);assert.equal(s.calls[0].options.readOnly,true);
+});
+test('employee with budget write permission can prepare the schema for their own company',async()=>{
+ const s=endpoint();s.configuration.enabled=true;s.records.set('empresas/tenant',{ownerUid:'different-owner'});
+ s.records.set('membros/uid',{ativo:true,empresaId:'tenant',papel:'employee',permissionsVersion:2,permissoes:{budgets:{read:true,write:true}}});
+ assert.equal((await s.handler(s.request)).status,200);assert.equal(s.calls.length,1);assert.equal(s.calls[0].options,undefined);
+});
+test('legacy admin label cannot override the canonical company owner',async()=>{
+ const s=endpoint();s.configuration.enabled=true;s.records.set('empresas/tenant',{ownerUid:'different-owner'});
+ assert.equal((await s.handler(s.request)).status,403);assert.equal(s.calls.length,0);
+});
+test('billing read-only access never triggers migration and expired read access is denied',async()=>{
+ for(const [days,status]of [[6,200],[36,403]]){
+  const s=endpoint();s.configuration.enabled=true;s.records.set('empresas/tenant/acesso/plano',billingAccessWindow(Date.now()-days*BILLING_ACCESS_DAY));
+  assert.equal((await s.handler(s.request)).status,status);
+  if(status===200)assert.equal(s.calls[0].options.readOnly,true);else assert.equal(s.calls.length,0);
+ }
+});
+test('unsupported endpoint methods never prepare company data',async()=>{
+ const s=endpoint();s.configuration.enabled=true;
+ assert.equal((await s.handler({method:'GET'})).status,405);assert.equal(s.calls.length,0);assert.equal(s.paths.length,0);
 });
