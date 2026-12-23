@@ -66,7 +66,7 @@ test('metadata-only write confirmation refreshes cached snapshots and clears the
 });
 test('flushing one wood edit never requests the full wood catalog again',async()=>{
   let queue=[{nome:'sm2_madeiras',id:'wood-1',obj:{nome:'Pinus'},chave:'sm2_madeiras|wood-1',revisao:'one'}],writes=0,reads=0,scheduled=0;
-  const context=vm.createContext({TextEncoder,setTimeout:fn=>fn(),atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},acessoPlanoAtual:()=>({write:true}),parent:{__smEmployeeCollectionCan:()=>true},window:{__v456Local:{flush:async()=>{}}},lotePacotesEmCurso:false,conexaoOnline:()=>true,offlineSyncPromiseV396:null,
+  const context=vm.createContext({authV456:{currentUser:{uid:"owner"}},empresaV456:"tenant",TextEncoder,setTimeout:fn=>fn(),atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},acessoPlanoAtual:()=>({write:true}),parent:{__smEmployeeCollectionCan:()=>true},window:{__v456Local:{flush:async()=>{}}},lotePacotesEmCurso:false,conexaoOnline:()=>true,offlineSyncPromiseV396:null,
     offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},writeBatch:()=>({set(){writes++;},delete(){},commit:async()=>{}}),setDoc:async()=>{writes++;},deleteDoc:async()=>{},
     doc:()=>({}),db:{},COL:{madeiras:'sm2_madeiras'},erroCadastroSyncV457:'',atualizarPendenciasCadastroV457(){},
     agendarAplicacaoV428(){scheduled++;},getDocsFromServer:async()=>{reads++;throw Error('Full read forbidden');},console});

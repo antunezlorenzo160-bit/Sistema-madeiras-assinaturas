@@ -9,6 +9,14 @@ function setup(){
  return {c,nodes,calls,member,setRequest:fn=>{fetchImpl=fn;}};
 }
 const response=(data,status=200)=>({ok:status<300,json:async()=>data});
+test('session refusal preserves the form and records its original identity; unavailable service does not request reauthentication',async()=>{
+ const s=setup(),pauses=[];s.c.window={__smPauseOfflineSessionV1028:identity=>pauses.push({...identity})};s.nodes.finAmountV722.value='50,00';
+ s.setRequest(async()=>({ok:false,status:401,json:async()=>({error:'Entre novamente',sessionRequired:true})}));await assert.rejects(s.c.financeRequestV722(null),e=>e.status===401&&e.sessionRequired);assert.deepEqual(pauses,[{uid:'owner',company:'tenant'}]);assert.equal(s.nodes.finAmountV722.value,'50,00');
+ s.setRequest(async()=>({ok:false,status:503,json:async()=>({error:'Serviço temporariamente indisponível'})}));await assert.rejects(s.c.financeRequestV722(null),e=>e.status===503&&!e.sessionRequired);assert.equal(pauses.length,1);assert.equal(s.nodes.finAmountV722.value,'50,00');
+});
+test('switching account while getting token prevents dispatch of financial request',async()=>{
+ const s=setup();s.c.authV456.currentUser.getIdToken=async()=>{s.c.authV456.currentUser={uid:'other'};return 'old-token';};await assert.rejects(s.c.financeRequestV722(null),/sessão mudou/);assert.equal(s.calls.length,0);
+});
 test('financial data is loaded only on demand; actual consulted range is shown independently of draft filters',async()=>{
  const s=setup();assert.equal(s.calls.length,0);s.setRequest(async()=>response({empresaId:'tenant',entries:[],canWrite:true,preview:true}));await s.c.financeLoadV722();assert.equal(s.nodes.finPreviewV722.hidden,false);assert.match(s.nodes.finShownPeriodV722.textContent,/01\/11\/2026.*30\/11\/2026/);assert.equal(s.nodes.finSaveV722.disabled,false);
  s.nodes.finToV722.value='2026-12-31';s.nodes.finToV722.onchange();assert.match(s.nodes.finStatusV722.textContent,/Consultar/);assert.match(s.nodes.finShownPeriodV722.textContent,/30\/11\/2026/);

@@ -1,5 +1,41 @@
 // OFFLINE_SYNC_BATCHES_V794
 let offlineSyncPromiseV396=null;
+const offlineSessionPauseKeyV1028='offline_session_pause_v1028';
+function offlineSessionIdentityV1028(){
+ const uid=typeof authV456!=='undefined'?authV456.currentUser?.uid:null,company=typeof empresaV456!=='undefined'?empresaV456:null;
+ if(!uid||!company)throw Error('Entre novamente antes de enviar. Pendências preservadas.');return {uid,company};
+}
+let offlineSessionPauseV1028=null;
+let offlineSessionPauseLoadedV1028=false;
+function offlineSessionLoadV1028(){
+ if(offlineSessionPauseLoadedV1028)return;
+ if(!window.__v456Local)throw Error('Aguarde o armazenamento local antes de enviar. Pendências preservadas.');
+ try{offlineSessionPauseV1028=JSON.parse(window.__v456Local.getItem?.(offlineSessionPauseKeyV1028)||'null');}catch{offlineSessionPauseV1028={uid:'',company:''};}
+ offlineSessionPauseLoadedV1028=true;
+}
+window.__smPauseOfflineSessionV1028=identity=>{
+ offlineSessionLoadV1028();
+ offlineSessionPauseV1028=offlineSessionPauseV1028||identity;
+ window.__v456Local.setItem?.(offlineSessionPauseKeyV1028,JSON.stringify(offlineSessionPauseV1028));
+};
+function offlineSessionAssertV1028(identity){
+ offlineSessionLoadV1028();
+ const current=offlineSessionIdentityV1028();
+ if(current.uid!==identity.uid||current.company!==identity.company){window.__smPauseOfflineSessionV1028(identity);throw Error('A conta ou empresa mudou. Pendências preservadas, sem confirmação local.');}
+ if(offlineSessionPauseV1028)throw Error('Entre novamente com a conta original e use Enviar pendências. Os dados foram preservados.');
+}
+async function offlineSessionResumeV1028(){
+ offlineSessionLoadV1028();
+ if(!offlineSessionPauseV1028)return;
+ if(!conexaoOnline())throw Error('Conecte-se para validar a sessão. Pendências preservadas.');
+ const identity=offlineSessionIdentityV1028();
+ if(identity.uid!==offlineSessionPauseV1028.uid||identity.company!==offlineSessionPauseV1028.company)throw Error('Estas pendências aguardam a conta e empresa originais.');
+ const token=await authV456.currentUser.getIdToken(true);
+ const response=await fetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)}),data=await response.json();
+ const current=offlineSessionIdentityV1028();
+ if(!response.ok||data.uid!==identity.uid||data.empresaId!==identity.company||current.uid!==identity.uid||current.company!==identity.company)throw Error('Não foi possível validar a conta original. Pendências preservadas.');
+ window.__v456Local.setItem?.(offlineSessionPauseKeyV1028,'null');offlineSessionPauseV1028=null;
+}
 const offlineSyncProgressV794={active:false,startedAt:0,lastConfirmedAt:0,confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null};
 // LAUNCH_SYNC_IDLE_V902 — only network dispatch waits; local rows and queue are already saved.
 let launchSyncTimerV902=null,launchSyncFirstV902=null;
@@ -33,6 +69,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
  if(!acessoPlanoAtual().write){offlineSyncProgressV794.blockedReason='A conta está sem permissão de escrita.';atualizarStatusSync('aguarda','Envio pendente: '+offlineSyncProgressV794.blockedReason);return;}
  if(lotePacotesEmCurso){offlineSyncProgressV794.blockedReason='Há um lançamento em andamento.';return;}
  if(!conexaoOnline()){offlineSyncProgressV794.blockedReason='Sem conexão para enviar.';atualizarStatusSync('aguarda','Sem internet • dados locais preservados');return;}
+ let sendingIdentity;try{sendingIdentity=offlineSessionIdentityV1028();offlineSessionAssertV1028(sendingIdentity);}catch(error){atualizarStatusSync('aguarda',error.message);return;}
  // Defer the task so the single-flight promise is installed before any callback.
  offlineSyncPromiseV396=Promise.resolve().then(async()=>{
   Object.assign(offlineSyncProgressV794,{active:true,startedAt:Date.now(),confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null});
@@ -45,6 +82,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
     if(!conexaoOnline()||lotePacotesEmCurso||!acessoPlanoAtual().write)return;
     const operations=group.operations;let currentOperation=operations[0];
     try{
+     offlineSessionAssertV1028(sendingIdentity);
      for(const op of operations){currentOperation=op;const allowed=['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)?parent.__smEmployeeCan('loads',true)&&parent.__smEmployeeCan('stock',true):parent.__smEmployeeCollectionCan(op.nome,true);if(!allowed){const error=Error('Sem permissão de envio nesta coleção.');error.code='permission-denied';throw error;}}
      if(group.reconciliation){if(typeof window.__smSendStockReconciliationV1025!=='function')throw Error('Atualize a interface para enviar a conferência de estoque. A pendência foi preservada.');await window.__smSendStockReconciliationV1025(currentOperation);}
      else if(group.budget){await enviarOperacaoOrcamentoV705(currentOperation);}
@@ -63,6 +101,9 @@ async function sincronizarOfflineOps({automatic=false}={}){
      }
      if(!conexaoOnline())return;
     }catch(error){
+     try{offlineSessionAssertV1028(sendingIdentity);}catch{}
+     if(error.sessionRequired===true||['auth/user-token-expired','auth/user-disabled','auth/id-token-revoked'].includes(error.code))window.__smPauseOfflineSessionV1028(sendingIdentity);
+     if(offlineSessionPauseV1028)await window.__v456Local.flush?.();
      const code=String(error?.code||error?.name||'falha no envio').slice(0,80);
      erroEnvioOfflineV792={key:currentOperation.chave,revision:String(currentOperation.revisao||currentOperation.criadoEm||0),code};
      offlineSyncProgressV794.lastError=code;
@@ -71,6 +112,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
      atualizarStatusSync('erro','Envio não confirmado: '+code+' • pendências preservadas');
      return; // No automatic retry or destructive queue clearing after a rejected batch.
     }
+    try{offlineSessionAssertV1028(sendingIdentity);}catch(error){await window.__v456Local.flush?.();atualizarStatusSync('aguarda',error.message);return;}
     const remaining=acknowledgeOfflineBatchV794(offlineOps(),operations);
     salvarOfflineOps(remaining);await window.__v456Local.flush?.();
     progressed=true;offlineSyncProgressV794.confirmed+=operations.length;offlineSyncProgressV794.lastConfirmedAt=Date.now();offlineSyncProgressV794.lastBatchSize=operations.length;
@@ -87,10 +129,11 @@ async function sincronizarOfflineOps({automatic=false}={}){
   marcarSyncErro(error,'Envio interrompido • preserve os dados deste aparelho');
  }).finally(()=>{
   offlineSyncProgressV794.active=false;offlineSyncPromiseV396=null;
-  if(offlineSyncProgressV794.lastError)atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastError+' • pendências preservadas');
+  if(offlineSessionPauseV1028)atualizarStatusSync('aguarda','Entre novamente com a conta original e use Enviar pendências. Os dados foram preservados.');
+  else if(offlineSyncProgressV794.lastError)atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastError+' • pendências preservadas');
   else if(offlineOps().length)atualizarStatusSync('aguarda','Lançamentos salvos neste aparelho • envio pendente');
   else atualizarStatusSync('ok','Envios confirmados');
  });
  return offlineSyncPromiseV396;
 }
-window.tentarEnviarPendenciasV794=()=>sincronizarOfflineOps();
+window.tentarEnviarPendenciasV794=async()=>{try{await offlineSessionResumeV1028();return await sincronizarOfflineOps();}catch(error){atualizarStatusSync('aguarda',error.message);}};

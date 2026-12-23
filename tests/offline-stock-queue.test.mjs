@@ -68,6 +68,13 @@ test('lost connection after confirmation resumes the durable refresh phase witho
 test('a refresh failure preserves a confirmed command and retries reads without repeating stock effects',async()=>{
  const s=setup();await s.queueLoad();s.c.failRefresh=true;s.online(true);await s.sync();assert.equal(s.queue.length,1);assert.equal(s.queue[0].modo,'refresh-stock-v1025');const writes=s.backend.writes.length;assert.equal(s.calls.api,1);s.c.failRefresh=false;await s.sync();assert.equal(s.queue.length,0);assert.equal(s.calls.api,1);assert.equal(s.backend.writes.length,writes);
 });
+test('session loss after server confirmation pauses refresh and resumes without a second stock deduction',async()=>{
+ const s=setup();await s.queueLoad();const original=s.c.getDocFromServer;
+ s.c.getDocFromServer=async()=>{throw Object.assign(Error('session rejected'),{sessionRequired:true});};s.online(true);await s.sync();
+ assert.equal(s.queue.length,1);assert.equal(s.queue[0].modo,'refresh-stock-v1025');assert(s.queue[0].serverReceiptV1025);assert.equal(s.calls.api,1);
+ const writes=s.backend.writes.length;s.c.getDocFromServer=original;s.c.AbortSignal=AbortSignal;s.c.authV456.currentUser.getIdToken=async force=>{assert.equal(force,true);return 'fresh';};s.c.fetch=async()=>({ok:true,json:async()=>({uid:'owner',empresaId:'tenant'})});
+ await s.c.window.tentarEnviarPendenciasV794();assert.equal(s.queue.length,0);assert.equal(s.calls.api,1);assert.equal(s.backend.writes.length,writes);
+});
 test('stale cached stock is refreshed even when a later operation touches no remaining stock row',async()=>{
  const backend=fixture([10,2]),s=setup({backend});await backend.run(0);assert.equal(s.c.estoque1Lancamentos[0].quantidade,10);
  await s.c.queuePhysicalStockConferenceV1025('load-1',s.items().filter(row=>row.grupoCargaId==='load-1'));s.online(true);await s.sync();assert.equal(s.queue.length,0);assert(s.calls.reads.includes('sm2_estoque1/entry'));assert.deepEqual(JSON.parse(s.calls.cache.get('estoque1_lancamentos_v1')),[]);assert.equal(movements(backend).filter(row=>row.tipo==='ajuste').reduce((sum,row)=>sum+row.quantidade,0),2);

@@ -3,6 +3,7 @@ import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
 import { isPlatformAdmin, PlatformError, platformFailure } from './platform.mjs';
 import { OWNER_EMAIL } from './platform-owner.mjs';
+import {sessionVerificationError} from './session-verification.mjs';
 
 export { PlatformError };
 export function json(status, data) {
@@ -13,7 +14,7 @@ export async function authenticate(req, admin = true, {requireMembership=true} =
   if (!match) throw new PlatformError(401,'Entre com sua conta para continuar.');
   const db = serverDb();
   let decoded;
-  try { decoded = await getAuth().verifyIdToken(match[1]); } catch { throw new PlatformError(401,'Sua sessão expirou. Entre novamente.'); }
+  try { decoded = await getAuth().verifyIdToken(match[1],true); } catch(error) { throw sessionVerificationError(error); }
   const owner = isPlatformAdmin(decoded,process.env.PLATFORM_ADMIN_UID,OWNER_EMAIL);
   if (admin && !owner && decoded.email?.toLowerCase() === OWNER_EMAIL && decoded.email_verified !== true) throw new PlatformError(403,'Confirme o e-mail da sua conta Firebase para acessar a plataforma.');
   if (admin && !owner) throw new PlatformError(403,'Esta área é exclusiva do proprietário da plataforma.');
@@ -26,7 +27,7 @@ export async function authenticate(req, admin = true, {requireMembership=true} =
 export function failure(error, ownerAuthorized=false) {
   const result=platformFailure(error,{ownerAuthorized});
   if(!error.status)console.error('platform_request_failed',{supportCode:result.body.supportCode,stage:result.body.stage||'unknown',code:typeof error.code==='number'?error.code:undefined});
-  return json(result.status,result.body);
+  return json(result.status,{...result.body,...(error.sessionRequired===true?{sessionRequired:true}:{})});
 }
 
 export function serverDb(){

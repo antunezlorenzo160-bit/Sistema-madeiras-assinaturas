@@ -13,7 +13,7 @@ const app=JSON.parse(html.slice(start,end));
 // Exercise the built sender, bounded by stable module markers rather than its
 // former zero-argument signature. A missing boundary must fail immediately.
 const senderStart=app.indexOf('// OFFLINE_SYNC_BATCHES_V794');
-const senderEndMarker='window.tentarEnviarPendenciasV794=()=>sincronizarOfflineOps();';
+const senderEndMarker=readFileSync(new URL('../ui/offline-sync-batches.js',import.meta.url),'utf8').trim().split('\n').at(-1);
 const senderEnd=app.indexOf(senderEndMarker,senderStart);
 assert(senderStart>=0&&senderEnd>senderStart,'current sender module must exist in the built app');
 const flush=app.slice(senderStart,senderEnd+senderEndMarker.length);
@@ -24,7 +24,7 @@ const guardedBudgetHelper=readFileSync(new URL('../ui/budget-queue.js',import.me
 const operation=(overrides={})=>({nome:'sm2_orcamento_itens',id:'piece',chave:'sm2_orcamento_itens|piece',revisao:'r1',modo:'set',obj:{quantidade:2},...overrides});
 function setup(ops,initial){
  let queue=ops,stored=initial,revision=0,writes=0,reads=0,scheduled=0,afterRead=()=>{},failure=false,denied=false;
- const context=vm.createContext({TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},empresaV456:'tenant',db:{},COL:{orcamento:'sm2_orcamento_itens',madeiras:'sm2_madeiras'},lotePacotesEmCurso:false,
+ const context=vm.createContext({authV456:{currentUser:{uid:"owner"}},TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},empresaV456:'tenant',db:{},COL:{orcamento:'sm2_orcamento_itens',madeiras:'sm2_madeiras'},lotePacotesEmCurso:false,
   acessoPlanoAtual:()=>({write:true}),employeeAssertWrite(){if(denied)throw Error('permission-denied');},exigirEscritaPlano(){},window:{__v456Local:{flush:async()=>{}}},conexaoOnline:()=>true,offlineSyncPromiseV396:null,offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},
   doc:(db,nome,id)=>({path:`empresas/tenant/dados/${nome}/registros/${id}`}),
   agendarAplicacaoV428:()=>scheduled++,erroCadastroSyncV457:'',atualizarPendenciasCadastroV457(){},

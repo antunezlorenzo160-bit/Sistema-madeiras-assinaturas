@@ -1,4 +1,5 @@
 import {readDeliveryReceiptV765,deliveryReadContextV765} from './lib/delivery-receipt.mjs';
+import {sessionVerificationError} from './lib/session-verification.mjs';
 import { createHash, randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -54,8 +55,8 @@ async function authorizedCompany(auth, db, req) {
   const match = header.match(/^Bearer\s+(.+)$/i);
   if (!match) throw new ApiError(401, 'Entre no sistema para registrar a entrega.');
   let decoded;
-  try { decoded = await auth.verifyIdToken(match[1]); }
-  catch { throw new ApiError(401, 'A sessão do funcionário expirou. Entre novamente.'); }
+  try { decoded = await auth.verifyIdToken(match[1],true); }
+  catch(error) { throw sessionVerificationError(error); }
   const member = await db.doc(`membros/${decoded.uid}`).get();
   const data = member.data();
   if (!member.exists || data?.ativo !== true || typeof data?.empresaId !== 'string') {
@@ -150,6 +151,6 @@ export default async function handler(req) {
     throw new ApiError(400, 'Ação inválida.');
   } catch (error) {
     const status = Number(error?.status) || 500;
-    return json(status, { error: status === 500 ? 'Falha ao processar a assinatura. Tente novamente.' : error.message });
+    return json(status, { error: status === 500 ? 'Falha ao processar a assinatura. Tente novamente.' : error.message,...(error.sessionRequired===true?{sessionRequired:true}:{}) });
   }
 }

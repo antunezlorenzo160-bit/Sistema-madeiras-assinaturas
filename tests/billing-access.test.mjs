@@ -38,11 +38,11 @@ test('build applies the same guards to desktop/mobile writes, queued operations 
 function queuedBillingSetup(rows){
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
  const app=JSON.parse(html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]);
- const start=app.indexOf('// OFFLINE_SYNC_BATCHES_V794'),last='window.tentarEnviarPendenciasV794=()=>sincronizarOfflineOps();',end=app.indexOf(last,start);
+ const start=app.indexOf('// OFFLINE_SYNC_BATCHES_V794'),last=readFileSync(new URL('../ui/offline-sync-batches.js',import.meta.url),'utf8').trim().split('\n').at(-1),end=app.indexOf(last,start);
  assert(start>=0&&end>start,'built sender must be present');
  let queue=structuredClone(rows),write=true;
  const calls={batches:[],budgets:0,reconciliations:0,flushes:0};
- const c={TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),
+ const c={authV456:{currentUser:{uid:"owner"}},empresaV456:"tenant",TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),
   acessoPlanoAtual:()=>({read:true,write}),lotePacotesEmCurso:false,conexaoOnline:()=>true,
   parent:{__smEmployeeCollectionCan:()=>true,__smEmployeeCan:()=>true},
   window:{__v456Local:{flush:async()=>{calls.flushes++;}},__smSendStockReconciliationV1025:async()=>{calls.reconciliations++;}},
