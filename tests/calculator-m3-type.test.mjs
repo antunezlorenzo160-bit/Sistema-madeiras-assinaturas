@@ -19,17 +19,17 @@ test('untyped legacy catalog keeps its price and changing species clears a stale
  const s=setup();s.c.madeiras.push({id:'old',preco:1500});s.nodes.calcTipoM3V829.value='Forro';s.c.calcTypeRefreshV829();s.nodes.calcMadeira.value='old';s.c.atualizarPrecoBitolaCalculadora();assert.equal(s.nodes.calcTipoM3V829.value,'');assert.equal(s.nodes.calcTipoM3V829.disabled,true);assert.equal(s.nodes.precoM3.value,1500);assert.equal(s.c.calcTypeValidateV829(),'');
 });
 
-test('species base prices cover unregistered thicknesses and preserve custom rates',()=>{
+test('species base prices cover thicknesses below the first progressive band and preserve custom rates',()=>{
  const s=setup();
  const wood=s.c.madeiras[0];
  wood.precoBaseVarejoM3=1800;
  wood.precoBaseAtacadoM3=1500;
  s.c.atualizarPrecoBitolaCalculadora();
  assert.equal(s.nodes.precoM3.value,0,'registered types still require a choice');
- s.nodes.espessura.value='3';
+ s.nodes.espessura.value='2';
  s.c.atualizarPrecoBitolaCalculadora();
  assert.equal(s.nodes.precoM3.value,1800);
- assert.deepEqual(catalogPricePair({espessura:3},wood),{retail:1800,wholesale:1500});
+ assert.deepEqual(catalogPricePair({espessura:2},wood),{retail:1800,wholesale:1500});
  assert.deepEqual(catalogPricePair({espessura:5},wood),{retail:4000,wholesale:1500});
  assert.deepEqual(catalogPricePair({espessura:2.5,tipoBitolaV829:'Tábua',largura:20,comprimento:5.5},wood),{retail:2310,wholesale:2090});
 
@@ -55,6 +55,20 @@ test('general types work at every thickness alongside typed and generic exceptio
  s.nodes.espessura.value='3';
  s.c.atualizarPrecoBitolaCalculadora();
  assert.equal(s.nodes.calcTipoM3V829.value,'Tábua');
+ assert.equal(s.nodes.precoM3.value,2310);
+ assert.deepEqual(catalogPricePair({espessura:3,tipoBitolaV829:'Tábua',largura:20,comprimento:5.5},wood),{retail:2310,wholesale:2090});
+ s.nodes.espessura.value='2';
+ s.c.atualizarPrecoBitolaCalculadora();
+ assert.equal(s.nodes.calcTipoM3V829.value,'Tábua');
  assert.equal(s.nodes.precoM3.value,1800);
- assert.deepEqual(catalogPricePair({espessura:3,tipoBitolaV829:'Tábua'},wood),{retail:1800,wholesale:1500});
+ assert.deepEqual(catalogPricePair({espessura:2,tipoBitolaV829:'Tábua'},wood),{retail:1800,wholesale:1500});
+});
+test('live calculator and catalog agree below, within and at progressive thickness thresholds',()=>{
+ const s=setup(),wood=s.c.madeiras[0];Object.assign(wood,{precoBaseVarejoM3:1800,precoBaseAtacadoM3:1500});const before=JSON.stringify(wood);
+ for(const [thickness,type,retail,wholesale]of [[2,'',1800,1500],[2.5,'Tábua',2310,2090],[3,'Tábua',2310,2090],[3,'Forro',3000,2800],[4.99,'Tábua',2310,2090],[5,'Prancha',4000,1500],[6,'Prancha',4000,1500]]){
+  s.nodes.espessura.value=String(thickness);s.c.atualizarPrecoBitolaCalculadora();s.nodes.calcTipoM3V829.value=type;s.nodes.calcTipoM3V829.change();
+  assert.equal(s.nodes.precoM3.value,retail,'calculator thickness '+thickness+' '+type);
+  assert.deepEqual(catalogPricePair({tipoMedida:'m3',espessura:thickness,tipoBitolaV829:type,largura:20,comprimento:5.5},wood),{retail,wholesale});
+ }
+ assert.equal(JSON.stringify(wood),before);
 });
