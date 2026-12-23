@@ -45,9 +45,9 @@ Entre os testes novos: exemplo 10/12, duas saídas concorrentes de 6 sobre 10, t
 
 O teste de concorrência usa um banco em memória com versões por documento e repetição de transação em conflito; não equivale a teste no emulador ou Firebase real.
 
-## Limites e integração pendente
+## Limites e integração — registro histórico
 
-**O núcleo ainda não está conectado à fila ou aos botões do aplicativo.** Não foi criado endpoint público para esse núcleo. A baixa offline existente permanece como estava. Esta etapa implementa e verifica a regra antes de migrar as pendências reais.
+**Estado da primeira etapa, superado pela integração local descrita em [pr12-offline-stock-queue.md](pr12-offline-stock-queue.md):** o núcleo ainda não estava conectado à fila ou aos botões do aplicativo. Não foi criado endpoint público para esse núcleo. A baixa offline existente permanece como estava. Esta etapa implementa e verifica a regra antes de migrar as pendências reais.
 
 O núcleo atual cobre peças m³ com quantidade inteira e volume compatível com as medidas. Lastros, venda por volume fechado, granel, metro linear, m² e demais formatos precisam de adaptação/testes antes de usarem esse caminho. Cargas acima do limite não são partidas em commits independentes.
 

@@ -37,10 +37,11 @@ test('inactive users, non-owner, other company, unverified email and expired acc
  }
 });
 test('missing physical confirmation, changed material, changed quantity and unsupported unit never write',async()=>{
- for(const kind of ['unconfirmed','material','quantity','unit','incomplete']){const s=fixture();
+ for(const kind of ['unconfirmed','material','quantity','unit','incomplete','not-closed']){const s=fixture();
   if(kind==='unconfirmed')s.commands[0].physicallyConfirmed=false;
   if(kind==='material')s.commands[0].lines[0].materialKey='other';
   if(kind==='quantity')s.commands[0].lines[0].quantity=11;
+  if(kind==='not-closed')s.records.get(loadRoot+'/line-0').cargaStatus='montagem';
   if(kind==='unit')s.records.get(loadRoot+'/line-0').tipoMedida='m2';
   if(kind==='incomplete')s.records.set(loadRoot+'/extra',{...s.records.get(loadRoot+'/line-0'),id:'extra'});
   await assert.rejects(()=>s.run());assert.equal(s.writes.length,0,kind);

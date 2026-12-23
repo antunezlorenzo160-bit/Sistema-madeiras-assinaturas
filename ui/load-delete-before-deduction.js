@@ -7,7 +7,7 @@ function podeExcluirCargaSemBaixa(itens){
 async function excluirCargaFechadaSemBaixa(gid,itens){
  const ids=new Set(itens.map(row=>String(row.id)));
  if(!conexaoOnline())throw Error('Conecte à internet para conferir se a carga ainda pode ser excluída.');
- if(offlineOps().some(op=>op.nome===COL.cargas&&ids.has(String(op.id))))throw Error('Aguarde a sincronização da carga antes de excluir.');
+ if(offlineOps().some(op=>(op.nome===COL.cargas&&ids.has(String(op.id)))||(['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)&&op.obj?.loadId===String(gid))))throw Error('Aguarde a sincronização da carga antes de excluir.');
  if(ids.size>500)throw Error('Este carregamento excede o limite de linhas para exclusão em uma única operação.');
  const nota=await financeRequestV722({action:'owner-read',loadId:gid},null,'assinatura-promissoria');
  if(nota.document)throw Error('Esta carga tem uma promissória registrada. A exclusão foi bloqueada.');

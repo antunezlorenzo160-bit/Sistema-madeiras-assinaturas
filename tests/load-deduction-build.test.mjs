@@ -52,7 +52,8 @@ function setupExecutor({storageFailure=false,renderFailure=false}={}){
  const s=setup(),c=s.context,alerts=[];
  const html=applyLoadDeductionSafety(readFileSync(new URL('../public/index.html',import.meta.url),'utf8')),app=template(html);
  const start=app.indexOf('async function executarBaixaConferidaCargaV390('),end=app.indexOf('  async function ajusteRapidoEDarBaixaCargaV390',start);
- Object.assign(c,{loadCompletionMessageV792,salvarCargaComBaixaV387:c.salvarCargaComBaixa,nomeUsuarioCargaV388:()=> 'Owner',employeeLoadActor:()=>({uid:'owner'}),iniciarMutacaoCargaV396(){},finalizarMutacaoCargaV396(){},save(){},console:{error(){}},alert:m=>alerts.push(m),fecharModalAjusteRapidoV390(){},atualizarFluxoCargaV388(){if(renderFailure)throw Error('render failed');},setTimeout});
+ // Exercise the retained legacy executor, not the new command dispatcher.
+ Object.assign(c,{pendingStockGroupV1025:()=>null,supportsStockConferenceV1025:()=>false,loadCompletionMessageV792,salvarCargaComBaixaV387:c.salvarCargaComBaixa,nomeUsuarioCargaV388:()=> 'Owner',employeeLoadActor:()=>({uid:'owner'}),iniciarMutacaoCargaV396(){},finalizarMutacaoCargaV396(){},save(){},console:{error(){}},alert:m=>alerts.push(m),fecharModalAjusteRapidoV390(){},atualizarFluxoCargaV388(){if(renderFailure)throw Error('render failed');},setTimeout});
  if(storageFailure)c.window.__smLoadDeductionJournal.commit=()=>{throw Object.assign(Error('local storage full'),{name:'QuotaExceededError'});};
  vm.runInContext('const baixasEmCurso=new Set();'+app.slice(start,end),c);return {...s,alerts};
 }

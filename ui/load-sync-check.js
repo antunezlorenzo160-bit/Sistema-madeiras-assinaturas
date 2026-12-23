@@ -3,7 +3,7 @@ async function conferirEnvioCargaV792(gid){
  employeeRequireLoadAdmin();
  const rows=loadRowsForGroupV793(typeof carregamentos==='undefined'?[]:carregamentos,gid),ids=new Set(rows.map(row=>String(row.id)));
  if(!rows.length){alert('Não encontrei os itens desta carga no aparelho. Volte à lista e abra o carregamento novamente.');return;}
- const queue=offlineOps(),pending=queue.filter(op=>op.nome===COL.cargas&&(ids.has(String(op.id))||String(op.obj?.grupoCargaId||'')===String(gid)));
+ const queue=offlineOps(),pending=queue.filter(op=>(op.nome===COL.cargas&&(ids.has(String(op.id))||String(op.obj?.grupoCargaId||'')===String(gid)))||(['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)&&op.obj?.loadId===String(gid)));
  const locallyCompleted=rows.filter(row=>row.cargaBaixadaEm&&row.cargaStatus==='concluido').length;
  let panel=document.getElementById('loadSyncCheckV792');
  if(!panel){panel=document.createElement('section');panel.id='loadSyncCheckV792';panel.className='card';document.getElementById('v408-detalhe')?.prepend(panel);}

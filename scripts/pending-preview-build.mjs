@@ -1,3 +1,4 @@
+import {applyOfflineStockQueueV1025} from './offline-stock-queue-build.mjs';
 import {applyHtmlLoadActionsV1022} from './html-load-actions-build.mjs';
 import {applyHtmlRecordActionsV1021} from './html-record-actions-build.mjs';
 import {applyHtmlTextSafetyV1020} from './html-text-safety-build.mjs';
@@ -356,6 +357,7 @@ export function applyPendingPreview(html){
  if(financePreviewContext(process.env.CONTEXT))app=applyCustomerCreditV978(app);
  if(financePreviewContext(process.env.CONTEXT))app=applyMaterialExchangesV990(app);
  if(financePreviewContext(process.env.CONTEXT)){app=applyPlanedStockV992(app);app=applyProductionPlanedV1012(app);app=applyProductionMeasuresV1013(app);app=applySearchSelectV1016(app);}
+ app=applyOfflineStockQueueV1025(app);
  app=applyHtmlRecordActionsV1021(app);
  app=applyHtmlLoadActionsV1022(app);
  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));

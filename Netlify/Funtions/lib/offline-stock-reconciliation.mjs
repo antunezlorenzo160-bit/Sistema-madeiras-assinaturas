@@ -1,4 +1,4 @@
-// Server transaction core. Not exposed or connected to the legacy offline queue yet.
+// Server transaction core for compatible offline physical-conference commands.
 import {createHash} from 'node:crypto';
 import {financeOwnerContext} from './finance-access.mjs';
 import {PlatformError} from './platform.mjs';
@@ -46,7 +46,7 @@ export async function reconcileOfflinePiecesV1024(db,identity,input,now=Date.now
   const loads=[];
   for(const line of command.lines){
    const ref=db.doc(root(company,'sm2_carregamentos')+'/'+line.id),snap=await tx.get(ref),row=snap.exists?snap.data():null;
-   if(!row||row.grupoCargaId!==command.loadId||!['montagem','aguardando_conferencia'].includes(row.cargaStatus)||row.cargaBaixadaEm||row.cargaArquivadaInconsistenteEm)fail(409,'O item não está disponível para esta baixa.');
+   if(!row||row.grupoCargaId!==command.loadId||row.cargaStatus!=='aguardando_conferencia'||row.cargaBaixadaEm||row.cargaArquivadaInconsistenteEm)fail(409,'O item não está disponível para esta baixa.');
    if((row.estoqueOrigem||'estoque1')!==command.source)fail(409,'O estoque de origem do item mudou.');
    const model=physical(row);
    if(row.quantidade!==line.quantity||!close(model.volume,line.volume)||model.key!==line.materialKey||model.finish!==line.finish)fail(409,'As peças ou medidas do carregamento mudaram. Confira novamente.');
@@ -54,7 +54,7 @@ export async function reconcileOfflinePiecesV1024(db,identity,input,now=Date.now
   }
   const stock=new Map();
   for(const wood of new Set(loads.map(load=>load.row.madeiraId))){
-   const snapshot=await tx.get(db.collection(root(company,stockCollection)).where('madeiraId','==',wood).limit(301));
+   const snapshot=await tx.get(db.collection(root(company,stockCollection)).where('madeiraId','==',wood).where('quantidade','>',0).limit(301));
    if(snapshot.docs.length>300)fail(409,'Há muitos lançamentos desta madeira para uma única reconciliação.');
    for(const snap of snapshot.docs)stock.set(snap.id,{ref:snap.ref,row:snap.data(),changed:false});
    if(stock.size>300)fail(409,'Há muitos lançamentos para reconciliar juntos. Preserve esta operação para conferência.');
@@ -62,32 +62,32 @@ export async function reconcileOfflinePiecesV1024(db,identity,input,now=Date.now
   const movements=[],loadUpdates=[];let adjustedPieces=0,withdrawnPieces=0;
   for(const [index,load] of loads.entries()){
    const {row,model}=load;let remaining=row.quantidade;
-   const candidates=[...stock].filter(([,item])=>item.row&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).sort(([a],[b])=>a.localeCompare(b));
+   const candidates=[...stock].filter(([,item])=>item.row&&item.row.quantidade>0&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).sort(([a],[b])=>a.localeCompare(b));
    for(const [,item]of candidates){
     const old=item.row,available=physical(old),taken=Math.min(old.quantidade,remaining);
     if(!taken)continue;
     remaining-=taken;item.changed=true;
-    item.row=taken===old.quantidade?null:{...old,quantidade:old.quantidade-taken,volume:available.unitVolume*(old.quantidade-taken),...(typeof old.valor==='number'?{valor:old.valor*(old.quantidade-taken)/old.quantidade}:{}),atualizadoEm:startedAt+index*2+1};
+    item.row={...old,stockReconciliationProtectedV1025:true,quantidade:old.quantidade-taken,volume:available.unitVolume*(old.quantidade-taken),...(typeof old.valor==='number'?{valor:old.valor*(old.quantidade-taken)/old.quantidade}:{}),atualizadoEm:startedAt+index*2+1};
     if(!remaining)break;
    }
    const adjustmentAt=startedAt+index*2,withdrawalAt=adjustmentAt+1;
    const base={madeira:row.madeira||row.especie||'',madeiraId:row.madeiraId,tipoCadastro:'m3',tipoMedida:'m3',espessura:row.espessura,largura:row.largura,comprimento:row.comprimento,estadoMadeira:JSON.parse(model.key)[2],...(row.acabamentoV992?{acabamentoV992:row.acabamentoV992}:{}),grupoCargaId:command.loadId,offlineReconciliationIdV1024:command.operationId,conferidoPor:identity.uid,origem:command.source==='estoque1'?'Estoque 1':'Estoque 2'};
-   const balance=[...stock.values()].filter(item=>item.row&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).reduce((sum,item)=>sum+item.row.volume,0);
+   const balance=[...stock.values()].filter(item=>item.row&&item.row.quantidade>0&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).reduce((sum,item)=>sum+item.row.volume,0);
    const displayDate=at=>new Date(at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
    if(remaining){adjustedPieces+=remaining;movements.push({...base,id:command.operationId+'-adjust-'+index,tipo:'ajuste',data:displayDate(adjustmentAt),saldo:balance+model.volume,ajusteConferenciaV391:true,quantidade:remaining,volume:remaining*model.unitVolume,observacao:'Ajuste automático de peças físicas conferidas offline; não é uma nova compra.',costRecordedAtV728:adjustmentAt,atualizadoEm:adjustmentAt});}
    movements.push({...base,id:command.operationId+'-out-'+index,tipo:'saida',data:displayDate(withdrawalAt),saldo:balance,quantidade:row.quantidade,volume:model.volume,costRecordedAtV728:withdrawalAt,atualizadoEm:withdrawalAt});
    withdrawnPieces+=row.quantidade;
-   loadUpdates.push({ref:load.ref,patch:{cargaStatus:'concluido',cargaBaixadaEm:withdrawalAt,cargaConferidaPorUid:identity.uid,cargaConferidaPor:identity.email||identity.uid,offlineReconciliationIdV1024:command.operationId,atualizadoEm:withdrawalAt}});
+   loadUpdates.push({ref:load.ref,patch:{stockReconciliationProtectedV1025:true,cargaStatus:'concluido',cargaBaixadaEm:withdrawalAt,cargaConferidaPorUid:identity.uid,cargaConferidaPor:identity.email||identity.uid,offlineReconciliationIdV1024:command.operationId,atualizadoEm:withdrawalAt}});
   }
   const changed=[...stock.values()].filter(item=>item.changed);
   if(changed.length+movements.length+loadUpdates.length+2>400)fail(409,'A operação ultrapassa o limite de gravação conjunta.');
   const movementRefs=movements.map(row=>db.doc(root(company,'sm2_movimentos')+'/'+row.id));
   for(const ref of movementRefs)if((await tx.get(ref)).exists)fail(409,'Movimento existente sem confirmação correspondente. Preserve a operação para conferência.');
   // All reads/validation precede writes: stock, history, load and operation receipt commit together.
-  for(const item of changed){if(item.row)tx.update(item.ref,item.row);else tx.delete(item.ref);}
+  for(const item of changed)tx.update(item.ref,item.row);
   for(const [index,row]of movements.entries())tx.create(movementRefs[index],row);
   for(const {ref,patch}of loadUpdates)tx.update(ref,patch);
-  const result={operationId:command.operationId,companyId:company,loadId:command.loadId,confirmedAt:lastAt,adjustedPieces,withdrawnPieces};
+  const result={operationId:command.operationId,companyId:company,loadId:command.loadId,confirmedAt:lastAt,adjustedPieces,withdrawnPieces,stockRecordIds:changed.map(item=>item.ref.path.split('/').at(-1))};
   tx.set(metaRef,{lastCommittedAt:lastAt});tx.create(operationRef,{digest,result,createdBy:identity.uid});
   return {...result,alreadyApplied:false};
  });

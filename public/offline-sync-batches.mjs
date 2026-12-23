@@ -3,6 +3,7 @@ export function offlineSyncBatchesV794(operations,budgetCollection,{maxWrites=10
  if(!Number.isSafeInteger(maxWrites)||maxWrites<1||maxWrites>400)throw Error('Limite de lote inválido.');
  const groups=[];let current=[],bytes=0;const finish=()=>{if(current.length)groups.push({budget:false,operations:current});current=[];bytes=0;};
  for(const op of operations){
+  if(['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)){finish();groups.push({budget:false,reconciliation:true,operations:[op]});continue;}
   if(op.nome===budgetCollection&&op.modo!=='delete'){finish();groups.push({budget:true,operations:[op]});continue;}
   const size=new TextEncoder().encode(JSON.stringify(op)).length+256;
   if(current.length&&(current.length>=maxWrites||bytes+size>maxBytes))finish();

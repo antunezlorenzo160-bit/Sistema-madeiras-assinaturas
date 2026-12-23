@@ -45,8 +45,9 @@ async function sincronizarOfflineOps({automatic=false}={}){
     if(!conexaoOnline()||lotePacotesEmCurso||!acessoPlanoAtual().write)return;
     const operations=group.operations;let currentOperation=operations[0];
     try{
-     for(const op of operations){currentOperation=op;if(!parent.__smEmployeeCollectionCan(op.nome,true)){const error=Error('Sem permissão de envio nesta coleção.');error.code='permission-denied';throw error;}}
-     if(group.budget){await enviarOperacaoOrcamentoV705(currentOperation);}
+     for(const op of operations){currentOperation=op;const allowed=['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)?parent.__smEmployeeCan('loads',true)&&parent.__smEmployeeCan('stock',true):parent.__smEmployeeCollectionCan(op.nome,true);if(!allowed){const error=Error('Sem permissão de envio nesta coleção.');error.code='permission-denied';throw error;}}
+     if(group.reconciliation){if(typeof window.__smSendStockReconciliationV1025!=='function')throw Error('Atualize a interface para enviar a conferência de estoque. A pendência foi preservada.');await window.__smSendStockReconciliationV1025(currentOperation);}
+     else if(group.budget){await enviarOperacaoOrcamentoV705(currentOperation);}
      else{
       const batch=writeBatch(db);
       for(const op of operations){
@@ -73,7 +74,8 @@ async function sincronizarOfflineOps({automatic=false}={}){
     const remaining=acknowledgeOfflineBatchV794(offlineOps(),operations);
     salvarOfflineOps(remaining);await window.__v456Local.flush?.();
     progressed=true;offlineSyncProgressV794.confirmed+=operations.length;offlineSyncProgressV794.lastConfirmedAt=Date.now();offlineSyncProgressV794.lastBatchSize=operations.length;
-    if(group.budget)agendarAplicacaoV428();
+    if(group.budget||group.reconciliation)agendarAplicacaoV428();
+    if(group.reconciliation)try{renderCarregamentosV392();atualizarFluxoCargaV388();}catch{}
     if(operations.some(op=>op.nome===COL.madeiras)&&!remaining.some(op=>op.nome===COL.madeiras)){erroCadastroSyncV457='';atualizarPendenciasCadastroV457();agendarAplicacaoV428();}
     atualizarStatusSync(remaining.length?'aguarda':'ok',remaining.length?remaining.length+' alteração(ões) pendente(s) • '+offlineSyncProgressV794.confirmed+' confirmada(s) nesta tentativa':'Envios confirmados');
     await new Promise(resolve=>setTimeout(resolve,0));
