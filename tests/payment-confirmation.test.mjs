@@ -65,3 +65,9 @@ test('a newly confirmed test payment locks the checkout terms rather than the ed
  assert.equal(period.amountCents,19990);assert.equal(period.interval,'yearly');assert.equal(period.endsAt,Date.parse('2027-10-28T13:00:00Z'));assert.equal(s.charge.periodApplied,true);assert.equal(s.sub.status,'trial');
  const count=s.writes.length;await confirmTestPayment(s);assert.equal(s.writes.length,count);
 });
+
+test('verified test renewal never clears administrative suspension or reactivates blocked staff',async()=>{
+ const s=setup();Object.assign(s.charge,{contractPeriodVersion:1,previousPeriodId:null,planName:'Mensal',interval:'monthly'});s.payment.date_approved='2026-10-28T13:00:00Z';s.now=Date.parse('2026-10-28T13:01:00Z');
+ const company={accessStatus:'suspended',ownerUid:'owner'},employee={empresaId:'company',ativo:false,suspensoPelaPlataforma:true,permissoes:{stock:{read:true,write:false}}};s.records.set('plataforma_admin/billing/companies/company',structuredClone(company));s.records.set('membros/blocked',structuredClone(employee));s.records.set('empresas/company/acesso/plano',{enabled:true,mode:'test'});
+ await confirmTestPayment(s);assert.deepEqual(s.records.get('plataforma_admin/billing/companies/company'),company);assert.deepEqual(s.records.get('membros/blocked'),employee);assert(!s.writes.some(w=>w.ref.path.startsWith('membros/')||w.ref.path==='plataforma_admin/billing/companies/company'));
+});

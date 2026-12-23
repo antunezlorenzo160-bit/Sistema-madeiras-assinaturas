@@ -1,4 +1,5 @@
 import {authenticate,failure,json,PlatformError} from './lib/platform-auth.mjs';
+import {priceReadContext} from './lib/company-price-access.mjs';
 import {employeeOwnerContext} from './lib/employees.mjs';
 import {normalizePricePolicy} from '../../public/document-pricing.mjs';
 export default async function handler(req){
@@ -9,7 +10,7 @@ export default async function handler(req){
   const member=await identity.db.doc('membros/'+identity.uid).get(),m=member.exists?member.data():null;
   if(m?.ativo!==true||!/^[-\w]{1,128}$/.test(m.empresaId||''))throw new PlatformError(403,'Conta sem empresa ativa.');
   const ref=identity.db.doc('empresas/'+m.empresaId+'/configuracao/precos');
-  if(req.method==='GET'){const saved=await ref.get();return json(200,{policy:normalizePricePolicy(saved.exists?saved.data():{})});}
+  if(req.method==='GET'){const context=await priceReadContext(identity.db,identity);if(context.empresaId!==m.empresaId)throw new PlatformError(409,'O vínculo da conta mudou. Atualize a página.');const saved=await ref.get();return json(200,{empresaId:m.empresaId,policy:normalizePricePolicy(saved.exists?saved.data():{})});}
   const context=await employeeOwnerContext(identity.db,identity,undefined,true);
   const body=await req.text();if(body.length>1500)throw new PlatformError(413,'Pedido muito grande.');
   let input;try{input=JSON.parse(body);}catch{throw new PlatformError(400,'Pedido inválido.');}

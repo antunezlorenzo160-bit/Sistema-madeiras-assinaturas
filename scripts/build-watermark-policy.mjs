@@ -43,7 +43,7 @@ window.addEventListener('beforeprint',aplicarMarcaAguaPlataforma);
 aplicarMarcaAguaPlataforma();
 async function carregarMarcaAguaPlataforma(){
  const usuario=parent.__v470Runtime()?.auth?.currentUser;
- if(!usuario||!navigator.onLine)return;
+ if(!usuario||!navigator.onLine||parent.__smAccessState?.()?.read===false)return;
  const controle=new AbortController(),timer=setTimeout(()=>controle.abort(),4000);
  try{
   const token=await usuario.getIdToken();
@@ -58,8 +58,8 @@ async function carregarMarcaAguaPlataforma(){
 const gerarPdfPlataformaOriginal=gerarPdfBloco;
 gerarPdfBloco=async function(...argumentos){await carregarMarcaAguaPlataforma();return gerarPdfPlataformaOriginal(...argumentos);};
 window.gerarPdfBloco=gerarPdfBloco;
-window.addEventListener('focus',()=>carregarMarcaAguaPlataforma());
-carregarMarcaAguaPlataforma();
+// Bootstrap/renewal does not fetch presentation settings. Print keeps the local mark on failure.
+window.addEventListener('beforeprint',()=>carregarMarcaAguaPlataforma());
 // PLATFORM_WATERMARK_END`;
 app = app.replace(newLogic.test(app) ? newLogic : oldLogic, () => replacement);
 app = app.replace('copiar:copiarBloco,pdf:gerarPdfBloco,', 'copiar:copiarBloco,pdf:(...args)=>gerarPdfBloco(...args),');

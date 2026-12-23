@@ -12,7 +12,7 @@ export async function controlSessions(db,identity,input,{auth,enabled=sessionCon
  const authorize=async read=>{
   await assertRemoteSession(db,identity,read);
   if(platformAdmin)return;
-  const ctx=await employeeOwnerContext(db,identity,read,true),target=await read(db.doc('membros/'+input.uid)),company=await read(db.doc('empresas/'+ctx.empresaId));
+  const ctx=await employeeOwnerContext(db,identity,read,input.action!=='sessions.revoke'),target=await read(db.doc('membros/'+input.uid)),company=await read(db.doc('empresas/'+ctx.empresaId));
   if(input.uid===identity.uid||!target.exists||target.data().empresaId!==ctx.empresaId||target.data().papel!=='employee'||company.data()?.ownerUid===input.uid)throw new PlatformError(403,'Só é possível gerenciar sessões de funcionários desta empresa.');
  };
  await authorize(r=>r.get());

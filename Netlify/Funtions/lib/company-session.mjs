@@ -1,4 +1,5 @@
 import {PlatformError} from './platform.mjs';
+import {companyAccess,companyCapabilities} from './company-access.mjs';
 export function resolveCompanyMemberRole(member,company,identity){
  if(member?.ativo!==true||typeof member.empresaId!=='string'||!/^[-\w]{1,120}$/.test(member.empresaId))throw new PlatformError(403,'Conta sem empresa ativa.');
  // Same owner precedence as Firestore responsavel(): explicit ownerUid, then legacy admin.
@@ -10,5 +11,9 @@ export async function companySession(db,identity){
  const snapshot=await db.doc('membros/'+identity.uid).get(),member=snapshot.exists?snapshot.data():null;
  if(member?.ativo!==true||typeof member.empresaId!=='string'||!/^[-\w]{1,120}$/.test(member.empresaId))throw new PlatformError(403,'Conta sem empresa ativa.');
  const company=await db.doc('empresas/'+member.empresaId).get();
- return resolveCompanyMemberRole(member,company.exists?company.data():null,identity);
+ const result=resolveCompanyMemberRole(member,company.exists?company.data():null,identity);
+ const access=await companyAccess(db,result.empresaId);
+ const fields=['ativo','empresaId','papel','nome','email','funcao','permissionsVersion','permissoes','permissionsRevision','avisoPlataforma'];
+ const safeMember=Object.fromEntries(fields.filter(key=>Object.hasOwn(result.member,key)).map(key=>[key,result.member[key]]));
+ return {...result,member:safeMember,capabilities:companyCapabilities(result.roleContext,access,identity.emailVerified)};
 }
