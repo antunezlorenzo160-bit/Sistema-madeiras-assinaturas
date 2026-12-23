@@ -4,6 +4,7 @@ import {confirmStockPurchase,purchaseRecordsPath,purchaseRecordId} from '../Netl
 import {financeCollectionPath,saveFinanceEntry,cancelFinanceEntry} from '../Netlify/Funtions/lib/company-finance.mjs';
 import {projectLoadSales,saveLoadSaleConfig} from '../Netlify/Funtions/lib/load-sales.mjs';
 import {billingAccessWindow,BILLING_ACCESS_DAY} from '../public/billing-access.mjs';
+import {FINANCE_PREVIEW} from '../Netlify/Funtions/lib/finance-context.mjs';
 const id='8a58eaf9-6084-4bb0-b68e-062fcf477f4b',lineId='b28dedf2-646b-4981-b7ae-0de09b5ed6bd',at=Date.UTC(2026,10,8,12);
 const line=(extra={})=>({id:lineId,madeiraId:'wood',tipoMedida:'m3',largura:100,espessura:100,comprimento:1,quantidade:2,volume:2,estadoMadeira:'seca',unitCents:100000,...extra});
 const purchase=(extra={})=>({companyId:'tenant',id,date:'2026-11-08',supplier:'Fornecedor',reference:'Nota 1',stock:'estoque1',freightCents:20000,otherCents:10000,freightIncluded:false,otherIncluded:false,lines:[line()],...extra});
@@ -40,7 +41,7 @@ test('source purchase cannot be canceled or edited as an unrelated manual ledger
  const s=purchaseTestDb(),{receipt}=await confirmStockPurchase(s.db,s.identity,purchase(),at),entryId=receipt.entryId,count=s.writes.length;
  await assert.rejects(cancelFinanceEntry(s.db,s.identity,{id:entryId,revision:1},at),e=>e.status===409);
  await assert.rejects(saveFinanceEntry(s.db,s.identity,{id:entryId,revision:1,type:'purchase',date:'2026-11-08',description:'Alterada',partner:'',reference:'',category:'wood',amountCents:1,costCents:null},at),e=>e.status===409);assert.equal(s.writes.length,count);
- assert(purchaseRecordsPath('tenant').includes('financeiroPreviaRegistros'));
+ assert.equal(purchaseRecordsPath('tenant'),`empresas/tenant/${FINANCE_PREVIEW?'financeiroPreviaRegistros':'financeiroRegistros'}ComprasEstoque`);
 });
 test('a completed stock exit gets average purchase cost automatically; manual confirmed cost still wins',async()=>{
  const s=purchaseTestDb(),{receipt}=await confirmStockPurchase(s.db,s.identity,purchase(),at),p=receipt.lines[0],stockPath='empresas/tenant/dados/sm2_estoque1/registros/'+p.stockId;
