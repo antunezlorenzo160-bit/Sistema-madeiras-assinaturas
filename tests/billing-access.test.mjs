@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {billingAccessWindow,billingAccessState,BILLING_ACCESS_DAY as DAY} from '../public/billing-access.mjs';
 import {simulateBillingAccess,readBillingAccessProjection,projectPaidTestAccess} from '../Netlify/Funtions/lib/billing-access.mjs';
+import {offlineSyncBatchesV794,acknowledgeOfflineBatchV794} from '../public/offline-sync-batches.mjs';
 const now=Date.parse('2026-10-30T12:00:00Z');
 function setup(){const records=new Map([['plataforma_admin/billing/companies/tenant',{name:'Empresa',updatedAt:1}]]),writes=[];const snap=path=>({exists:records.has(path),data:()=>records.get(path)});return {records,writes,db:{doc:path=>({path}),runTransaction:async fn=>{let writing=false;return fn({get:async ref=>{assert(!writing);return snap(ref.path)},set(ref,data,options){writing=true;records.set(ref.path,options?.merge?{...records.get(ref.path),...data}:data);writes.push(ref.path)},create(ref,data){writing=true;assert(!records.has(ref.path));records.set(ref.path,data);writes.push(ref.path)}})}}}}
 test('exact boundaries enforce 5 days grace and then 30 days read-only',()=>{
@@ -30,7 +31,42 @@ test('published rules artifact separates reads from writes and keeps policy admi
 
 test('build applies the same guards to desktop/mobile writes, queued operations and settings-only boot',async()=>{
  const {applyBillingAccess}=await import('../scripts/billing-access-build.mjs');const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');assert.equal(applyBillingAccess(html),html);
- assert.ok(html.includes('BILLING_ACCESS_FRAME_V1'));assert.ok(html.includes('BILLING_ACCESS_SHELL_V1'));assert.ok(html.includes("if(window.__smAccessState().phase==='settings')"));assert.ok(html.includes('if(!acessoPlanoAtual().write)return;'));
+ assert.ok(html.includes('BILLING_ACCESS_FRAME_V1'));assert.ok(html.includes('BILLING_ACCESS_SHELL_V1'));assert.ok(html.includes("if(window.__smAccessState().phase==='settings')"));
+});
+// Check behavior in the delivered sender instead of searching for the spelling
+// of an obsolete one-line guard. No SDK or company data is accessed here.
+function queuedBillingSetup(rows){
+ const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
+ const app=JSON.parse(html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]);
+ const start=app.indexOf('// OFFLINE_SYNC_BATCHES_V794'),last='window.tentarEnviarPendenciasV794=()=>sincronizarOfflineOps();',end=app.indexOf(last,start);
+ assert(start>=0&&end>start,'built sender must be present');
+ let queue=structuredClone(rows),write=true;
+ const calls={batches:[],budgets:0,reconciliations:0,flushes:0};
+ const c={TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),
+  acessoPlanoAtual:()=>({read:true,write}),lotePacotesEmCurso:false,conexaoOnline:()=>true,
+  parent:{__smEmployeeCollectionCan:()=>true,__smEmployeeCan:()=>true},
+  window:{__v456Local:{flush:async()=>{calls.flushes++;}},__smSendStockReconciliationV1025:async()=>{calls.reconciliations++;}},
+  offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},db:{},COL:{orcamento:'budgets',madeiras:'woods'},
+  doc:(_,collection,id)=>({collection,id}),writeBatch:()=>{const staged=[];return {set:ref=>staged.push(ref.id),delete:ref=>staged.push(ref.id),commit:async()=>{calls.batches.push(staged);if(c.afterCommit)c.afterCommit();}};},
+  enviarOperacaoOrcamentoV705:async()=>{calls.budgets++;},atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},
+  agendarAplicacaoV428(){},atualizarPendenciasCadastroV457(){},renderCarregamentosV392(){},atualizarFluxoCargaV388(){},erroCadastroSyncV457:''};
+ vm.createContext(c);vm.runInContext(app.slice(start,end+last.length),c);
+ return {c,calls,get queue(){return queue;},setWrite:allowed=>{write=allowed;}};
+}
+const queuedOperation=(id,name='stock',mode='set')=>({chave:name+'|'+id,id,nome:name,modo:mode,revisao:'r1',obj:{quantidade:2}});
+test('read-only plan prevents ordinary, budget and reconciliation dispatch without losing pending work',async()=>{
+ const rows=[queuedOperation('normal'),queuedOperation('quote','budgets'),queuedOperation('physical','__stock_reconciliation_v1025','reconcile-stock-v1025')];
+ const s=queuedBillingSetup(rows);s.setWrite(false);await s.c.sincronizarOfflineOps();
+ assert.deepEqual(s.queue,rows);assert.equal(s.calls.batches.length,0);assert.equal(s.calls.budgets,0);assert.equal(s.calls.reconciliations,0);assert.equal(s.calls.flushes,0);
+ s.setWrite(true);await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,0);
+ assert.deepEqual(s.calls.batches,[['normal']]);assert.equal(s.calls.budgets,1);assert.equal(s.calls.reconciliations,1);
+});
+test('revoking plan write access between batches preserves unsent work and restores without duplicate acknowledgement',async()=>{
+ const rows=[...Array.from({length:150},(_,i)=>queuedOperation(String(i))),queuedOperation('quote','budgets'),queuedOperation('physical','__stock_reconciliation_v1025','reconcile-stock-v1025')];
+ const s=queuedBillingSetup(rows);s.c.afterCommit=()=>s.setWrite(false);await s.c.sincronizarOfflineOps();
+ assert.equal(s.calls.batches.length,1);assert.equal(s.calls.batches[0].length,100);assert.deepEqual(s.queue,rows.slice(100));assert.equal(s.calls.budgets,0);assert.equal(s.calls.reconciliations,0);
+ s.c.afterCommit=null;s.setWrite(true);await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,0);
+ assert.deepEqual(s.calls.batches.flat(),rows.slice(0,150).map(row=>row.id));assert.equal(s.calls.budgets,1);assert.equal(s.calls.reconciliations,1);
 });
 test('read-only schema preparation never scans or migrates company documents',async()=>{
  const {prepareBudgetSchema}=await import('../Netlify/Funtions/lib/budget-schema.mjs');
