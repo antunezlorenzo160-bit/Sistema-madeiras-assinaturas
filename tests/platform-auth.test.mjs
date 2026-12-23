@@ -2,13 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {sessionVerificationError} from '../Netlify/Funtions/lib/session-verification.mjs';
+import {assertRemoteSession} from '../Netlify/Funtions/lib/session-state.mjs';
 import { readFileSync } from 'node:fs';
 import { isPlatformAdmin, PlatformError } from '../Netlify/Funtions/lib/platform.mjs';
 
 test('server denies tenant admins and unverified owners before exposing platform data',async()=>{
   let identity, checks=0;
-  const db={doc:()=>({get:async()=>({exists:true,data:()=>({ativo:true,empresaId:'empresa'})})})};
-  const context=vm.createContext({sessionVerificationError,isPlatformAdmin,PlatformError,OWNER_EMAIL:'antunezlorenzo160@gmail.com',Response,
+  const db={doc:path=>({get:async()=>({exists:!path.startsWith("segurancaSessoes/"),data:()=>({ativo:true,empresaId:'empresa'})})})};
+  const context=vm.createContext({assertRemoteSession,sessionVerificationError,isPlatformAdmin,PlatformError,OWNER_EMAIL:'antunezlorenzo160@gmail.com',Response,
     process:{env:{FIREBASE_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:'estoque-madeiras-cc4d7'})}},
     cert:x=>x,getApps:()=>[{}],initializeApp:()=>{},getFirestore:()=>db,
     getAuth:()=>({verifyIdToken:async(token,checkRevoked)=>{checks++;assert.equal(checkRevoked,true);return identity;}})});

@@ -4,6 +4,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { isPlatformAdmin, PlatformError, platformFailure } from './platform.mjs';
 import { OWNER_EMAIL } from './platform-owner.mjs';
 import {sessionVerificationError} from './session-verification.mjs';
+import {assertRemoteSession} from './session-state.mjs';
 
 export { PlatformError };
 export function json(status, data) {
@@ -15,6 +16,7 @@ export async function authenticate(req, admin = true, {requireMembership=true} =
   const db = serverDb();
   let decoded;
   try { decoded = await getAuth().verifyIdToken(match[1],true); } catch(error) { throw sessionVerificationError(error); }
+  await assertRemoteSession(db,decoded);
   const owner = isPlatformAdmin(decoded,process.env.PLATFORM_ADMIN_UID,OWNER_EMAIL);
   if (admin && !owner && decoded.email?.toLowerCase() === OWNER_EMAIL && decoded.email_verified !== true) throw new PlatformError(403,'Confirme o e-mail da sua conta Firebase para acessar a plataforma.');
   if (admin && !owner) throw new PlatformError(403,'Esta área é exclusiva do proprietário da plataforma.');
@@ -22,7 +24,7 @@ export async function authenticate(req, admin = true, {requireMembership=true} =
     const member = await db.doc(`membros/${decoded.uid}`).get();
     if (!member.exists || member.data().ativo !== true || typeof member.data().empresaId !== 'string') throw new PlatformError(403,'Conta sem empresa ativa.');
   }
-  return {db,uid:decoded.uid,email:decoded.email,emailVerified:decoded.email_verified===true};
+  return {db,uid:decoded.uid,email:decoded.email,emailVerified:decoded.email_verified===true,authTime:decoded.auth_time};
 }
 export function failure(error, ownerAuthorized=false) {
   const result=platformFailure(error,{ownerAuthorized});

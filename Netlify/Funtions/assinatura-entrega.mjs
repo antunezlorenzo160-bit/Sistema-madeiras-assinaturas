@@ -1,5 +1,6 @@
 import {readDeliveryReceiptV765,deliveryReadContextV765} from './lib/delivery-receipt.mjs';
 import {sessionVerificationError} from './lib/session-verification.mjs';
+import {assertRemoteSession} from './lib/session-state.mjs';
 import { createHash, randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
@@ -57,6 +58,7 @@ async function authorizedCompany(auth, db, req) {
   let decoded;
   try { decoded = await auth.verifyIdToken(match[1],true); }
   catch(error) { throw sessionVerificationError(error); }
+  await assertRemoteSession(db,decoded);
   const member = await db.doc(`membros/${decoded.uid}`).get();
   const data = member.data();
   if (!member.exists || data?.ativo !== true || typeof data?.empresaId !== 'string') {

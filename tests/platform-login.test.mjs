@@ -9,13 +9,14 @@ function setup({response={ok:true,json:async()=>({})}}={}){
   const element=id=>{if(!elements.has(id))elements.set(id,{hidden:false,value:'',disabled:false,classList:{toggle(){}},textContent:'',addEventListener(){},reset(){}});return elements.get(id);};
   const user={uid:'owner',emailVerified:true,getIdToken:async()=> 'valid-token'};
   const auth={currentUser:user};
-  const context=vm.createContext({createCompanyManagement,document:{getElementById:element,querySelectorAll:()=>[]},
+  const context=vm.createContext({createCompanyManagement,document:{getElementById:element,querySelectorAll:()=>[],querySelector:()=>null},
     initializeApp:()=>({}),initializeAuth:()=>auth,browserLocalPersistence:{},inMemoryPersistence:{},
     onAuthStateChanged:(a,callback)=>{authChanged=callback;},
     signInWithEmailAndPassword:async()=>({user}),signOut:async()=>{},sendEmailVerification:async()=>{},
     fetch:async()=>{requests++;return response;},AbortController,setTimeout,clearTimeout,console});
   const source=readFileSync(new URL('../public/plataforma/app.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
-  vm.runInContext(source,context);vm.runInContext('render=()=>{}',context);
+  const sessions=readFileSync(new URL('../public/session-controls.mjs',import.meta.url),'utf8').replaceAll('export ','');
+  vm.runInContext(sessions+'\n'+source,context);vm.runInContext('render=()=>{}',context);
   element('email').value='antunezlorenzo160@gmail.com';element('password').value='test-password';
   return {element,context,authChanged,user,requests:()=>requests};
 }

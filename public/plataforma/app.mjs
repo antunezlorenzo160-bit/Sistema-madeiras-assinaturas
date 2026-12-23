@@ -1,4 +1,5 @@
 import {createCompanyManagement} from './company-management.mjs?v=free-trial-limit-1';
+import {mountPlatformSessionControls} from '/session-controls.mjs?v=1030';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import { initializeAuth, browserLocalPersistence, inMemoryPersistence, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendEmailVerification } from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
 
@@ -37,7 +38,9 @@ function preview(){
   $('wm-preview').style.opacity=String(Number($('wm-opacity').value)/100);
   $('wm-preview').style.width=Math.round(Number($('wm-width').value)/210*100)+'%';
 }
+const showSessionControls=mountPlatformSessionControls({host:document.querySelector('[data-panel=companies]'),actor:()=>auth.currentUser?.uid,request:api,status});
 function render(){
+ showSessionControls?.(state.sessionControlEnabled);
  $('live-payment-config').textContent=state.livePaymentConfiguration?.ready?'Configuração de produção preenchida. Somente empresas autorizadas no servidor podem gerar pagamentos.':'Pagamentos ainda desativados. Falta configurar: '+(state.livePaymentConfiguration?.missing||[]).join(', ')+'.';
   list('live-charges-list',[...(state.liveCharges||[])].sort((a,b)=>b.createdAt-a.createdAt),(host,charge)=>{
     record(host,(state.companies.find(company=>company.id===charge.empresaId)?.name||charge.empresaId)+' • '+money(charge.amountCents),'Pagamento • '+charge.status+(charge.duplicatePaymentReview?' • Pagamento adicional para conferir':'')+(charge.paymentId?' • Operação '+charge.paymentId:''),charge.periodApplied?'Período aplicado':'');

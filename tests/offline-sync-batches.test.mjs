@@ -42,6 +42,13 @@ test('temporary failure does not require login; changed company or offline resum
 test('late local storage initialization does not create a permanent invalid-session pause',async()=>{
  const s=setup([op('pending')]),local=s.c.window.__v456Local;delete s.c.window.__v456Local;await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,1);assert.equal(s.calls.batches.length,0);s.c.window.__v456Local=local;await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,0);
 });
+test('SDK permission denial consults server before distinguishing a blocked session from ordinary permission or service errors',async()=>{
+ for(const status of [401,403,503]){
+  const s=setup([op('pending')]);let tries=0,checks=0;s.c.AbortSignal=AbortSignal;s.c.authV456.currentUser.getIdToken=async()=> 'token';s.c.fetch=async()=>{checks++;return {status,json:async()=>({sessionRequired:status===401})};};
+  s.c.beforeCommit=()=>{tries++;throw Object.assign(Error('denied'),{code:'permission-denied'});};await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,1);assert.equal(checks,1);
+  s.c.beforeCommit=null;await s.c.sincronizarOfflineOps();assert.equal(s.queue.length,status===401?1:0);assert.equal(tries,1);
+ }
+});
 test('local flush failure before sending leaves queue intact and parallel attempts share one sender',async()=>{
  const s=setup([op('a')]);s.c.window.__v456Local.flush=async()=>{throw Error('disk failed');};await s.c.sincronizarOfflineOps();assert.equal(s.calls.batches.length,0);assert.equal(s.queue.length,1);
  const t=setup(Array.from({length:150},(_,i)=>op(String(i))));await Promise.all([t.c.sincronizarOfflineOps(),t.c.sincronizarOfflineOps()]);assert.equal(t.calls.batches.length,2);assert.equal(t.queue.length,0);

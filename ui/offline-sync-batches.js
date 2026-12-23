@@ -36,6 +36,15 @@ async function offlineSessionResumeV1028(){
  if(!response.ok||data.uid!==identity.uid||data.empresaId!==identity.company||current.uid!==identity.uid||current.company!==identity.company)throw Error('Não foi possível validar a conta original. Pendências preservadas.');
  window.__v456Local.setItem?.(offlineSessionPauseKeyV1028,'null');offlineSessionPauseV1028=null;
 }
+async function offlineSessionCheckDenialV1030(identity,error){
+ if(!['permission-denied','firestore/permission-denied','unauthenticated','firestore/unauthenticated'].includes(error?.code))return;
+ try{
+  const current=offlineSessionIdentityV1028();if(current.uid!==identity.uid||current.company!==identity.company)return;
+  const token=await authV456.currentUser.getIdToken();
+  const response=await fetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)}),data=await response.json();
+  if(response.status===401&&data.sessionRequired===true)window.__smPauseOfflineSessionV1028(identity);
+ }catch(cause){if(['auth/user-token-expired','auth/user-disabled','auth/id-token-revoked'].includes(cause.code))window.__smPauseOfflineSessionV1028(identity);}
+}
 const offlineSyncProgressV794={active:false,startedAt:0,lastConfirmedAt:0,confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null};
 // LAUNCH_SYNC_IDLE_V902 — only network dispatch waits; local rows and queue are already saved.
 let launchSyncTimerV902=null,launchSyncFirstV902=null;
@@ -102,6 +111,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
      if(!conexaoOnline())return;
     }catch(error){
      try{offlineSessionAssertV1028(sendingIdentity);}catch{}
+     await offlineSessionCheckDenialV1030(sendingIdentity,error);
      if(error.sessionRequired===true||['auth/user-token-expired','auth/user-disabled','auth/id-token-revoked'].includes(error.code))window.__smPauseOfflineSessionV1028(sendingIdentity);
      if(offlineSessionPauseV1028)await window.__v456Local.flush?.();
      const code=String(error?.code||error?.name||'falha no envio').slice(0,80);
