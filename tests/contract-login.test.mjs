@@ -1,9 +1,10 @@
+import {createAuthenticatedAccessFetch} from '../public/authenticated-access-wait.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 function setup({valid=true,online=true,error}={}){
  const elements=new Map(),calls=[];const node=id=>{if(!elements.has(id))elements.set(id,{value:'',type:id==='password'?'password':'',selectionStart:2,validity:{valid},disabled:false,hidden:false,attributes:{},focus(){},setSelectionRange(){},setAttribute(k,v){this.attributes[k]=v;},addEventListener(){}});return elements.get(id);};
  const auth={currentUser:null};
  const context=vm.createContext({initializeApp:()=>({}),initializeAuth:()=>auth,browserLocalPersistence:{},inMemoryPersistence:{},onAuthStateChanged(){},signInWithEmailAndPassword:async(a,email,password)=>calls.push({login:true,email,password}),signOut:async()=>{},sendPasswordResetEmail:async(a,email)=>{calls.push({email});if(error)throw {code:error};},document:{getElementById:node,querySelectorAll:()=>[node('forgot-password'),node('login-submit'),node('toggle-password')]},navigator:{onLine:online},setTimeout,clearTimeout,AbortController});
- const source=readFileSync(new URL('../public/contratacao/app.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');vm.runInContext(source,context);
+ const source=readFileSync(new URL('../public/contratacao/app.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');context.createAuthenticatedAccessFetch=options=>createAuthenticatedAccessFetch({...options,request:(...args)=>context.fetch(...args)});vm.runInContext(source,context);
  node('email').value=' owner@example.com ';return {node,calls,context};
 }
 test('reset uses only the trimmed email and never requires or changes the password',async()=>{

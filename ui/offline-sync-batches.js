@@ -31,7 +31,7 @@ async function offlineSessionResumeV1028(){
  const identity=offlineSessionIdentityV1028();
  if(identity.uid!==offlineSessionPauseV1028.uid||identity.company!==offlineSessionPauseV1028.company)throw Error('Estas pendências aguardam a conta e empresa originais.');
  const token=await authV456.currentUser.getIdToken(true);
- const response=await fetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)}),data=await response.json();
+ const response=await (parent.__smAuthenticatedFetch||fetch)('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)},{family:'bootstrap',expectedUid:identity.uid}),data=await response.json();
  const current=offlineSessionIdentityV1028();
  if(!response.ok||data.uid!==identity.uid||data.empresaId!==identity.company||current.uid!==identity.uid||current.company!==identity.company)throw Error('Não foi possível validar a conta original. Pendências preservadas.');
  window.__v456Local.setItem?.(offlineSessionPauseKeyV1028,'null');offlineSessionPauseV1028=null;
@@ -41,7 +41,7 @@ async function offlineSessionCheckDenialV1030(identity,error){
  try{
   const current=offlineSessionIdentityV1028();if(current.uid!==identity.uid||current.company!==identity.company)return;
   const token=await authV456.currentUser.getIdToken();
-  const response=await fetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)}),data=await response.json();
+  const response=await (parent.__smAuthenticatedFetch||fetch)('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(15000)},{family:'bootstrap',expectedUid:identity.uid}),data=await response.json();
   if(response.status===401&&data.sessionRequired===true)window.__smPauseOfflineSessionV1028(identity);
  }catch(cause){if(['auth/user-token-expired','auth/user-disabled','auth/id-token-revoked'].includes(cause.code))window.__smPauseOfflineSessionV1028(identity);}
 }

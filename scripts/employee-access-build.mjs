@@ -7,7 +7,7 @@ export function applyEmployeeAccess(html){
  for(;end<html.length;end++){if(html[end]==='\\'){end++;continue;}if(html[end]==='"'){end++;break;}}
  let prefix=html.slice(0,start),app=JSON.parse(html.slice(start,end)),shell=html.slice(end);
  const pure=readFileSync(new URL('../public/employee-permissions.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../public/load-access.mjs',import.meta.url),'utf8').replaceAll('export ','');
- const root='<script id="employee-access-root">'+pure+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8')+'</script>';
+ const root='<script id="employee-access-root">'+pure+'\n'+readFileSync(new URL('../public/authenticated-access-wait.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8')+'</script>';
  prefix=prefix.replace(/<script id="employee-access-root">[\s\S]*?<\/script>/,'').replace('<script type="module">',root+'<script type="module">');
  const startupError='<script id="startup-error-helper">'+readFileSync(new URL('../ui/startup-error.js',import.meta.url),'utf8')+'</script>';
  prefix=prefix.replace(/<script id="startup-error-helper">[\s\S]*?<\/script>/,'').replace('<script type="module">',startupError+'<script type="module">');

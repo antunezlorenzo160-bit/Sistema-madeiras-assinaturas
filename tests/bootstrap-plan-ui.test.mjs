@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {createAuthenticatedAccessFetch} from '../public/authenticated-access-wait.mjs';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {normalizePricePolicy} from '../public/document-pricing.mjs';
@@ -40,8 +41,9 @@ test('expired root shows renewal and security only to verified company owner con
 async function team(data){
  const dom=new JSDOM(read('public/equipe/index.html'),{url:'https://demo.invalid/'}),requests=[];
  const source=read('public/equipe/app.mjs').replace(/^import .*;\n/gm,'').replace(/^const app=initializeApp.*;\n/m,'').replace(/^const auth=initializeAuth.*;\n/m,"const $=id=>document.getElementById(id);\n").replace('reset();await auth.authStateReady();if(auth.currentUser)run(load);','reset();return {load};');
+ dom.window.fetch=async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
- const api=await new AsyncFunction('document','auth','EMPLOYEE_AREAS','normalizePermissions','permissionPreset','fetch','confirm','localStorage','runSessionControl',source)(dom.window.document,{currentUser:{uid:'owner',getIdToken:async()=> 'test'}},EMPLOYEE_AREAS,normalizePermissions,permissionPreset,async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};},()=>true,dom.window.localStorage,()=>{});
+ const api=await new AsyncFunction('document','auth','EMPLOYEE_AREAS','normalizePermissions','permissionPreset','fetch','confirm','localStorage','runSessionControl','createAuthenticatedAccessFetch',source)(dom.window.document,{currentUser:{uid:'owner',getIdToken:async()=> 'test'}},EMPLOYEE_AREAS,normalizePermissions,permissionPreset,async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};},()=>true,dom.window.localStorage,()=>{},options=>createAuthenticatedAccessFetch({...options,request:(...args)=>dom.window.fetch(...args)}));
  await api.load();return {dom,requests};
 }
 test('team security UI hides privilege forms and sync, sends only reduction fields on block',async()=>{

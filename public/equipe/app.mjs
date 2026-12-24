@@ -1,12 +1,14 @@
+import {createAuthenticatedAccessFetch} from '../authenticated-access-wait.mjs?v=1034';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import {initializeAuth,browserLocalPersistence,inMemoryPersistence,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
 import {EMPLOYEE_AREAS,normalizePermissions,permissionPreset} from '/employee-permissions.mjs?v=2';
 import {runSessionControl} from '/session-controls.mjs?v=1030';
 const app=initializeApp({apiKey:'AIzaSyBQ1_mmY0mP8mdbonbmWLVv6VaDXuzHZkU',authDomain:'estoque-madeiras-cc4d7.firebaseapp.com',projectId:'estoque-madeiras-cc4d7',appId:'1:201851719270:web:8d71d7f6862d7c4709a7a7'},'sm-madeiras-login');
 const auth=initializeAuth(app,{persistence:[browserLocalPersistence,inMemoryPersistence]}),$=id=>document.getElementById(id);
+const authenticatedFetch=createAuthenticatedAccessFetch({getUid:()=>auth.currentUser?.uid});
 let editing=null,busy=false,data=null,inviteUrl='';
 function status(message){$('status').textContent=message;}
-async function api(input){const user=auth.currentUser;if(!user)throw Error('Entre com sua conta.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const response=await fetch('/.netlify/functions/company-employees',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:controller.signal});const result=await response.json();if(!response.ok)throw Error(result.error||'Não foi possível concluir.');return result;}finally{clearTimeout(timer);}}
+async function api(input){const user=auth.currentUser;if(!user)throw Error('Entre com sua conta.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);try{const response=await authenticatedFetch('/.netlify/functions/company-employees',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:controller.signal},{family:input?.action||'team.read',expectedUid:user.uid});const result=await response.json();if(!response.ok)throw Error(result.error||'Não foi possível concluir.');return result;}finally{clearTimeout(timer);}}
 async function run(fn){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(error){status(error.name==='AbortError'?'A conexão demorou. Atualize a lista antes de tentar novamente.':error.message);}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 function readPermissions(){return Object.fromEntries(Object.keys(EMPLOYEE_AREAS).map(area=>[area,{read:$(area+'-read').checked,write:$(area+'-write').checked}]));}
 function showPermissions(p){const normalized=normalizePermissions(p);for(const area of Object.keys(EMPLOYEE_AREAS))for(const mode of ['read','write'])$(area+'-'+mode).checked=normalized[area][mode];}

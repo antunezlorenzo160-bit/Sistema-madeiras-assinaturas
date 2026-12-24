@@ -1,14 +1,16 @@
+import {createAuthenticatedAccessFetch} from '../authenticated-access-wait.mjs?v=1034';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js';
 import {initializeAuth,browserLocalPersistence,inMemoryPersistence,onAuthStateChanged,signInWithEmailAndPassword,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js';
 const app=initializeApp({apiKey:'AIzaSyBQ1_mmY0mP8mdbonbmWLVv6VaDXuzHZkU',authDomain:'estoque-madeiras-cc4d7.firebaseapp.com',projectId:'estoque-madeiras-cc4d7',appId:'1:201851719270:web:8d71d7f6862d7c4709a7a7'},'sm-madeiras-login');
 const auth=initializeAuth(app,{persistence:[browserLocalPersistence,inMemoryPersistence]}),$=id=>document.getElementById(id);
+const authenticatedFetch=createAuthenticatedAccessFetch({getUid:()=>auth.currentUser?.uid});
 let state=null,busy=false;
 const money=value=>(value/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 function message(text){$('status').textContent=text;}
 async function api(data){
  const user=auth.currentUser;if(!user)throw Error('Entre com sua conta para continuar.');
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),20000);
- try{const token=await user.getIdToken();const response=await fetch('/.netlify/functions/company-contract',{cache:'no-store',method:data?'POST':'GET',headers:{Authorization:'Bearer '+token,...(data?{'Content-Type':'application/json'}:{})},...(data?{body:JSON.stringify(data)}:{}),signal:controller.signal});
+ try{const token=await user.getIdToken();const response=await authenticatedFetch('/.netlify/functions/company-contract',{cache:'no-store',method:data?'POST':'GET',headers:{Authorization:'Bearer '+token,...(data?{'Content-Type':'application/json'}:{})},...(data?{body:JSON.stringify(data)}:{}),signal:controller.signal},{family:data?.action==='checkout.create'?'checkout.test.create':data?.action==='checkout.verify'?'payment.test.verify':data?'contract.request':'contract.read',expectedUid:user.uid,dedupeKey:data?.action==='checkout.verify'?data.chargeId||data.checkoutId||'current':null});
   const result=await response.json();if(!response.ok)throw Error(result.error||'Não foi possível consultar os planos.');
   if(auth.currentUser?.uid!==user.uid)throw Error('A conta foi alterada. Entre novamente.');return result;
  }catch(error){if(error.name==='AbortError')throw Error('A conexão demorou. Tente novamente.');throw error;}finally{clearTimeout(timer);}

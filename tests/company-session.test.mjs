@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {createAuthenticatedAccessFetch} from '../public/authenticated-access-wait.mjs';
 import {readFileSync} from 'node:fs';
 import {companySession} from '../Netlify/Funtions/lib/company-session.mjs';
 import {employeeCan,applyCompanyRole} from '../public/employee-permissions.mjs';
@@ -15,7 +16,7 @@ test('platform email alone, wrong company UID and tenant IDs supplied by caller 
 test('trusted legacy admin fallback still works, inactive memberships remain blocked',async()=>{
  const admin=await companySession(dbFor({ativo:true,empresaId:'tenant',papel:'admin'},null),{uid:'owner'});assert(admin.roleContext.isCompanyOwner);await assert.rejects(companySession(dbFor({ativo:false,empresaId:'tenant'}, {ownerUid:'owner'}),{uid:'owner'}));
 });
-function root(){const records=new Map(),calls={reload:0};const c={window:{location:{reload:()=>calls.reload++}},document:{querySelector:()=>({})},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},structuredClone,setTimeout,clearTimeout,AbortController};vm.createContext(c);vm.runInContext(readFileSync(new URL('../public/employee-permissions.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8'),c);return {c,records,calls};}
+function root(){const records=new Map(),calls={reload:0};const c={createAuthenticatedAccessFetch:options=>createAuthenticatedAccessFetch({...options,request:(...args)=>c.fetch(...args)}),window:{location:{reload:()=>calls.reload++}},document:{querySelector:()=>({})},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},structuredClone,setTimeout,clearTimeout,AbortController};vm.createContext(c);vm.runInContext(readFileSync(new URL('../public/employee-permissions.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8'),c);return {c,records,calls};}
 test('member listener does not downgrade a confirmed owner or cause reload loops when raw papel is missing',()=>{
  const {c,calls}=root();c.window.__smSetCompanyRoleContext({uid:'owner',empresaId:'tenant',isCompanyOwner:true,name:'Dono',email:'owner@example.com'},'owner','tenant');c.window.__smSetEmployeeMember({ativo:true,empresaId:'tenant',papel:'admin'},'owner');c.window.__smSetEmployeeMember({ativo:true,empresaId:'tenant'},'owner');assert.equal(c.window.__smEmployeeMember().papel,'admin');assert(c.window.__smEmployeeCan('catalog',true));assert.equal(calls.reload,0);
 });
@@ -46,4 +47,8 @@ test('disposing the generated frame stops listeners and preserves the authentica
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');const start=html.indexOf('const TEMPLATE=')+15;let end=start+1;for(;end<html.length;end++){if(html[end]==='\\'){end++;continue;}if(html[end]==='"'){end++;break;}}
  const app=JSON.parse(html.slice(start,end)),body=app.match(/window\.__v456Stop=async\(\)=>\{[\s\S]*?\n\};/)[0];let signouts=0,stops=0;
  const context={window:{},readyV456:true,authV456:{currentUser:{uid:'worker'}},signOut:async()=>signouts++,diagnosticoLeiturasV700:{stopAll:()=>stops++},encerrarObservadoresV428:()=>stops++,cancelarPerfilEmpresaV424:()=>stops++};vm.createContext(context);vm.runInContext(body,context);await context.window.__v456Stop();assert.equal(stops,3);assert.equal(signouts,0);assert.equal(context.authV456.currentUser.uid,'worker');assert.equal(context.readyV456,false);
+});
+
+test('bootstrap 429 remains a temporary wait, never permission denial or cached-owner fallback',async()=>{
+ const {c,records,calls}=root();let requests=0;const raw={ativo:true,empresaId:'tenant'};c.window.__v470Runtime=()=>({auth:{currentUser:{uid:'owner',getIdToken:async()=> 'test-token'}}});c.window.__smSetCompanyRoleContext({uid:'owner',empresaId:'tenant',isCompanyOwner:true},'owner','tenant');records.set('pending-work','preserve');c.fetch=async()=>{requests++;return new Response('{}',{status:429,headers:{'Retry-After':'10'}});};await assert.rejects(c.window.__smResolveCompanyMember(raw,'owner'),e=>e.status===429&&e.code==='rate-limited');await assert.rejects(c.window.__smResolveCompanyMember(raw,'owner'),{status:429});assert.equal(requests,1);assert.equal(records.get('pending-work'),'preserve');assert.equal(calls.reload,0);
 });

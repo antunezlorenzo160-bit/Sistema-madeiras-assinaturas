@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
+import {authenticatedRateLimit} from '../Netlify/Funtions/lib/authenticated-rate-limit.mjs';
+test('authenticated quota is serialized and private to server under complete rules',{skip:!process.env.SM_FIRESTORE_TEST_DEPS},async t=>{
+ assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8180');
+ const require=createRequire(process.env.SM_FIRESTORE_TEST_DEPS+'/package.json'),{initializeTestEnvironment,assertFails}=require('@firebase/rules-unit-testing'),{doc,setDoc,getDocFromServer,getDocs,collection}=require('firebase/firestore'),{Firestore}=require('@google-cloud/firestore');
+ const projectId='demo-auth-rate-audit',env=await initializeTestEnvironment({projectId,firestore:{host:'127.0.0.1',port:8180,rules:readFileSync(new URL('../firestore.rules',import.meta.url),'utf8')}});t.after(()=>env.cleanup());await env.clearFirestore();const db=new Firestore({projectId});t.after(()=>db.terminate());
+ const keys=['AUTH_RATE_LIMIT_ENABLED','AUTH_RATE_LIMIT_SECRET'],old=keys.map(k=>process.env[k]);process.env.AUTH_RATE_LIMIT_ENABLED='true';process.env.AUTH_RATE_LIMIT_SECRET='test-only-authenticated-emulator-secret';t.after(()=>keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]));
+ const id={uid:'owner',db},opts={now:2000000000000};
+ await t.test('one remaining checkout credit admits one concurrent transaction, leaving reduction and another actor available',async()=>{for(let n=0;n<4;n++)await authenticatedRateLimit(id,'checkout.live.create',opts);const results=await Promise.allSettled([authenticatedRateLimit(id,'checkout.live.create',opts),authenticatedRateLimit(id,'checkout.live.create',opts)]);assert.equal(results.filter(r=>r.status==='fulfilled').length,1);assert.equal(results.find(r=>r.status==='rejected').reason.status,429);await authenticatedRateLimit(id,'member.block',opts);await authenticatedRateLimit({...id,uid:'other'},'checkout.live.create',opts);const rows=await db.collection('limitesAutenticadosV1034').get();assert.equal(rows.size,3);assert.equal(rows.docs.filter(d=>d.data().tokens===0).length,1);assert(rows.docs.every(d=>d.data().expiresAt.toMillis()===opts.now+172800000));});
+ await t.test('anonymous and company owner cannot inspect or reset any authenticated quota document',async()=>{await db.doc('membros/owner').set({ativo:true,empresaId:'tenant',papel:'admin'});await db.doc('empresas/tenant').set({ownerUid:'owner'});const row=(await db.collection('limitesAutenticadosV1034').get()).docs[0];for(const client of [env.unauthenticatedContext().firestore(),env.authenticatedContext('owner',{auth_time:100}).firestore()]){await assertFails(getDocFromServer(doc(client,row.ref.path)));await assertFails(getDocs(collection(client,'limitesAutenticadosV1034')));await assertFails(setDoc(doc(client,row.ref.path),{tokens:999,at:0}));}});
+});

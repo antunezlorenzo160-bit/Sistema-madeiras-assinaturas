@@ -1,3 +1,4 @@
+import {consumeRateBucket} from './rate-bucket.mjs';
 import {createHmac} from 'node:crypto';
 import {isIP} from 'node:net';
 import {PlatformError} from './platform.mjs';
@@ -20,17 +21,7 @@ export async function publicRateLimit(req,family,getDb,{now=Date.now(),token=nul
  if(typeof secret!=='string'||secret.length<32||!Object.hasOwn(limits,family)||!Number.isSafeInteger(now)||now<0)throw unavailable();
  const ip=network(req),capacity=limits[family];
  const key=createHmac('sha256',secret).update(JSON.stringify(['v1',family,ip,token,action])).digest('hex');
- try{
-  const db=getDb(),ref=db.doc('limitesPublicosV1032/'+key);
-  await db.runTransaction(async tx=>{
-   const snapshot=await tx.get(ref),old=snapshot.exists?snapshot.data():null;
-   if(old&&(!Number.isFinite(old.tokens)||old.tokens<0||old.tokens>capacity||!Number.isSafeInteger(old.at)||old.at<0))throw unavailable();
-   // A server clock rollback never creates additional tokens.
-   const at=Math.max(now,old?.at||0),available=old?Math.min(capacity,old.tokens+(at-old.at)*capacity/60000):capacity;
-   if(available<1)throw Object.assign(new PlatformError(429,'Muitos acessos em pouco tempo. Aguarde antes de tentar novamente.'),{retryAfter:Math.max(1,Math.ceil((Math.max(0,at-now)+(1-available)*60000/capacity)/1000))});
-   tx.set(ref,{tokens:available-1,at,expiresAt:new Date(at+2*86400000)});
-  });
- }catch(error){if(error?.status===429)throw error;throw unavailable();}
+ try{await consumeRateBucket(getDb(),{collection:'limitesPublicosV1032',key,capacity,now});}catch(error){if(error?.status===429)throw error;throw unavailable();}
 }
 export async function boundedPublicText(req,maxBytes){
  const length=req.headers?.get('content-length');

@@ -1,5 +1,6 @@
 (() => {
  let member=null,memberUid=null,companyRoleContext=null;
+ window.__smAuthenticatedFetch=createAuthenticatedAccessFetch({getUid:()=>window.__v470Runtime?.()?.auth?.currentUser?.uid});
  window.__smGetCompanyRoleContext=()=>companyRoleContext;
  window.__smClearEmployeeSession=()=>{member=null;memberUid=null;companyRoleContext=null;};
  window.__smSetCompanyRoleContext=(value,uid,empresaId)=>{
@@ -14,7 +15,7 @@
   if(runtime.auth.currentUser?.uid!==uid)throw Error('Sessão alterada. Entre novamente.');
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
   try{
-   const response=await fetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+await runtime.auth.currentUser.getIdToken()},cache:'no-store',signal:controller.signal});
+   const response=await window.__smAuthenticatedFetch('/.netlify/functions/company-session',{headers:{Authorization:'Bearer '+await runtime.auth.currentUser.getIdToken()},cache:'no-store',signal:controller.signal},{family:'bootstrap',expectedUid:uid});
    const result=await response.json();
    if(!response.ok)throw Object.assign(Error(result.error||'Não foi possível confirmar seu perfil.'),{code:response.status>=500?'unavailable':response.status===401?'unauthenticated':'permission-denied'});
    if(result.uid!==uid||result.empresaId!==data.empresaId||result.member?.empresaId!==data.empresaId||result.member?.ativo!==true||runtime.auth.currentUser?.uid!==uid)throw Error('Perfil de outra sessão. Entre novamente.');
