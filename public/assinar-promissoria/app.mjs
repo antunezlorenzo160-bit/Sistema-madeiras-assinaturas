@@ -1,3 +1,4 @@
+import {publicAccessFetch} from '../public-access-wait.mjs?v=1032';
 import {safePaymentLinkUrlV1023} from '../payment-link-url.mjs';
 import {promissoriaCss,promissoriaSheet,promissoriaSignature,promissoriaPrint} from '../promissoria-document.mjs';
 
@@ -18,7 +19,7 @@ let saved,paymentRequest,selectionVersion=0;
 const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 
 async function request(action,additional={}){
-  const response=await fetch('/.netlify/functions/assinatura-promissoria',{
+  const response=await publicAccessFetch('/.netlify/functions/assinatura-promissoria',{
     method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
     signal:AbortSignal.timeout(20000),
     body:JSON.stringify({action,token,parcela,...additional})
@@ -105,7 +106,7 @@ function refreshPayment(){
 }
 
 function refreshVisiblePayment(){
-  if(!document.hidden&&saved)refreshPayment().catch(()=>{});
+  if(!document.hidden&&saved)refreshPayment().catch(error=>{if(error.status===429)status.textContent=error.message;});
 }
 
 installments.onchange=async()=>{

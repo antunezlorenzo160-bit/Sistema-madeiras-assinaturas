@@ -1,3 +1,4 @@
+import {publicAccessFetch} from '../public-access-wait.mjs?v=1032';
 import {returnMeasureDisplayV996} from '../return-measure-display.mjs';
 // V909: catalog labels may already contain the product; keep each adjacent segment once.
 function nomeProdutoSemRepeticaoV909(value){
@@ -75,7 +76,7 @@ async function load(){
   status.textContent='Carregando documento…';
   try{
     if(!/^[A-Za-z0-9_-]{43}$/.test(token))throw new Error('Peça à empresa o link do documento.');
-    const response=await fetch('/.netlify/functions/compartilhar-documento',{
+    const response=await publicAccessFetch('/.netlify/functions/compartilhar-documento',{
       method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',signal:AbortSignal.timeout(20000),
       body:JSON.stringify({action:'view',token})
     });

@@ -50,3 +50,6 @@ test('public volume thresholds use real metres while CMDP and services charge th
  const solo=publicQuote([item],[wood],{},policy);assert.equal(solo.items[0].volumeReal,6.2);assert.equal(solo.items[0].comprimentoCobrado,3.5);assert.equal(solo.items[0].priceTierV1,'varejo');assert.equal(solo.totalCents,23520);
  const cart=publicQuote([item,{productId:'l',type:'Rodapé',length:1,quantity:1}],[wood],{},policy);assert.equal(cart.items[0].priceTierV1,'atacado');assert.equal(cart.items[0].preco,28);assert.equal(cart.totalCents,23552);
 });
+test('business quota Retry-After follows Sao Paulo midnight and an identical retry does not consume quota twice',async()=>{
+ const s=await setup(),at=Date.parse('2026-12-06T02:59:30Z'),first=s.input();await submitPublicQuote(s.db,first,{now:at,ip:'a'});for(let i=1;i<5;i++)await submitPublicQuote(s.db,s.input(),{now:at,ip:'a'});await assert.rejects(submitPublicQuote(s.db,s.input(),{now:at,ip:'a'}),e=>e.status===429&&e.retryAfter>=30&&e.retryAfter<=31);const writes=s.writes.length;assert.equal((await submitPublicQuote(s.db,first,{now:at,ip:'a'})).duplicate,true);assert.equal(s.writes.length,writes);
+});

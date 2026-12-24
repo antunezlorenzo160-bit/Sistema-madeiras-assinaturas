@@ -1,3 +1,4 @@
+import {publicRateLimit,boundedPublicText} from './lib/public-rate-limit.mjs';
 import {persistentDocumentV979,sharedDocumentAvailableV979} from './lib/persistent-document.mjs';
 import {createHash,randomBytes} from 'node:crypto';
 import {prepareSharedDocument} from './lib/document-share.mjs';
@@ -12,11 +13,13 @@ export default async function handler(req){
   if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
   if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
   try{
-    const raw=await req.text();
+    await publicRateLimit(req,'ingress',serverDb,{action:'compartilhar-documento'});
+    const raw=await boundedPublicText(req,150000);
     if(raw.length>150000)throw new PlatformError(413,'Este documento é grande demais para compartilhar.');
     let input;
     try{input=JSON.parse(raw);}catch{throw new PlatformError(400,'Documento inválido.');}
     if(input?.action==='view'){
+      await publicRateLimit(req,'document',serverDb);
       if(typeof input.token!=='string'||!/^[A-Za-z0-9_-]{43}$/.test(input.token))throw new PlatformError(404,'Link inválido.');
       const saved=(await refFor(serverDb(),input.token).get()).data();
       if(!sharedDocumentAvailableV979(saved))throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');

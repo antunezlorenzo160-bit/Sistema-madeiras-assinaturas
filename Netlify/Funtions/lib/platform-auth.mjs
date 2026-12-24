@@ -7,8 +7,8 @@ import {sessionVerificationError} from './session-verification.mjs';
 import {assertRemoteSession} from './session-state.mjs';
 
 export { PlatformError };
-export function json(status, data) {
-  return new Response(JSON.stringify(data), {status, headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...(status===429?{'retry-after':'60'}:{})}});
+export function json(status, data, retryAfter=60) {
+  return new Response(JSON.stringify(data), {status, headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store',...(status===429?{'retry-after':String(Math.max(1,Math.ceil(retryAfter)))}:{})}});
 }
 export async function authenticate(req, admin = true, {requireMembership=true} = {}) {
   const match = (req.headers.get('authorization') || '').match(/^Bearer (.+)$/i);
@@ -29,7 +29,7 @@ export async function authenticate(req, admin = true, {requireMembership=true} =
 export function failure(error, ownerAuthorized=false) {
   const result=platformFailure(error,{ownerAuthorized});
   if(!error.status)console.error('platform_request_failed',{supportCode:result.body.supportCode,stage:result.body.stage||'unknown',code:typeof error.code==='number'?error.code:undefined});
-  return json(result.status,{...result.body,...(error.sessionRequired===true?{sessionRequired:true}:{})});
+  return json(result.status,{...result.body,...(error.sessionRequired===true?{sessionRequired:true}:{})},error.retryAfter||60);
 }
 
 export function serverDb(){

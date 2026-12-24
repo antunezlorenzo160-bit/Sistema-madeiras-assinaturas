@@ -11,6 +11,8 @@ export function applyDeliveryReceiptOuterV765(html,root){
  replace("signatureImage:canvasAssinatura.toDataURL('image/png')", "signatureImage:canvasAssinatura.toDataURL('image/png'),previewHash:assinaturaResumoHashV765");
  replace("textContent=data.alreadySigned?'Este pedido já foi confirmado.':'Recebimento confirmado. Obrigado!';", "textContent='Recebimento confirmado. Obrigado!';await carregarPedidoAssinatura();");
  replace("}catch(e){st.textContent=String(e?.message||e);b.disabled=false;", "}catch(e){document.getElementById('assinatura-resumo-repetir').hidden=false;document.getElementById('assinatura-resumo-repetir').textContent='Recarregar pedido';st.textContent=String(e?.message||e);b.disabled=false;");
+ // Public receipt retries share the browser cooldown without changing authenticated delivery actions.
+ replace("const r=await fetch('/.netlify/functions/assinatura-entrega',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preview',token:assinaturaTokenV683})});","const {publicAccessFetch}=await import('/public-access-wait.mjs?v=1032');const r=await publicAccessFetch('/.netlify/functions/assinatura-entrega',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'preview',token:assinaturaTokenV683})});");
  // This legacy address now serves signed receipts only. Pending delivery uses the promissory note.
  replace('<form id="assinatura-form-v683">','<form id="assinatura-form-v683" hidden inert>');
  replace('<h1>Confirmar recebimento do pedido</h1>','<h1>Comprovante de entrega</h1>');

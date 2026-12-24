@@ -29,3 +29,11 @@ test('actual handler revalidates membership inside transaction and never publish
  const s=setup();assert.equal((await call('owner',{action:'create',document:{...document,source:undefined}})).status,409);assert.equal(s.writes.length,0);
  s.db.before=()=>{s.records.get('membros/owner').ativo=false;};assert.equal((await call('owner',{action:'create',document})).status,403);assert.equal(s.writes.length,0);
 });
+
+test('enabled public traffic guard rejects excess views while leaving the shared document intact',async()=>{
+ const s=setup(),created=await call('owner',{action:'create',document}),{token}=await created.json(),keys=['PUBLIC_RATE_LIMIT_ENABLED','PUBLIC_RATE_LIMIT_TRUST_NETLIFY_IP','PUBLIC_RATE_LIMIT_SECRET'],old=keys.map(k=>process.env[k]),originalNow=Date.now,fixed=Date.now();
+ try{Date.now=()=>fixed;process.env.PUBLIC_RATE_LIMIT_ENABLED='true';process.env.PUBLIC_RATE_LIMIT_TRUST_NETLIFY_IP='true';process.env.PUBLIC_RATE_LIMIT_SECRET='test-only-public-limit-handler-key';
+ const view=()=>handler(new Request('https://test.invalid/.netlify/functions/compartilhar-documento',{method:'POST',headers:{'content-type':'application/json','x-nf-client-connection-ip':'192.0.2.4'},body:JSON.stringify({action:'view',token})}));
+ for(let n=0;n<120;n++)assert.equal((await view()).status,200);assert.equal((await view()).status,429);const stored=[...s.records].filter(([key])=>key.startsWith('documentosCompartilhadosPrevia/'));assert.equal(stored.length,1);assert.equal(stored[0][1].document.cliente,'Cliente gravado');assert(s.writes.every(key=>key.startsWith('documentosCompartilhadosPrevia/')||key.startsWith('limitesPublicosV1032/')));
+ }finally{Date.now=originalNow;keys.forEach((k,i)=>old[i]===undefined?delete process.env[k]:process.env[k]=old[i]);}
+});

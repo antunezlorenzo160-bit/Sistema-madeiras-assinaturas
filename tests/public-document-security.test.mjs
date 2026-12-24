@@ -1,4 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {createRequire} from 'node:module';
+import {createPublicAccessFetch} from '../public/public-access-wait.mjs';
 import {safePaymentLinkUrlV1023} from '../public/payment-link-url.mjs';
 import {promissoriaSheet} from '../public/promissoria-document.mjs';
 import {returnMeasureDisplayV996} from '../public/return-measure-display.mjs';
@@ -21,6 +22,7 @@ test('public shared document treats customer, products, notes and totals as lite
  const dom=new JSDOM('<h1 id="title"></h1><p id="status"></p><div id="info"></div><div id="content"></div>',{url:'https://app.example/documento-compartilhado/#'+'A'.repeat(43),runScripts:'outside-only'}),w=dom.window;
  const doc={tipo:'pedido',acertosNota:payload,acertos:[{descricao:payload,valor:payload,data:payload,forma:payload,referencia:payload}],nome:payload,cliente:payload,clienteDetalhes:payload,acrescimoDescricao:payload,entrega:payload,totais:[{rotulo:payload,valor:payload}],totaisProdutos:[{produto:payload,volume:'1 m³'}],itens:[{produto:payload,medidas:payload,servicos:payload,quantidade:payload,volume:payload,valor:payload,valorComServicos:payload,pacotes:payload}]};
  let requests=0;Object.assign(w,{returnMeasureDisplayV996,AbortSignal,fetch:async()=>{requests++;return {ok:true,json:async()=>({document:doc})};}});
+ w.publicAccessFetch=createPublicAccessFetch({request:(...args)=>w.fetch(...args),state:new Map()});
  const source=readFileSync(new URL('../public/documento-compartilhado/app.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');w.eval(source);await new Promise(setImmediate);
  assert.equal(requests,1);assert.equal(w.document.getElementById('status').hidden,true);assert(w.document.getElementById('content').textContent.includes(payload));assert(w.document.getElementById('info').textContent.includes(payload));
  assert.equal(w.document.querySelector('img,script,iframe,[onerror]'),null);assert.equal(w.__injected,undefined);dom.window.close();

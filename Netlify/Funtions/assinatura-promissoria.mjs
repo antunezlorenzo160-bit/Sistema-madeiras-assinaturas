@@ -1,3 +1,4 @@
+import {publicRateLimit,publicRateEnabled,boundedPublicText} from './lib/public-rate-limit.mjs';
 import {readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment,saleReceiptPathV807} from './lib/sale-receipts.mjs';
 import {orderReceiptAction,readOrderReceipt} from './lib/order-receipts.mjs';
 import {orderBindingPathV767,orderBundlePathV767} from './lib/order-document.mjs';
@@ -252,7 +253,8 @@ export default async function handler(req){
   if(!FINANCE_PREVIEW)return json(404,{error:'Recurso disponível na prévia.'});
   if(req.method!=='POST')return json(405,{error:'Método não permitido.'});
   try{
-    const raw=await req.text();
+    await publicRateLimit(req,'ingress',serverDb,{action:'assinatura-promissoria'});
+    const raw=await boundedPublicText(req,650000);
     if(raw.length>650000)throw new PlatformError(413,'Arquivo grande demais para enviar.');
     let input;
     try{input=JSON.parse(raw);}catch{throw new PlatformError(400,'Pedido inválido.');}
@@ -380,6 +382,7 @@ export default async function handler(req){
       return json(200,result);
     }
     if(!['view','sign','payment-status','confirm-delivery'].includes(input.action)||typeof input.token!=='string'||!validToken.test(input.token))throw new PlatformError(404,'Link inválido.');
+    await publicRateLimit(req,input.action==='payment-status'?'status':['sign','confirm-delivery'].includes(input.action)?'mutation':'promissoria',serverDb);
     const db=serverDb(),ref=invitationRef(db,input.token);
     const read=saved=>{
       if(!saved.exists)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
@@ -387,6 +390,7 @@ export default async function handler(req){
       if(expiresAt<=now)throw new PlatformError(404,'Link inválido ou expirado. Peça à empresa para renovar o link.');
       return {...record,expiresAt};
     };
+    if(publicRateEnabled()&&['sign','confirm-delivery'].includes(input.action)){read(await ref.get());await publicRateLimit(req,input.action,()=>db,{token:input.token,action:input.action});}
     if(input.action==='confirm-delivery'){
       if(input.accepted!==true)throw new PlatformError(400,'Confirme o recebimento da madeira e o uso da sua assinatura no comprovante.');
       const delivery=await db.runTransaction(async tx=>{

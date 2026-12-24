@@ -1,3 +1,4 @@
+import {publicRateLimit,boundedPublicText} from './lib/public-rate-limit.mjs';
 import {readDeliveryReceiptV765,deliveryReadContextV765} from './lib/delivery-receipt.mjs';
 import {sessionVerificationError} from './lib/session-verification.mjs';
 import {assertRemoteSession} from './lib/session-state.mjs';
@@ -39,8 +40,8 @@ function unseal(key, value) {
   const decipher = createDecipheriv('aes-256-gcm', key, iv); decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(body), decipher.final()]).toString('utf8');
 }
-function json(statusCode, body) {
-  return new Response(JSON.stringify(body), { status: statusCode, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+function json(statusCode, body, retryAfter=60) {
+  return new Response(JSON.stringify(body), { status: statusCode, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store',...(statusCode===429?{'retry-after':String(retryAfter)}:{}) } });
 }
 function bodyOf(req) { return req.json().catch(() => { throw new ApiError(400, 'Pedido inválido.'); }); }
 function refs(db, empresaId, orderId) {
@@ -140,7 +141,9 @@ export async function receiptLinkV765({db,key,uid,orderId,siteUrl}){
 export default async function handler(req) {
   if (req.method !== 'POST') return json(405, { error: 'Método não permitido.' });
   try {
-    const input = await bodyOf(req);
+    await publicRateLimit(req,'ingress',()=>services().db,{action:'assinatura-entrega'});
+    let input;try{input=JSON.parse(await boundedPublicText(req,650000));}catch(error){if(error.status)throw error;throw new ApiError(400,'Pedido inválido.');}
+    if(!input||typeof input!=='object'||Array.isArray(input))throw new ApiError(400,'Pedido inválido.');
     if(input.action==='create'||input.action==='sign')throw new ApiError(410,'A assinatura de entrega avulsa foi retirada. Use o link da promissória.');
     const { auth, db, key } = services();
     if (input.action === 'mark-delivered') {
@@ -149,10 +152,10 @@ export default async function handler(req) {
       return json(200, await markDelivered({ db, uid: member.uid, empresaId: member.empresaId, orderId: input.orderId }));
     }
     if(input.action==='receipt-link'){const member=await authorizedCompany(auth,db,req);return json(200,await receiptLinkV765({db,key,uid:member.uid,orderId:input.orderId,siteUrl:new URL(req.url).origin}));}
-    if(input.action==='preview')return json(200,await previewDelivery({db,token:input.token}));
+    if(input.action==='preview'){await publicRateLimit(req,'receipt',()=>db);return json(200,await previewDelivery({db,token:input.token}));}
     throw new ApiError(400, 'Ação inválida.');
   } catch (error) {
     const status = Number(error?.status) || 500;
-    return json(status, { error: status === 500 ? 'Falha ao processar a assinatura. Tente novamente.' : error.message,...(error.sessionRequired===true?{sessionRequired:true}:{}) });
+    return json(status, { error: status === 500 ? 'Falha ao processar a assinatura. Tente novamente.' : error.message,...(error.sessionRequired===true?{sessionRequired:true}:{}) },error.retryAfter||60);
   }
 }
