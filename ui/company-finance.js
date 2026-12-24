@@ -17,9 +17,10 @@ async function financeRequestV722(input,range,endpoint='company-finance'){
  const user=authV456.currentUser,company=empresaV456;if(!user)throw Error('Entre novamente com sua conta.');
  let token;try{token=await user.getIdToken();}catch(error){if(['auth/user-token-expired','auth/user-disabled','auth/id-token-revoked'].includes(error.code)){window.__smPauseOfflineSessionV1028?.({uid:user.uid,company});error.sessionRequired=true;}throw error;}
  if(authV456.currentUser?.uid!==user.uid||empresaV456!==company)throw Error('A sessão mudou. Pendências preservadas.');
- const response=await fetch('/.netlify/functions/'+endpoint+(range?'?'+new URLSearchParams(range):''),{method:input?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(20000),cache:'no-store'});
+ const send=endpoint==='company-offline-stock'&&parent.__smAuthenticatedFetch?(url,options)=>parent.__smAuthenticatedFetch(url,options,{family:'offline.reconcile',expectedUid:user.uid}):fetch;
+ const response=await send('/.netlify/functions/'+endpoint+(range?'?'+new URLSearchParams(range):''),{method:input?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(20000),cache:'no-store'});
  if(authV456.currentUser?.uid!==user.uid||empresaV456!==company)throw Error('A sessão mudou. Pendências preservadas.');
- const data=await response.json();if(!response.ok){const error=Error(data.error||'Não foi possível acessar o financeiro.');error.status=response.status;error.sessionRequired=data.sessionRequired===true;if(error.sessionRequired)window.__smPauseOfflineSessionV1028?.({uid:user.uid,company});throw error;}
+ const data=await response.json();if(!response.ok){const error=Error(data.error||'Não foi possível acessar o financeiro.');error.status=response.status;error.retryAfter=Number(response.headers?.get('retry-after'))||60;error.sessionRequired=data.sessionRequired===true;if(error.sessionRequired)window.__smPauseOfflineSessionV1028?.({uid:user.uid,company});throw error;}
  if(authV456.currentUser?.uid!==user.uid||empresaV456!==company||data.empresaId!==company||!finOwnerV722())throw Error('A sessão mudou. Entre novamente.');return data;
 }
 function financeRenderV722(){

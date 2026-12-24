@@ -11,7 +11,7 @@ const operation=(name,id,obj,revision)=>({nome:name,id,chave:name+'|'+id,modo:'s
 function device(server,initial){
  let queue=structuredClone(initial),online=true,commits=0;
  const history=[];
- const c={TextEncoder,Date,setTimeout:fn=>fn(),window:{__v456Local:{flush:async()=>{}}},parent:{__smEmployeeCollectionCan:()=>true},offlineSyncBatchesV794,acknowledgeOfflineBatchV794,
+ const c={TextEncoder,Date,setTimeout:fn=>fn(),window:{__v456Local:{getItem:()=>null,flush:async()=>{}}},parent:{__smOfflineDispatchPermit:async()=>{},__smEmployeeCollectionCan:()=>true},offlineSyncBatchesV794,acknowledgeOfflineBatchV794,
   COL:{orcamento:'sm2_orcamentos_guardados',madeiras:'sm2_madeiras'},acessoPlanoAtual:()=>({write:true}),lotePacotesEmCurso:false,conexaoOnline:()=>online,
   offlineOps:()=>queue,salvarOfflineOps:rows=>{queue=rows;},erroEnvioOfflineV792:null,erroCadastroSyncV457:'',atualizarStatusSync:(...s)=>history.push(s),marcarSyncErro(){},agendarAplicacaoV428(){},atualizarPendenciasCadastroV457(){},enviarOperacaoOrcamentoV705:async()=>{throw Error('Unexpected budget operation');},db:{},doc:(_,name,id)=>({name,id}),
   writeBatch:()=>{const staged=[];return {set:(ref,data,options)=>staged.push({ref,data,merge:options?.merge}),delete:ref=>staged.push({ref,remove:true}),commit:async()=>{

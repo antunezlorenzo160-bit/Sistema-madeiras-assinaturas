@@ -25,12 +25,12 @@ const operation=(overrides={})=>({nome:'sm2_orcamento_itens',id:'piece',chave:'s
 function setup(ops,initial){
  let queue=ops,stored=initial,revision=0,writes=0,reads=0,scheduled=0,afterRead=()=>{},failure=false,denied=false;
  const context=vm.createContext({authV456:{currentUser:{uid:"owner"}},TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},empresaV456:'tenant',db:{},COL:{orcamento:'sm2_orcamento_itens',madeiras:'sm2_madeiras'},lotePacotesEmCurso:false,
-  acessoPlanoAtual:()=>({write:true}),employeeAssertWrite(){if(denied)throw Error('permission-denied');},exigirEscritaPlano(){},window:{__v456Local:{flush:async()=>{}}},conexaoOnline:()=>true,offlineSyncPromiseV396:null,offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},
+  acessoPlanoAtual:()=>({write:true}),employeeAssertWrite(){if(denied)throw Error('permission-denied');},exigirEscritaPlano(){},window:{__v456Local:{getItem:()=>null,flush:async()=>{}}},conexaoOnline:()=>true,offlineSyncPromiseV396:null,offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},
   doc:(db,nome,id)=>({path:`empresas/tenant/dados/${nome}/registros/${id}`}),
   agendarAplicacaoV428:()=>scheduled++,erroCadastroSyncV457:'',atualizarPendenciasCadastroV457(){},
   deleteDoc:async()=>{},setDoc:async()=>assert.fail('budget must use guarded transaction'),
   diagnosticoLeiturasV700:{wrapRead:(kind,read)=>read},console:{warn(){},error(){}},
-  parent:{__smEmployeeCollectionCan:()=>true,__smDadosFirestoreV538:value=>value,__v470Runtime:()=>({sdk:{runTransaction:async(db,callback)=>{
+  parent:{__smOfflineDispatchPermit:async()=>{},__smEmployeeCollectionCan:()=>true,__smDadosFirestoreV538:value=>value,__v470Runtime:()=>({sdk:{runTransaction:async(db,callback)=>{
     if(failure)throw Error('unavailable');
     for(let attempt=0;attempt<5;attempt++){
      const before=revision;let staged;

@@ -2,7 +2,7 @@ import {FINANCE_PREVIEW} from './finance-context.mjs';
 import {createHmac} from 'node:crypto';
 import {consumeRateBucket,rateUnavailable} from './rate-bucket.mjs';
 export const authenticatedRateEnabled=()=>process.env.AUTH_RATE_LIMIT_ENABLED==='true';
-const policies=Object.freeze({'bootstrap':120,'team.read':120,'invite.create':10,'invite.redeem':10,'invite.cancel':10,'member.update':10,'member.block':20,'sessions.revoke':20,'sessions.sync':10,'contract.read':120,'contract.request':60,'checkout.test.create':5,'checkout.live.create':5,'payment.live.read':120,'payment.test.verify':12,'payment.live.verify':12});
+const policies=Object.freeze({'offline.dispatch':120,'offline.reconcile':120,'bootstrap':120,'team.read':120,'invite.create':10,'invite.redeem':10,'invite.cancel':10,'member.update':10,'member.block':20,'sessions.revoke':20,'sessions.sync':10,'contract.read':120,'contract.request':60,'checkout.test.create':5,'checkout.live.create':5,'payment.live.read':120,'payment.test.verify':12,'payment.live.verify':12});
 // identity is returned by authenticate(), never assembled from request JSON.
 export async function authenticatedRateLimit(identity,family,{now=Date.now()}={}){
  if(!authenticatedRateEnabled())return;

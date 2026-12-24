@@ -1,3 +1,4 @@
+import {authenticatedRateLimit} from './lib/authenticated-rate-limit.mjs';
 import {getApp} from 'firebase-admin/app';
 import {authenticate,failure,json,PlatformError} from './lib/platform-auth.mjs';
 import {requireEmployeeRules} from './lib/employee-rules.mjs';
@@ -13,6 +14,7 @@ export function makeOfflineStockHandlerV1025({auth=authenticate,verifyRules=depl
    const identity=await auth(req,false,{requireMembership:false});
    // Do not activate protected stock writes before their matching rules are deployed.
    await verifyRules();
+   await authenticatedRateLimit(identity,'offline.reconcile');
    const result=await reconcile(identity.db,identity,input);
    return json(200,{...result,empresaId:result.companyId});
   }catch(error){return failure(error);}

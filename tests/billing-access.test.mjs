@@ -44,8 +44,8 @@ function queuedBillingSetup(rows){
  const calls={batches:[],budgets:0,reconciliations:0,flushes:0};
  const c={authV456:{currentUser:{uid:"owner"}},empresaV456:"tenant",TextEncoder,offlineSyncBatchesV794,acknowledgeOfflineBatchV794,setTimeout:fn=>fn(),
   acessoPlanoAtual:()=>({read:true,write}),lotePacotesEmCurso:false,conexaoOnline:()=>true,
-  parent:{__smEmployeeCollectionCan:()=>true,__smEmployeeCan:()=>true},
-  window:{__v456Local:{flush:async()=>{calls.flushes++;}},__smSendStockReconciliationV1025:async()=>{calls.reconciliations++;}},
+  parent:{__smOfflineDispatchPermit:async()=>{},__smEmployeeCollectionCan:()=>true,__smEmployeeCan:()=>true},
+  window:{__v456Local:{getItem:()=>null,flush:async()=>{calls.flushes++;}},__smSendStockReconciliationV1025:async()=>{calls.reconciliations++;}},
   offlineOps:()=>queue,salvarOfflineOps:next=>{queue=next;},db:{},COL:{orcamento:'budgets',madeiras:'woods'},
   doc:(_,collection,id)=>({collection,id}),writeBatch:()=>{const staged=[];return {set:ref=>staged.push(ref.id),delete:ref=>staged.push(ref.id),commit:async()=>{calls.batches.push(staged);if(c.afterCommit)c.afterCommit();}};},
   enviarOperacaoOrcamentoV705:async()=>{calls.budgets++;},atualizarStatusSync(){},marcarSyncErro:error=>{throw error;},
