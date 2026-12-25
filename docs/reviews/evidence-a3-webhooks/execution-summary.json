@@ -1,0 +1,57 @@
+{
+  "baseCommit": "100d8d0ac628f26e1691464cbbde085ad24e1c6d",
+  "branch": "chatgpt/auditoria-a3",
+  "execution": "local; generated preview in disposable copy; runtime/test sources byte-identical to worktree",
+  "node": "v24.19.0",
+  "java": "21.0.12.1",
+  "emulatorJar": "cloud-firestore-emulator-v1.19.8.jar",
+  "externalTestDependencyVersions": {
+    "@firebase/rules-unit-testing": "4.0.1",
+    "@google-cloud/firestore": "7.11.0",
+    "firebase": "11.10.0",
+    "firebase-tools": "14.22.0"
+  },
+  "build": {
+    "context": "deploy-preview",
+    "exit": 0
+  },
+  "full": {
+    "command": "SM_SELECT_JSDOM=<local-jsdom>/lib/api.js npm test",
+    "passedFiles": 228,
+    "fail": 0,
+    "note": "File-level reporter; emulator cases require their separate run."
+  },
+  "targeted": {
+    "passedTestsIncludingSubtests": 496,
+    "fail": 0,
+    "skipped": 0
+  },
+  "emulator": {
+    "passedTestsIncludingSubtests": 10,
+    "fail": 0,
+    "skipped": 0,
+    "scope": "webhook 4 (parent + 3 subtests), authenticated 3, public 3; Mercado Pago/Auth simulated"
+  },
+  "privateHandlerNegativeCoverage": {
+    "handlers": 35,
+    "methodActionCombinations": 138,
+    "authRejectionScenariosPerCombination": 3,
+    "assertedResponses": 414,
+    "auth": "injected missing/revoked/unavailable; not real Auth; not full role/area authorization"
+  },
+  "inventory": {
+    "httpEndpoints": 39,
+    "auxiliaryPngModule": 1,
+    "proposedOtherFamilies": "not wired"
+  },
+  "firestoreRulesRawSha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c",
+  "expectedNormalizedRulesFingerprint": "bbce6dc74fdfff5af38125ffd7e5a3114ede7015382b7b5f8ba10accdd89979a",
+  "publishedRules": "SEM EVIDÊNCIA",
+  "remoteBefore": {
+    "audit": "100d8d0ac628f26e1691464cbbde085ad24e1c6d",
+    "main": "2fe6d17045b0c21d70d37b5a5c8a9aa78944f435",
+    "pr12": "15c59b31254a5cbca4dc33febd8ca25612426a53"
+  },
+  "flags": "No Netlify variables set, no deployment/activation/merge, direct SDK unchanged",
+  "providerRetryContract": "SEM EVIDÊNCIA; public documentation request returned HTTP 403; test hosted retry and timestamp renewal before activation"
+}

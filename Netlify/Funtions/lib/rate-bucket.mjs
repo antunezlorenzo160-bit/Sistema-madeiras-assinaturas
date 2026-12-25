@@ -2,7 +2,7 @@ import {PlatformError} from './platform.mjs';
 export const rateUnavailable=()=>new PlatformError(503,'A proteção de acesso está temporariamente indisponível. Tente novamente mais tarde.');
 // Server-only primitive. Callers derive the key from a verified identity and a closed policy table.
 export async function consumeRateBucket(db,{collection,key,capacity,now=Date.now()}){
- if(!['limitesPublicosV1032','limitesAutenticadosV1034'].includes(collection)||!/^([a-f0-9]{64})$/.test(key)||!Number.isSafeInteger(capacity)||capacity<1||!Number.isSafeInteger(now)||now<0)throw rateUnavailable();
+ if(!['limitesPublicosV1032','limitesAutenticadosV1034','limitesWebhooksV1036'].includes(collection)||!/^([a-f0-9]{64})$/.test(key)||!Number.isSafeInteger(capacity)||capacity<1||!Number.isSafeInteger(now)||now<0)throw rateUnavailable();
  try{
   const ref=db.doc(collection+'/'+key);
   await db.runTransaction(async tx=>{

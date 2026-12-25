@@ -1,0 +1,150 @@
+{
+  "baseCommit": "100d8d0ac628f26e1691464cbbde085ad24e1c6d",
+  "files": [
+    {
+      "path": "Netlify/Funtions/lib/authenticated-rate-limit.mjs",
+      "bytes": 1387,
+      "sha256": "727d0ebc6557818ba2697c93837cc2b38cd572ac69cbe29a6cddeae4b1793fa7"
+    },
+    {
+      "path": "Netlify/Funtions/lib/finance-context.mjs",
+      "bytes": 107,
+      "sha256": "ec4e72abd6781d18fce73ee5753402fd91f9bb04264c8a98db301fb6fcd1d414"
+    },
+    {
+      "path": "Netlify/Funtions/lib/live-payments.mjs",
+      "bytes": 16682,
+      "sha256": "abb47259966eca1ab8b71892aad05b7b279c38f29c1512a3c73fa28e30112a94"
+    },
+    {
+      "path": "Netlify/Funtions/lib/payment-confirmation.mjs",
+      "bytes": 5534,
+      "sha256": "af5ddb8b31c8d8f570afad8de708e0531160eaf08f109c3216202f8bbb7e3d6a"
+    },
+    {
+      "path": "Netlify/Funtions/lib/payment-webhook.mjs",
+      "bytes": 2701,
+      "sha256": "01d68b4890d4ad33f7636defe37482417da8a225c5968e86c7473d9bbe21e6d2"
+    },
+    {
+      "path": "Netlify/Funtions/lib/public-rate-limit.mjs",
+      "bytes": 2579,
+      "sha256": "028b056881b17fe094edfc3fdc20d90883e8374858d57d895ae64da76f890717"
+    },
+    {
+      "path": "Netlify/Funtions/lib/rate-bucket.mjs",
+      "bytes": 1420,
+      "sha256": "6d8e92f576855c8d025b02cbc6ce239c083facfdd7ae2d836f5e10f880a8c2f2"
+    },
+    {
+      "path": "Netlify/Funtions/mercadopago-live-webhook.mjs",
+      "bytes": 589,
+      "sha256": "221268119b181182842566b4aa9a4430155e9f086fa16f9e373914a61953a84e"
+    },
+    {
+      "path": "Netlify/Funtions/mercadopago-webhook.mjs",
+      "bytes": 816,
+      "sha256": "5a4d129229cb88589cfe8693ff0b162559f6506bff88b4f0bad560b24110345d"
+    },
+    {
+      "path": "config/employee-rules.json",
+      "bytes": 79,
+      "sha256": "dec76d3b8d6df8d9f90ed212742a317a7956ff4c1fb8e6126c289c7f0eae4184"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/README.md",
+      "bytes": 3858,
+      "sha256": "3ce98a9b820c689191c1f9e25feb4d0fc883bf2c75d3294c59abb9320e8af092"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/build-preview.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/emulator-tests.log",
+      "bytes": 3614,
+      "sha256": "64a5acadaed1435cd2eff5f7f7e2f5b5d43446ecac426f059271c3395a818b1b"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/execution-summary.json",
+      "bytes": 2133,
+      "sha256": "b9a1d6c88447c05e684d7b0a64826fe15549169e870823858040d8c12bd58aa8"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/full-preview.log",
+      "bytes": 12027,
+      "sha256": "0f0fd431e02e05532520147b0dae44a021103525a1d6c50fec901be983bcafbc"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-webhooks/targeted-preview.log",
+      "bytes": 35642,
+      "sha256": "b9b3e3e207b8caaba2aef59dfbb6771ebd905a3652b0b0262dac7e50f81b92de"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-handler-decisions.md",
+      "bytes": 9325,
+      "sha256": "957407e1378ff5ed6b3a79f03da5b38b7230bca6e98ed54dd188461f1de1b55d"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-handler-policy.json",
+      "bytes": 13820,
+      "sha256": "e51e43e5fae504b5ed7803e4dc96d9afcc298db65ec2e874d13eb1986f3eccdf"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-webhooks-policy.md",
+      "bytes": 6326,
+      "sha256": "b523899871a98ef56e06442118bad03d0a7c76bcade5e34fbd1f0e846cfacad9"
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "netlify.toml",
+      "bytes": 687,
+      "sha256": "31144ccf18cf5574f02d8182f7c869e91890ad5dd767db6f4b957bca63708ac4"
+    },
+    {
+      "path": "package.json",
+      "bytes": 292,
+      "sha256": "654419f0a228a6c6c89a1309d81dbeb94a95188f1adedfb0242274af3a749ca9"
+    },
+    {
+      "path": "public/regras-acesso-planos.txt",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "scripts/test-payment-webhook-emulators.py",
+      "bytes": 2240,
+      "sha256": "c96dbdb38acbe18f365938de685f088c26eb943c66121a295fc77144cef24bb0"
+    },
+    {
+      "path": "tests/a3-handler-auth-negative.test.mjs",
+      "bytes": 3530,
+      "sha256": "59e8168ce3d6804fb7b14508d55fa27a7ae1296d3db7d9ae95ed9138176b7dd8"
+    },
+    {
+      "path": "tests/fixtures/payment-webhook-fixture.mjs",
+      "bytes": 3617,
+      "sha256": "9b754bc36d5f53e5e2044f22ba13fa03dc8a2684295c107caae5af86602cf85b"
+    },
+    {
+      "path": "tests/payment-webhook-handlers.test.mjs",
+      "bytes": 2893,
+      "sha256": "217e0d31d0aef3c74bc968d76dac5fa3457f8148b9126476ed43ea0e68985773"
+    },
+    {
+      "path": "tests/payment-webhook-rate.test.mjs",
+      "bytes": 8521,
+      "sha256": "024118753f0b68b3abb4eae41e32c79843e9434c6553536edc76dba7178efb86"
+    },
+    {
+      "path": "tests/payment-webhook-rules-emulator.test.mjs",
+      "bytes": 4173,
+      "sha256": "57a9fd3b8b3aaf13c68ba4f0da1d1f0fbb6c5a0048f9147c6f514bfdf3f6abf5"
+    }
+  ]
+}

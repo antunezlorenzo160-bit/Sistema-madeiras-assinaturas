@@ -1,0 +1,587 @@
+{
+  "base": "100d8d0",
+  "scope": "inventory-and-decisions; proposed families are not runtime quotas",
+  "routes": [
+    {
+      "handler": "company-cash-book",
+      "get": true,
+      "authenticatedPostActions": [
+        "opening",
+        "movement",
+        "cancel"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "cash.read",
+        "cash.opening",
+        "cash.movement",
+        "cash.cancel"
+      ]
+    },
+    {
+      "handler": "company-contract",
+      "get": true,
+      "authenticatedPostActions": [
+        "request.create",
+        "checkout.create",
+        "checkout.verify"
+      ],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "contract.read",
+        "contract.request",
+        "checkout.test.create",
+        "payment.test.verify"
+      ]
+    },
+    {
+      "handler": "company-crm",
+      "get": false,
+      "authenticatedPostActions": [
+        "context",
+        "proposal",
+        "clients",
+        "list",
+        "history",
+        "mutate",
+        "sync"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "crm.read",
+        "crm.mutate",
+        "crm.sync"
+      ]
+    },
+    {
+      "handler": "company-customer-credit",
+      "get": false,
+      "authenticatedPostActions": [
+        "balance",
+        "operation",
+        "history",
+        "refund",
+        "confirm-order"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "credit.read",
+        "credit.refund",
+        "credit.apply"
+      ]
+    },
+    {
+      "handler": "company-customer-history",
+      "get": false,
+      "authenticatedPostActions": [
+        "context",
+        "link-target",
+        "page",
+        "delta",
+        "link"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "customer-history.read",
+        "customer-history.link"
+      ]
+    },
+    {
+      "handler": "company-employees",
+      "get": true,
+      "authenticatedPostActions": [
+        "invite.create",
+        "invite.redeem",
+        "invite.cancel",
+        "member.update",
+        "member.block",
+        "sessions.revoke",
+        "sessions.sync"
+      ],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "team.read",
+        "invite.create",
+        "invite.redeem",
+        "invite.cancel",
+        "member.update",
+        "member.block",
+        "sessions.revoke",
+        "sessions.sync"
+      ]
+    },
+    {
+      "handler": "company-finance",
+      "get": true,
+      "authenticatedPostActions": [
+        "save",
+        "cancel"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "finance.read",
+        "finance.save",
+        "finance.cancel"
+      ]
+    },
+    {
+      "handler": "company-initial-debt",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "initial-debt.confirm"
+      ]
+    },
+    {
+      "handler": "company-initial-stock",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "initial-stock.confirm"
+      ]
+    },
+    {
+      "handler": "company-live-payment",
+      "get": true,
+      "authenticatedPostActions": [
+        "create",
+        "verify"
+      ],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "payment.live.read",
+        "checkout.live.create",
+        "payment.live.verify"
+      ]
+    },
+    {
+      "handler": "company-load-sale",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "load-sale.save"
+      ]
+    },
+    {
+      "handler": "company-log-labour",
+      "get": true,
+      "authenticatedPostActions": [
+        "prepare",
+        "confirm",
+        "receive",
+        "cancel"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "log-labour.read",
+        "log-labour.prepare",
+        "log-labour.confirm",
+        "log-labour.receive",
+        "log-labour.cancel"
+      ]
+    },
+    {
+      "handler": "company-log-purchase",
+      "get": true,
+      "authenticatedPostActions": [
+        "confirm",
+        "cancel"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "log-purchase.read",
+        "log-purchase.confirm",
+        "log-purchase.cancel"
+      ]
+    },
+    {
+      "handler": "company-material-returns",
+      "get": false,
+      "authenticatedPostActions": [
+        "document-returns",
+        "settlement",
+        "proof-link",
+        "origins",
+        "source",
+        "confirm",
+        "list",
+        "receipt"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "returns.read",
+        "returns.proof-link",
+        "returns.confirm"
+      ]
+    },
+    {
+      "handler": "company-offline-dispatch",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "offline.dispatch"
+      ]
+    },
+    {
+      "handler": "company-offline-stock",
+      "get": false,
+      "authenticatedPostActions": [
+        "reconcile"
+      ],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "offline.reconcile"
+      ]
+    },
+    {
+      "handler": "company-opening-stock-cost",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "opening-stock-cost.save"
+      ]
+    },
+    {
+      "handler": "company-order-document",
+      "get": true,
+      "authenticatedPostActions": [
+        "include",
+        "remove",
+        "copy"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "order-document.read",
+        "order-document.include",
+        "order-document.remove",
+        "order-document.copy"
+      ]
+    },
+    {
+      "handler": "company-price-policy",
+      "get": true,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "price-policy.read",
+        "price-policy.save"
+      ]
+    },
+    {
+      "handler": "company-production-surplus",
+      "get": false,
+      "authenticatedPostActions": [
+        "ignore",
+        "stock"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "production-surplus.ignore",
+        "production-surplus.stock"
+      ]
+    },
+    {
+      "handler": "company-production",
+      "get": true,
+      "authenticatedPostActions": [
+        "start",
+        "pause",
+        "resume",
+        "finish",
+        "observation",
+        "material",
+        "planed-material"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "production.read",
+        "production.start",
+        "production.pause",
+        "production.resume",
+        "production.finish",
+        "production.observation",
+        "production.material",
+        "production.planed-material"
+      ]
+    },
+    {
+      "handler": "company-profit-policy",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "profit-policy.save"
+      ]
+    },
+    {
+      "handler": "company-public-quote",
+      "get": false,
+      "authenticatedPostActions": [
+        "read",
+        "save"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "catalog-admin.read",
+        "catalog-admin.save"
+      ]
+    },
+    {
+      "handler": "company-purchase-payments",
+      "get": true,
+      "authenticatedPostActions": [
+        "initialize",
+        "pay",
+        "void",
+        "due"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "purchase-payment.read",
+        "purchase-payment.initialize",
+        "purchase-payment.pay",
+        "purchase-payment.void",
+        "purchase-payment.due"
+      ]
+    },
+    {
+      "handler": "company-register",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "register.redeem"
+      ]
+    },
+    {
+      "handler": "company-sale-receipts",
+      "get": true,
+      "authenticatedPostActions": [
+        "initialize",
+        "pay",
+        "void",
+        "due"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "sale-receipt.read",
+        "sale-receipt.initialize",
+        "sale-receipt.pay",
+        "sale-receipt.void",
+        "sale-receipt.due"
+      ]
+    },
+    {
+      "handler": "company-session",
+      "get": true,
+      "authenticatedPostActions": [],
+      "decision": "existing-authenticated-policy",
+      "families": [
+        "bootstrap"
+      ]
+    },
+    {
+      "handler": "company-shared-trips",
+      "get": true,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "trips.read",
+        "trips.candidates",
+        "trips.report",
+        "trips.save"
+      ]
+    },
+    {
+      "handler": "company-stock-purchase",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "stock-purchase.confirm"
+      ]
+    },
+    {
+      "handler": "company-transport",
+      "get": true,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "transport.read",
+        "transport.save"
+      ]
+    },
+    {
+      "handler": "budget-schema",
+      "get": false,
+      "authenticatedPostActions": [
+        null
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "budget-schema.read",
+        "budget-schema.prepare"
+      ]
+    },
+    {
+      "handler": "platform-watermark",
+      "get": true,
+      "authenticatedPostActions": [],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "watermark.read"
+      ]
+    },
+    {
+      "handler": "platform-admin",
+      "get": true,
+      "authenticatedPostActions": [
+        "sessions.revoke",
+        "sessions.sync",
+        "company.legacy.inspect",
+        "company.legacy.recover",
+        "payment.live.verify",
+        "payment.live.inspect",
+        "company.billing_test",
+        "company.owner_exemption",
+        "company.detail",
+        "company.access",
+        "trial.save",
+        "invitation.create",
+        "contract.period.simulate_paid_expiry",
+        "contract.period.end_free_test",
+        "contract.period.start",
+        "plan.archive",
+        "plan.delete",
+        "plan.renameCurrentToSM",
+        "plan.save",
+        "plan.removeDuplicates",
+        "charge.inspect",
+        "charge.verify",
+        "charge.test",
+        "company.save",
+        "subscription.save",
+        "watermark.save"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "admin.read",
+        "admin.security.revoke",
+        "admin.security.sync",
+        "admin.company.read",
+        "admin.company.write",
+        "admin.plan.write",
+        "admin.payment.live.verify",
+        "admin.payment.live.inspect",
+        "admin.payment.test.verify",
+        "admin.payment.test.inspect",
+        "admin.payment.test.create",
+        "admin.watermark.save"
+      ]
+    },
+    {
+      "handler": "assinatura-promissoria",
+      "get": false,
+      "authenticatedPostActions": [
+        "resolve-order-promissoria",
+        "order-payment-read",
+        "order-paid",
+        "owner-read",
+        "create",
+        "confirm-payment",
+        "link-payment",
+        "save-payment-link"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "promissoria.owner-read",
+        "promissoria.resolve",
+        "promissoria.create",
+        "promissoria.order-paid",
+        "promissoria.confirm-payment",
+        "promissoria.link-payment",
+        "promissoria.save-payment-link"
+      ]
+    },
+    {
+      "handler": "compartilhar-documento",
+      "get": false,
+      "authenticatedPostActions": [
+        "reuse",
+        "update",
+        "disable",
+        "create"
+      ],
+      "decision": "separate-families-not-yet-wired",
+      "families": [
+        "document-share.reuse",
+        "document-share.update",
+        "document-share.disable",
+        "document-share.create"
+      ]
+    },
+    {
+      "handler": "assinatura-entrega",
+      "decision": "retired-create-sign-410; keep-public-receipt-policy; authenticated-mark-delivered-receipt-link-pending-separate-families",
+      "families": [
+        "delivery.mark-delivered",
+        "delivery.receipt-link"
+      ]
+    },
+    {
+      "handler": "public-quote",
+      "decision": "keep-existing-public-policy",
+      "families": [
+        "catalog",
+        "quote"
+      ]
+    },
+    {
+      "handler": "mercadopago-webhook",
+      "decision": "new-opt-in-verified-payment-repeat-budget",
+      "families": [
+        "webhook.test"
+      ]
+    },
+    {
+      "handler": "mercadopago-live-webhook",
+      "decision": "new-opt-in-verified-payment-repeat-budget",
+      "families": [
+        "webhook.live"
+      ]
+    }
+  ],
+  "nonHandlers": [
+    {
+      "module": "assinatura-imagem",
+      "decision": "PNG validator helper; not HTTP handler; no independent quota"
+    }
+  ]
+}
