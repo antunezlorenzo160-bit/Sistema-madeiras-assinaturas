@@ -14,6 +14,7 @@ let authSource=readFileSync(authUrl,'utf8').replace(/^import .* from 'firebase-a
  return {uid:token,email:token+'@authorization-audit.invalid',email_verified:true,auth_time:Math.floor(Date.now()/1000)};
  }});`);
 authSource=rewrite(authSource,authUrl);const authModule='data:text/javascript;base64,'+Buffer.from(authSource).toString('base64');
+export const authorizationSharedAuthModule=authModule;
 const cache=new Map();
 export async function authorizationHandler(name){
  if(cache.has(name))return cache.get(name);

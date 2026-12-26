@@ -1,0 +1,191 @@
+{
+  "githubBaseCommit": "df9ca61af5cf888d85d9064e20a6d589b7809514",
+  "baseTree": "e4634bf19009b06ef0e419f96e21ba330f85e340",
+  "files": [
+    {
+      "path": "Netlify/Funtions/assinatura-entrega.mjs",
+      "bytes": 11321,
+      "sha256": "981d8bade008993b47e7b2f9edc04dfc793aa8e5ea9e393ad965c2b39a6dd274"
+    },
+    {
+      "path": "Netlify/Funtions/company-contract.mjs",
+      "bytes": 1855,
+      "sha256": "d25ec03ae5dd8d278826145ea347493e181218e1db0e0de7f7e3e1ce64acd393"
+    },
+    {
+      "path": "Netlify/Funtions/company-employees.mjs",
+      "bytes": 2752,
+      "sha256": "4bc9d056778ec7fd74f16547aac468479a603b1ce73dd0c249285075718398a6"
+    },
+    {
+      "path": "Netlify/Funtions/company-live-payment.mjs",
+      "bytes": 1914,
+      "sha256": "5905788472dc6119cfd150b123ff1ec3230c8d50bac85c201b400c85b1115a3c"
+    },
+    {
+      "path": "Netlify/Funtions/company-offline-dispatch.mjs",
+      "bytes": 2060,
+      "sha256": "fabfcedf82e3fbe93d0c123fd94ea29971b81e25f7b31a919bbe2acc040ed629"
+    },
+    {
+      "path": "Netlify/Funtions/company-offline-stock.mjs",
+      "bytes": 1511,
+      "sha256": "e63304f1a40800d2027108ceeebe7b46e45bd24f26ce4d7794df50ad42c49ed9"
+    },
+    {
+      "path": "Netlify/Funtions/company-session.mjs",
+      "bytes": 548,
+      "sha256": "2b4cede1b274eccae458c38b0fb5c2bbeb7672fabf188fea9d09153ce1e3a97c"
+    },
+    {
+      "path": "Netlify/Funtions/lib/company-checkout.mjs",
+      "bytes": 6205,
+      "sha256": "3e215d356a7d3a5a6e5bc65238b8da5d55d7199cd77eddff9a8bbe8946fbf488"
+    },
+    {
+      "path": "Netlify/Funtions/lib/company-contract.mjs",
+      "bytes": 5860,
+      "sha256": "b6f8e75f687eb9d26568dd696e9a42c537c80132b66af98506b9fb1285331785"
+    },
+    {
+      "path": "Netlify/Funtions/lib/delivery-receipt.mjs",
+      "bytes": 4006,
+      "sha256": "4b55f6a9621a7cb53f99ac33e3e2484aa4b78c691850e423c86c590d22e05058"
+    },
+    {
+      "path": "Netlify/Funtions/lib/employees.mjs",
+      "bytes": 9958,
+      "sha256": "2a9a4cf9ddf410d2da7ae44086491d13e42b14813a2a72a31bd89a80ca3b591c"
+    },
+    {
+      "path": "Netlify/Funtions/lib/live-payments.mjs",
+      "bytes": 16682,
+      "sha256": "abb47259966eca1ab8b71892aad05b7b279c38f29c1512a3c73fa28e30112a94"
+    },
+    {
+      "path": "Netlify/Funtions/lib/offline-stock-reconciliation.mjs",
+      "bytes": 9651,
+      "sha256": "80a2da56e9c747357a2ab8a85c78409db15a20a5b3eae109a08b0cb51a98bea9"
+    },
+    {
+      "path": "Netlify/Funtions/lib/platform-auth.mjs",
+      "bytes": 3046,
+      "sha256": "89ad158374b0397fbe5586a1b918ebef74066bb1379839f2cdd5639bcc2dc5ae"
+    },
+    {
+      "path": "Netlify/Funtions/lib/session-control.mjs",
+      "bytes": 6457,
+      "sha256": "e58b099211a2b9a19f10d6fb97aeac6b19e8d39f8efa1c35564784595b6419e2"
+    },
+    {
+      "path": "Netlify/Funtions/lib/session-state.mjs",
+      "bytes": 1277,
+      "sha256": "202475ac10bd57d79b3e41e207a436117be0b36dd26d771218ff8f7a2c121795"
+    },
+    {
+      "path": "config/employee-rules.json",
+      "bytes": 79,
+      "sha256": "dec76d3b8d6df8d9f90ed212742a317a7956ff4c1fb8e6126c289c7f0eae4184"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/README.md",
+      "bytes": 4752,
+      "sha256": "110c42d1c77e524f5ffcfd827f43a0ce99c7b55079e979170d7e08b17a79bda0"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/build-preview.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/coverage.json",
+      "bytes": 264085,
+      "sha256": "b73f9b647cf9535397e1421acbf66a19313291b334402da5e754a17198978db1"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/execution-summary.json",
+      "bytes": 2104,
+      "sha256": "23ec107dd22cd97f1bbaa6c4b66518fc37eff6fa206b5ad774311f807f7e025e"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/full-preview.log",
+      "bytes": 12317,
+      "sha256": "867485336bd2059a59ec9ef3608718d38109622805627bd6ef971c2673095f18"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/initial-fixture-failures.log",
+      "bytes": 19543,
+      "sha256": "17b0574525f467cb2ed7a40f7b84167b1e506a49eee8ebe857ac1ddce43dcf6e"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/matrix-source.log",
+      "bytes": 19080,
+      "sha256": "5aff37e95245decb06aed2ff65d0ac953a6c31abb47173d274a91f0459422ffe"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-authorization-complement/targeted-preview.log",
+      "bytes": 75657,
+      "sha256": "6f8e1e949f58064585d6f16aee6fa907b919f51e6334eaddd8cba75a74913762"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-authorization-complement.md",
+      "bytes": 9105,
+      "sha256": "58d595452a615620b173dab617d8e71cf602ffbd2c06c6ba51f458da2d1a0102"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-decisoes-lorenzo.md",
+      "bytes": 3132,
+      "sha256": "9edb5ca743067675702f38608b0a234f817c1856a4662c840e6377c974203bff"
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "netlify.toml",
+      "bytes": 687,
+      "sha256": "31144ccf18cf5574f02d8182f7c869e91890ad5dd767db6f4b957bca63708ac4"
+    },
+    {
+      "path": "package.json",
+      "bytes": 292,
+      "sha256": "654419f0a228a6c6c89a1309d81dbeb94a95188f1adedfb0242274af3a749ca9"
+    },
+    {
+      "path": "public/employee-permissions.mjs",
+      "bytes": 3241,
+      "sha256": "aef2f67cbfa02f81a0dbee77afff8d0df8e4657fa316cffc25611e57d3fa3ea3"
+    },
+    {
+      "path": "public/regras-acesso-planos.txt",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "scripts/audit-authorization-coverage.mjs",
+      "bytes": 7418,
+      "sha256": "b327071f57c1b0e6fd412614dd9fec565b81044ff69d194d53e3863f2f4fc130"
+    },
+    {
+      "path": "tests/authorization-a1-a2-matrix.test.mjs",
+      "bytes": 12563,
+      "sha256": "3be371bb9db2748fec3a8a55451b7d0bb754b5a4de3b85b8a06487e3c8feab2d"
+    },
+    {
+      "path": "tests/fixtures/a1-a2-authorization-cases.mjs",
+      "bytes": 3112,
+      "sha256": "502ec13cd5ff5febda9aa67f53e2220b0e6d5337a0a7a0ca5ef08d501ff43133"
+    },
+    {
+      "path": "tests/fixtures/a1-a2-authorization.mjs",
+      "bytes": 8727,
+      "sha256": "688db2d44578caf322b9379d9de0fde530b6ac7f1a4fffb1b3d3e961d8db2abc"
+    },
+    {
+      "path": "tests/fixtures/authorization-handlers.mjs",
+      "bytes": 5486,
+      "sha256": "51bfc621e6446f86bb4837456f3de1f3dac8499d7af72fa8aa19ebe2e1109d78"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "githubBaseCommit": "df9ca61af5cf888d85d9064e20a6d589b7809514",
+  "baseTree": "e4634bf19009b06ef0e419f96e21ba330f85e340",
+  "branch": "chatgpt/auditoria-a3",
+  "scope": "tests, inventory and decisions only; no production runtime/rules/UI/flag modification",
+  "matrix": {
+    "handlers": 7,
+    "templates": 32,
+    "roleTenantDenials": 197,
+    "allowedSubtests": 51,
+    "loginBlockedSessionSubtests": 14,
+    "parents": 10,
+    "totalPassed": 272,
+    "fail": 0
+  },
+  "cumulative": {
+    "privateHandlers": 36,
+    "templates": 136,
+    "roleTenantDenials": 835,
+    "publicProviderEndpointsOutsideUserRoles": 3
+  },
+  "full": {
+    "passedFiles": 233,
+    "fail": 0,
+    "note": "file-level reporter; emulators not reexecuted this stage"
+  },
+  "targeted": {
+    "passedIncludingSubtests": 1074,
+    "fail": 0,
+    "skipped": 0
+  },
+  "authAndProvider": "transports simulated; actual handlers and authorization/financial/session/reconciliation logic unchanged; no external service called",
+  "initialFailures": "3 failed test counts: 2 leaf fixtures/assertions plus 1 parent; real PlatformError class and invitation-scoped reads fixed in tests; original log preserved",
+  "decisions": {
+    "directSdk": "Lorenzo accepts quota-volume bypass for already-authorized users temporarily; revisit gateway after pilot, without authorizing pilot",
+    "signedReceiptRecovery": "Lorenzo explicitly keeps orders.read recovery of receipt-only token for already-signed receipt, including auxiliary token writes"
+  },
+  "rulesFingerprint": "bbce6dc74fdfff5af38125ffd7e5a3114ede7015382b7b5f8ba10accdd89979a",
+  "stillUnproven": [
+    "hosted/provider redelivery and browser/client behavior",
+    "real Auth/IAM",
+    "published rules and indexes",
+    "TTL/cost",
+    "Auth-console operational mirroring",
+    "old deployments"
+  ],
+  "sourceIntegrity": "four changed/new test/fixture files byte-identical to tested preview copy; generator run and output preserved",
+  "features": "No Netlify variables set; temporary test-process flags use synthetic transports and restore on cleanup",
+  "node": "24.19.0"
+}
