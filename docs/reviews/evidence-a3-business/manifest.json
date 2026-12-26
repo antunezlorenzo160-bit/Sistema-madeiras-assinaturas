@@ -1,0 +1,295 @@
+{
+  "baseCommit": "82bc3bcf88c5f83020e4e3c38eb4f0ee12e01fdf",
+  "files": [
+    {
+      "path": "Netlify/Funtions/assinatura-entrega.mjs",
+      "bytes": 11321,
+      "sha256": "981d8bade008993b47e7b2f9edc04dfc793aa8e5ea9e393ad965c2b39a6dd274"
+    },
+    {
+      "path": "Netlify/Funtions/assinatura-promissoria.mjs",
+      "bytes": 30481,
+      "sha256": "b152bab4f43cab83424e80993da30cc96022c76dca766a27b17a256bb60a4bce"
+    },
+    {
+      "path": "Netlify/Funtions/budget-schema.mjs",
+      "bytes": 2420,
+      "sha256": "6e017ed905e446b907eb36a8d74880f5d288063e50ac5d62acba49425aa5d337"
+    },
+    {
+      "path": "Netlify/Funtions/company-cash-book.mjs",
+      "bytes": 1016,
+      "sha256": "6009b12349e39846286dca87fca69d8426fa854b9d8b20c42d58c043adbea32e"
+    },
+    {
+      "path": "Netlify/Funtions/company-crm.mjs",
+      "bytes": 1146,
+      "sha256": "118ac861beae3046935f53fdea7d8189ba4afe3f4f6840572125e18d5eec65b3"
+    },
+    {
+      "path": "Netlify/Funtions/company-customer-credit.mjs",
+      "bytes": 947,
+      "sha256": "c78da722f4e8b16f8c45b97d4d5f0c93e30bb2399ef3299f88a5f05b2ed55c5f"
+    },
+    {
+      "path": "Netlify/Funtions/company-customer-history.mjs",
+      "bytes": 1155,
+      "sha256": "441febcf5d90dc1288e2ef92ca76055b5d424a5a40e8fe90db517d954937ce8b"
+    },
+    {
+      "path": "Netlify/Funtions/company-finance.mjs",
+      "bytes": 1263,
+      "sha256": "10cc40b0c8f98d8f5ee2ea2250a6de17c38fe168b094658e680ec317482139a1"
+    },
+    {
+      "path": "Netlify/Funtions/company-initial-debt.mjs",
+      "bytes": 841,
+      "sha256": "d3dfdb9f4917b86f8e788fb9ec88176b06f0a501b0b87a05c8e6658a1806f92c"
+    },
+    {
+      "path": "Netlify/Funtions/company-initial-stock.mjs",
+      "bytes": 847,
+      "sha256": "4d5d7193fd98c061fb6fc90bd1b58836d89979b044346a5654ab93f0cea9065e"
+    },
+    {
+      "path": "Netlify/Funtions/company-load-sale.mjs",
+      "bytes": 825,
+      "sha256": "0851b545503cee77ea1f6635b620e78a3a3e5f6e0c12651ab8d90bc586ff044f"
+    },
+    {
+      "path": "Netlify/Funtions/company-log-labour.mjs",
+      "bytes": 1434,
+      "sha256": "b1e674d8c668d9520fdbdbef3314410ea9f7a11a88f8be600dac0b4a2b9e185b"
+    },
+    {
+      "path": "Netlify/Funtions/company-log-purchase.mjs",
+      "bytes": 1310,
+      "sha256": "8d7ecd65ebe45098f8f1c0e6138597400cbaacd4f18a5add4f38d3110465e3d4"
+    },
+    {
+      "path": "Netlify/Funtions/company-material-returns.mjs",
+      "bytes": 1474,
+      "sha256": "d8553c45053f89b679e74229dbd17cfa2cff87b5099d4f37f0d9ebb037ec705d"
+    },
+    {
+      "path": "Netlify/Funtions/company-offline-dispatch.mjs",
+      "bytes": 2060,
+      "sha256": "fabfcedf82e3fbe93d0c123fd94ea29971b81e25f7b31a919bbe2acc040ed629"
+    },
+    {
+      "path": "Netlify/Funtions/company-offline-stock.mjs",
+      "bytes": 1511,
+      "sha256": "e63304f1a40800d2027108ceeebe7b46e45bd24f26ce4d7794df50ad42c49ed9"
+    },
+    {
+      "path": "Netlify/Funtions/company-opening-stock-cost.mjs",
+      "bytes": 853,
+      "sha256": "4000285e899922aa4d56d54e6a0ebd42975a76681810407f8950116228395fcb"
+    },
+    {
+      "path": "Netlify/Funtions/company-order-document.mjs",
+      "bytes": 1054,
+      "sha256": "92d25bbbfacafb68dd157be233ba7e63a5d1a54e553d1570774ba3d94961b20b"
+    },
+    {
+      "path": "Netlify/Funtions/company-price-policy.mjs",
+      "bytes": 2468,
+      "sha256": "6f172f3edb7c54b5339a6169c4acd4d48cf55b765fcd546348cbe2f293ff350e"
+    },
+    {
+      "path": "Netlify/Funtions/company-production-surplus.mjs",
+      "bytes": 1062,
+      "sha256": "b017f011f4273a518d120957c388867173dd734355cf176a9a7a5b3ec9433a2a"
+    },
+    {
+      "path": "Netlify/Funtions/company-production.mjs",
+      "bytes": 1367,
+      "sha256": "ac8c40e66287b28fc4c08fc93664d5cfcba1d2510af1176db884d4e17fef23a4"
+    },
+    {
+      "path": "Netlify/Funtions/company-profit-policy.mjs",
+      "bytes": 845,
+      "sha256": "5bed4cd0a2ee27911c2458da56b2db5cec504c538bc2826357dac02a4d3e7421"
+    },
+    {
+      "path": "Netlify/Funtions/company-public-quote.mjs",
+      "bytes": 1022,
+      "sha256": "70c09faa3a76b3b096f0fcb55d2fb919acf7221dc39e3280520c5e91a86ec86c"
+    },
+    {
+      "path": "Netlify/Funtions/company-purchase-payments.mjs",
+      "bytes": 1076,
+      "sha256": "b485732939ef76144c5c64f621496f581c7cd8c5957093830ba867867a50acb4"
+    },
+    {
+      "path": "Netlify/Funtions/company-register.mjs",
+      "bytes": 944,
+      "sha256": "135cfed3ff3980673f339a5faec03c83c24645718b1ba10f8a0febe0e9fd2c16"
+    },
+    {
+      "path": "Netlify/Funtions/company-sale-receipts.mjs",
+      "bytes": 1048,
+      "sha256": "03c77e869e8c1360a419813cecae7af98115fdf4227620791a64102d515bf472"
+    },
+    {
+      "path": "Netlify/Funtions/company-shared-trips.mjs",
+      "bytes": 1337,
+      "sha256": "9ec0bd253584c0d9528ab1930c689d233fc491b6e635229d0582da429b3d4c88"
+    },
+    {
+      "path": "Netlify/Funtions/company-stock-purchase.mjs",
+      "bytes": 843,
+      "sha256": "c94c7e56ee33d20a8efe9ccdbe73e58b9b070655a81d4a61d6f22423f694396c"
+    },
+    {
+      "path": "Netlify/Funtions/company-transport.mjs",
+      "bytes": 1007,
+      "sha256": "4b9421f0d63dac4c78ee7b5482a99dd04dc369224f61248f1258b8cf923475fa"
+    },
+    {
+      "path": "Netlify/Funtions/compartilhar-documento.mjs",
+      "bytes": 2853,
+      "sha256": "91d218fb26e0c28563cc79588f9977f8c15bf81a171ff2b5858295387d6270aa"
+    },
+    {
+      "path": "Netlify/Funtions/lib/authenticated-rate-limit.mjs",
+      "bytes": 1387,
+      "sha256": "727d0ebc6557818ba2697c93837cc2b38cd572ac69cbe29a6cddeae4b1793fa7"
+    },
+    {
+      "path": "Netlify/Funtions/lib/business-rate-limit.mjs",
+      "bytes": 3773,
+      "sha256": "58d8f81fb0816204442066e36adc2c6e05970b510bd208284647fb192450fc31"
+    },
+    {
+      "path": "Netlify/Funtions/lib/finance-context.mjs",
+      "bytes": 107,
+      "sha256": "ec4e72abd6781d18fce73ee5753402fd91f9bb04264c8a98db301fb6fcd1d414"
+    },
+    {
+      "path": "Netlify/Funtions/lib/payment-webhook.mjs",
+      "bytes": 2701,
+      "sha256": "01d68b4890d4ad33f7636defe37482417da8a225c5968e86c7473d9bbe21e6d2"
+    },
+    {
+      "path": "Netlify/Funtions/lib/public-rate-limit.mjs",
+      "bytes": 2579,
+      "sha256": "028b056881b17fe094edfc3fdc20d90883e8374858d57d895ae64da76f890717"
+    },
+    {
+      "path": "Netlify/Funtions/lib/rate-bucket.mjs",
+      "bytes": 1420,
+      "sha256": "6d8e92f576855c8d025b02cbc6ce239c083facfdd7ae2d836f5e10f880a8c2f2"
+    },
+    {
+      "path": "Netlify/Funtions/platform-admin.mjs",
+      "bytes": 12734,
+      "sha256": "dbd4629ec1b9ab8802bd7c7a174b6a3c970f49a245f59a099a058d405361feb9"
+    },
+    {
+      "path": "Netlify/Funtions/platform-watermark.mjs",
+      "bytes": 678,
+      "sha256": "c7765b16e7a8ae853dd65919040b94762b00a2b4f8772561ba4e4fc19ef43823"
+    },
+    {
+      "path": "config/business-rate-policy.json",
+      "bytes": 11171,
+      "sha256": "b80273e69370697db9843ae7cffc35e98b6aa229ce11ab96f02f9823b4d42ba5"
+    },
+    {
+      "path": "config/employee-rules.json",
+      "bytes": 79,
+      "sha256": "dec76d3b8d6df8d9f90ed212742a317a7956ff4c1fb8e6126c289c7f0eae4184"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/README.md",
+      "bytes": 3834,
+      "sha256": "159cbbc7d3d64c9560776c1f21fdf1e9392ef5bb161889d2e450d113eb944d62"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/build-preview.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/emulator-tests.log",
+      "bytes": 4881,
+      "sha256": "448031f2fd6b116e1fe7bd7e9a527ec9b44c1021e483a0a8ded94d8c6816dd94"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/execution-summary.json",
+      "bytes": 1801,
+      "sha256": "36f60c2f3b32e9f510eb1babd83f785e335dc55a8efdd6b8b3e582a3fbbba078"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/full-preview.log",
+      "bytes": 12196,
+      "sha256": "9320d82c4b5510f45f2b34f5dedd02d004b3876ec2f1cbb0bd40e5918a97a767"
+    },
+    {
+      "path": "docs/reviews/evidence-a3-business/targeted-preview.log",
+      "bytes": 43945,
+      "sha256": "60d2bb05c82c4da0a35b80fb6e48afded59060457fa0a885334645ebb1b05eb7"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-business-rates.md",
+      "bytes": 9500,
+      "sha256": "9d125f5dacb96d10d8ee09bb066de04403dd9f36172db9826d41bbfac1a0baf5"
+    },
+    {
+      "path": "docs/reviews/pr12-a3-handler-policy.json",
+      "bytes": 13820,
+      "sha256": "e51e43e5fae504b5ed7803e4dc96d9afcc298db65ec2e874d13eb1986f3eccdf"
+    },
+    {
+      "path": "firestore.rules",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "netlify.toml",
+      "bytes": 687,
+      "sha256": "31144ccf18cf5574f02d8182f7c869e91890ad5dd767db6f4b957bca63708ac4"
+    },
+    {
+      "path": "package.json",
+      "bytes": 292,
+      "sha256": "654419f0a228a6c6c89a1309d81dbeb94a95188f1adedfb0242274af3a749ca9"
+    },
+    {
+      "path": "public/regras-acesso-planos.txt",
+      "bytes": 10673,
+      "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+    },
+    {
+      "path": "scripts/test-business-rate-emulators.py",
+      "bytes": 2290,
+      "sha256": "e07639c267fe6261dc984d1feda42f7ff40637a10819b028e6f18bb8eeb88f17"
+    },
+    {
+      "path": "tests/budget-active.test.mjs",
+      "bytes": 9400,
+      "sha256": "e96f60744c64ed9919958985344d053f1c37131537f817e8db1f3d380c776c41"
+    },
+    {
+      "path": "tests/business-rate-handlers.test.mjs",
+      "bytes": 6774,
+      "sha256": "bd740ef8418d2684e578aee525467c56ff7f13f8276464478ed624af3e378564"
+    },
+    {
+      "path": "tests/business-rate-limit.test.mjs",
+      "bytes": 5590,
+      "sha256": "77812d81a796e31d6e52c747f5e5eb5d25dc8f6b915a7c1bc216594bc2efbce2"
+    },
+    {
+      "path": "tests/business-rate-rules-emulator.test.mjs",
+      "bytes": 3532,
+      "sha256": "5679cc9e1ec2216d7a67e1fad783dfb86de623fa253c943d784655792bf0702d"
+    },
+    {
+      "path": "tests/company-price-policy.test.mjs",
+      "bytes": 4668,
+      "sha256": "ccf3858ed121ec9c847b4042b81d7355bfa0824ebbf53631c920922f3c38e6a5"
+    }
+  ]
+}

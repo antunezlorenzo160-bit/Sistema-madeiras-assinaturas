@@ -1,0 +1,53 @@
+▶ authenticated quota is serialized and private to server under complete rules
+  ✔ one remaining checkout credit admits one concurrent transaction, leaving reduction and another actor available (3215.593145ms)
+[2026-12-25T02:16:12.088Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da42 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:12.161Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da44 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+  ✔ anonymous and company owner cannot inspect or reset any authenticated quota document (425.045905ms)
+✔ authenticated quota is serialized and private to server under complete rules (5989.123759ms)
+▶ business buckets serialize and remain server-only under complete Firestore rules
+  ✔ last save slot admits one concurrent writer; cancellation, other actor and A.1 remain independent (2707.135864ms)
+[2026-12-25T02:16:15.449Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da46 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:15.464Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:15.553Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da49 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:15.584Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da4a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+  ✔ anonymous and authenticated owner cannot read, list, reset or forge private quotas (238.899248ms)
+✔ business buckets serialize and remain server-only under complete Firestore rules (3416.955937ms)
+▶ payment webhook repeat budget and confirmation transactions with real Firestore emulator
+  ✔ last remaining live credit admits only one concurrent confirmation and retries cannot extend period (3975.532779ms)
+  ✔ sandbox simultaneous deliveries consume quota but apply one financial confirmation and period (2659.840471ms)
+[2026-12-25T02:16:22.688Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da4c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:22.701Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:22.754Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:22.789Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da50 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+  ✔ anonymous and authenticated owner cannot read, list, reset or forge webhook counters (203.733436ms)
+✔ payment webhook repeat budget and confirmation transactions with real Firestore emulator (7203.517888ms)
+▶ public quota is server-private and serialized in real Firestore transactions
+  ✔ two transactions competing for last slot grant exactly one and retry preserves the counter (3611.636867ms)
+[2026-12-25T02:16:26.982Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da52 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:26.996Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da53 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:27.053Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da55 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+[2026-12-25T02:16:27.093Z]  @firebase/firestore: Firestore (11.10.0): GrpcConnection RPC 'Write' stream 0x6820da56 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L178, false for 'update' @ L178
+  ✔ anonymous and authenticated company owner cannot read/list/create or reset quota (189.626247ms)
+✔ public quota is server-private and serialized in real Firestore transactions (4304.316662ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20958.964105

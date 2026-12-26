@@ -1,3 +1,4 @@
+import {businessRateIdentity,businessRateLimit} from './lib/business-rate-limit.mjs';
 import {exemptOwnerCompany} from './lib/owner-exemption.mjs';
 import {getApp} from 'firebase-admin/app';
 import {getAuth} from 'firebase-admin/auth';
@@ -24,7 +25,7 @@ export default async function handler(req) {
   if (!['GET','POST'].includes(req.method)) return json(405,{error:'Método não permitido.'});
   let stage='authentication',ownerAuthorized=false;
   try {
-    const identity = await authenticate(req);
+    const identity = await businessRateIdentity(await authenticate(req),'platform-admin',req);
     const {db,uid} = identity;
     ownerAuthorized=true;
     const root = db.collection('plataforma_admin');
@@ -52,7 +53,7 @@ export default async function handler(req) {
     stage='operation';
     const text = await req.text();
     if (text.length > 400000) throw new PlatformError(413,'Arquivo muito grande.');
-    let input; try { input = JSON.parse(text); } catch { throw new PlatformError(400,'Pedido inválido.'); }
+    let input; try { input = JSON.parse(text); } catch { throw new PlatformError(400,'Pedido inválido.'); }await businessRateLimit(identity,'platform-admin',req,input);
     if (!input || typeof input !== 'object') throw new PlatformError(400,'Pedido inválido.');
     if(['sessions.revoke','sessions.sync'].includes(input.action))return json(200,await controlSessions(db,identity,input,{auth:getAuth(),platformAdmin:true,verifyRules:async()=>{const token=await getApp().options.credential.getAccessToken();await requireEmployeeRules({accessToken:token.access_token});}}));
     if(['company.legacy.inspect','company.legacy.recover'].includes(input.action)){const result=await recoverLegacyCompany(db,identity,input);overviewReads.invalidate();return json(200,result);}

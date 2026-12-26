@@ -1,3 +1,4 @@
+import {businessRateIdentity,businessRateLimit} from './lib/business-rate-limit.mjs';
 import {publicRateLimit,boundedPublicText} from './lib/public-rate-limit.mjs';
 import {persistentDocumentV979,sharedDocumentAvailableV979} from './lib/persistent-document.mjs';
 import {createHash,randomBytes} from 'node:crypto';
@@ -25,9 +26,9 @@ export default async function handler(req){
       if(!sharedDocumentAvailableV979(saved))throw new PlatformError(404,'Link inválido ou expirado. Peça um novo link à empresa.');
       return json(200,{document:saved.document,updatedAt:saved.updatedAt||null,transferCopy:saved.persistent===true&&saved.document.tipo==='resumo'});
     }
-    if(['reuse','update','disable'].includes(input?.action)){const identity=await authenticate(req,false,{requireMembership:false});return json(200,await persistentDocumentV979(identity.db,identity,input));}
+    if(['reuse','update','disable'].includes(input?.action)){const identity=await businessRateIdentity(await authenticate(req,false,{requireMembership:false}),'compartilhar-documento',req,input);return json(200,await persistentDocumentV979(identity.db,identity,input));}
     if(input?.action!=='create')throw new PlatformError(400,'Documento inválido.');
-    const identity=await authenticate(req,false,{requireMembership:false});
+    const identity=await businessRateIdentity(await authenticate(req,false,{requireMembership:false}),'compartilhar-documento',req,input);
     const {db}=identity;
     const token=randomBytes(32).toString('base64url'),expiresAt=Date.now()+duration;
     const {empresaId}=await db.runTransaction(async tx=>{

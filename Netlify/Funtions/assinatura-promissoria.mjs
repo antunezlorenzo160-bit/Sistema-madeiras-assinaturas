@@ -1,3 +1,4 @@
+import {businessRateIdentity,businessRateLimit} from './lib/business-rate-limit.mjs';
 import {publicRateLimit,publicRateEnabled,boundedPublicText} from './lib/public-rate-limit.mjs';
 import {readPromissoriaPaymentOptions,confirmPromissoriaPayment,linkExistingPromissoriaPayment,saleReceiptPathV807} from './lib/sale-receipts.mjs';
 import {orderReceiptAction,readOrderReceipt} from './lib/order-receipts.mjs';
@@ -262,7 +263,7 @@ export default async function handler(req){
     const now=Date.now();
     if(input.action==='resolve-order-promissoria'){
       if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
-      const identity=await authenticate(req,false,{requireMembership:false}),{db}=identity;
+      const identity=await businessRateIdentity(await authenticate(req,false,{requireMembership:false}),'assinatura-promissoria',req,input),{db}=identity;
       const result=await db.runTransaction(async tx=>{
         const read=ref=>tx.get(ref);
         const {empresaId}=await financeOwnerContext(db,identity,read,false,now);
@@ -273,7 +274,7 @@ export default async function handler(req){
     }
     if(['order-payment-read','order-paid'].includes(input.action)){
       if(typeof input.orderId!=='string'||!/^[-\w]{1,180}$/.test(input.orderId))throw new PlatformError(400,'Pedido inválido.');
-      const identity=await authenticate(req,false,{requireMembership:false});
+      const identity=await businessRateIdentity(await authenticate(req,false,{requireMembership:false}),'assinatura-promissoria',req,input);
       const db=identity.db;
       return json(200,await orderReceiptAction(db,identity,input,now,async(tx,empresaId,orderId)=>{
         const saved=await tx.get(invitationRef(db,invitationToken(empresaId,{orderId})));
@@ -283,7 +284,7 @@ export default async function handler(req){
     if(['owner-read','create','confirm-payment','link-payment','save-payment-link'].includes(input.action)){
       const orderId=input.orderId,loadId=input.loadId,id=orderId??loadId;
       if((orderId!==undefined)===(loadId!==undefined)||typeof id!=='string'||!/^[-\w]{1,180}$/.test(id))throw new PlatformError(400,'Pedido ou carregamento inválido.');
-      const identity=await authenticate(req,false,{requireMembership:false});
+      const identity=await businessRateIdentity(await authenticate(req,false,{requireMembership:false}),'assinatura-promissoria',req,input);
       const {db}=identity;
       if(input.action==='confirm-payment'||input.action==='link-payment'){
         if(input.action==='confirm-payment'&&input.acknowledged!==true)throw new PlatformError(400,'Confirme que o valor foi recebido e ainda não foi lançado no caixa.');

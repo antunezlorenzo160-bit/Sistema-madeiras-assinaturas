@@ -1,0 +1,358 @@
+{
+  "version": "business-v1",
+  "routes": {
+    "company-cash-book": {
+      "get": "cash.read",
+      "post": {
+        "opening": "cash.opening",
+        "movement": "cash.movement",
+        "cancel": "cash.cancel"
+      }
+    },
+    "company-crm": {
+      "post": {
+        "context": "crm.context",
+        "proposal": "crm.proposal",
+        "clients": "crm.clients",
+        "list": "crm.list",
+        "history": "crm.history",
+        "mutate": "crm.mutate",
+        "sync": "crm.sync"
+      }
+    },
+    "company-customer-credit": {
+      "post": {
+        "balance": "credit.balance",
+        "operation": "credit.operation",
+        "history": "credit.history",
+        "refund": "credit.refund",
+        "confirm-order": "credit.confirm-order"
+      }
+    },
+    "company-customer-history": {
+      "post": {
+        "context": "customer-history.context",
+        "link-target": "customer-history.link-target",
+        "page": "customer-history.page",
+        "delta": "customer-history.delta",
+        "link": "customer-history.link"
+      }
+    },
+    "company-finance": {
+      "get": "finance.read",
+      "post": {
+        "save": "finance.save",
+        "cancel": "finance.cancel"
+      }
+    },
+    "company-initial-debt": {
+      "defaultPost": "initial-debt.confirm"
+    },
+    "company-initial-stock": {
+      "defaultPost": "initial-stock.confirm"
+    },
+    "company-load-sale": {
+      "defaultPost": "load-sale.save"
+    },
+    "company-log-labour": {
+      "get": "log-labour.read",
+      "post": {
+        "prepare": "log-labour.prepare",
+        "confirm": "log-labour.confirm",
+        "receive": "log-labour.receive",
+        "cancel": "log-labour.cancel"
+      }
+    },
+    "company-log-purchase": {
+      "get": "log-purchase.read",
+      "post": {
+        "confirm": "log-purchase.confirm",
+        "cancel": "log-purchase.cancel"
+      }
+    },
+    "company-material-returns": {
+      "post": {
+        "document-returns": "returns.document-returns",
+        "settlement": "returns.settlement",
+        "proof-link": "returns.proof-link",
+        "origins": "returns.origins",
+        "source": "returns.source",
+        "confirm": "returns.confirm",
+        "list": "returns.list",
+        "receipt": "returns.receipt"
+      }
+    },
+    "company-opening-stock-cost": {
+      "defaultPost": "opening-stock-cost.save"
+    },
+    "company-order-document": {
+      "get": "order-document.read",
+      "post": {
+        "include": "order-document.include",
+        "remove": "order-document.remove",
+        "copy": "order-document.copy"
+      }
+    },
+    "company-price-policy": {
+      "get": "price-policy.read",
+      "defaultPost": "price-policy.save"
+    },
+    "company-production-surplus": {
+      "post": {
+        "ignore": "production-surplus.ignore",
+        "stock": "production-surplus.stock"
+      }
+    },
+    "company-production": {
+      "get": "production.read",
+      "post": {
+        "start": "production.start",
+        "pause": "production.pause",
+        "resume": "production.resume",
+        "finish": "production.finish",
+        "observation": "production.observation",
+        "material": "production.material",
+        "planed-material": "production.planed-material"
+      }
+    },
+    "company-profit-policy": {
+      "defaultPost": "profit-policy.save"
+    },
+    "company-public-quote": {
+      "post": {
+        "read": "catalog-admin.read",
+        "save": "catalog-admin.save"
+      }
+    },
+    "company-purchase-payments": {
+      "get": "purchase-payment.read",
+      "post": {
+        "initialize": "purchase-payment.initialize",
+        "pay": "purchase-payment.pay",
+        "void": "purchase-payment.void",
+        "due": "purchase-payment.due"
+      }
+    },
+    "company-register": {
+      "defaultPost": "register.redeem"
+    },
+    "company-sale-receipts": {
+      "get": "sale-receipt.read",
+      "post": {
+        "initialize": "sale-receipt.initialize",
+        "pay": "sale-receipt.pay",
+        "void": "sale-receipt.void",
+        "due": "sale-receipt.due"
+      }
+    },
+    "company-shared-trips": {
+      "get": "trips.read",
+      "defaultPost": "trips.save"
+    },
+    "company-stock-purchase": {
+      "defaultPost": "stock-purchase.confirm"
+    },
+    "company-transport": {
+      "get": "transport.read",
+      "defaultPost": "transport.save"
+    },
+    "budget-schema": {
+      "defaultPost": "budget-schema.prepare"
+    },
+    "platform-watermark": {
+      "get": "watermark.read"
+    },
+    "platform-admin": {
+      "get": "admin.read",
+      "post": {
+        "sessions.revoke": "admin.sessions.revoke",
+        "sessions.sync": "admin.sessions.sync",
+        "company.legacy.inspect": "admin.company.legacy.inspect",
+        "company.legacy.recover": "admin.company.legacy.recover",
+        "payment.live.verify": "admin.payment.live.verify",
+        "payment.live.inspect": "admin.payment.live.inspect",
+        "company.billing_test": "admin.company.billing_test",
+        "company.owner_exemption": "admin.company.owner_exemption",
+        "company.detail": "admin.company.detail",
+        "company.access": "admin.company.access",
+        "trial.save": "admin.trial.save",
+        "invitation.create": "admin.invitation.create",
+        "contract.period.simulate_paid_expiry": "admin.contract.period.simulate_paid_expiry",
+        "contract.period.end_free_test": "admin.contract.period.end_free_test",
+        "contract.period.start": "admin.contract.period.start",
+        "plan.archive": "admin.plan.archive",
+        "plan.delete": "admin.plan.delete",
+        "plan.renameCurrentToSM": "admin.plan.renameCurrentToSM",
+        "plan.save": "admin.plan.save",
+        "plan.removeDuplicates": "admin.plan.removeDuplicates",
+        "charge.inspect": "admin.charge.inspect",
+        "charge.verify": "admin.charge.verify",
+        "charge.test": "admin.charge.test",
+        "company.save": "admin.company.save",
+        "subscription.save": "admin.subscription.save",
+        "watermark.save": "admin.watermark.save"
+      }
+    },
+    "assinatura-promissoria": {
+      "post": {
+        "resolve-order-promissoria": "promissoria.resolve-order-promissoria",
+        "order-payment-read": "promissoria.order-payment-read",
+        "order-paid": "promissoria.order-paid",
+        "owner-read": "promissoria.owner-read",
+        "create": "promissoria.create",
+        "confirm-payment": "promissoria.confirm-payment",
+        "link-payment": "promissoria.link-payment",
+        "save-payment-link": "promissoria.save-payment-link"
+      }
+    },
+    "compartilhar-documento": {
+      "post": {
+        "reuse": "document-share.reuse",
+        "update": "document-share.update",
+        "disable": "document-share.disable",
+        "create": "document-share.create"
+      }
+    }
+  },
+  "limits": {
+    "cash.read": 120,
+    "cash.opening": 30,
+    "cash.movement": 30,
+    "cash.cancel": 30,
+    "crm.context": 120,
+    "crm.proposal": 120,
+    "crm.clients": 120,
+    "crm.list": 120,
+    "crm.history": 120,
+    "crm.sync": 30,
+    "credit.balance": 120,
+    "credit.operation": 120,
+    "credit.history": 120,
+    "credit.refund": 30,
+    "credit.confirm-order": 20,
+    "customer-history.context": 120,
+    "customer-history.link-target": 120,
+    "customer-history.page": 120,
+    "customer-history.delta": 120,
+    "customer-history.link": 30,
+    "finance.read": 120,
+    "finance.save": 30,
+    "finance.cancel": 30,
+    "initial-debt.confirm": 20,
+    "initial-stock.confirm": 20,
+    "load-sale.save": 30,
+    "log-labour.read": 120,
+    "log-labour.prepare": 30,
+    "log-labour.confirm": 20,
+    "log-labour.receive": 30,
+    "log-labour.cancel": 30,
+    "log-purchase.read": 120,
+    "log-purchase.confirm": 20,
+    "log-purchase.cancel": 30,
+    "returns.document-returns": 120,
+    "returns.settlement": 120,
+    "returns.origins": 120,
+    "returns.source": 120,
+    "returns.confirm": 20,
+    "returns.list": 120,
+    "returns.receipt": 120,
+    "opening-stock-cost.save": 20,
+    "order-document.read": 120,
+    "order-document.include": 30,
+    "order-document.remove": 30,
+    "order-document.copy": 30,
+    "price-policy.read": 120,
+    "price-policy.save": 30,
+    "production-surplus.ignore": 30,
+    "production-surplus.stock": 20,
+    "production.read": 120,
+    "production.start": 30,
+    "production.pause": 30,
+    "production.resume": 30,
+    "production.finish": 30,
+    "production.observation": 30,
+    "production.material": 30,
+    "production.planed-material": 30,
+    "profit-policy.save": 30,
+    "catalog-admin.read": 120,
+    "catalog-admin.save": 30,
+    "purchase-payment.read": 120,
+    "purchase-payment.initialize": 20,
+    "purchase-payment.pay": 20,
+    "purchase-payment.void": 20,
+    "purchase-payment.due": 20,
+    "register.redeem": 10,
+    "sale-receipt.read": 120,
+    "sale-receipt.initialize": 20,
+    "sale-receipt.pay": 20,
+    "sale-receipt.void": 20,
+    "sale-receipt.due": 20,
+    "trips.read": 120,
+    "trips.save": 30,
+    "stock-purchase.confirm": 20,
+    "transport.read": 120,
+    "transport.save": 30,
+    "budget-schema.prepare": 10,
+    "watermark.read": 120,
+    "admin.read": 120,
+    "admin.sessions.revoke": 30,
+    "admin.sessions.sync": 30,
+    "admin.company.legacy.inspect": 120,
+    "admin.company.legacy.recover": 30,
+    "admin.payment.live.verify": 20,
+    "admin.payment.live.inspect": 120,
+    "admin.company.billing_test": 30,
+    "admin.company.owner_exemption": 30,
+    "admin.company.detail": 120,
+    "admin.trial.save": 30,
+    "admin.invitation.create": 30,
+    "admin.contract.period.simulate_paid_expiry": 30,
+    "admin.contract.period.end_free_test": 30,
+    "admin.contract.period.start": 30,
+    "admin.plan.archive": 30,
+    "admin.plan.delete": 30,
+    "admin.plan.renameCurrentToSM": 30,
+    "admin.plan.save": 30,
+    "admin.plan.removeDuplicates": 30,
+    "admin.charge.inspect": 120,
+    "admin.charge.verify": 30,
+    "admin.charge.test": 30,
+    "admin.company.save": 30,
+    "admin.watermark.save": 30,
+    "promissoria.resolve-order-promissoria": 120,
+    "promissoria.order-payment-read": 120,
+    "promissoria.order-paid": 30,
+    "promissoria.owner-read": 120,
+    "promissoria.create": 30,
+    "promissoria.confirm-payment": 20,
+    "promissoria.link-payment": 20,
+    "promissoria.save-payment-link": 20,
+    "document-share.reuse": 30,
+    "document-share.update": 30,
+    "document-share.disable": 30,
+    "document-share.create": 30,
+    "trips.candidates": 120,
+    "trips.report": 120,
+    "budget-schema.read": 120,
+    "trips.cancel": 30,
+    "transport.clear": 30,
+    "load-sale.disable": 30,
+    "admin.company.block": 30,
+    "admin.company.activate": 30,
+    "admin.subscription.cancel": 30,
+    "admin.subscription.restrict": 30,
+    "returns.proof-link.reuse": 30,
+    "returns.proof-link.update": 30,
+    "returns.proof-link.disable": 30,
+    "crm.mutate.create": 30,
+    "crm.mutate.edit": 30,
+    "crm.mutate.move": 30,
+    "crm.mutate.sent": 30,
+    "crm.mutate.start": 30,
+    "crm.mutate.lost": 30,
+    "crm.mutate.reopen": 30,
+    "crm.mutate.link": 30,
+    "crm.mutate.unlink": 30,
+    "admin.subscription.save-active": 30
+  }
+}

@@ -1,3 +1,4 @@
+import {businessRateIdentity,businessRateLimit} from '../Netlify/Funtions/lib/business-rate-limit.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import {normalizePricePolicy} from '../public/document-pricing.mjs';
 import {employeeOwnerContext as realOwnerContext} from '../Netlify/Funtions/lib/employees.mjs';
 import {billingAccessWindow,BILLING_ACCESS_DAY as DAY} from '../public/billing-access.mjs';
@@ -10,7 +11,7 @@ function setup(options={}){
  const identity={uid:'user',emailVerified:true,db};let ownerCalls=0;
  const owner=async(...args)=>{if(options.realOwner)return realOwnerContext(...args);ownerCalls++;if(options.employee)throw new PlatformError(403,'Somente responsável.');return {empresaId:options.swap&&ownerCalls>1?'other':'tenant',ownerUid:'user'};};
  const source=readFileSync(new URL('../Netlify/Funtions/company-price-policy.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export default async function handler','return async function handler');
- const json=(status,body)=>({status,body});const handler=new Function('authenticate','failure','json','PlatformError','employeeOwnerContext','normalizePricePolicy','priceReadContext',source)(async()=>identity,e=>json(e.status||500,{error:e.message}),json,PlatformError,owner,normalizePricePolicy,priceReadContext);
+ const json=(status,body)=>({status,body});const handler=new Function('authenticate','failure','json','PlatformError','employeeOwnerContext','normalizePricePolicy','priceReadContext','businessRateIdentity','businessRateLimit',source)(async()=>identity,e=>json(e.status||500,{error:e.message}),json,PlatformError,owner,normalizePricePolicy,priceReadContext,businessRateIdentity,businessRateLimit);
  const req=body=>({method:body?'POST':'GET',text:async()=>JSON.stringify(body)});
  return {handler,req,records,writes,identity};
 }

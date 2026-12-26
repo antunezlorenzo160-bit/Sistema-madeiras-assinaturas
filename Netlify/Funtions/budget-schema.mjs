@@ -1,3 +1,4 @@
+import {businessRateIdentity,businessRateLimit} from './lib/business-rate-limit.mjs';
 import {resolveCompanyMemberRole} from './lib/company-session.mjs';
 import {employeeCan} from '../../public/employee-permissions.mjs';
 import {billingAccessRef,billingAccessState} from './lib/billing-access.mjs';
@@ -19,7 +20,8 @@ export default async function handler(req){
     if(!employeeCan(permissionMember,'budgets'))throw new PlatformError(403,'Sem permissão para consultar orçamentos.');
     const policy=await billingAccessRef(db,data.empresaId).get(),access=billingAccessState(policy.exists?policy.data():null);
     if(!access.read)throw new PlatformError(403,'Acesse Configurações → Planos para renovar.');
-    if(!access.write||!employeeCan(permissionMember,'budgets',true))return json(200,await prepareBudgetSchema(db,data.empresaId,uid,Date.now(),{readOnly:true}));
+    if(!access.write||!employeeCan(permissionMember,'budgets',true)){await businessRateLimit(identity,'budget-schema',req,null,{budgetReadOnly:true});return json(200,await prepareBudgetSchema(db,data.empresaId,uid,Date.now(),{readOnly:true}));}
+    await businessRateLimit(identity,'budget-schema',req,null,{budgetReadOnly:false});
     if(!preparing.has(data.empresaId)){
       const promise=prepareBudgetSchema(db,data.empresaId,uid).finally(()=>preparing.delete(data.empresaId));
       preparing.set(data.empresaId,promise);

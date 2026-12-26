@@ -1,3 +1,4 @@
+import {businessRateLimit} from '../Netlify/Funtions/lib/business-rate-limit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -62,7 +63,7 @@ function endpoint(){
  const records=new Map([['membros/uid',{ativo:true,empresaId:'tenant',papel:'admin'}],['empresas/tenant',{ownerUid:'uid'}]]),calls=[],paths=[];
  const configuration={enabled:false};
  const db={doc:path=>{paths.push(path);return {get:async()=>({exists:records.has(path),data:()=>records.get(path)})};}};
- const context=vm.createContext({configuration,PlatformError,resolveCompanyMemberRole,employeeCan,billingAccessRef,billingAccessState,authenticate:async()=>({db,uid:'uid'}),
+ const context=vm.createContext({businessRateLimit,configuration,PlatformError,resolveCompanyMemberRole,employeeCan,billingAccessRef,billingAccessState,authenticate:async()=>({db,uid:'uid'}),
   prepareBudgetSchema:async(database,tenant,uid,now,options)=>{calls.push({tenant,uid,options});assert.equal(database,db);assert.equal(tenant,'tenant');assert.equal(uid,'uid');return {ready:true};},
   json:(status,data)=>({status,data}),failure:error=>({status:error.status||500})});
  const source=readFileSync(new URL('../Netlify/Funtions/budget-schema.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace('export default async function handler','async function handler');

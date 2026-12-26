@@ -1,0 +1,50 @@
+{
+  "baseCommit": "82bc3bcf88c5f83020e4e3c38eb4f0ee12e01fdf",
+  "branch": "chatgpt/auditoria-a3",
+  "scope": "29 business handlers wired, opt-in disabled by default",
+  "fullSuite": {
+    "passedFiles": 231,
+    "fail": 0,
+    "note": "File-level reporter; emulators executed separately."
+  },
+  "targeted": {
+    "passedIncludingParentsAndSubtests": 634,
+    "fail": 0,
+    "skipped": 0
+  },
+  "emulator": {
+    "passedIncludingParentsAndSubtests": 13,
+    "fail": 0,
+    "skipped": 0,
+    "localOnly": true,
+    "providerAuth": "simulated"
+  },
+  "businessQuotaCoverage": {
+    "handlers": 29,
+    "deniedMethodActionVariants": 139,
+    "configuredFamilies": 139,
+    "admittedCase": "finance save idempotent, create exhaustion does not block cancel, inactive member still denied"
+  },
+  "authNegativeCoverage": {
+    "handlers": 35,
+    "methodActionCombinations": 138,
+    "scenarios": 3,
+    "checks": 414,
+    "auth": "injected; not a real Firebase Auth proof"
+  },
+  "budgets": {
+    "120_per_min": 42,
+    "30_per_min": 74,
+    "20_per_min": 21,
+    "10_per_min": 2
+  },
+  "ruleFingerprint": "bbce6dc74fdfff5af38125ffd7e5a3114ede7015382b7b5f8ba10accdd89979a",
+  "rulesPublished": "SEM EVIDÊNCIA",
+  "unchanged": "main, PR12, Firestore rules/mirror/fingerprint, A.1/A.2 quotas, webhook policy, direct SDK writes, frontend",
+  "feature": "BUSINESS_RATE_LIMIT_ENABLED absent/false; no Netlify variable configured",
+  "node": "v24.19.0",
+  "java": "21.0.12.1",
+  "emulatorJar": "cloud-firestore-emulator-v1.19.8.jar",
+  "evidence": "built in disposable preview copy; changed runtime/config/tests/runner compared byte for byte with final source",
+  "limits": "No hosted/Auth/IAM/TTL/production proof; no universal valid-user role matrix; browser 429 behavior must be checked before activation."
+}
