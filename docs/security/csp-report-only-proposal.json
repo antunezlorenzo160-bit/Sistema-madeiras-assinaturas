@@ -1,0 +1,16 @@
+{
+  "status": "proposal-only; never consumed by Netlify or the production build",
+  "header": "Content-Security-Policy-Report-Only",
+  "routes": ["/", "/index.html", "/producao/", "/assinar-promissoria/", "/documento-compartilhado/", "/orcamento-online/"],
+  "compatibility": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'self'",
+  "migrationDiagnostic": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com; script-src-attr 'none'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'self'",
+  "localReportPath": "/__a6-csp-report",
+  "productionCollector": null,
+  "limitations": [
+    "unsafe-inline compatibility is not an XSS barrier; migration diagnostic measures removal blockers without enforcing them",
+    "Only local Chromium with synthetic data is measured; real Firebase, payment redirects, mobile offline updates, all authenticated screens and hosted headers need separate proof",
+    "No report-sample: reports can still carry document URLs; any hosted collector needs URL/token redaction, payload limits and retention decisions before activation",
+    "CSP report-only must be an HTTP response header, not a meta tag; this file activates nothing",
+    "No external fonts or script CDNs besides www.gstatic.com were found in the compiled main artifact; dependency origins must be checked after SDK version changes"
+  ]
+}

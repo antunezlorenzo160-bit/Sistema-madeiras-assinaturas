@@ -1,0 +1,21 @@
+Actual environment: Node v24.19.0; Python 3.12; Acorn 8.19.2; jsdom 26.1.0; playwright-core 1.62.1; Chromium 154.0.8037.57.
+
+Builds executed in isolated copies, never on the checkout's HTML-base:
+CONTEXT=deploy-preview python -c 'import subprocess,tomllib; subprocess.run(tomllib.load(open("netlify.toml","rb"))["build"]["command"],shell=True,check=True)'
+CONTEXT=production python -c 'import subprocess,tomllib; subprocess.run(tomllib.load(open("netlify.toml","rb"))["build"]["command"],shell=True,check=True)'
+
+Preview suite, isolated build root /workspace/.test-runs/bootstrap-plan:
+SM_AUDIT_ACORN=/workspace/.test-deps/firestore-audit/node_modules/acorn SM_SELECT_JSDOM=/workspace/.test-deps/crm-history/node_modules/jsdom/lib/api.js node --test --test-reporter=tap tests/*.test.mjs
+
+Production targeted, isolated build root /workspace/.test-runs/a6-production-final:
+SM_AUDIT_ACORN=/workspace/.test-deps/firestore-audit/node_modules/acorn SM_SELECT_JSDOM=/workspace/.test-deps/crm-history/node_modules/jsdom/lib/api.js node --test --test-isolation=none --test-reporter=tap tests/xss-output-contexts.test.mjs tests/html-security-inventory.test.mjs
+
+Source root, read-only inventory:
+SM_AUDIT_ACORN=/workspace/.test-deps/firestore-audit/node_modules/acorn node scripts/audit-html-security.mjs /workspace/.test-runs/bootstrap-plan/public/index.html
+SM_AUDIT_ACORN=/workspace/.test-deps/firestore-audit/node_modules/acorn node scripts/audit-html-security.mjs /workspace/.test-runs/a6-production-final/public/index.html
+
+Source root, local CSP (extra sandbox network permission needed to listen on loopback):
+SM_AUDIT_ACORN=/workspace/.test-deps/firestore-audit/node_modules/acorn SM_AUDIT_PLAYWRIGHT=/opt/codex/runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright-core node scripts/measure-csp-local.mjs /workspace/.test-runs/bootstrap-plan/public /workspace/outputs/a6-csp-candidate
+
+No hosted request, real login, Firebase read/write, payment, deploy, merge, PR creation, CSP activation or quota activation.
+Dependencies used are pre-existing local installs; package.json now declares the three A6 dev dependencies, but clean npm install/CI was not executed.

@@ -1,3 +1,4 @@
+import {applyXssOutputContextsV1027} from './xss-output-contexts-build.mjs';
 import {applyUniqueBlockIdsV1026} from './unique-block-ids-build.mjs';
 import {applyOfflineStockQueueV1025} from './offline-stock-queue-build.mjs';
 import {applyHtmlLoadActionsV1022} from './html-load-actions-build.mjs';
@@ -361,6 +362,7 @@ export function applyPendingPreview(html){
  app=applyOfflineStockQueueV1025(app);
  app=applyHtmlRecordActionsV1021(app);
  app=applyHtmlLoadActionsV1022(app);
+ app=applyXssOutputContextsV1027(app,{preview:financePreviewContext(process.env.CONTEXT)});
  app=applyUniqueBlockIdsV1026(app);
  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));
 }

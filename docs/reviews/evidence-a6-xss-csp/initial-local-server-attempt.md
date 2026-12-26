@@ -1,0 +1,1 @@
+Registro narrativo da primeira tentativa (não é o log bruto, que foi sobrescrito pela execução seguinte): o processo retornou `listen EPERM: operation not permitted 127.0.0.1`. A execução final, com permissão de rede do sandbox, está registrada em `csp-local.log` e `csp-measurement.json`. Nenhum acesso à produção.

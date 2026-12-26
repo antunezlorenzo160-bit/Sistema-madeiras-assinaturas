@@ -1,0 +1,12 @@
+import {readFileSync} from 'node:fs';
+import {sinksOf,sha256} from './lib/html-security-audit.mjs';
+const file=process.argv[2]||'public/index.html',html=readFileSync(file,'utf8');
+const reviews=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-sink-review.json',import.meta.url),'utf8'));
+const artifacts=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-artifacts.json',import.meta.url),'utf8'));
+const artifactReviewed=Object.values(artifacts).some(row=>row?.sha256===sha256(html));
+const byHash=new Map(Object.values(reviews).map(review=>[review.sha256,review]));
+const sinks=sinksOf(html).map(sink=>{const review=reviews[sink.id]?.sha256===sink.sha256?reviews[sink.id]:byHash.get(sink.sha256);return {...sink,review:artifactReviewed&&review?.sha256===sink.sha256?review:{classification:'PENDING',reason:!artifactReviewed?'unreviewed artifact or upstream producer; manual review required':review?'source changed; manual review required':'new sink; manual review required'}};});
+const pending=sinks.filter(s=>s.review.classification==='PENDING');
+const result={artifactSha256:sha256(html),scope:'compiled main HTML including decoded iframe; extensions and public routes listed separately',artifactReviewed,total:sinks.length,byKind:sinks.reduce((out,s)=>(out[s.kind]=(out[s.kind]||0)+1,out),{}),pending:pending.length,limit:'Manual source review, not a proof of all possible data states or automatic taint analysis. SHA prevents silently inheriting review for changed expressions.',sinks};
+process.stdout.write(JSON.stringify(result,null,2)+'\n');
+if(pending.length)process.exitCode=1;

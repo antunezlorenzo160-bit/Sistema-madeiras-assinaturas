@@ -1,0 +1,1420 @@
+TAP version 13
+# Subtest: tests/a3-handler-auth-negative.test.mjs
+ok 1 - tests/a3-handler-auth-negative.test.mjs
+  ---
+  duration_ms: 405.541294
+  type: 'test'
+  ...
+# Subtest: tests/access-startup.test.mjs
+ok 2 - tests/access-startup.test.mjs
+  ---
+  duration_ms: 1263.902384
+  type: 'test'
+  ...
+# Subtest: tests/app-release.test.mjs
+ok 3 - tests/app-release.test.mjs
+  ---
+  duration_ms: 1569.875886
+  type: 'test'
+  ...
+# Subtest: tests/archive-inconsistent-load.test.mjs
+ok 4 - tests/archive-inconsistent-load.test.mjs
+  ---
+  duration_ms: 249.624377
+  type: 'test'
+  ...
+# Subtest: tests/assinatura-entrega.test.mjs
+ok 5 - tests/assinatura-entrega.test.mjs
+  ---
+  duration_ms: 236.449125
+  type: 'test'
+  ...
+# Subtest: tests/assinatura-imagem.test.mjs
+ok 6 - tests/assinatura-imagem.test.mjs
+  ---
+  duration_ms: 130.336529
+  type: 'test'
+  ...
+# Subtest: tests/authenticated-rate-handlers.test.mjs
+ok 7 - tests/authenticated-rate-handlers.test.mjs
+  ---
+  duration_ms: 272.169811
+  type: 'test'
+  ...
+# Subtest: tests/authenticated-rate-limit.test.mjs
+ok 8 - tests/authenticated-rate-limit.test.mjs
+  ---
+  duration_ms: 104.643904
+  type: 'test'
+  ...
+# Subtest: tests/authenticated-rate-rules-emulator.test.mjs
+ok 9 - tests/authenticated-rate-rules-emulator.test.mjs
+  ---
+  duration_ms: 54.995319
+  type: 'test'
+  ...
+# Subtest: tests/authorization-a1-a2-matrix.test.mjs
+ok 10 - tests/authorization-a1-a2-matrix.test.mjs
+  ---
+  duration_ms: 554.790089
+  type: 'test'
+  ...
+# Subtest: tests/authorization-role-matrix.test.mjs
+ok 11 - tests/authorization-role-matrix.test.mjs
+  ---
+  duration_ms: 1037.765238
+  type: 'test'
+  ...
+# Subtest: tests/beneficiado-stock-display.test.mjs
+ok 12 - tests/beneficiado-stock-display.test.mjs
+  ---
+  duration_ms: 604.477703
+  type: 'test'
+  ...
+# Subtest: tests/billing-access.test.mjs
+ok 13 - tests/billing-access.test.mjs
+  ---
+  duration_ms: 328.07266
+  type: 'test'
+  ...
+# Subtest: tests/bootstrap-plan-ui.test.mjs
+ok 14 - tests/bootstrap-plan-ui.test.mjs
+  ---
+  duration_ms: 727.048651
+  type: 'test'
+  ...
+# Subtest: tests/bootstrap-plan.test.mjs
+ok 15 - tests/bootstrap-plan.test.mjs
+  ---
+  duration_ms: 94.978178
+  type: 'test'
+  ...
+# Subtest: tests/budget-active.test.mjs
+ok 16 - tests/budget-active.test.mjs
+  ---
+  duration_ms: 123.107717
+  type: 'test'
+  ...
+# Subtest: tests/budget-compatibility.test.mjs
+ok 17 - tests/budget-compatibility.test.mjs
+  ---
+  duration_ms: 374.98861
+  type: 'test'
+  ...
+# Subtest: tests/budget-delivery-optional.test.mjs
+ok 18 - tests/budget-delivery-optional.test.mjs
+  ---
+  duration_ms: 148.594515
+  type: 'test'
+  ...
+# Subtest: tests/budget-extras.test.mjs
+ok 19 - tests/budget-extras.test.mjs
+  ---
+  duration_ms: 404.632194
+  type: 'test'
+  ...
+# Subtest: tests/budget-queue.test.mjs
+ok 20 - tests/budget-queue.test.mjs
+  ---
+  duration_ms: 422.889199
+  type: 'test'
+  ...
+# Subtest: tests/business-rate-handlers.test.mjs
+ok 21 - tests/business-rate-handlers.test.mjs
+  ---
+  duration_ms: 353.21221
+  type: 'test'
+  ...
+# Subtest: tests/business-rate-limit.test.mjs
+ok 22 - tests/business-rate-limit.test.mjs
+  ---
+  duration_ms: 77.59667
+  type: 'test'
+  ...
+# Subtest: tests/business-rate-rules-emulator.test.mjs
+ok 23 - tests/business-rate-rules-emulator.test.mjs
+  ---
+  duration_ms: 73.011286
+  type: 'test'
+  ...
+# Subtest: tests/calculator-block-edit.test.mjs
+ok 24 - tests/calculator-block-edit.test.mjs
+  ---
+  duration_ms: 99.583884
+  type: 'test'
+  ...
+# Subtest: tests/calculator-input-work.test.mjs
+ok 25 - tests/calculator-input-work.test.mjs
+  ---
+  duration_ms: 199.800481
+  type: 'test'
+  ...
+# Subtest: tests/calculator-keyboard.test.mjs
+ok 26 - tests/calculator-keyboard.test.mjs
+  ---
+  duration_ms: 82.296067
+  type: 'test'
+  ...
+# Subtest: tests/calculator-launch-performance.test.mjs
+ok 27 - tests/calculator-launch-performance.test.mjs
+  ---
+  duration_ms: 168.534543
+  type: 'test'
+  ...
+# Subtest: tests/calculator-load-delete.test.mjs
+ok 28 - tests/calculator-load-delete.test.mjs
+  ---
+  duration_ms: 109.274707
+  type: 'test'
+  ...
+# Subtest: tests/calculator-m3-type.test.mjs
+ok 29 - tests/calculator-m3-type.test.mjs
+  ---
+  duration_ms: 380.040674
+  type: 'test'
+  ...
+# Subtest: tests/calculator-number-format.test.mjs
+ok 30 - tests/calculator-number-format.test.mjs
+  ---
+  duration_ms: 275.51864
+  type: 'test'
+  ...
+# Subtest: tests/calculator-thickness-summary.test.mjs
+ok 31 - tests/calculator-thickness-summary.test.mjs
+  ---
+  duration_ms: 142.672223
+  type: 'test'
+  ...
+# Subtest: tests/cash-book-ui.test.mjs
+ok 32 - tests/cash-book-ui.test.mjs
+  ---
+  duration_ms: 219.752451
+  type: 'test'
+  ...
+# Subtest: tests/cash-book.test.mjs
+ok 33 - tests/cash-book.test.mjs
+  ---
+  duration_ms: 116.11894
+  type: 'test'
+  ...
+# Subtest: tests/client-selection.test.mjs
+ok 34 - tests/client-selection.test.mjs
+  ---
+  duration_ms: 148.920529
+  type: 'test'
+  ...
+# Subtest: tests/closed-order-display.test.mjs
+ok 35 - tests/closed-order-display.test.mjs
+  ---
+  duration_ms: 174.08479
+  type: 'test'
+  ...
+# Subtest: tests/closed-order-load.test.mjs
+ok 36 - tests/closed-order-load.test.mjs
+  ---
+  duration_ms: 72.649776
+  type: 'test'
+  ...
+# Subtest: tests/closed-production-display.test.mjs
+ok 37 - tests/closed-production-display.test.mjs
+  ---
+  duration_ms: 286.367619
+  type: 'test'
+  ...
+# Subtest: tests/commercial-copy-stability.test.mjs
+ok 38 - tests/commercial-copy-stability.test.mjs
+  ---
+  duration_ms: 146.305179
+  type: 'test'
+  ...
+# Subtest: tests/compact-load-tables.test.mjs
+ok 39 - tests/compact-load-tables.test.mjs
+  ---
+  duration_ms: 103.760874
+  type: 'test'
+  ...
+# Subtest: tests/compact-storage.test.mjs
+ok 40 - tests/compact-storage.test.mjs
+  ---
+  duration_ms: 659.277869
+  type: 'test'
+  ...
+# Subtest: tests/compact-summary-cleanup.test.mjs
+ok 41 - tests/compact-summary-cleanup.test.mjs
+  ---
+  duration_ms: 55.680655
+  type: 'test'
+  ...
+# Subtest: tests/compact-summary-totals.test.mjs
+ok 42 - tests/compact-summary-totals.test.mjs
+  ---
+  duration_ms: 64.097756
+  type: 'test'
+  ...
+# Subtest: tests/company-access.test.mjs
+ok 43 - tests/company-access.test.mjs
+  ---
+  duration_ms: 54.421558
+  type: 'test'
+  ...
+# Subtest: tests/company-checkout.test.mjs
+ok 44 - tests/company-checkout.test.mjs
+  ---
+  duration_ms: 84.16408
+  type: 'test'
+  ...
+# Subtest: tests/company-contract.test.mjs
+ok 45 - tests/company-contract.test.mjs
+  ---
+  duration_ms: 107.391536
+  type: 'test'
+  ...
+# Subtest: tests/company-finance-ui.test.mjs
+ok 46 - tests/company-finance-ui.test.mjs
+  ---
+  duration_ms: 273.542088
+  type: 'test'
+  ...
+# Subtest: tests/company-finance.test.mjs
+ok 47 - tests/company-finance.test.mjs
+  ---
+  duration_ms: 100.449521
+  type: 'test'
+  ...
+# Subtest: tests/company-logo-size.test.mjs
+ok 48 - tests/company-logo-size.test.mjs
+  ---
+  duration_ms: 165.78056
+  type: 'test'
+  ...
+# Subtest: tests/company-management-ui.test.mjs
+ok 49 - tests/company-management-ui.test.mjs
+  ---
+  duration_ms: 151.767707
+  type: 'test'
+  ...
+# Subtest: tests/company-management.test.mjs
+ok 50 - tests/company-management.test.mjs
+  ---
+  duration_ms: 71.024488
+  type: 'test'
+  ...
+# Subtest: tests/company-onboarding.test.mjs
+ok 51 - tests/company-onboarding.test.mjs
+  ---
+  duration_ms: 169.086794
+  type: 'test'
+  ...
+# Subtest: tests/company-price-policy.test.mjs
+ok 52 - tests/company-price-policy.test.mjs
+  ---
+  duration_ms: 75.599823
+  type: 'test'
+  ...
+# Subtest: tests/company-session.test.mjs
+ok 53 - tests/company-session.test.mjs
+  ---
+  duration_ms: 173.841214
+  type: 'test'
+  ...
+# Subtest: tests/contract-login.test.mjs
+ok 54 - tests/contract-login.test.mjs
+  ---
+  duration_ms: 80.537769
+  type: 'test'
+  ...
+# Subtest: tests/contract-periods.test.mjs
+ok 55 - tests/contract-periods.test.mjs
+  ---
+  duration_ms: 63.217125
+  type: 'test'
+  ...
+# Subtest: tests/copy-budget-style.test.mjs
+ok 56 - tests/copy-budget-style.test.mjs
+  ---
+  duration_ms: 53.582525
+  type: 'test'
+  ...
+# Subtest: tests/copy-readable.test.mjs
+ok 57 - tests/copy-readable.test.mjs
+  ---
+  duration_ms: 58.947605
+  type: 'test'
+  ...
+# Subtest: tests/credit-document-summary.test.mjs
+ok 58 - tests/credit-document-summary.test.mjs
+  ---
+  duration_ms: 210.313681
+  type: 'test'
+  ...
+# Subtest: tests/credit-share-error.test.mjs
+ok 59 - tests/credit-share-error.test.mjs
+  ---
+  duration_ms: 142.31167
+  type: 'test'
+  ...
+# Subtest: tests/crm-agenda.test.mjs
+ok 60 - tests/crm-agenda.test.mjs
+  ---
+  duration_ms: 81.575277
+  type: 'test'
+  ...
+# Subtest: tests/crm-budget-recovery.test.mjs
+ok 61 - tests/crm-budget-recovery.test.mjs
+  ---
+  duration_ms: 84.185293
+  type: 'test'
+  ...
+# Subtest: tests/crm-build.test.mjs
+ok 62 - tests/crm-build.test.mjs
+  ---
+  duration_ms: 126.719178
+  type: 'test'
+  ...
+# Subtest: tests/crm-completed.test.mjs
+ok 63 - tests/crm-completed.test.mjs
+  ---
+  duration_ms: 110.70068
+  type: 'test'
+  ...
+# Subtest: tests/crm-history-document.test.mjs
+ok 64 - tests/crm-history-document.test.mjs
+  ---
+  duration_ms: 584.030162
+  type: 'test'
+  ...
+# Subtest: tests/crm-layout.test.mjs
+ok 65 - tests/crm-layout.test.mjs
+  ---
+  duration_ms: 83.030097
+  type: 'test'
+  ...
+# Subtest: tests/crm-process-history.test.mjs
+ok 66 - tests/crm-process-history.test.mjs
+  ---
+  duration_ms: 127.490019
+  type: 'test'
+  ...
+# Subtest: tests/crm-proposal.test.mjs
+ok 67 - tests/crm-proposal.test.mjs
+  ---
+  duration_ms: 151.140382
+  type: 'test'
+  ...
+# Subtest: tests/crm-reopen-bridge.test.mjs
+ok 68 - tests/crm-reopen-bridge.test.mjs
+  ---
+  duration_ms: 84.725757
+  type: 'test'
+  ...
+# Subtest: tests/crm-requote.test.mjs
+ok 69 - tests/crm-requote.test.mjs
+  ---
+  duration_ms: 70.883035
+  type: 'test'
+  ...
+# Subtest: tests/crm-search.test.mjs
+ok 70 - tests/crm-search.test.mjs
+  ---
+  duration_ms: 77.229102
+  type: 'test'
+  ...
+# Subtest: tests/crm-sharing-authorization.test.mjs
+ok 71 - tests/crm-sharing-authorization.test.mjs
+  ---
+  duration_ms: 108.352108
+  type: 'test'
+  ...
+# Subtest: tests/crm-wood-prefill.test.mjs
+ok 72 - tests/crm-wood-prefill.test.mjs
+  ---
+  duration_ms: 67.605935
+  type: 'test'
+  ...
+# Subtest: tests/crm.test.mjs
+ok 73 - tests/crm.test.mjs
+  ---
+  duration_ms: 170.841556
+  type: 'test'
+  ...
+# Subtest: tests/customer-credit-ui.test.mjs
+ok 74 - tests/customer-credit-ui.test.mjs
+  ---
+  duration_ms: 270.069723
+  type: 'test'
+  ...
+# Subtest: tests/customer-credit.test.mjs
+ok 75 - tests/customer-credit.test.mjs
+  ---
+  duration_ms: 212.743476
+  type: 'test'
+  ...
+# Subtest: tests/customer-history-logs.test.mjs
+ok 76 - tests/customer-history-logs.test.mjs
+  ---
+  duration_ms: 164.653593
+  type: 'test'
+  ...
+# Subtest: tests/customer-history-sync.test.mjs
+ok 77 - tests/customer-history-sync.test.mjs
+  ---
+  duration_ms: 126.974548
+  type: 'test'
+  ...
+# Subtest: tests/customer-history-ui.test.mjs
+ok 78 - tests/customer-history-ui.test.mjs
+  ---
+  duration_ms: 839.295292
+  type: 'test'
+  ...
+# Subtest: tests/customer-history.test.mjs
+ok 79 - tests/customer-history.test.mjs
+  ---
+  duration_ms: 223.37519
+  type: 'test'
+  ...
+# Subtest: tests/delivery-receipt-ui.test.mjs
+ok 80 - tests/delivery-receipt-ui.test.mjs
+  ---
+  duration_ms: 254.740957
+  type: 'test'
+  ...
+# Subtest: tests/delivery-receipt.test.mjs
+ok 81 - tests/delivery-receipt.test.mjs
+  ---
+  duration_ms: 180.31914
+  type: 'test'
+  ...
+# Subtest: tests/desktop-calculator-parity.test.mjs
+ok 82 - tests/desktop-calculator-parity.test.mjs
+  ---
+  duration_ms: 133.377946
+  type: 'test'
+  ...
+# Subtest: tests/desktop-dashboard.test.mjs
+ok 83 - tests/desktop-dashboard.test.mjs
+  ---
+  duration_ms: 76.495393
+  type: 'test'
+  ...
+# Subtest: tests/desktop-edge-scroll.test.mjs
+ok 84 - tests/desktop-edge-scroll.test.mjs
+  ---
+  duration_ms: 159.999557
+  type: 'test'
+  ...
+# Subtest: tests/directed-load-listing.test.mjs
+ok 85 - tests/directed-load-listing.test.mjs
+  ---
+  duration_ms: 174.123664
+  type: 'test'
+  ...
+# Subtest: tests/document-pricing.test.mjs
+ok 86 - tests/document-pricing.test.mjs
+  ---
+  duration_ms: 483.39692
+  type: 'test'
+  ...
+# Subtest: tests/durable-record-storage.test.mjs
+ok 87 - tests/durable-record-storage.test.mjs
+  ---
+  duration_ms: 176.713525
+  type: 'test'
+  ...
+# Subtest: tests/employee-entry.test.mjs
+ok 88 - tests/employee-entry.test.mjs
+  ---
+  duration_ms: 64.842005
+  type: 'test'
+  ...
+# Subtest: tests/employee-load-access.test.mjs
+ok 89 - tests/employee-load-access.test.mjs
+  ---
+  duration_ms: 381.722499
+  type: 'test'
+  ...
+# Subtest: tests/employee-navigation-visibility.test.mjs
+ok 90 - tests/employee-navigation-visibility.test.mjs
+  ---
+  duration_ms: 99.577077
+  type: 'test'
+  ...
+# Subtest: tests/employee-navigation.test.mjs
+ok 91 - tests/employee-navigation.test.mjs
+  ---
+  duration_ms: 83.740809
+  type: 'test'
+  ...
+# Subtest: tests/employee-shared-production.test.mjs
+ok 92 - tests/employee-shared-production.test.mjs
+  ---
+  duration_ms: 98.415883
+  type: 'test'
+  ...
+# Subtest: tests/employees.test.mjs
+ok 93 - tests/employees.test.mjs
+  ---
+  duration_ms: 296.023947
+  type: 'test'
+  ...
+# Subtest: tests/exchange-draft-sync.test.mjs
+ok 94 - tests/exchange-draft-sync.test.mjs
+  ---
+  duration_ms: 69.13205
+  type: 'test'
+  ...
+# Subtest: tests/finance-reconciliation.test.mjs
+ok 95 - tests/finance-reconciliation.test.mjs
+  ---
+  duration_ms: 63.031938
+  type: 'test'
+  ...
+# Subtest: tests/finance-returns.test.mjs
+ok 96 - tests/finance-returns.test.mjs
+  ---
+  duration_ms: 132.539579
+  type: 'test'
+  ...
+# Subtest: tests/history-on-demand.test.mjs
+ok 97 - tests/history-on-demand.test.mjs
+  ---
+  duration_ms: 442.008473
+  type: 'test'
+  ...
+# Subtest: tests/history-paint.test.mjs
+ok 98 - tests/history-paint.test.mjs
+  ---
+  duration_ms: 59.430851
+  type: 'test'
+  ...
+# Subtest: tests/html-load-actions.test.mjs
+ok 99 - tests/html-load-actions.test.mjs
+  ---
+  duration_ms: 806.261806
+  type: 'test'
+  ...
+# Subtest: tests/html-record-actions.test.mjs
+ok 100 - tests/html-record-actions.test.mjs
+  ---
+  duration_ms: 731.707731
+  type: 'test'
+  ...
+# Subtest: tests/html-security-inventory.test.mjs
+ok 101 - tests/html-security-inventory.test.mjs
+  ---
+  duration_ms: 1571.596481
+  type: 'test'
+  ...
+# Subtest: tests/html-text-safety.test.mjs
+ok 102 - tests/html-text-safety.test.mjs
+  ---
+  duration_ms: 1121.657816
+  type: 'test'
+  ...
+# Subtest: tests/initial-debt-ui.test.mjs
+ok 103 - tests/initial-debt-ui.test.mjs
+  ---
+  duration_ms: 90.641134
+  type: 'test'
+  ...
+# Subtest: tests/initial-stock.test.mjs
+ok 104 - tests/initial-stock.test.mjs
+  ---
+  duration_ms: 210.733471
+  type: 'test'
+  ...
+# Subtest: tests/invitations.test.mjs
+ok 105 - tests/invitations.test.mjs
+  ---
+  duration_ms: 97.506674
+  type: 'test'
+  ...
+# Subtest: tests/launch-latency.test.mjs
+ok 106 - tests/launch-latency.test.mjs
+  ---
+  duration_ms: 195.48682
+  type: 'test'
+  ...
+# Subtest: tests/launch-sync.test.mjs
+ok 107 - tests/launch-sync.test.mjs
+  ---
+  duration_ms: 212.477117
+  type: 'test'
+  ...
+# Subtest: tests/legacy-company.test.mjs
+ok 108 - tests/legacy-company.test.mjs
+  ---
+  duration_ms: 77.96838
+  type: 'test'
+  ...
+# Subtest: tests/linear-cmdp.test.mjs
+ok 109 - tests/linear-cmdp.test.mjs
+  ---
+  duration_ms: 144.610881
+  type: 'test'
+  ...
+# Subtest: tests/linear-reference-entry.test.mjs
+ok 110 - tests/linear-reference-entry.test.mjs
+  ---
+  duration_ms: 137.339381
+  type: 'test'
+  ...
+# Subtest: tests/linear-reference.test.mjs
+ok 111 - tests/linear-reference.test.mjs
+  ---
+  duration_ms: 205.493811
+  type: 'test'
+  ...
+# Subtest: tests/linear-services.test.mjs
+ok 112 - tests/linear-services.test.mjs
+  ---
+  duration_ms: 155.231105
+  type: 'test'
+  ...
+# Subtest: tests/linear-total.test.mjs
+ok 113 - tests/linear-total.test.mjs
+  ---
+  duration_ms: 388.177028
+  type: 'test'
+  ...
+# Subtest: tests/linear-widths.test.mjs
+ok 114 - tests/linear-widths.test.mjs
+  ---
+  duration_ms: 78.64644
+  type: 'test'
+  ...
+# Subtest: tests/live-payments.test.mjs
+ok 115 - tests/live-payments.test.mjs
+  ---
+  duration_ms: 146.58194
+  type: 'test'
+  ...
+# Subtest: tests/load-completion.test.mjs
+ok 116 - tests/load-completion.test.mjs
+  ---
+  duration_ms: 94.451032
+  type: 'test'
+  ...
+# Subtest: tests/load-deduction-batch.test.mjs
+ok 117 - tests/load-deduction-batch.test.mjs
+  ---
+  duration_ms: 444.943438
+  type: 'test'
+  ...
+# Subtest: tests/load-deduction-build.test.mjs
+ok 118 - tests/load-deduction-build.test.mjs
+  ---
+  duration_ms: 2368.692843
+  type: 'test'
+  ...
+# Subtest: tests/load-deduction-journal.test.mjs
+ok 119 - tests/load-deduction-journal.test.mjs
+  ---
+  duration_ms: 69.525334
+  type: 'test'
+  ...
+# Subtest: tests/load-record-integrity.test.mjs
+ok 120 - tests/load-record-integrity.test.mjs
+  ---
+  duration_ms: 70.329846
+  type: 'test'
+  ...
+# Subtest: tests/load-sales.test.mjs
+ok 121 - tests/load-sales.test.mjs
+  ---
+  duration_ms: 287.762916
+  type: 'test'
+  ...
+# Subtest: tests/load-transport-ui.test.mjs
+ok 122 - tests/load-transport-ui.test.mjs
+  ---
+  duration_ms: 71.117161
+  type: 'test'
+  ...
+# Subtest: tests/load-transport.test.mjs
+ok 123 - tests/load-transport.test.mjs
+  ---
+  duration_ms: 101.013916
+  type: 'test'
+  ...
+# Subtest: tests/log-labour-ui.test.mjs
+ok 124 - tests/log-labour-ui.test.mjs
+  ---
+  duration_ms: 87.725463
+  type: 'test'
+  ...
+# Subtest: tests/log-labour.test.mjs
+ok 125 - tests/log-labour.test.mjs
+  ---
+  duration_ms: 132.427824
+  type: 'test'
+  ...
+# Subtest: tests/log-purchase-ui.test.mjs
+ok 126 - tests/log-purchase-ui.test.mjs
+  ---
+  duration_ms: 277.348903
+  type: 'test'
+  ...
+# Subtest: tests/log-purchase.test.mjs
+ok 127 - tests/log-purchase.test.mjs
+  ---
+  duration_ms: 120.36672
+  type: 'test'
+  ...
+# Subtest: tests/material-exchanges-ui.test.mjs
+ok 128 - tests/material-exchanges-ui.test.mjs
+  ---
+  duration_ms: 77.618372
+  type: 'test'
+  ...
+# Subtest: tests/material-exchanges.test.mjs
+ok 129 - tests/material-exchanges.test.mjs
+  ---
+  duration_ms: 232.059658
+  type: 'test'
+  ...
+# Subtest: tests/material-return-calculator.test.mjs
+ok 130 - tests/material-return-calculator.test.mjs
+  ---
+  duration_ms: 562.087981
+  type: 'test'
+  ...
+# Subtest: tests/material-returns.test.mjs
+ok 131 - tests/material-returns.test.mjs
+  ---
+  duration_ms: 573.38086
+  type: 'test'
+  ...
+# Subtest: tests/mercadopago.test.mjs
+ok 132 - tests/mercadopago.test.mjs
+  ---
+  duration_ms: 77.07278
+  type: 'test'
+  ...
+# Subtest: tests/minimum-profit.test.mjs
+ok 133 - tests/minimum-profit.test.mjs
+  ---
+  duration_ms: 96.520167
+  type: 'test'
+  ...
+# Subtest: tests/mobile-calculator-keyboard.test.mjs
+ok 134 - tests/mobile-calculator-keyboard.test.mjs
+  ---
+  duration_ms: 645.839976
+  type: 'test'
+  ...
+# Subtest: tests/mobile-menu-startup.test.mjs
+ok 135 - tests/mobile-menu-startup.test.mjs
+  ---
+  duration_ms: 82.186602
+  type: 'test'
+  ...
+# Subtest: tests/movement-days.test.mjs
+ok 136 - tests/movement-days.test.mjs
+  ---
+  duration_ms: 76.944075
+  type: 'test'
+  ...
+# Subtest: tests/offline-auth-startup.test.mjs
+ok 137 - tests/offline-auth-startup.test.mjs
+  ---
+  duration_ms: 182.639091
+  type: 'test'
+  ...
+# Subtest: tests/offline-dispatch-rate.test.mjs
+ok 138 - tests/offline-dispatch-rate.test.mjs
+  ---
+  duration_ms: 324.171695
+  type: 'test'
+  ...
+# Subtest: tests/offline-dispatch-rules-emulator.test.mjs
+ok 139 - tests/offline-dispatch-rules-emulator.test.mjs
+  ---
+  duration_ms: 72.431641
+  type: 'test'
+  ...
+# Subtest: tests/offline-rate-pause.test.mjs
+ok 140 - tests/offline-rate-pause.test.mjs
+  ---
+  duration_ms: 735.050871
+  type: 'test'
+  ...
+# Subtest: tests/offline-startup.test.mjs
+ok 141 - tests/offline-startup.test.mjs
+  ---
+  duration_ms: 547.357879
+  type: 'test'
+  ...
+# Subtest: tests/offline-stock-endpoint.test.mjs
+ok 142 - tests/offline-stock-endpoint.test.mjs
+  ---
+  duration_ms: 168.513117
+  type: 'test'
+  ...
+# Subtest: tests/offline-stock-policy.test.mjs
+ok 143 - tests/offline-stock-policy.test.mjs
+  ---
+  duration_ms: 186.841939
+  type: 'test'
+  ...
+# Subtest: tests/offline-stock-queue.test.mjs
+ok 144 - tests/offline-stock-queue.test.mjs
+  ---
+  duration_ms: 376.470656
+  type: 'test'
+  ...
+# Subtest: tests/offline-stock-reconciliation.test.mjs
+ok 145 - tests/offline-stock-reconciliation.test.mjs
+  ---
+  duration_ms: 138.848964
+  type: 'test'
+  ...
+# Subtest: tests/offline-stock-rules-emulator.test.mjs
+ok 146 - tests/offline-stock-rules-emulator.test.mjs
+  ---
+  duration_ms: 90.08724
+  type: 'test'
+  ...
+# Subtest: tests/offline-sync-batches.test.mjs
+ok 147 - tests/offline-sync-batches.test.mjs
+  ---
+  duration_ms: 319.060868
+  type: 'test'
+  ...
+# Subtest: tests/opening-stock-cost.test.mjs
+ok 148 - tests/opening-stock-cost.test.mjs
+  ---
+  duration_ms: 87.405772
+  type: 'test'
+  ...
+# Subtest: tests/order-copy.test.mjs
+ok 149 - tests/order-copy.test.mjs
+  ---
+  duration_ms: 77.385761
+  type: 'test'
+  ...
+# Subtest: tests/order-customer-link-ui.test.mjs
+ok 150 - tests/order-customer-link-ui.test.mjs
+  ---
+  duration_ms: 81.673699
+  type: 'test'
+  ...
+# Subtest: tests/order-document-ui.test.mjs
+ok 151 - tests/order-document-ui.test.mjs
+  ---
+  duration_ms: 451.192696
+  type: 'test'
+  ...
+# Subtest: tests/order-document.test.mjs
+ok 152 - tests/order-document.test.mjs
+  ---
+  duration_ms: 171.940468
+  type: 'test'
+  ...
+# Subtest: tests/order-print.test.mjs
+ok 153 - tests/order-print.test.mjs
+  ---
+  duration_ms: 84.499195
+  type: 'test'
+  ...
+# Subtest: tests/packet-batch.test.mjs
+ok 154 - tests/packet-batch.test.mjs
+  ---
+  duration_ms: 90.595404
+  type: 'test'
+  ...
+# Subtest: tests/packet-fast-load.test.mjs
+ok 155 - tests/packet-fast-load.test.mjs
+  ---
+  duration_ms: 76.920941
+  type: 'test'
+  ...
+# Subtest: tests/payment-confirmation.test.mjs
+ok 156 - tests/payment-confirmation.test.mjs
+  ---
+  duration_ms: 125.737549
+  type: 'test'
+  ...
+# Subtest: tests/payment-webhook-handlers.test.mjs
+ok 157 - tests/payment-webhook-handlers.test.mjs
+  ---
+  duration_ms: 187.968416
+  type: 'test'
+  ...
+# Subtest: tests/payment-webhook-rate.test.mjs
+ok 158 - tests/payment-webhook-rate.test.mjs
+  ---
+  duration_ms: 226.921879
+  type: 'test'
+  ...
+# Subtest: tests/payment-webhook-rules-emulator.test.mjs
+ok 159 - tests/payment-webhook-rules-emulator.test.mjs
+  ---
+  duration_ms: 88.28807
+  type: 'test'
+  ...
+# Subtest: tests/persistent-transfer-link-ui.test.mjs
+ok 160 - tests/persistent-transfer-link-ui.test.mjs
+  ---
+  duration_ms: 109.057207
+  type: 'test'
+  ...
+# Subtest: tests/persistent-transfer-link.test.mjs
+ok 161 - tests/persistent-transfer-link.test.mjs
+  ---
+  duration_ms: 130.567081
+  type: 'test'
+  ...
+# Subtest: tests/plan-duplicates.test.mjs
+ok 162 - tests/plan-duplicates.test.mjs
+  ---
+  duration_ms: 81.359586
+  type: 'test'
+  ...
+# Subtest: tests/planed-history-display.test.mjs
+ok 163 - tests/planed-history-display.test.mjs
+  ---
+  duration_ms: 200.984849
+  type: 'test'
+  ...
+# Subtest: tests/planed-returns.test.mjs
+ok 164 - tests/planed-returns.test.mjs
+  ---
+  duration_ms: 368.940687
+  type: 'test'
+  ...
+# Subtest: tests/planed-stock-ui.test.mjs
+ok 165 - tests/planed-stock-ui.test.mjs
+  ---
+  duration_ms: 91.439957
+  type: 'test'
+  ...
+# Subtest: tests/plans.test.mjs
+ok 166 - tests/plans.test.mjs
+  ---
+  duration_ms: 106.701691
+  type: 'test'
+  ...
+# Subtest: tests/platform-auth.test.mjs
+ok 167 - tests/platform-auth.test.mjs
+  ---
+  duration_ms: 114.026301
+  type: 'test'
+  ...
+# Subtest: tests/platform-login.test.mjs
+ok 168 - tests/platform-login.test.mjs
+  ---
+  duration_ms: 104.852105
+  type: 'test'
+  ...
+# Subtest: tests/platform-overview.test.mjs
+ok 169 - tests/platform-overview.test.mjs
+  ---
+  duration_ms: 73.987924
+  type: 'test'
+  ...
+# Subtest: tests/platform.test.mjs
+ok 170 - tests/platform.test.mjs
+  ---
+  duration_ms: 71.101427
+  type: 'test'
+  ...
+# Subtest: tests/preview-integration.test.mjs
+ok 171 - tests/preview-integration.test.mjs
+  ---
+  duration_ms: 163.466297
+  type: 'test'
+  ...
+# Subtest: tests/price-preview.test.mjs
+ok 172 - tests/price-preview.test.mjs
+  ---
+  duration_ms: 140.326398
+  type: 'test'
+  ...
+# Subtest: tests/production-calculator.test.mjs
+ok 173 - tests/production-calculator.test.mjs
+  ---
+  duration_ms: 193.784044
+  type: 'test'
+  ...
+# Subtest: tests/production-check.test.mjs
+ok 174 - tests/production-check.test.mjs
+  ---
+  duration_ms: 89.282646
+  type: 'test'
+  ...
+# Subtest: tests/production-measures.test.mjs
+ok 175 - tests/production-measures.test.mjs
+  ---
+  duration_ms: 184.882988
+  type: 'test'
+  ...
+# Subtest: tests/production-planed.test.mjs
+ok 176 - tests/production-planed.test.mjs
+  ---
+  duration_ms: 103.081798
+  type: 'test'
+  ...
+# Subtest: tests/promissoria-credit-display.test.mjs
+ok 177 - tests/promissoria-credit-display.test.mjs
+  ---
+  duration_ms: 139.046179
+  type: 'test'
+  ...
+# Subtest: tests/promissoria-parcelas.test.mjs
+ok 178 - tests/promissoria-parcelas.test.mjs
+  ---
+  duration_ms: 104.117397
+  type: 'test'
+  ...
+# Subtest: tests/promissoria-reminder.test.mjs
+ok 179 - tests/promissoria-reminder.test.mjs
+  ---
+  duration_ms: 81.736202
+  type: 'test'
+  ...
+# Subtest: tests/public-document-security.test.mjs
+ok 180 - tests/public-document-security.test.mjs
+  ---
+  duration_ms: 756.222557
+  type: 'test'
+  ...
+# Subtest: tests/public-promissoria-rate.test.mjs
+ok 181 - tests/public-promissoria-rate.test.mjs
+  ---
+  duration_ms: 336.667049
+  type: 'test'
+  ...
+# Subtest: tests/public-quote-url.test.mjs
+ok 182 - tests/public-quote-url.test.mjs
+  ---
+  duration_ms: 63.310544
+  type: 'test'
+  ...
+# Subtest: tests/public-quote.test.mjs
+ok 183 - tests/public-quote.test.mjs
+  ---
+  duration_ms: 214.032636
+  type: 'test'
+  ...
+# Subtest: tests/public-rate-limit.test.mjs
+ok 184 - tests/public-rate-limit.test.mjs
+  ---
+  duration_ms: 169.968828
+  type: 'test'
+  ...
+# Subtest: tests/public-rate-rules-emulator.test.mjs
+ok 185 - tests/public-rate-rules-emulator.test.mjs
+  ---
+  duration_ms: 73.206587
+  type: 'test'
+  ...
+# Subtest: tests/purchase-payments-ui.test.mjs
+ok 186 - tests/purchase-payments-ui.test.mjs
+  ---
+  duration_ms: 90.106938
+  type: 'test'
+  ...
+# Subtest: tests/purchase-payments.test.mjs
+ok 187 - tests/purchase-payments.test.mjs
+  ---
+  duration_ms: 118.040896
+  type: 'test'
+  ...
+# Subtest: tests/read-budget.test.mjs
+ok 188 - tests/read-budget.test.mjs
+  ---
+  duration_ms: 68.093597
+  type: 'test'
+  ...
+# Subtest: tests/read-optimization.test.mjs
+ok 189 - tests/read-optimization.test.mjs
+  ---
+  duration_ms: 269.232155
+  type: 'test'
+  ...
+# Subtest: tests/registration-login.test.mjs
+ok 190 - tests/registration-login.test.mjs
+  ---
+  duration_ms: 189.665119
+  type: 'test'
+  ...
+# Subtest: tests/reports-dock.test.mjs
+ok 191 - tests/reports-dock.test.mjs
+  ---
+  duration_ms: 73.376833
+  type: 'test'
+  ...
+# Subtest: tests/reports-navigation.test.mjs
+ok 192 - tests/reports-navigation.test.mjs
+  ---
+  duration_ms: 131.66247
+  type: 'test'
+  ...
+# Subtest: tests/return-measure-display.test.mjs
+ok 193 - tests/return-measure-display.test.mjs
+  ---
+  duration_ms: 78.943646
+  type: 'test'
+  ...
+# Subtest: tests/return-proof-ui.test.mjs
+ok 194 - tests/return-proof-ui.test.mjs
+  ---
+  duration_ms: 134.775577
+  type: 'test'
+  ...
+# Subtest: tests/return-proof.test.mjs
+ok 195 - tests/return-proof.test.mjs
+  ---
+  duration_ms: 168.60275
+  type: 'test'
+  ...
+# Subtest: tests/romaneio-length-totals.test.mjs
+ok 196 - tests/romaneio-length-totals.test.mjs
+  ---
+  duration_ms: 107.945082
+  type: 'test'
+  ...
+# Subtest: tests/romaneio-stability.test.mjs
+ok 197 - tests/romaneio-stability.test.mjs
+  ---
+  duration_ms: 226.893714
+  type: 'test'
+  ...
+# Subtest: tests/runtime-efficiency.test.mjs
+ok 198 - tests/runtime-efficiency.test.mjs
+  ---
+  duration_ms: 145.88576
+  type: 'test'
+  ...
+# Subtest: tests/sale-receipts-ui.test.mjs
+ok 199 - tests/sale-receipts-ui.test.mjs
+  ---
+  duration_ms: 104.47108
+  type: 'test'
+  ...
+# Subtest: tests/sale-receipts.test.mjs
+ok 200 - tests/sale-receipts.test.mjs
+  ---
+  duration_ms: 194.650527
+  type: 'test'
+  ...
+# Subtest: tests/search-select.test.mjs
+ok 201 - tests/search-select.test.mjs
+  ---
+  duration_ms: 969.518012
+  type: 'test'
+  ...
+# Subtest: tests/session-control-handlers.test.mjs
+ok 202 - tests/session-control-handlers.test.mjs
+  ---
+  duration_ms: 154.288653
+  type: 'test'
+  ...
+# Subtest: tests/session-control.test.mjs
+ok 203 - tests/session-control.test.mjs
+  ---
+  duration_ms: 124.886986
+  type: 'test'
+  ...
+# Subtest: tests/session-controls-ui.test.mjs
+ok 204 - tests/session-controls-ui.test.mjs
+  ---
+  duration_ms: 535.565204
+  type: 'test'
+  ...
+# Subtest: tests/session-revocation.test.mjs
+ok 205 - tests/session-revocation.test.mjs
+  ---
+  duration_ms: 140.350473
+  type: 'test'
+  ...
+# Subtest: tests/session-state-rules-emulator.test.mjs
+ok 206 - tests/session-state-rules-emulator.test.mjs
+  ---
+  duration_ms: 82.652312
+  type: 'test'
+  ...
+# Subtest: tests/shared-document-handler.test.mjs
+ok 207 - tests/shared-document-handler.test.mjs
+  ---
+  duration_ms: 194.374031
+  type: 'test'
+  ...
+# Subtest: tests/shared-document-packets.test.mjs
+ok 208 - tests/shared-document-packets.test.mjs
+  ---
+  duration_ms: 139.399011
+  type: 'test'
+  ...
+# Subtest: tests/shared-document-product-totals.test.mjs
+ok 209 - tests/shared-document-product-totals.test.mjs
+  ---
+  duration_ms: 133.783733
+  type: 'test'
+  ...
+# Subtest: tests/shared-trip-print.test.mjs
+ok 210 - tests/shared-trip-print.test.mjs
+  ---
+  duration_ms: 277.02417
+  type: 'test'
+  ...
+# Subtest: tests/shared-trips-placement.test.mjs
+ok 211 - tests/shared-trips-placement.test.mjs
+  ---
+  duration_ms: 190.006638
+  type: 'test'
+  ...
+# Subtest: tests/shared-trips-ui.test.mjs
+ok 212 - tests/shared-trips-ui.test.mjs
+  ---
+  duration_ms: 166.38793
+  type: 'test'
+  ...
+# Subtest: tests/shared-trips.test.mjs
+ok 213 - tests/shared-trips.test.mjs
+  ---
+  duration_ms: 306.629399
+  type: 'test'
+  ...
+# Subtest: tests/sheet-item-totals.test.mjs
+ok 214 - tests/sheet-item-totals.test.mjs
+  ---
+  duration_ms: 102.01123
+  type: 'test'
+  ...
+# Subtest: tests/sobras-producao.test.mjs
+ok 215 - tests/sobras-producao.test.mjs
+  ---
+  duration_ms: 99.888549
+  type: 'test'
+  ...
+# Subtest: tests/split-employee-permissions.test.mjs
+ok 216 - tests/split-employee-permissions.test.mjs
+  ---
+  duration_ms: 130.891412
+  type: 'test'
+  ...
+# Subtest: tests/startup-error.test.mjs
+ok 217 - tests/startup-error.test.mjs
+  ---
+  duration_ms: 70.4491
+  type: 'test'
+  ...
+# Subtest: tests/stock-average-cost.test.mjs
+ok 218 - tests/stock-average-cost.test.mjs
+  ---
+  duration_ms: 113.747951
+  type: 'test'
+  ...
+# Subtest: tests/stock-charts-ui.test.mjs
+ok 219 - tests/stock-charts-ui.test.mjs
+  ---
+  duration_ms: 157.972514
+  type: 'test'
+  ...
+# Subtest: tests/stock-charts.test.mjs
+ok 220 - tests/stock-charts.test.mjs
+  ---
+  duration_ms: 74.148717
+  type: 'test'
+  ...
+# Subtest: tests/stock-purchase-ui.test.mjs
+ok 221 - tests/stock-purchase-ui.test.mjs
+  ---
+  duration_ms: 387.140228
+  type: 'test'
+  ...
+# Subtest: tests/stock-purchase.test.mjs
+ok 222 - tests/stock-purchase.test.mjs
+  ---
+  duration_ms: 308.951486
+  type: 'test'
+  ...
+# Subtest: tests/toras-formulas.test.mjs
+ok 223 - tests/toras-formulas.test.mjs
+  ---
+  duration_ms: 82.924783
+  type: 'test'
+  ...
+# Subtest: tests/toras-keyboard.test.mjs
+ok 224 - tests/toras-keyboard.test.mjs
+  ---
+  duration_ms: 83.834413
+  type: 'test'
+  ...
+# Subtest: tests/toras-sync.test.mjs
+ok 225 - tests/toras-sync.test.mjs
+  ---
+  duration_ms: 64.589006
+  type: 'test'
+  ...
+# Subtest: tests/toras.test.mjs
+ok 226 - tests/toras.test.mjs
+  ---
+  duration_ms: 61.446143
+  type: 'test'
+  ...
+# Subtest: tests/transport-plate-handler.test.mjs
+ok 227 - tests/transport-plate-handler.test.mjs
+  ---
+  duration_ms: 657.934687
+  type: 'test'
+  ...
+# Subtest: tests/unique-block-ids.test.mjs
+ok 228 - tests/unique-block-ids.test.mjs
+  ---
+  duration_ms: 5149.373997
+  type: 'test'
+  ...
+# Subtest: tests/unit-calculator.test.mjs
+ok 229 - tests/unit-calculator.test.mjs
+  ---
+  duration_ms: 814.06407
+  type: 'test'
+  ...
+# Subtest: tests/unit-catalog-selection.test.mjs
+ok 230 - tests/unit-catalog-selection.test.mjs
+  ---
+  duration_ms: 68.776957
+  type: 'test'
+  ...
+# Subtest: tests/unit-flow.test.mjs
+ok 231 - tests/unit-flow.test.mjs
+  ---
+  duration_ms: 84.582112
+  type: 'test'
+  ...
+# Subtest: tests/unit-measure-prices.test.mjs
+ok 232 - tests/unit-measure-prices.test.mjs
+  ---
+  duration_ms: 108.290839
+  type: 'test'
+  ...
+# Subtest: tests/unit-reference.test.mjs
+ok 233 - tests/unit-reference.test.mjs
+  ---
+  duration_ms: 68.144905
+  type: 'test'
+  ...
+# Subtest: tests/unit-wood.test.mjs
+ok 234 - tests/unit-wood.test.mjs
+  ---
+  duration_ms: 137.307093
+  type: 'test'
+  ...
+# Subtest: tests/xss-output-contexts.test.mjs
+ok 235 - tests/xss-output-contexts.test.mjs
+  ---
+  duration_ms: 2389.879622
+  type: 'test'
+  ...
+1..235
+# tests 235
+# suites 0
+# pass 235
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 61218.187595

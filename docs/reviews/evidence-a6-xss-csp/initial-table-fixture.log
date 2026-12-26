@@ -1,0 +1,496 @@
+TAP version 13
+# Subtest: output transformation is present in the built artifact and refuses changed input
+ok 1 - output transformation is present in the built artifact and refuses changed input
+  ---
+  duration_ms: 2.082285
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: <script>window.__a6Injected=1</script>
+ok 2 - saved customer, free delivery date and quantities remain literal: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 95.965521
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: <script>window.__a6Injected=1</script>
+ok 3 - payment form prefixes keep IDs as data: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 20.228287
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: <script>window.__a6Injected=1</script>
+ok 4 - log purchase history escapes labels, reference and unexpected textual numeric fields: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 12.397757
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: <script>window.__a6Injected=1</script>
+ok 5 - planed-stock entry click carries the exact ID without interpreting it: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 30.698367
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: <script>window.__a6Injected=1</script>
+ok 6 - promissory note customer, observation-like details, address and parcel remain literal: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 28.921356
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: <img src=x onerror="window.__a6Injected=1">
+ok 7 - saved customer, free delivery date and quantities remain literal: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 35.183465
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: <img src=x onerror="window.__a6Injected=1">
+ok 8 - payment form prefixes keep IDs as data: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 19.059147
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: <img src=x onerror="window.__a6Injected=1">
+ok 9 - log purchase history escapes labels, reference and unexpected textual numeric fields: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 10.308481
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: <img src=x onerror="window.__a6Injected=1">
+ok 10 - planed-stock entry click carries the exact ID without interpreting it: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 15.897627
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: <img src=x onerror="window.__a6Injected=1">
+ok 11 - promissory note customer, observation-like details, address and parcel remain literal: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 20.19049
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: ');window.__a6Injected=1;//
+ok 12 - saved customer, free delivery date and quantities remain literal: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 16.366623
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: ');window.__a6Injected=1;//
+ok 13 - payment form prefixes keep IDs as data: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 10.496534
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: ');window.__a6Injected=1;//
+ok 14 - log purchase history escapes labels, reference and unexpected textual numeric fields: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 10.584437
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: ');window.__a6Injected=1;//
+ok 15 - planed-stock entry click carries the exact ID without interpreting it: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 22.569202
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: ');window.__a6Injected=1;//
+ok 16 - promissory note customer, observation-like details, address and parcel remain literal: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 16.332241
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: " autofocus onfocus="window.__a6Injected=1
+ok 17 - saved customer, free delivery date and quantities remain literal: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 17.05519
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: " autofocus onfocus="window.__a6Injected=1
+ok 18 - payment form prefixes keep IDs as data: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 22.002303
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: " autofocus onfocus="window.__a6Injected=1
+ok 19 - log purchase history escapes labels, reference and unexpected textual numeric fields: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 13.302809
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: " autofocus onfocus="window.__a6Injected=1
+ok 20 - planed-stock entry click carries the exact ID without interpreting it: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 11.392413
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: " autofocus onfocus="window.__a6Injected=1
+ok 21 - promissory note customer, observation-like details, address and parcel remain literal: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 14.286962
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: </textarea><svg onload="window.__a6Injected=1">
+ok 22 - saved customer, free delivery date and quantities remain literal: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 15.29595
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: </textarea><svg onload="window.__a6Injected=1">
+ok 23 - payment form prefixes keep IDs as data: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 11.696782
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: </textarea><svg onload="window.__a6Injected=1">
+ok 24 - log purchase history escapes labels, reference and unexpected textual numeric fields: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 18.695718
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: </textarea><svg onload="window.__a6Injected=1">
+ok 25 - planed-stock entry click carries the exact ID without interpreting it: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 29.364274
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: </textarea><svg onload="window.__a6Injected=1">
+ok 26 - promissory note customer, observation-like details, address and parcel remain literal: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 12.1275
+  type: 'test'
+  ...
+# Subtest: saved customer, free delivery date and quantities remain literal: José & Filhos d’Água "Especial" <Madeiras>
+ok 27 - saved customer, free delivery date and quantities remain literal: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 11.782211
+  type: 'test'
+  ...
+# Subtest: payment form prefixes keep IDs as data: José & Filhos d’Água "Especial" <Madeiras>
+ok 28 - payment form prefixes keep IDs as data: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 9.161794
+  type: 'test'
+  ...
+# Subtest: log purchase history escapes labels, reference and unexpected textual numeric fields: José & Filhos d’Água "Especial" <Madeiras>
+ok 29 - log purchase history escapes labels, reference and unexpected textual numeric fields: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 8.183792
+  type: 'test'
+  ...
+# Subtest: planed-stock entry click carries the exact ID without interpreting it: José & Filhos d’Água "Especial" <Madeiras>
+ok 30 - planed-stock entry click carries the exact ID without interpreting it: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 11.123419
+  type: 'test'
+  ...
+# Subtest: promissory note customer, observation-like details, address and parcel remain literal: José & Filhos d’Água "Especial" <Madeiras>
+ok 31 - promissory note customer, observation-like details, address and parcel remain literal: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 12.520752
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: <script>window.__a6Injected=1</script>
+ok 32 - stock measure labels and load piece descriptions are text: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 14.473082
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: <script>window.__a6Injected=1</script>
+ok 33 - production observation, customer and address renderers preserve free text: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 13.426721
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: <script>window.__a6Injected=1</script>
+ok 34 - missing stock preview renders selected species literally: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 11.063438
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: <script>window.__a6Injected=1</script>
+not ok 35 - unit summary IDs are data and retain the original click arguments: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 15.337694
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: <script>window.__a6Injected=1</script>
+ok 36 - SVG date keys cannot create attributes: <script>window.__a6Injected=1</script>
+  ---
+  duration_ms: 14.234453
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: <img src=x onerror="window.__a6Injected=1">
+ok 37 - stock measure labels and load piece descriptions are text: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 12.121991
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: <img src=x onerror="window.__a6Injected=1">
+ok 38 - production observation, customer and address renderers preserve free text: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 11.090298
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: <img src=x onerror="window.__a6Injected=1">
+ok 39 - missing stock preview renders selected species literally: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 10.246858
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: <img src=x onerror="window.__a6Injected=1">
+not ok 40 - unit summary IDs are data and retain the original click arguments: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 9.542938
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: <img src=x onerror="window.__a6Injected=1">
+ok 41 - SVG date keys cannot create attributes: <img src=x onerror="window.__a6Injected=1">
+  ---
+  duration_ms: 43.337572
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: ');window.__a6Injected=1;//
+ok 42 - stock measure labels and load piece descriptions are text: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 10.385487
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: ');window.__a6Injected=1;//
+ok 43 - production observation, customer and address renderers preserve free text: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 9.454616
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: ');window.__a6Injected=1;//
+ok 44 - missing stock preview renders selected species literally: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 8.986981
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: ');window.__a6Injected=1;//
+not ok 45 - unit summary IDs are data and retain the original click arguments: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 16.987738
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: ');window.__a6Injected=1;//
+ok 46 - SVG date keys cannot create attributes: ');window.__a6Injected=1;//
+  ---
+  duration_ms: 13.669151
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: " autofocus onfocus="window.__a6Injected=1
+ok 47 - stock measure labels and load piece descriptions are text: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 15.066916
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: " autofocus onfocus="window.__a6Injected=1
+ok 48 - production observation, customer and address renderers preserve free text: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 13.494689
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: " autofocus onfocus="window.__a6Injected=1
+ok 49 - missing stock preview renders selected species literally: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 11.345232
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: " autofocus onfocus="window.__a6Injected=1
+not ok 50 - unit summary IDs are data and retain the original click arguments: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 9.087152
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: " autofocus onfocus="window.__a6Injected=1
+ok 51 - SVG date keys cannot create attributes: " autofocus onfocus="window.__a6Injected=1
+  ---
+  duration_ms: 12.536376
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: </textarea><svg onload="window.__a6Injected=1">
+ok 52 - stock measure labels and load piece descriptions are text: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 16.041973
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: </textarea><svg onload="window.__a6Injected=1">
+ok 53 - production observation, customer and address renderers preserve free text: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 12.841395
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: </textarea><svg onload="window.__a6Injected=1">
+ok 54 - missing stock preview renders selected species literally: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 15.132815
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: </textarea><svg onload="window.__a6Injected=1">
+not ok 55 - unit summary IDs are data and retain the original click arguments: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 9.992736
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: </textarea><svg onload="window.__a6Injected=1">
+ok 56 - SVG date keys cannot create attributes: </textarea><svg onload="window.__a6Injected=1">
+  ---
+  duration_ms: 9.901103
+  type: 'test'
+  ...
+# Subtest: stock measure labels and load piece descriptions are text: José & Filhos d’Água "Especial" <Madeiras>
+ok 57 - stock measure labels and load piece descriptions are text: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 13.811846
+  type: 'test'
+  ...
+# Subtest: production observation, customer and address renderers preserve free text: José & Filhos d’Água "Especial" <Madeiras>
+ok 58 - production observation, customer and address renderers preserve free text: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 17.361476
+  type: 'test'
+  ...
+# Subtest: missing stock preview renders selected species literally: José & Filhos d’Água "Especial" <Madeiras>
+ok 59 - missing stock preview renders selected species literally: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 15.383202
+  type: 'test'
+  ...
+# Subtest: unit summary IDs are data and retain the original click arguments: José & Filhos d’Água "Especial" <Madeiras>
+not ok 60 - unit summary IDs are data and retain the original click arguments: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 12.589184
+  type: 'test'
+  location: '/workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:78:2'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert(button)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:115)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: SVG date keys cannot create attributes: José & Filhos d’Água "Especial" <Madeiras>
+ok 61 - SVG date keys cannot create attributes: José & Filhos d’Água "Especial" <Madeiras>
+  ---
+  duration_ms: 11.460246
+  type: 'test'
+  ...
+1..61
+# tests 61
+# suites 0
+# pass 55
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2941.007272

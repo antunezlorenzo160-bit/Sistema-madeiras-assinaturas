@@ -1,0 +1,1345 @@
+{
+  "outer/s6/1": {
+    "sha256": "6429deeed5c792e0b73023c7cc485908e73c8837ce1a878f72365c33254a2810",
+    "classification": "fixed",
+    "origin": "build artifact",
+    "reason": "TEMPLATE é a string JSON versionada no build, não vem de parâmetro, storage ou banco. Conteúdo interno é inventariado separadamente.",
+    "producers": []
+  },
+  "app/s5/1": {
+    "sha256": "733d9d6a63e2a0fb11172661427ab543ab01cbb9f08535b6970d78be94add949",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s9/1": {
+    "sha256": "1f9d96d372276885c1448ed6a2d5862ef24a35b4e965ef72f508ebca5989554c",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/1": {
+    "sha256": "8fac02cba839671bf8a7263e1501b5e99a4b94f5c066b4a81a431649f8adcdc0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/2": {
+    "sha256": "42cbe25a63acd61f8e8d021a130dd9c38336e8a2fff40c4a818aa049684c563c",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/3": {
+    "sha256": "34b3ea96e59d48d8c1bf011dcdb3520ce67e906adc8d1d1aca193f4205322392",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/4": {
+    "sha256": "16633c41cba501c18bfcaea614ffc14f9cee67ec6b171228b90c87be3a26ef44",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/9": {
+    "sha256": "92749fa0b4b9ea8ba5530256ca6680f4e6dc958bd160db862fec1ab12754a9a5",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/22": {
+    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/26": {
+    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/27": {
+    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/30": {
+    "sha256": "aae681b24bbf92a1e74d44187ef6648923a4f0b358330dce74a7771fa46c5595",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/32": {
+    "sha256": "5341928cbc05cef2329405ec30683c1f543e1e0935c174f765129812729c40f0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/40": {
+    "sha256": "632c990ad4c6f613a1c8ba2d20bf0ce573756bdbfe95e57b2b3e20266ec7f207",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/43": {
+    "sha256": "c21bf8b9ed1ba59b7114a91dc7b105fa419b49aa5db90d7a24a05ae4f2bb3a77",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/45": {
+    "sha256": "6985cb1ac0832c484d7bc397a16c80f9955d91031b5450de36c1bb0e2b15437e",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/46": {
+    "sha256": "53d7e79f73b4d0a787213ef64fccf33c8ea6608aa6c0aa745f5cd8e3fcefd829",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/49": {
+    "sha256": "53d7e79f73b4d0a787213ef64fccf33c8ea6608aa6c0aa745f5cd8e3fcefd829",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/53": {
+    "sha256": "a82fa09694f1de93c7207a2dcdd2e84ac7a2edd30e0780d6841d6e7e501bffaf",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/54": {
+    "sha256": "9868c0063da5fcb98439f520feaf926e18dbda8bb0bae6cb8b85c7eac1576e7d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/63": {
+    "sha256": "5eb4e84e604d36d419abd16257f7fcdd1e6e36722b67bdc6082d3d2fd18e1bf2",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/64": {
+    "sha256": "f3d0f882da513884eecece0f0aaec9b749cdd3c8e15f1c2576f26cf74e829d83",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/65": {
+    "sha256": "390c805541710b88374355df244fd151b0b3f6b3d10b0d5e385de53a26cb1a5d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/66": {
+    "sha256": "bfe5b28c67766f9af69e8cef7007aaf31b34df908bc335d73047cc37be590ff2",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/67": {
+    "sha256": "7b188e7b482bac52a1c3ffc3a817b50ff9a665578779642128bca8381fed8106",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/68": {
+    "sha256": "abd5b4490c37f243bcd46bb905765dd934aa89ca29a767a619b1cb62085f72bd",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/69": {
+    "sha256": "e7d07dc6126e566ef0f8e4e32c5cb1a385ee56554271cffc0034ace3bed586df",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/70": {
+    "sha256": "76208e12dc43ccb40ea71e467b4912cfb92c73d665021c3809650a33091357d0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/73": {
+    "sha256": "8bb558066284a26899998e1e13cb8195a784b9eff9bf57d454a96e85ee2737c6",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/77": {
+    "sha256": "266c51d92f7c47c5a50065c85ab030e183b36e2dc143eb5b74fc04af4e27db79",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/78": {
+    "sha256": "54f4582992730b7ba1ce4935387f37fece6350ffb8f458627cbc2e9d2c9ffd59",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/79": {
+    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/80": {
+    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/81": {
+    "sha256": "266c51d92f7c47c5a50065c85ab030e183b36e2dc143eb5b74fc04af4e27db79",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/82": {
+    "sha256": "54f4582992730b7ba1ce4935387f37fece6350ffb8f458627cbc2e9d2c9ffd59",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/83": {
+    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/84": {
+    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/85": {
+    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/86": {
+    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/88": {
+    "sha256": "93c861d5d127c66e68af6fc0ad4f441aeefca2601cb82f30d73dc3ae5614df27",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/108": {
+    "sha256": "fdab295db448666818f7aa2d54bf7a4fb28cc5900606492f805e81f966470b54",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/115": {
+    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/118": {
+    "sha256": "c953f3574e0fd62b24932f63cbcf5804e60cb5bdae3d58a191d734b6b59c35e0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/120": {
+    "sha256": "82ca3ed2a23c3fc61781e018d553ea3157444e592ac7e14574a6d680e77d5993",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/121": {
+    "sha256": "c206947d032f0d2d73d12124c5d9f05d9dd507cdd8a67c32d1d99c690a6e7b8f",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/122": {
+    "sha256": "ad219e7ef8aacd9fa85df8ce94b1848c866cd245d70db7a9b5f52306608f389f",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/125": {
+    "sha256": "4d482d77a018904366e4bd0da55f1b821469f7c2977a671eb8365a73b0ec22d1",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/131": {
+    "sha256": "62db34daca3cfce934c376e5a4431d5d8fb5dd01a5bf8031b2acab015802333d",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/135": {
+    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/136": {
+    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/139": {
+    "sha256": "ac93437672ba496d98b5ad0d7628d9ef6861eb3a69a8a3c7e1cd90a8fb123b2e",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/143": {
+    "sha256": "0d4e4f41a1f7276e95b3f1a675548873598fd43e1d6a8ac8ed6813dc7eff3a09",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/148": {
+    "sha256": "9dab801f25b7cf8dbcfeaae550b7f6169ad8c814c1aaefb91195764c65ee59ba",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/149": {
+    "sha256": "9794b9b789b0280ad4f4bb20ded6964e5951824cc67535927e94f893c9884ac4",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/150": {
+    "sha256": "1bd5992f4d106e44981fe5b349c9bb3f524b264522c0278cf2f487baa7cb6689",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s11/151": {
+    "sha256": "9d1ff5b8cdaa353cd6b37421933a221ac5dce551ff328f648ebf0f76b35c678f",
+    "classification": "fixed",
+    "origin": "fixed markup",
+    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
+    "producers": []
+  },
+  "app/s5/2": {
+    "sha256": "171f438a69d06b12c552220f709dd34a0e179783e773f83126d9a365bf709db4",
+    "classification": "reviewed-markup",
+    "origin": "user/database via local producer",
+    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
+    "producers": [
+      "htmlPlanilhaOrcamentoGuardado",
+      "budgetContactHtmlV950",
+      "htmlReservaOrcamentoV380",
+      "assinaturaImagemPedido",
+      "creditSummaryHtmlV1002"
+    ]
+  },
+  "app/s11/55": {
+    "sha256": "ca886876951a6cd53506182b4255d3374bb3867a89d0a188a081f443a50eb9ca",
+    "classification": "reviewed-markup",
+    "origin": "user/database via local producer",
+    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
+    "producers": [
+      "htmlPlanilhaOrcamentoGuardado",
+      "budgetContactHtmlV950",
+      "htmlReservaOrcamentoV380",
+      "assinaturaImagemPedido",
+      "creditSummaryHtmlV1002"
+    ]
+  },
+  "app/s11/57": {
+    "sha256": "ca886876951a6cd53506182b4255d3374bb3867a89d0a188a081f443a50eb9ca",
+    "classification": "reviewed-markup",
+    "origin": "user/database via local producer",
+    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
+    "producers": [
+      "htmlPlanilhaOrcamentoGuardado",
+      "budgetContactHtmlV950",
+      "htmlReservaOrcamentoV380",
+      "assinaturaImagemPedido",
+      "creditSummaryHtmlV1002"
+    ]
+  },
+  "app/s11/113": {
+    "sha256": "7a5539bfedd72121e40fa603bf76d47d86e43be67b0f85ffc24bed09a856d5f8",
+    "classification": "reviewed-markup",
+    "origin": "user/database via local producer",
+    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
+    "producers": [
+      "htmlPlanilhaOrcamentoGuardado",
+      "budgetContactHtmlV950",
+      "htmlReservaOrcamentoV380",
+      "assinaturaImagemPedido",
+      "creditSummaryHtmlV1002"
+    ]
+  },
+  "app/s8/1": {
+    "sha256": "7600db2deec489b3413b047bd30f566d1b32156780d5f8dd4375008768d195dc",
+    "classification": "reviewed-markup",
+    "origin": "company profile via local producer",
+    "reason": "Cabeçalho da empresa usa escEmpresaV421 em nomes/endereço/contato. Logo só data:image/jpeg|png|webp;base64 com limite; escala calcula CSS a partir de números, não injeta texto CSS livre.",
+    "producers": [
+      "documentoEmpresaHtmlV421"
+    ]
+  },
+  "app/s11/124": {
+    "sha256": "b4efed730c506389feeea88a9767cab3345bc8920170a610a239260caf15cf3a",
+    "classification": "reviewed-markup",
+    "origin": "company profile via local producer",
+    "reason": "Cabeçalho da empresa usa escEmpresaV421 em nomes/endereço/contato. Logo só data:image/jpeg|png|webp;base64 com limite; escala calcula CSS a partir de números, não injeta texto CSS livre.",
+    "producers": [
+      "documentoEmpresaHtmlV421"
+    ]
+  },
+  "app/s9/2": {
+    "sha256": "5c2c2ba501280649ec7335287317d9bb66ace5b38e91e95ffc36c25b56ed7474",
+    "classification": "escaped-output",
+    "origin": "local user records",
+    "reason": "Nome, e-mail, função e data-id usam esc. Classe/status selecionados entre ativo/bloqueado; botões têm handlers estáticos por classe.",
+    "producers": []
+  },
+  "app/s11/5": {
+    "sha256": "d407f70de02da2ba9e79c3984f7cac5535d6b676f5c6f544ad1932236dc540d1",
+    "classification": "escaped-output",
+    "origin": "user/database labels",
+    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
+    "producers": []
+  },
+  "app/s11/60": {
+    "sha256": "c5380d2750ba20c43d9568ce33b28b7c633a11386192815b4a8a56c8578bafdf",
+    "classification": "escaped-output",
+    "origin": "user/database labels",
+    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
+    "producers": []
+  },
+  "app/s11/106": {
+    "sha256": "ac095333634467104903a1e1d387b5ca8f7eae339becd7c1b6f88c12bc53bb1c",
+    "classification": "escaped-output",
+    "origin": "user/database labels",
+    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
+    "producers": []
+  },
+  "app/s11/6": {
+    "sha256": "ac8caf1789a8bfe6f141cd804ee15ea9e89be2e37659e91dc4650cb3189bdcb9",
+    "classification": "typed-output",
+    "origin": "aggregated report values",
+    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
+    "producers": []
+  },
+  "app/s11/12": {
+    "sha256": "ef49311dc948b03d5fe0fec8a3d132393df0d6e829b0854a93d76afd97400d55",
+    "classification": "typed-output",
+    "origin": "aggregated report values",
+    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
+    "producers": []
+  },
+  "app/s11/13": {
+    "sha256": "2090d0f3bb0a2bdf3efe3feb9addc0025686322dbea72ef2038dc49380947381",
+    "classification": "typed-output",
+    "origin": "aggregated report values",
+    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
+    "producers": []
+  },
+  "app/s11/37": {
+    "sha256": "a168ace00968cd14139f283c02d6be41542d9f64b362c409ad886b41a132ff11",
+    "classification": "typed-output",
+    "origin": "aggregated report values",
+    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
+    "producers": []
+  },
+  "app/s11/41": {
+    "sha256": "b5b50b82e97bf51d739f7a455708c17f252f6230ef5d9778e8ad3bd37de3aca9",
+    "classification": "typed-output",
+    "origin": "aggregated report values",
+    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
+    "producers": []
+  },
+  "app/s11/7": {
+    "sha256": "3c4a0ec34e626e93fcd77b769aad60345bd8cecace7f733236f883be34488a98",
+    "classification": "reviewed-markup",
+    "origin": "aggregated stock periods",
+    "reason": "SVG produzido localmente: key escapada no atributo, descrição/label escapados, coordenadas calculadas aritmeticamente; classes literais.",
+    "producers": [
+      "movementChartMarkupV720"
+    ]
+  },
+  "app/s11/8": {
+    "sha256": "ba334048b7acd0fec2edc84f1261e5cb5a5dce195ed2cc95cf55882b5f6df0d0",
+    "classification": "escaped-output",
+    "origin": "aggregated stock periods",
+    "reason": "Datas/key escapadas em rótulo e dois atributos. Quantidades via Number/stockChartFormat; seleção determina apenas classe literal.",
+    "producers": []
+  },
+  "app/s11/10": {
+    "sha256": "8e939940f25a008064b6376970ba25ac2ceee49f01c87c6131b83f11f28ac0fc",
+    "classification": "escaped-output",
+    "origin": "stock report",
+    "reason": "Espécie e title/aria-label escapados. Largura CSS é proporção aritmética de saldos; totais via Number. Nenhuma string livre em style.",
+    "producers": []
+  },
+  "app/s11/11": {
+    "sha256": "0de33400c534fcfeae0986da2c8db20ba77924b3c0fb7f4dd4ffc4568555c08f",
+    "classification": "escaped-output",
+    "origin": "stock report",
+    "reason": "Espécie e title/aria-label escapados. Largura CSS é proporção aritmética de saldos; totais via Number. Nenhuma string livre em style.",
+    "producers": []
+  },
+  "app/s11/14": {
+    "sha256": "8b293d3801d6f75230f3111d30879cdefdc7942c6e5b4f009d695c410a76d0f7",
+    "classification": "escaped-output",
+    "origin": "finance report",
+    "reason": "Períodos agora escapados no ponto HTML. Colunas, séries e classes são arrays fixos; valores monetários formatados numericamente.",
+    "producers": []
+  },
+  "app/s11/15": {
+    "sha256": "e12008f6bf2d1aee09fb93107c8a90773362a4110f4edde9181a13788b70a0c4",
+    "classification": "escaped-output",
+    "origin": "finance report",
+    "reason": "Períodos agora escapados no ponto HTML. Colunas, séries e classes são arrays fixos; valores monetários formatados numericamente.",
+    "producers": []
+  },
+  "app/s11/16": {
+    "sha256": "054e3d2877197c67b736419de8ee85f3a6c95b60e6d530cd0ebbdcd677767aa9",
+    "classification": "reviewed-markup",
+    "origin": "finance records and reconciliation",
+    "reason": "Descrições, parceiros, referência, IDs, avisos e datas escapados; botões usam data-*; totais/custos via formatadores. Helpers de custo/ações revisados, labels e disabled são fixos.",
+    "producers": [
+      "financeCreditMovementsHtmlV982",
+      "financeLoadSaleActionsV724",
+      "financeOrderActionsV982",
+      "financeReturnActionsV982",
+      "financeSaleMinimumV726",
+      "financeLoadCostModeV736",
+      "financeLoadMaterialsV808",
+      "financeMaterialCostFieldsV809"
+    ]
+  },
+  "app/s11/17": {
+    "sha256": "1c89e576f1d09552d8461e5b2b24b701dbed9c06f5f198dc933661b9326d65f0",
+    "classification": "reviewed-markup",
+    "origin": "finance records and reconciliation",
+    "reason": "Descrições, parceiros, referência, IDs, avisos e datas escapados; botões usam data-*; totais/custos via formatadores. Helpers de custo/ações revisados, labels e disabled são fixos.",
+    "producers": [
+      "financeCreditMovementsHtmlV982",
+      "financeLoadSaleActionsV724",
+      "financeOrderActionsV982",
+      "financeReturnActionsV982",
+      "financeSaleMinimumV726",
+      "financeLoadCostModeV736",
+      "financeLoadMaterialsV808",
+      "financeMaterialCostFieldsV809"
+    ]
+  },
+  "app/s11/18": {
+    "sha256": "8ce1caa9717d56a1827294313c11d9667d139b8438d8a39766bfd6752059a76b",
+    "classification": "reviewed-markup",
+    "origin": "transport draft/server records",
+    "reason": "data/value de transporte escapados, chaves e rótulos da tabela de custos são constantes; disabled e mode são enums.",
+    "producers": [
+      "transportBodyV723"
+    ]
+  },
+  "app/s11/19": {
+    "sha256": "9d4a5c847a1c63af701534d9deefb4a6f3eef11ce303a8222e2ca7da36aba438",
+    "classification": "reviewed-markup",
+    "origin": "transport draft/server records",
+    "reason": "data/value de transporte escapados, chaves e rótulos da tabela de custos são constantes; disabled e mode são enums.",
+    "producers": [
+      "transportBodyV723"
+    ]
+  },
+  "app/s11/20": {
+    "sha256": "914f7271b2648097aef906e6f3608046362b01994be3ece9790abfa910d9e653",
+    "classification": "escaped-output",
+    "origin": "purchase/trip data",
+    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
+    "producers": []
+  },
+  "app/s11/21": {
+    "sha256": "606a050d1314dd89c90bae885bfbc9fc3d65bc646c57f2741e4cae2cc1b0d597",
+    "classification": "escaped-output",
+    "origin": "purchase/trip data",
+    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
+    "producers": []
+  },
+  "app/s11/23": {
+    "sha256": "9f7d47bc46bee84641314e92a51148e556313aa043fde1622b3cf126521e6deb",
+    "classification": "escaped-output",
+    "origin": "purchase/trip data",
+    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
+    "producers": []
+  },
+  "app/s11/25": {
+    "sha256": "26f4ade3984dddc09d28a2c0ab94ef9fbe27abbbaebce327c552ed6af36a88cd",
+    "classification": "escaped-output",
+    "origin": "purchase/trip data",
+    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
+    "producers": []
+  },
+  "app/s11/24": {
+    "sha256": "2063f4366f763220ec86415d3dae302666c2c760349e2e80f53fbbc26ec98352",
+    "classification": "reviewed-markup",
+    "origin": "trip report and company profile",
+    "reason": "Documento completo formado por produtor local. Cliente, espécie, produto, rota, motorista e data escapados; volume/quantidades formatados. companyHtml é apenas documentoEmpresaHtmlV421; não é HTML recebido no relatório.",
+    "producers": [
+      "sharedTripDocument",
+      "sharedTripPrintGroups",
+      "documentoEmpresaHtmlV421"
+    ]
+  },
+  "app/s11/28": {
+    "sha256": "b4bb2346a700f460d68783e890c9b09857907d5c60933813319a5f0e400678ea",
+    "classification": "escaped-output",
+    "origin": "log draft/purchase records",
+    "reason": "Espécie, fornecedor, referência, IDs e datas escapados; também escapadas quantidade, diâmetro e comprimento crus do histórico. Fórmula é escolha fixa e volume/preço são formatadores.",
+    "producers": []
+  },
+  "app/s11/29": {
+    "sha256": "2de3fbd6bce449d7105d68a356736afd4dd82354df1d758bbfc1501de3b2af3c",
+    "classification": "escaped-output",
+    "origin": "log draft/purchase records",
+    "reason": "Espécie, fornecedor, referência, IDs e datas escapados; também escapadas quantidade, diâmetro e comprimento crus do histórico. Fórmula é escolha fixa e volume/preço são formatadores.",
+    "producers": []
+  },
+  "app/s11/31": {
+    "sha256": "e3badd2c4d5ce7f99d4208bc5ceb6fbebfc136fa4887d66c8f2030579aeae157",
+    "classification": "reviewed-markup",
+    "origin": "fixed form plus local payment builder",
+    "reason": "Formulário é literal, exceto purchasePaymentFieldsV757 chamado com prefixo constante; produtor agora escapa todos os prefixos de ID.",
+    "producers": [
+      "purchasePaymentFieldsV757"
+    ]
+  },
+  "app/s11/33": {
+    "sha256": "f8f7a77f3f2aafc0410e82a31222a6cb13594c71510a305ca61f36eb9fa18f3e",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos. Conferido também vencimento condicional do serviço: esc na saída.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/34": {
+    "sha256": "d882264379b131f29d437e184e499b7c4605b612f2e31d24136e3c2d8473d4bd",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/35": {
+    "sha256": "f4ae23fa316bd7d9007f323d6550eee0c2d949bde95b48f3d2d1c356aa4e2b77",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/36": {
+    "sha256": "751f2508514d93aa74569ca9a8655359b9351332da09617cd7b7196d56dc42b2",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/38": {
+    "sha256": "9c362cd887fcdd429c8837007ebbceeff61a2734243bf68cede7cd987c4ace18",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/39": {
+    "sha256": "267eace2c66687973fc925a610c0085edf6e087697fdbc5990bb1953c548e894",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/42": {
+    "sha256": "2528b0cdcd3a46e1b4bae123d37f651ed49396e44d1ef38674cbe2cdcc35d39f",
+    "classification": "escaped-output",
+    "origin": "financial records",
+    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
+    "producers": [
+      "purchasePaymentFieldsV757",
+      "saleReceiptPaymentFieldsV807"
+    ]
+  },
+  "app/s11/44": {
+    "sha256": "873904988c7dd04ee16f65a73ab05f025f366a17a72af62d8ff5d2a09da3f616",
+    "classification": "reviewed-markup",
+    "origin": "linked saved order snapshot",
+    "reason": "Snapshot: título, cliente, quantidade/medida textual e descrição do acréscimo escapados. Valores são centavos/aritimética. HTML de pedido incluído vem do produtor local, não de HTML enviado pelo solicitante.",
+    "producers": [
+      "orderDocHtmlV767",
+      "orderDocSnapshotHtmlV767",
+      "orderDocServicesV770"
+    ]
+  },
+  "app/s11/50": {
+    "sha256": "a63a6ca095fac77bc99cb309940d8b44b717c11e1110c35cc484e97adba7c255",
+    "classification": "reviewed-markup",
+    "origin": "linked saved order snapshot",
+    "reason": "Snapshot: título, cliente, quantidade/medida textual e descrição do acréscimo escapados. Valores são centavos/aritimética. HTML de pedido incluído vem do produtor local, não de HTML enviado pelo solicitante.",
+    "producers": [
+      "orderDocHtmlV767",
+      "orderDocSnapshotHtmlV767",
+      "orderDocServicesV770"
+    ]
+  },
+  "app/s11/47": {
+    "sha256": "489edadf757fe915a6de49b354a87bca905d2264a18e6bcb80a99291eae79a40",
+    "classification": "escaped-output",
+    "origin": "orders/unit stock/history",
+    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
+    "producers": []
+  },
+  "app/s11/48": {
+    "sha256": "bce18a0229dde159f52be4b10933c90540d1d11bed22d7b618d4c50ddbbf3111",
+    "classification": "escaped-output",
+    "origin": "orders/unit stock/history",
+    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
+    "producers": []
+  },
+  "app/s11/51": {
+    "sha256": "d45b046993cecc2c1b7aca4afb8667ee1e6c49093eab8dcfd182a0524c511e77",
+    "classification": "escaped-output",
+    "origin": "orders/unit stock/history",
+    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
+    "producers": []
+  },
+  "app/s11/52": {
+    "sha256": "0071ede23d86cbc589cfbc6be914fc6577362fbb92a5b992a6b7331d5ad67445",
+    "classification": "escaped-output",
+    "origin": "orders/unit stock/history",
+    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
+    "producers": []
+  },
+  "app/s11/56": {
+    "sha256": "a43dcfbfca887379b627e61dc42fb8db8002b2a2ed6aedbbdd8b81265cf05a07",
+    "classification": "fixed",
+    "origin": "local constant bell",
+    "reason": "bell é uma string literal de SVG local em mountCrmAgendaV960. Nenhum atributo/texto vem do servidor.",
+    "producers": []
+  },
+  "app/s11/58": {
+    "sha256": "68a09298756b7e09703247cb8603c0c87202b9bed55e40d21beba331ee10c5db",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/92": {
+    "sha256": "c6330353cac506e74c222fe364fc6ce4daa7d39403ff6679c4e4865bfbb177a1",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/94": {
+    "sha256": "0c3ba81f0d2231b139b161c2678f332ae9099e127aafa1483c0bcd440490b4ce",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/96": {
+    "sha256": "745d06ba896ac901aaa355c706dfae0b9d5c7387de7ebe2f8b09f51514e5a28e",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/98": {
+    "sha256": "2fe122fa89b1f3da0a70da48010fc7f600f843ad7a593ce186d244aa5c21cbd7",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/100": {
+    "sha256": "1c7646859501ac098f98b6506abdc1cf35166d9a86ebf863ce743f23befa4003",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/102": {
+    "sha256": "b799ff3a5e004189216e7e5d0ade9e9c3f41f99a95cbbad7a11c1fd19d936a8e",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/104": {
+    "sha256": "d1f859e17989a73d9981caa17866f07f2a21e04224ed8a9017b1cb3f271cb9d8",
+    "classification": "fixed",
+    "origin": "local stock name enum",
+    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
+    "producers": []
+  },
+  "app/s11/59": {
+    "sha256": "fab5596428cf5afe00b3f218687b544324d2a029a9a11ab86976852bde43c8e6",
+    "classification": "escaped-output",
+    "origin": "planed stock",
+    "reason": "Nome e quantidade textual escapados; valores físicos via Number. ID sai de onclick e fica em data-planed-entry-id escapado; handler estático usa dataset.",
+    "producers": []
+  },
+  "app/s11/61": {
+    "sha256": "6108713ec9a05876c0b957fcd8d79710e154aa8a57b56caf41ffe4636395d00b",
+    "classification": "reviewed-markup",
+    "origin": "calculator local producer argument",
+    "reason": "Recebe somente renderLancamentos (duas chamadas). Espécie/medidas livres escapadas; unidade agora põe IDs em dataset, sem JavaScript interpolado. Demais quantidade/volumes agregados por Number, classes e cabeçalhos fixos.",
+    "producers": [
+      "renderLancamentos",
+      "resumoBlocoBotao",
+      "linhaTotalEspessuraResumo"
+    ]
+  },
+  "app/s11/62": {
+    "sha256": "f6f4fac04a6eed421043d5b171aea32f75718d7336d59bc0a94dfb9b15552528",
+    "classification": "escaped-output",
+    "origin": "stock/production item",
+    "reason": "Madeira, quantidade e medidas livres escapadas. Comprimento da lista e status/operação são derivados numéricos/enums; formulário não interpola valores em JS.",
+    "producers": []
+  },
+  "app/s11/110": {
+    "sha256": "a5609903b687d5e0504896898152069011961026a2b12bbdefc87bf0c57fdf53",
+    "classification": "escaped-output",
+    "origin": "stock/production item",
+    "reason": "Madeira, quantidade e medidas livres escapadas. Comprimento da lista e status/operação são derivados numéricos/enums; formulário não interpola valores em JS.",
+    "producers": []
+  },
+  "app/s11/71": {
+    "sha256": "bd063926c89d06a3c0f6003505803193681c54fef421b7cf653fd671ca58655e",
+    "classification": "typed-output",
+    "origin": "numeric width/length balance",
+    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
+    "producers": []
+  },
+  "app/s11/72": {
+    "sha256": "03d7278081e65c8c158ee2e024f6a1c99592c4ac536285180d6ddfa0ea96e56f",
+    "classification": "typed-output",
+    "origin": "numeric width/length balance",
+    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
+    "producers": []
+  },
+  "app/s11/74": {
+    "sha256": "40a623d8bee891d95fb8555c9c7432da9f7262c679db4e4bf3e40296c0b4c8b3",
+    "classification": "typed-output",
+    "origin": "numeric width/length balance",
+    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
+    "producers": []
+  },
+  "app/s11/75": {
+    "sha256": "527b0575fdc1f616381bc7fc9cd790905273c9a6051a41f49fec87b3b9cd537f",
+    "classification": "typed-output",
+    "origin": "numeric width/length balance",
+    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
+    "producers": []
+  },
+  "app/s11/76": {
+    "sha256": "ab027b24df6ea5b090ebc0dad8aa690a0ea0001afd7865bc6d75283fefde70c0",
+    "classification": "typed-output",
+    "origin": "numeric width/length balance",
+    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
+    "producers": []
+  },
+  "app/s11/87": {
+    "sha256": "1faab3e4ae456d3c17e7ff5cd9da9c382ea83abe86d5b500d86c50190f529140",
+    "classification": "reviewed-markup",
+    "origin": "catalog records",
+    "reason": "Espécie, produto, qualidade, código, observação e regras textuais escapados. Valores/preços por Number; IDs em data-* escapados; código de ações estático.",
+    "producers": [
+      "normalizarBitolasCadastroV347"
+    ]
+  },
+  "app/s11/89": {
+    "sha256": "38e55e25dbd12d706b1b35e878a2ae87b71d954382d5bce2cdf5dff6141c712d",
+    "classification": "reviewed-markup",
+    "origin": "green stock records",
+    "reason": "Espécie escapada; identificadores via esc ou encodeURIComponent em atributos com aspas duplas. Datas convertidas de timestamps; medidas/contagens agregadas com Number, classes fixas.",
+    "producers": []
+  },
+  "app/s11/90": {
+    "sha256": "1c9154c09f476d55c8deba2525ccf9528898ffbfe7b1c170e31fef6fb99f177a",
+    "classification": "escaped-output",
+    "origin": "aggregated stock rows",
+    "reason": "Espécie e IDs escapados; formatoMedidaItem agora escapado na saída, inclusive produto e bitola livre. Quantidade do grupo é soma por Number em agruparItensMedida; preços/medidas via formatadores.",
+    "producers": []
+  },
+  "app/s11/91": {
+    "sha256": "02e2ed60a261a38d078284b1a440ac22e82bb6b95fd5d4200d4aa5fb42681e34",
+    "classification": "escaped-output",
+    "origin": "stock/load piece rows",
+    "reason": "Nome de produto, bitola e descrição da peça escapados; IDs em data-* escapados. Quantidade do menu é índice/contador ou formatador, handler fixo.",
+    "producers": []
+  },
+  "app/s11/130": {
+    "sha256": "d248f0e09ee3c5ba771455be7c5231a336f1cc1cf7eeb4af7734917226629928",
+    "classification": "escaped-output",
+    "origin": "stock/load piece rows",
+    "reason": "Nome de produto, bitola e descrição da peça escapados; IDs em data-* escapados. Quantidade do menu é índice/contador ou formatador, handler fixo.",
+    "producers": []
+  },
+  "app/s11/93": {
+    "sha256": "2677524f7c13b1de3b9c6c7309896ea98533f2ff1eb01f8c67087f79f56434b0",
+    "classification": "reviewed-markup",
+    "origin": "stock sheets",
+    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
+    "producers": [
+      "badgeReservaEstoqueV356",
+      "lastroLabelV826",
+      "rotuloBitolaM3"
+    ]
+  },
+  "app/s11/95": {
+    "sha256": "eb7bed1d0fe31393fbd8250765cbcbc51e3fcae782b50b4b313ee198a08c348c",
+    "classification": "reviewed-markup",
+    "origin": "stock sheets",
+    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
+    "producers": [
+      "badgeReservaEstoqueV356",
+      "lastroLabelV826",
+      "rotuloBitolaM3"
+    ]
+  },
+  "app/s11/97": {
+    "sha256": "73976908ca03ece22417b3e83c89261f2079147187c20d45136f40d267406ac8",
+    "classification": "reviewed-markup",
+    "origin": "stock sheets",
+    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
+    "producers": [
+      "badgeReservaEstoqueV356",
+      "lastroLabelV826",
+      "rotuloBitolaM3"
+    ]
+  },
+  "app/s11/99": {
+    "sha256": "7639f1e23eb58f551eaca7ed1074f142f69a7a427f3bd5549cefd95bde2306af",
+    "classification": "reviewed-markup",
+    "origin": "stock sheets",
+    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
+    "producers": [
+      "badgeReservaEstoqueV356",
+      "lastroLabelV826",
+      "rotuloBitolaM3"
+    ]
+  },
+  "app/s11/101": {
+    "sha256": "5dd8812f6614ba9d464b97e37dbd5d40ec4d780b27717fdd0afadcfe5b4191c0",
+    "classification": "reviewed-markup",
+    "origin": "stock movement history",
+    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
+    "producers": [
+      "separarDataHoraBR",
+      "historicoOrigemDestino"
+    ]
+  },
+  "app/s11/103": {
+    "sha256": "ffb1cd6a49a6a2fb4142f73c50c6d3191f1d9516a9b0a2b2fedd7134998e8eca",
+    "classification": "reviewed-markup",
+    "origin": "stock movement history",
+    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
+    "producers": [
+      "separarDataHoraBR",
+      "historicoOrigemDestino"
+    ]
+  },
+  "app/s11/105": {
+    "sha256": "fa14061a4b4c685b8ba3153421a61735ca58c58b6b602ee00f92e951cbbbe1d7",
+    "classification": "reviewed-markup",
+    "origin": "stock movement history",
+    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
+    "producers": [
+      "separarDataHoraBR",
+      "historicoOrigemDestino"
+    ]
+  },
+  "app/s11/107": {
+    "sha256": "c563743c0472a8a95b9cdc451f9906a7e549d3d2f1e3bdeb577bdc5212bc4a35",
+    "classification": "escaped-output",
+    "origin": "catalog and stock",
+    "reason": "Nome/código escapados; saldo/preço/mínimo por Number, moeda e num*. Unidade e badge são escolhas fixas.",
+    "producers": []
+  },
+  "app/s11/109": {
+    "sha256": "641808cbb7c90eb0ae3ea3554ca403e5a389dfd50da26ebcfb1527923f9f8c52",
+    "classification": "reviewed-markup",
+    "origin": "production orders",
+    "reason": "escProd em cliente, ID, observação, espécie, medidas e material usado. Helpers de planejamento/checagem/sobras escapam dados. Índices de ações vêm de map/indexOf, booleanos escolhem literals.",
+    "producers": [
+      "observacaoProducaoHtml",
+      "productionCheckHtml",
+      "productionPlanedHtmlV1012",
+      "productionSurplusHtml"
+    ]
+  },
+  "app/s11/111": {
+    "sha256": "c0719f03bc58c034eeaf48bb621fb50239489544d0d12a9fc3dafb1543bbf303",
+    "classification": "reviewed-markup",
+    "origin": "saved order collections",
+    "reason": "aviso é markup local com contagem numérica; partes são blocos locais de pedidos produzidos por htmlPlanilhaOrcamentoGuardado. Sem HTML recebido do banco.",
+    "producers": [
+      "htmlPlanilhaOrcamentoGuardado"
+    ]
+  },
+  "app/s11/112": {
+    "sha256": "ec1eec28c4c6d0f1b0ab170c5d8bd23e6c3d2000defd162e0927b6cf0a5be868",
+    "classification": "fixed",
+    "origin": "local warning and fixed empty states",
+    "reason": "aviso deriva de contagem e textos fixos; termo apenas escolhe mensagem vazia, seu conteúdo não é interpolado.",
+    "producers": []
+  },
+  "app/s11/114": {
+    "sha256": "15ae59dbc7f29bb06f9c1981b3878c32f4d33fe0e0e5794d929486e94cfdf5e2",
+    "classification": "escaped-output",
+    "origin": "date picker input",
+    "reason": "Título escapado; partes[1..3] vêm de regex ancorada que captura exclusivamente dígitos de data. Nenhum texto livre em value.",
+    "producers": []
+  },
+  "app/s11/116": {
+    "sha256": "a429d00122a62d374753c78e1d608844df11382df1a21d0aa66bc51592e89f7b",
+    "classification": "reviewed-markup",
+    "origin": "budget item tables",
+    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
+    "producers": [
+      "unitBudgetRowsV912",
+      "botaoOpcaoOrc",
+      "compOrcamento"
+    ]
+  },
+  "app/s11/117": {
+    "sha256": "d3c64e0e4dfe45d42c254c6635423fa168f4ccd9543297e0c94fa7c5d0eabc28",
+    "classification": "reviewed-markup",
+    "origin": "budget item tables",
+    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
+    "producers": [
+      "unitBudgetRowsV912",
+      "botaoOpcaoOrc",
+      "compOrcamento"
+    ]
+  },
+  "app/s11/119": {
+    "sha256": "d2d5e10d40f9df26f23d04ead0b0d2a050a211e69ef91abfbae165bd8da69363",
+    "classification": "reviewed-markup",
+    "origin": "budget item tables",
+    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
+    "producers": [
+      "unitBudgetRowsV912",
+      "botaoOpcaoOrc",
+      "compOrcamento"
+    ]
+  },
+  "app/s11/123": {
+    "sha256": "163f389776b0d064752f4bc53ae9902a3562bca3858f90d65489a6f5de88f21a",
+    "classification": "escaped-output",
+    "origin": "PDF title plus system clock",
+    "reason": "Título usa esc; data vem de new Date().toLocaleString, não do banco. Avisos e marcação fixos.",
+    "producers": []
+  },
+  "app/s11/138": {
+    "sha256": "9a4a0b5bc27e43ea6257acd944834a3da6fbab8965721f216a5eba367e0da6aa",
+    "classification": "escaped-output",
+    "origin": "PDF title plus system clock",
+    "reason": "Título usa esc; data vem de new Date().toLocaleString, não do banco. Avisos e marcação fixos.",
+    "producers": []
+  },
+  "app/s11/126": {
+    "sha256": "0b94052d11ce1e1b0f1c22c335e35d225aa5651703ea1a76c3d8d88dd8eeaee7",
+    "classification": "reviewed-markup",
+    "origin": "directed calculator preview",
+    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
+    "producers": [
+      "pcPlanilhaHtml",
+      "pcPlanilhaOrcamentoHtml",
+      "pcPlanilhaLinearHtml",
+      "pcPlanilhaEstoqueM3SemValorHtml",
+      "producaoDirecionadaHtml"
+    ]
+  },
+  "app/s11/127": {
+    "sha256": "df782f99f19dd50c3588434627e759c91df854bd23783f7116ca0402b4b94580",
+    "classification": "reviewed-markup",
+    "origin": "directed calculator preview",
+    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
+    "producers": [
+      "pcPlanilhaHtml",
+      "pcPlanilhaOrcamentoHtml",
+      "pcPlanilhaLinearHtml",
+      "pcPlanilhaEstoqueM3SemValorHtml",
+      "producaoDirecionadaHtml"
+    ]
+  },
+  "app/s11/128": {
+    "sha256": "0b94052d11ce1e1b0f1c22c335e35d225aa5651703ea1a76c3d8d88dd8eeaee7",
+    "classification": "reviewed-markup",
+    "origin": "directed calculator preview",
+    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
+    "producers": [
+      "pcPlanilhaHtml",
+      "pcPlanilhaOrcamentoHtml",
+      "pcPlanilhaLinearHtml",
+      "pcPlanilhaEstoqueM3SemValorHtml",
+      "producaoDirecionadaHtml"
+    ]
+  },
+  "app/s11/129": {
+    "sha256": "994adf539a9b3c248bf55d03a07c01f2bdd1a753c970e51fc511d724477ccd2f",
+    "classification": "reviewed-markup",
+    "origin": "stock deficit preview",
+    "reason": "linhas são geradas localmente: nome e descricaoMedidaCargaV388 escapados; falta/medidas via Number. Botões e layout fixos.",
+    "producers": []
+  },
+  "app/s11/132": {
+    "sha256": "faf5f1b466de55bfabdad76edd47e5c685e7387beb4f6b0a20cd30d6530b09df",
+    "classification": "reviewed-markup",
+    "origin": "load original/commercial/transport documents",
+    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
+    "producers": [
+      "htmlCopiaComercialV400",
+      "documentoEmpresaHtmlV421",
+      "documentoClienteHtmlV407",
+      "documentoTransporteHtmlV414",
+      "blocosEspeciesPdfV406",
+      "blocoRomaneioV418",
+      "resumoFinanceiroHtmlV403",
+      "orderDocHtmlV767",
+      "unitLoadTableV912"
+    ]
+  },
+  "app/s11/133": {
+    "sha256": "192568edc5b6e8f8906cf9cd3d124b0ba6389bdc4f1f85b624adf7d93ca697fe",
+    "classification": "reviewed-markup",
+    "origin": "load original/commercial/transport documents",
+    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
+    "producers": [
+      "htmlCopiaComercialV400",
+      "documentoEmpresaHtmlV421",
+      "documentoClienteHtmlV407",
+      "documentoTransporteHtmlV414",
+      "blocosEspeciesPdfV406",
+      "blocoRomaneioV418",
+      "resumoFinanceiroHtmlV403",
+      "orderDocHtmlV767",
+      "unitLoadTableV912"
+    ]
+  },
+  "app/s11/134": {
+    "sha256": "2883b9aaffa42c8f4b0a2d07f2102109b1a96098ad546adefb2d3997bbd4504c",
+    "classification": "reviewed-markup",
+    "origin": "load original/commercial/transport documents",
+    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
+    "producers": [
+      "htmlCopiaComercialV400",
+      "documentoEmpresaHtmlV421",
+      "documentoClienteHtmlV407",
+      "documentoTransporteHtmlV414",
+      "blocosEspeciesPdfV406",
+      "blocoRomaneioV418",
+      "resumoFinanceiroHtmlV403",
+      "orderDocHtmlV767",
+      "unitLoadTableV912"
+    ]
+  },
+  "app/s11/141": {
+    "sha256": "59b5794053c7f231707c7e20f8885d8baeafb92c4137dfd97079790b5ffc6ee0",
+    "classification": "reviewed-markup",
+    "origin": "load original/commercial/transport documents",
+    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
+    "producers": [
+      "htmlCopiaComercialV400",
+      "documentoEmpresaHtmlV421",
+      "documentoClienteHtmlV407",
+      "documentoTransporteHtmlV414",
+      "blocosEspeciesPdfV406",
+      "blocoRomaneioV418",
+      "resumoFinanceiroHtmlV403",
+      "orderDocHtmlV767",
+      "unitLoadTableV912"
+    ]
+  },
+  "app/s11/137": {
+    "sha256": "fd4707fb8f4c9b4237e6500c8a950fd631bd24c625e705d73635056bab4fec5d",
+    "classification": "reviewed-markup",
+    "origin": "fiscal internal simulation",
+    "reason": "linha/status escapam valores cadastrais e fiscais; produtoRows/detalhesFiscais escapam descrição/códigos. Quantidades/totais numéricos; sem emissão/HTML externo.",
+    "producers": []
+  },
+  "app/s11/140": {
+    "sha256": "e41cea4a3ba6c43e18f6914bc71d8679da43dde2b136168693f9520fcbde0a76",
+    "classification": "reviewed-markup",
+    "origin": "load listing/forms",
+    "reason": "Menu usa esc em nomes/data/IDs; campos cliente/transporte/fiscal escapados, textarea escapado. Percentual agora escapado no value; status/classe retornam enums; idx/n são índices locais.",
+    "producers": [
+      "formularioFinanceiroHtmlV403",
+      "formularioClienteV407",
+      "formularioTransporteV414",
+      "formularioFiscalV559",
+      "planilhaBlocosCargaV599",
+      "htmlCopiaComercialV400"
+    ]
+  },
+  "app/s11/142": {
+    "sha256": "0db370913958a85fcd3ca005caaf0fc67d9a3da63a698fc0bffcd425fd942151",
+    "classification": "dom-serialization",
+    "origin": "locally generated note DOM",
+    "reason": "numeroPedido e parcela no title usam escapePromissoria; promissoriaCss é constante. sheet é DOM do produtor promissoriaSheet e assinatura é img.src validada pelo servidor; serialização não recebe HTML livre.",
+    "producers": [
+      "promissoriaSheet"
+    ]
+  },
+  "app/s11/144": {
+    "sha256": "6a0620a882f7a79eaf21f0547f9b2353281ee1f25704408e7cc887c2e16827f2",
+    "classification": "fixed",
+    "origin": "local promissory CSS and literal form",
+    "reason": "promissoriaCss é constante versionada; orderId só escolhe atributo hidden ou botão literal. Campos livres são preenchidos por value/textContent após criação.",
+    "producers": []
+  },
+  "app/s11/145": {
+    "sha256": "79c276b0fadb5b02658a7c94efe2b73e402cbc984032138c7a0bf802ee9b5a6d",
+    "classification": "reviewed-markup",
+    "origin": "promissory snapshot and form values",
+    "reason": "Nome/empresa/endereço/produto/detalhes/local/data escapados; parcela.numero/quantidade agora escapados. Logo raster base64 validado por regex; moeda convertida por valorPromissoria.",
+    "producers": [
+      "promissoriaSheet"
+    ]
+  },
+  "app/s11/146": {
+    "sha256": "54ff768e1f7a1467f1e4153c6927e47c5a60c5b32818a3e647d850fd91e86c23",
+    "classification": "reviewed-markup",
+    "origin": "promissory snapshot and form values",
+    "reason": "Nome/empresa/endereço/produto/detalhes/local/data escapados; parcela.numero/quantidade agora escapados. Logo raster base64 validado por regex; moeda convertida por valorPromissoria.",
+    "producers": [
+      "promissoriaSheet"
+    ]
+  },
+  "app/s11/147": {
+    "sha256": "c7f8c37ef441df9a92a54702c87f5d5a6b25abe5e3a73d403808a2b2330d393c",
+    "classification": "escaped-output",
+    "origin": "optional parcel number",
+    "reason": "parcela agora passa por esc no título do recebimento; campos restantes são fixos e preenchidos via DOM.",
+    "producers": []
+  },
+  "production/app/s11/96": {
+    "sha256": "c4fb2368aa180be039b316615be2c1f454b6225250cc021b45476930768864d8",
+    "classification": "reviewed-markup",
+    "origin": "stock movement history",
+    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
+    "producers": [
+      "separarDataHoraBR",
+      "historicoOrigemDestino"
+    ]
+  },
+  "production/app/s11/104": {
+    "sha256": "b9e9bf37528dce827fdbc1c9e359fb1c5d037d0e52870c8e3cdc1147ce482260",
+    "classification": "reviewed-markup",
+    "origin": "production orders",
+    "reason": "escProd em cliente, ID, observação, espécie, medidas e material usado. Helpers de planejamento/checagem/sobras escapam dados. Índices de ações vêm de map/indexOf, booleanos escolhem literals. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
+    "producers": [
+      "observacaoProducaoHtml",
+      "productionCheckHtml",
+      "productionPlanedHtmlV1012",
+      "productionSurplusHtml"
+    ]
+  },
+  "production/app/s11/134": {
+    "sha256": "ebab897c4fb39acdbcbfeaa6b43bbb816c79240c01a68f6ac64fdfe843a9cec9",
+    "classification": "reviewed-markup",
+    "origin": "load listing/forms",
+    "reason": "Menu usa esc em nomes/data/IDs; campos cliente/transporte/fiscal escapados, textarea escapado. Percentual agora escapado no value; status/classe retornam enums; idx/n são índices locais. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
+    "producers": [
+      "formularioFinanceiroHtmlV403",
+      "formularioClienteV407",
+      "formularioTransporteV414",
+      "formularioFiscalV559",
+      "planilhaBlocosCargaV599",
+      "htmlCopiaComercialV400"
+    ]
+  }
+}

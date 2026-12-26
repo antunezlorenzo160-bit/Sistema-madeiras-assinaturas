@@ -1,0 +1,13 @@
+{
+  "preview": {
+    "sha256": "1db19b0b18042695175c9019b08a02912b500f6fb94fbab5c34e04ea76fcbda7",
+    "sinks": 157,
+    "innerHTML": 152
+  },
+  "production": {
+    "sha256": "a5374bcda9048d55bfad786abd5bddf1b5563252001f0581a4f3966ad80447aa",
+    "sinks": 151,
+    "innerHTML": 146
+  },
+  "limit": "Hashes pin the complete built HTML, including upstream producers; any change requires renewed source review, not just matching sink syntax."
+}

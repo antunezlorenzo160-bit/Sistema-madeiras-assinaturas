@@ -1,0 +1,28 @@
+{
+  "preview": {
+    "bytes": 5484270,
+    "sha256": "1db19b0b18042695175c9019b08a02912b500f6fb94fbab5c34e04ea76fcbda7",
+    "sinks": 157,
+    "byKind": {
+      "srcdoc": 2,
+      "innerHTML": 152,
+      "write": 1,
+      "insertAdjacentHTML": 2
+    },
+    "pending": 0,
+    "generatedFrom": "isolated build of source candidate; no copy of generated HTML committed"
+  },
+  "production": {
+    "bytes": 5158439,
+    "sha256": "a5374bcda9048d55bfad786abd5bddf1b5563252001f0581a4f3966ad80447aa",
+    "sinks": 151,
+    "byKind": {
+      "srcdoc": 2,
+      "innerHTML": 146,
+      "write": 1,
+      "insertAdjacentHTML": 2
+    },
+    "pending": 0,
+    "generatedFrom": "isolated build of source candidate; no copy of generated HTML committed"
+  }
+}

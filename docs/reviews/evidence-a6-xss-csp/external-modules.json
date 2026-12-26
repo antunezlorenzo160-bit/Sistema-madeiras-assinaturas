@@ -1,0 +1,32 @@
+[
+  {
+    "path": "public/assinar-promissoria/app.mjs",
+    "sinksLexical": [
+      {
+        "line": 35,
+        "excerpt": "  preview.innerHTML=promissoriaSheet(numeroPedido,snapshot,vencimento,local,emissao,result.parcela?{...result.parcela,quantidade:result.document.parcelas.length}:null,result.payment,result.orderCreditCents,result.issuedCreditCentsV1011||0);"
+      }
+    ],
+    "status": "separate module surface; manually inspected, lexical inventory is not AST/dataflow proof"
+  },
+  {
+    "path": "public/promissoria-document.mjs",
+    "sinksLexical": [
+      {
+        "line": 179,
+        "excerpt": "  frame.srcdoc=`<!doctype html><html lang=\"pt-BR\"><meta charset=\"utf-8\"><title>Promissória ${escapePromissoria(numeroPedido)}${parcela?` - ${escapePromissoria(parcela)}`: ''}</title>"
+      }
+    ],
+    "status": "separate module surface; manually inspected, lexical inventory is not AST/dataflow proof"
+  },
+  {
+    "path": "public/toras.mjs",
+    "sinksLexical": [
+      {
+        "line": 78,
+        "excerpt": "  dialog.innerHTML = `<div class=\"toras-cabecalho\"><div style=\"display:flex;align-items:center;justify-content:space-between;gap:12px\"><h2 id=\"tituloCubagemToras\">Cubagem de toras</h2><button type=\"button\" class=\"btn btn-secondary\" data-fechar aria-l"
+      }
+    ],
+    "status": "separate module surface; manually inspected, lexical inventory is not AST/dataflow proof"
+  }
+]

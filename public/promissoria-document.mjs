@@ -83,7 +83,7 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
     ${recebidoPedidos>0&&!pagamento&&!creditoNaEmissao?`<div class="promissoria-total">${snapshot.origem==='pedido'?'CRÉDITO UTILIZADO NO PEDIDO':'RECEBIDO NOS PEDIDOS INCLUÍDOS'}: ${valorPromissoria(recebidoPedidos)}</div>`:''}
     <hr class="promissoria-cut">
     <section class="promissoria-note"><div class="promissoria-band promissoria-side">REPÚBLICA FEDERATIVA DO BRASIL</div><div>
-      <h3>NOTA PROMISSÓRIA${parcela?` · PARCELA ${parcela.numero}/${parcela.quantidade}`: ''}</h3>
+      <h3>NOTA PROMISSÓRIA${parcela?` · PARCELA ${escapePromissoria(parcela.numero)}/${escapePromissoria(parcela.quantidade)}`: ''}</h3>
       <table><tbody>
         <tr><td><b>Número</b> ${escapePromissoria(numeroPedido)}</td><td><b>Vencimento</b> ${data}</td><td><b>Valor</b> ${valorNota}</td></tr>
         <tr><td colspan="3"><b>Empresa</b> ${escapePromissoria(empresa.nome)}${empresa.cnpj?' · CNPJ '+escapePromissoria(empresa.cnpj):''}</td></tr>

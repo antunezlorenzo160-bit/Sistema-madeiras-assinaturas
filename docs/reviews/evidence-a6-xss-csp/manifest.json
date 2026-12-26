@@ -1,0 +1,188 @@
+{
+  "base": "23822a2d96b64c64f18f053879689152a6ea0714",
+  "branch": "chatgpt/auditoria-a3",
+  "scope": "A6 local code/inventory/CSP proposal and loopback evidence only",
+  "files": [
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/artifacts.json",
+      "bytes": 744,
+      "sha256": "21257185591d6e04a0ca6a319834c71e266d055b2df92b622fb2cc25813ddf6d"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/build-preview.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/build-production.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/commands.txt",
+      "bytes": 2182,
+      "sha256": "4bf0d045745ef49bc8310ddeaea9042b97f6927684412a7c780665930d75588c"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/csp-local.log",
+      "bytes": 379,
+      "sha256": "7459a1edabae75ba99c725a5ce53c9294a3d4ce798d4590f02cc12dac39ffa58"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/csp-measurement.json",
+      "bytes": 6125,
+      "sha256": "9c7d03f57874ed6d98b8054a07099937bcb169c2337163cb3e77a4fd08b6295f"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/external-modules.json",
+      "bytes": 1423,
+      "sha256": "2e8865a96d40e160ab602a504a745d19db98ef1a9d6a25e5f0e447ddf1be7418"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/initial-date-anchor.log",
+      "bytes": 948,
+      "sha256": "66cbc80f281636f32fd90b23984003b5524cc520f9c589aebb46e3360ea57367"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/initial-dom-fixtures.log",
+      "bytes": 18429,
+      "sha256": "2e644d715894aa08d63fdd72ff4dcc6ec502928b84c0a3cf671ffcf4c296c243"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/initial-local-server-attempt.md",
+      "bytes": 327,
+      "sha256": "257bedf8b5f35a26e178f924d65c3a369195f5121f3f54fe618b023a747c6d3e"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/initial-production-anchor.log",
+      "bytes": 2464,
+      "sha256": "99d7ee03ff4856da2b2db3d44017e554fbeab7c84a14e842b3ac086ffd82d46d"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/initial-table-fixture.log",
+      "bytes": 22203,
+      "sha256": "c3826d5f6e73da9ba4896498ab54466df798adf2030a69278eed1c2bb5fe658f"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/inventory-preview.json",
+      "bytes": 251672,
+      "sha256": "a88c9740a8518e0027a29f9909355aaa9f3b3420119513172ec030c6a14823d4"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/inventory-production.json",
+      "bytes": 244607,
+      "sha256": "fba319d7bba89bda83c6af5696b58888586d13ab40ed5c7e35d8304af31fde80"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/negatives-production-final.log",
+      "bytes": 19381,
+      "sha256": "3b5e0e2388ae02e105dd44d0f4da8a5f42ab82d5330a77c8742ecdbb6cc396de"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/scope.json",
+      "bytes": 811,
+      "sha256": "47be86f02cf2f8d9e5700507ce91c95045294d90f86edc5aa0493f4973e0cbf0"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/source-diffstat.txt",
+      "bytes": 899,
+      "sha256": "f598bac5b492810fee8e91981eb3a0a3f272f3d2d7d16d349242d04eabec6873"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/source.patch",
+      "bytes": 125158,
+      "sha256": "7f90142e99d7404c3e77de3a7172b5d753b6ebc18ec1ab38505d8507dc1b4808"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/suite-preview-final.log",
+      "bytes": 32936,
+      "sha256": "76fef95a8ef9e67d6a097fb1a42b85884a0c2158ee610e2da415b8f352acbe87"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/verification.json",
+      "bytes": 2891,
+      "sha256": "efd1f54d74225709cd7005b88f7314d530e552692f54b08b1c5257b2fec485c0"
+    },
+    {
+      "path": "docs/reviews/evidence-a6-xss-csp/xss-preview-final.log",
+      "bytes": 18856,
+      "sha256": "05e482a18fe27f6aac9f4151d8a7b28cefbd5b72f56b659c93da16b88ad584e7"
+    },
+    {
+      "path": "docs/reviews/pr12-a6-artifacts.json",
+      "bytes": 442,
+      "sha256": "b7a95817d80835fa930962bda66acc7cffc74478d3ccc9ad91cd3530b743050c"
+    },
+    {
+      "path": "docs/reviews/pr12-a6-sink-review.json",
+      "bytes": 65355,
+      "sha256": "ec829d89a0201887e26320bf2313ca594669a2dea41ba7c859b6b7db4f82f8d2"
+    },
+    {
+      "path": "docs/reviews/pr12-a6-xss-csp.md",
+      "bytes": 12046,
+      "sha256": "d72f3241905dc366d0318d3a748506d2a6bdcb79777234b8f6d1987852553ba6"
+    },
+    {
+      "path": "docs/security/csp-report-only-proposal.json",
+      "bytes": 2121,
+      "sha256": "ad4a2e0b0f74f9dedc2104192edfddfdfd31512007e2ff412f3a0345023dcf38"
+    },
+    {
+      "path": "package.json",
+      "bytes": 517,
+      "sha256": "f6964d93ddef4c9d7bfa28f38f0fdf38fc35f462c292b7a01127d8b7789d2b91"
+    },
+    {
+      "path": "public/promissoria-document.mjs",
+      "bytes": 13330,
+      "sha256": "7c3a8edef180f3e42c5f6b382c5bf849b3d85113c92447ff18fcac6b806406b0"
+    },
+    {
+      "path": "scripts/audit-html-security.mjs",
+      "bytes": 1602,
+      "sha256": "bee4b00178098c1cda6b3412897d42794b65574ec593a5dee654aa8a02b4ae0b"
+    },
+    {
+      "path": "scripts/lib/html-security-audit.mjs",
+      "bytes": 2720,
+      "sha256": "890416f44ee0e6d1c243e83f0e5493af953e0c8b3b0493394d8edd961b18bf0d"
+    },
+    {
+      "path": "scripts/measure-csp-local.mjs",
+      "bytes": 6083,
+      "sha256": "7ae272505fa35626b062b81bce3216d38aa9f47e4578e123f05e4f7c341a7f63"
+    },
+    {
+      "path": "scripts/pending-preview-build.mjs",
+      "bytes": 46319,
+      "sha256": "4bb2540ee19b0c93e8b082f18b337180c3dfecbd4abf9b08038fbf0dbfb65147"
+    },
+    {
+      "path": "scripts/xss-output-contexts-build.mjs",
+      "bytes": 9238,
+      "sha256": "d38752eb2a8c590e3bfa86d2060e975f1fe0c9b4749f2fb09c83c24a0037abd0"
+    },
+    {
+      "path": "tests/helpers/a6-runtime.mjs",
+      "bytes": 1656,
+      "sha256": "4c9a841b08af29e2ea4a642d2f59bc849662e3dd69cdfb1578f9ba3328e14f1c"
+    },
+    {
+      "path": "tests/html-security-inventory.test.mjs",
+      "bytes": 1637,
+      "sha256": "005508546752b97a3ded8075027921f62b8942ceed6ddf810d82917f7085892e"
+    },
+    {
+      "path": "tests/xss-output-contexts.test.mjs",
+      "bytes": 11580,
+      "sha256": "b3fad14bceebb0b65d6c7d5c09e51a84543ce88dbef8b58ba2752457ccb15405"
+    },
+    {
+      "path": "ui/planed-stock.js",
+      "bytes": 2493,
+      "sha256": "d464ee3ce6386e44a17d3fac8dcaa06de3d2e38ddf594ac583495dd417012253"
+    }
+  ],
+  "selfExcluded": true
+}

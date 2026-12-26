@@ -1,0 +1,215 @@
+✔ output transformation is present in the built artifact and refuses changed input (2.796681ms)
+✔ saved customer, free delivery date and quantities remain literal: <script>window.__a6Injected=1</script> (145.698295ms)
+✔ payment form prefixes keep IDs as data: <script>window.__a6Injected=1</script> (29.438447ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: <script>window.__a6Injected=1</script> (19.477358ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: <script>window.__a6Injected=1</script> (35.841428ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: <script>window.__a6Injected=1</script> (24.552831ms)
+✔ saved customer, free delivery date and quantities remain literal: <img src=x onerror="window.__a6Injected=1"> (24.224697ms)
+✔ payment form prefixes keep IDs as data: <img src=x onerror="window.__a6Injected=1"> (16.712634ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: <img src=x onerror="window.__a6Injected=1"> (12.732372ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: <img src=x onerror="window.__a6Injected=1"> (17.761995ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: <img src=x onerror="window.__a6Injected=1"> (18.982533ms)
+✔ saved customer, free delivery date and quantities remain literal: ');window.__a6Injected=1;// (19.104557ms)
+✔ payment form prefixes keep IDs as data: ');window.__a6Injected=1;// (13.106685ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: ');window.__a6Injected=1;// (11.624223ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: ');window.__a6Injected=1;// (13.976605ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: ');window.__a6Injected=1;// (16.332283ms)
+✔ saved customer, free delivery date and quantities remain literal: " autofocus onfocus="window.__a6Injected=1 (18.365574ms)
+✔ payment form prefixes keep IDs as data: " autofocus onfocus="window.__a6Injected=1 (11.726767ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: " autofocus onfocus="window.__a6Injected=1 (8.897287ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: " autofocus onfocus="window.__a6Injected=1 (15.335832ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: " autofocus onfocus="window.__a6Injected=1 (16.379834ms)
+✔ saved customer, free delivery date and quantities remain literal: </textarea><svg onload="window.__a6Injected=1"> (23.075285ms)
+✔ payment form prefixes keep IDs as data: </textarea><svg onload="window.__a6Injected=1"> (14.798223ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: </textarea><svg onload="window.__a6Injected=1"> (9.541918ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: </textarea><svg onload="window.__a6Injected=1"> (11.140796ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: </textarea><svg onload="window.__a6Injected=1"> (14.557779ms)
+✔ saved customer, free delivery date and quantities remain literal: José & Filhos d’Água "Especial" <Madeiras> (14.965283ms)
+✔ payment form prefixes keep IDs as data: José & Filhos d’Água "Especial" <Madeiras> (43.163791ms)
+✔ log purchase history escapes labels, reference and unexpected textual numeric fields: José & Filhos d’Água "Especial" <Madeiras> (12.71913ms)
+✔ planed-stock entry click carries the exact ID without interpreting it: José & Filhos d’Água "Especial" <Madeiras> (17.836727ms)
+✔ promissory note customer, observation-like details, address and parcel remain literal: José & Filhos d’Água "Especial" <Madeiras> (22.762663ms)
+✔ stock measure labels and load piece descriptions are text: <script>window.__a6Injected=1</script> (22.649333ms)
+✖ production observation, customer and address renderers preserve free text: <script>window.__a6Injected=1</script> (14.580754ms)
+✔ missing stock preview renders selected species literally: <script>window.__a6Injected=1</script> (12.329154ms)
+✖ unit summary IDs are data and retain the original click arguments: <script>window.__a6Injected=1</script> (12.005467ms)
+✔ SVG date keys cannot create attributes: <script>window.__a6Injected=1</script> (22.761161ms)
+✔ stock measure labels and load piece descriptions are text: <img src=x onerror="window.__a6Injected=1"> (25.280304ms)
+✖ production observation, customer and address renderers preserve free text: <img src=x onerror="window.__a6Injected=1"> (10.69227ms)
+✔ missing stock preview renders selected species literally: <img src=x onerror="window.__a6Injected=1"> (15.548731ms)
+✖ unit summary IDs are data and retain the original click arguments: <img src=x onerror="window.__a6Injected=1"> (8.757537ms)
+✔ SVG date keys cannot create attributes: <img src=x onerror="window.__a6Injected=1"> (17.986171ms)
+✔ stock measure labels and load piece descriptions are text: ');window.__a6Injected=1;// (16.67025ms)
+✖ production observation, customer and address renderers preserve free text: ');window.__a6Injected=1;// (13.225193ms)
+✔ missing stock preview renders selected species literally: ');window.__a6Injected=1;// (16.85582ms)
+✖ unit summary IDs are data and retain the original click arguments: ');window.__a6Injected=1;// (11.707618ms)
+✔ SVG date keys cannot create attributes: ');window.__a6Injected=1;// (14.487093ms)
+✔ stock measure labels and load piece descriptions are text: " autofocus onfocus="window.__a6Injected=1 (20.948972ms)
+✖ production observation, customer and address renderers preserve free text: " autofocus onfocus="window.__a6Injected=1 (9.733285ms)
+✔ missing stock preview renders selected species literally: " autofocus onfocus="window.__a6Injected=1 (12.664608ms)
+✖ unit summary IDs are data and retain the original click arguments: " autofocus onfocus="window.__a6Injected=1 (15.230953ms)
+✔ SVG date keys cannot create attributes: " autofocus onfocus="window.__a6Injected=1 (13.249759ms)
+✔ stock measure labels and load piece descriptions are text: </textarea><svg onload="window.__a6Injected=1"> (11.36334ms)
+✖ production observation, customer and address renderers preserve free text: </textarea><svg onload="window.__a6Injected=1"> (8.817457ms)
+✔ missing stock preview renders selected species literally: </textarea><svg onload="window.__a6Injected=1"> (9.610149ms)
+✖ unit summary IDs are data and retain the original click arguments: </textarea><svg onload="window.__a6Injected=1"> (7.048023ms)
+✔ SVG date keys cannot create attributes: </textarea><svg onload="window.__a6Injected=1"> (85.594889ms)
+✔ stock measure labels and load piece descriptions are text: José & Filhos d’Água "Especial" <Madeiras> (16.554947ms)
+✖ production observation, customer and address renderers preserve free text: José & Filhos d’Água "Especial" <Madeiras> (14.357478ms)
+✔ missing stock preview renders selected species literally: José & Filhos d’Água "Especial" <Madeiras> (11.843112ms)
+✖ unit summary IDs are data and retain the original click arguments: José & Filhos d’Água "Especial" <Madeiras> (15.64016ms)
+✔ SVG date keys cannot create attributes: José & Filhos d’Água "Especial" <Madeiras> (13.144412ms)
+ℹ tests 61
+ℹ suites 0
+ℹ pass 49
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3188.115252
+
+✖ failing tests:
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: <script>window.__a6Injected=1</script> (14.580754ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: <script>window.__a6Injected=1</script> (12.005467ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: <img src=x onerror="window.__a6Injected=1"> (10.69227ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: <img src=x onerror="window.__a6Injected=1"> (8.757537ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: ');window.__a6Injected=1;// (13.225193ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: ');window.__a6Injected=1;// (11.707618ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: " autofocus onfocus="window.__a6Injected=1 (9.733285ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: " autofocus onfocus="window.__a6Injected=1 (15.230953ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: </textarea><svg onload="window.__a6Injected=1"> (8.817457ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: </textarea><svg onload="window.__a6Injected=1"> (7.048023ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:66:2
+✖ production observation, customer and address renderers preserve free text: José & Filhos d’Água "Especial" <Madeiras> (14.357478ms)
+  ReferenceError: podeEditarObservacaoProducao is not defined
+      at observacaoProducaoHtml (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:2)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:70:65)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at tests/xss-output-contexts.test.mjs:78:2
+✖ unit summary IDs are data and retain the original click arguments: José & Filhos d’Água "Especial" <Madeiras> (15.64016ms)
+  ReferenceError: sessaoCargaAtual is not defined
+      at renderLancamentos (eval at load (file:///workspace/.test-runs/bootstrap-plan/tests/helpers/a6-runtime.mjs:22:154), <anonymous>:3:26)
+      at TestContext.<anonymous> (file:///workspace/.test-runs/bootstrap-plan/tests/xss-output-contexts.test.mjs:81:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

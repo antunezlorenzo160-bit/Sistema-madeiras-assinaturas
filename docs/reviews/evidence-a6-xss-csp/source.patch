@@ -1,0 +1,2006 @@
+diff --git a/docs/reviews/pr12-a6-artifacts.json b/docs/reviews/pr12-a6-artifacts.json
+new file mode 100644
+index 0000000..9291935
+--- /dev/null
++++ b/docs/reviews/pr12-a6-artifacts.json
+@@ -0,0 +1,13 @@
++{
++  "preview": {
++    "sha256": "1db19b0b18042695175c9019b08a02912b500f6fb94fbab5c34e04ea76fcbda7",
++    "sinks": 157,
++    "innerHTML": 152
++  },
++  "production": {
++    "sha256": "a5374bcda9048d55bfad786abd5bddf1b5563252001f0581a4f3966ad80447aa",
++    "sinks": 151,
++    "innerHTML": 146
++  },
++  "limit": "Hashes pin the complete built HTML, including upstream producers; any change requires renewed source review, not just matching sink syntax."
++}
+diff --git a/docs/reviews/pr12-a6-sink-review.json b/docs/reviews/pr12-a6-sink-review.json
+new file mode 100644
+index 0000000..e251b91
+--- /dev/null
++++ b/docs/reviews/pr12-a6-sink-review.json
+@@ -0,0 +1,1345 @@
++{
++  "outer/s6/1": {
++    "sha256": "6429deeed5c792e0b73023c7cc485908e73c8837ce1a878f72365c33254a2810",
++    "classification": "fixed",
++    "origin": "build artifact",
++    "reason": "TEMPLATE é a string JSON versionada no build, não vem de parâmetro, storage ou banco. Conteúdo interno é inventariado separadamente.",
++    "producers": []
++  },
++  "app/s5/1": {
++    "sha256": "733d9d6a63e2a0fb11172661427ab543ab01cbb9f08535b6970d78be94add949",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s9/1": {
++    "sha256": "1f9d96d372276885c1448ed6a2d5862ef24a35b4e965ef72f508ebca5989554c",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/1": {
++    "sha256": "8fac02cba839671bf8a7263e1501b5e99a4b94f5c066b4a81a431649f8adcdc0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/2": {
++    "sha256": "42cbe25a63acd61f8e8d021a130dd9c38336e8a2fff40c4a818aa049684c563c",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/3": {
++    "sha256": "34b3ea96e59d48d8c1bf011dcdb3520ce67e906adc8d1d1aca193f4205322392",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/4": {
++    "sha256": "16633c41cba501c18bfcaea614ffc14f9cee67ec6b171228b90c87be3a26ef44",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/9": {
++    "sha256": "92749fa0b4b9ea8ba5530256ca6680f4e6dc958bd160db862fec1ab12754a9a5",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/22": {
++    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/26": {
++    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/27": {
++    "sha256": "b8fdc4b22fbd08f7b0ca6cba73de49aa902fa50e4ebaa4edefce1e1770075950",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/30": {
++    "sha256": "aae681b24bbf92a1e74d44187ef6648923a4f0b358330dce74a7771fa46c5595",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/32": {
++    "sha256": "5341928cbc05cef2329405ec30683c1f543e1e0935c174f765129812729c40f0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/40": {
++    "sha256": "632c990ad4c6f613a1c8ba2d20bf0ce573756bdbfe95e57b2b3e20266ec7f207",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/43": {
++    "sha256": "c21bf8b9ed1ba59b7114a91dc7b105fa419b49aa5db90d7a24a05ae4f2bb3a77",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/45": {
++    "sha256": "6985cb1ac0832c484d7bc397a16c80f9955d91031b5450de36c1bb0e2b15437e",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/46": {
++    "sha256": "53d7e79f73b4d0a787213ef64fccf33c8ea6608aa6c0aa745f5cd8e3fcefd829",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/49": {
++    "sha256": "53d7e79f73b4d0a787213ef64fccf33c8ea6608aa6c0aa745f5cd8e3fcefd829",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/53": {
++    "sha256": "a82fa09694f1de93c7207a2dcdd2e84ac7a2edd30e0780d6841d6e7e501bffaf",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/54": {
++    "sha256": "9868c0063da5fcb98439f520feaf926e18dbda8bb0bae6cb8b85c7eac1576e7d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/63": {
++    "sha256": "5eb4e84e604d36d419abd16257f7fcdd1e6e36722b67bdc6082d3d2fd18e1bf2",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/64": {
++    "sha256": "f3d0f882da513884eecece0f0aaec9b749cdd3c8e15f1c2576f26cf74e829d83",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/65": {
++    "sha256": "390c805541710b88374355df244fd151b0b3f6b3d10b0d5e385de53a26cb1a5d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/66": {
++    "sha256": "bfe5b28c67766f9af69e8cef7007aaf31b34df908bc335d73047cc37be590ff2",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/67": {
++    "sha256": "7b188e7b482bac52a1c3ffc3a817b50ff9a665578779642128bca8381fed8106",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/68": {
++    "sha256": "abd5b4490c37f243bcd46bb905765dd934aa89ca29a767a619b1cb62085f72bd",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/69": {
++    "sha256": "e7d07dc6126e566ef0f8e4e32c5cb1a385ee56554271cffc0034ace3bed586df",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/70": {
++    "sha256": "76208e12dc43ccb40ea71e467b4912cfb92c73d665021c3809650a33091357d0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/73": {
++    "sha256": "8bb558066284a26899998e1e13cb8195a784b9eff9bf57d454a96e85ee2737c6",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/77": {
++    "sha256": "266c51d92f7c47c5a50065c85ab030e183b36e2dc143eb5b74fc04af4e27db79",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/78": {
++    "sha256": "54f4582992730b7ba1ce4935387f37fece6350ffb8f458627cbc2e9d2c9ffd59",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/79": {
++    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/80": {
++    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/81": {
++    "sha256": "266c51d92f7c47c5a50065c85ab030e183b36e2dc143eb5b74fc04af4e27db79",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/82": {
++    "sha256": "54f4582992730b7ba1ce4935387f37fece6350ffb8f458627cbc2e9d2c9ffd59",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/83": {
++    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/84": {
++    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/85": {
++    "sha256": "c576e4b1a5e434a69a01b3c44874ee96f1bd8aea7b064d77b58457bba354057d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/86": {
++    "sha256": "8f80cfdacc6987594114ee96f038facc9f71671cffaa63278fc759ec4510164a",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/88": {
++    "sha256": "93c861d5d127c66e68af6fc0ad4f441aeefca2601cb82f30d73dc3ae5614df27",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/108": {
++    "sha256": "fdab295db448666818f7aa2d54bf7a4fb28cc5900606492f805e81f966470b54",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/115": {
++    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/118": {
++    "sha256": "c953f3574e0fd62b24932f63cbcf5804e60cb5bdae3d58a191d734b6b59c35e0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/120": {
++    "sha256": "82ca3ed2a23c3fc61781e018d553ea3157444e592ac7e14574a6d680e77d5993",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/121": {
++    "sha256": "c206947d032f0d2d73d12124c5d9f05d9dd507cdd8a67c32d1d99c690a6e7b8f",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/122": {
++    "sha256": "ad219e7ef8aacd9fa85df8ce94b1848c866cd245d70db7a9b5f52306608f389f",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/125": {
++    "sha256": "4d482d77a018904366e4bd0da55f1b821469f7c2977a671eb8365a73b0ec22d1",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/131": {
++    "sha256": "62db34daca3cfce934c376e5a4431d5d8fb5dd01a5bf8031b2acab015802333d",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/135": {
++    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/136": {
++    "sha256": "d12af9889e1bcea87efd2ceac27943120eda6154d28770ad1dc9b51af1340aa0",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/139": {
++    "sha256": "ac93437672ba496d98b5ad0d7628d9ef6861eb3a69a8a3c7e1cd90a8fb123b2e",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/143": {
++    "sha256": "0d4e4f41a1f7276e95b3f1a675548873598fd43e1d6a8ac8ed6813dc7eff3a09",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/148": {
++    "sha256": "9dab801f25b7cf8dbcfeaae550b7f6169ad8c814c1aaefb91195764c65ee59ba",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/149": {
++    "sha256": "9794b9b789b0280ad4f4bb20ded6964e5951824cc67535927e94f893c9884ac4",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/150": {
++    "sha256": "1bd5992f4d106e44981fe5b349c9bb3f524b264522c0278cf2f487baa7cb6689",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s11/151": {
++    "sha256": "9d1ff5b8cdaa353cd6b37421933a221ac5dce551ff328f648ebf0f76b35c678f",
++    "classification": "fixed",
++    "origin": "fixed markup",
++    "reason": "Literais de marcação, limpeza vazia ou escolha entre textos/estruturas fixas; nenhum valor livre entra neste sink.",
++    "producers": []
++  },
++  "app/s5/2": {
++    "sha256": "171f438a69d06b12c552220f709dd34a0e179783e773f83126d9a365bf709db4",
++    "classification": "reviewed-markup",
++    "origin": "user/database via local producer",
++    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
++    "producers": [
++      "htmlPlanilhaOrcamentoGuardado",
++      "budgetContactHtmlV950",
++      "htmlReservaOrcamentoV380",
++      "assinaturaImagemPedido",
++      "creditSummaryHtmlV1002"
++    ]
++  },
++  "app/s11/55": {
++    "sha256": "ca886876951a6cd53506182b4255d3374bb3867a89d0a188a081f443a50eb9ca",
++    "classification": "reviewed-markup",
++    "origin": "user/database via local producer",
++    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
++    "producers": [
++      "htmlPlanilhaOrcamentoGuardado",
++      "budgetContactHtmlV950",
++      "htmlReservaOrcamentoV380",
++      "assinaturaImagemPedido",
++      "creditSummaryHtmlV1002"
++    ]
++  },
++  "app/s11/57": {
++    "sha256": "ca886876951a6cd53506182b4255d3374bb3867a89d0a188a081f443a50eb9ca",
++    "classification": "reviewed-markup",
++    "origin": "user/database via local producer",
++    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
++    "producers": [
++      "htmlPlanilhaOrcamentoGuardado",
++      "budgetContactHtmlV950",
++      "htmlReservaOrcamentoV380",
++      "assinaturaImagemPedido",
++      "creditSummaryHtmlV1002"
++    ]
++  },
++  "app/s11/113": {
++    "sha256": "7a5539bfedd72121e40fa603bf76d47d86e43be67b0f85ffc24bed09a856d5f8",
++    "classification": "reviewed-markup",
++    "origin": "user/database via local producer",
++    "reason": "Pedido renderizado pelo produtor comum: nomes, contato, identificadores e campos livres escapados; quantidades textuais e data de entrega agora escapadas na saída. Marcadores/status são enums; medidas/valores passam por Number/formatadores. Não aceita HTML pronto do banco.",
++    "producers": [
++      "htmlPlanilhaOrcamentoGuardado",
++      "budgetContactHtmlV950",
++      "htmlReservaOrcamentoV380",
++      "assinaturaImagemPedido",
++      "creditSummaryHtmlV1002"
++    ]
++  },
++  "app/s8/1": {
++    "sha256": "7600db2deec489b3413b047bd30f566d1b32156780d5f8dd4375008768d195dc",
++    "classification": "reviewed-markup",
++    "origin": "company profile via local producer",
++    "reason": "Cabeçalho da empresa usa escEmpresaV421 em nomes/endereço/contato. Logo só data:image/jpeg|png|webp;base64 com limite; escala calcula CSS a partir de números, não injeta texto CSS livre.",
++    "producers": [
++      "documentoEmpresaHtmlV421"
++    ]
++  },
++  "app/s11/124": {
++    "sha256": "b4efed730c506389feeea88a9767cab3345bc8920170a610a239260caf15cf3a",
++    "classification": "reviewed-markup",
++    "origin": "company profile via local producer",
++    "reason": "Cabeçalho da empresa usa escEmpresaV421 em nomes/endereço/contato. Logo só data:image/jpeg|png|webp;base64 com limite; escala calcula CSS a partir de números, não injeta texto CSS livre.",
++    "producers": [
++      "documentoEmpresaHtmlV421"
++    ]
++  },
++  "app/s9/2": {
++    "sha256": "5c2c2ba501280649ec7335287317d9bb66ace5b38e91e95ffc36c25b56ed7474",
++    "classification": "escaped-output",
++    "origin": "local user records",
++    "reason": "Nome, e-mail, função e data-id usam esc. Classe/status selecionados entre ativo/bloqueado; botões têm handlers estáticos por classe.",
++    "producers": []
++  },
++  "app/s11/5": {
++    "sha256": "d407f70de02da2ba9e79c3984f7cac5535d6b676f5c6f544ad1932236dc540d1",
++    "classification": "escaped-output",
++    "origin": "user/database labels",
++    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
++    "producers": []
++  },
++  "app/s11/60": {
++    "sha256": "c5380d2750ba20c43d9568ce33b28b7c633a11386192815b4a8a56c8578bafdf",
++    "classification": "escaped-output",
++    "origin": "user/database labels",
++    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
++    "producers": []
++  },
++  "app/s11/106": {
++    "sha256": "ac095333634467104903a1e1d387b5ca8f7eae339becd7c1b6f88c12bc53bb1c",
++    "classification": "escaped-output",
++    "origin": "user/database labels",
++    "reason": "Opções/tipos/filtros escapam nome e value/data-*; seleção apenas escolhe enum de classe e textos fixos.",
++    "producers": []
++  },
++  "app/s11/6": {
++    "sha256": "ac8caf1789a8bfe6f141cd804ee15ea9e89be2e37659e91dc4650cb3189bdcb9",
++    "classification": "typed-output",
++    "origin": "aggregated report values",
++    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
++    "producers": []
++  },
++  "app/s11/12": {
++    "sha256": "ef49311dc948b03d5fe0fec8a3d132393df0d6e829b0854a93d76afd97400d55",
++    "classification": "typed-output",
++    "origin": "aggregated report values",
++    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
++    "producers": []
++  },
++  "app/s11/13": {
++    "sha256": "2090d0f3bb0a2bdf3efe3feb9addc0025686322dbea72ef2038dc49380947381",
++    "classification": "typed-output",
++    "origin": "aggregated report values",
++    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
++    "producers": []
++  },
++  "app/s11/37": {
++    "sha256": "a168ace00968cd14139f283c02d6be41542d9f64b362c409ad886b41a132ff11",
++    "classification": "typed-output",
++    "origin": "aggregated report values",
++    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
++    "producers": []
++  },
++  "app/s11/41": {
++    "sha256": "b5b50b82e97bf51d739f7a455708c17f252f6230ef5d9778e8ad3bd37de3aca9",
++    "classification": "typed-output",
++    "origin": "aggregated report values",
++    "reason": "Rótulos são fixos ou data escapada; valores convertidos por Number/finMoney/money. Classes são enums locais. renderStats recebe arrays locais de rótulos fixos e valores formatados; não recebe HTML cadastrado.",
++    "producers": []
++  },
++  "app/s11/7": {
++    "sha256": "3c4a0ec34e626e93fcd77b769aad60345bd8cecace7f733236f883be34488a98",
++    "classification": "reviewed-markup",
++    "origin": "aggregated stock periods",
++    "reason": "SVG produzido localmente: key escapada no atributo, descrição/label escapados, coordenadas calculadas aritmeticamente; classes literais.",
++    "producers": [
++      "movementChartMarkupV720"
++    ]
++  },
++  "app/s11/8": {
++    "sha256": "ba334048b7acd0fec2edc84f1261e5cb5a5dce195ed2cc95cf55882b5f6df0d0",
++    "classification": "escaped-output",
++    "origin": "aggregated stock periods",
++    "reason": "Datas/key escapadas em rótulo e dois atributos. Quantidades via Number/stockChartFormat; seleção determina apenas classe literal.",
++    "producers": []
++  },
++  "app/s11/10": {
++    "sha256": "8e939940f25a008064b6376970ba25ac2ceee49f01c87c6131b83f11f28ac0fc",
++    "classification": "escaped-output",
++    "origin": "stock report",
++    "reason": "Espécie e title/aria-label escapados. Largura CSS é proporção aritmética de saldos; totais via Number. Nenhuma string livre em style.",
++    "producers": []
++  },
++  "app/s11/11": {
++    "sha256": "0de33400c534fcfeae0986da2c8db20ba77924b3c0fb7f4dd4ffc4568555c08f",
++    "classification": "escaped-output",
++    "origin": "stock report",
++    "reason": "Espécie e title/aria-label escapados. Largura CSS é proporção aritmética de saldos; totais via Number. Nenhuma string livre em style.",
++    "producers": []
++  },
++  "app/s11/14": {
++    "sha256": "8b293d3801d6f75230f3111d30879cdefdc7942c6e5b4f009d695c410a76d0f7",
++    "classification": "escaped-output",
++    "origin": "finance report",
++    "reason": "Períodos agora escapados no ponto HTML. Colunas, séries e classes são arrays fixos; valores monetários formatados numericamente.",
++    "producers": []
++  },
++  "app/s11/15": {
++    "sha256": "e12008f6bf2d1aee09fb93107c8a90773362a4110f4edde9181a13788b70a0c4",
++    "classification": "escaped-output",
++    "origin": "finance report",
++    "reason": "Períodos agora escapados no ponto HTML. Colunas, séries e classes são arrays fixos; valores monetários formatados numericamente.",
++    "producers": []
++  },
++  "app/s11/16": {
++    "sha256": "054e3d2877197c67b736419de8ee85f3a6c95b60e6d530cd0ebbdcd677767aa9",
++    "classification": "reviewed-markup",
++    "origin": "finance records and reconciliation",
++    "reason": "Descrições, parceiros, referência, IDs, avisos e datas escapados; botões usam data-*; totais/custos via formatadores. Helpers de custo/ações revisados, labels e disabled são fixos.",
++    "producers": [
++      "financeCreditMovementsHtmlV982",
++      "financeLoadSaleActionsV724",
++      "financeOrderActionsV982",
++      "financeReturnActionsV982",
++      "financeSaleMinimumV726",
++      "financeLoadCostModeV736",
++      "financeLoadMaterialsV808",
++      "financeMaterialCostFieldsV809"
++    ]
++  },
++  "app/s11/17": {
++    "sha256": "1c89e576f1d09552d8461e5b2b24b701dbed9c06f5f198dc933661b9326d65f0",
++    "classification": "reviewed-markup",
++    "origin": "finance records and reconciliation",
++    "reason": "Descrições, parceiros, referência, IDs, avisos e datas escapados; botões usam data-*; totais/custos via formatadores. Helpers de custo/ações revisados, labels e disabled são fixos.",
++    "producers": [
++      "financeCreditMovementsHtmlV982",
++      "financeLoadSaleActionsV724",
++      "financeOrderActionsV982",
++      "financeReturnActionsV982",
++      "financeSaleMinimumV726",
++      "financeLoadCostModeV736",
++      "financeLoadMaterialsV808",
++      "financeMaterialCostFieldsV809"
++    ]
++  },
++  "app/s11/18": {
++    "sha256": "8ce1caa9717d56a1827294313c11d9667d139b8438d8a39766bfd6752059a76b",
++    "classification": "reviewed-markup",
++    "origin": "transport draft/server records",
++    "reason": "data/value de transporte escapados, chaves e rótulos da tabela de custos são constantes; disabled e mode são enums.",
++    "producers": [
++      "transportBodyV723"
++    ]
++  },
++  "app/s11/19": {
++    "sha256": "9d4a5c847a1c63af701534d9deefb4a6f3eef11ce303a8222e2ca7da36aba438",
++    "classification": "reviewed-markup",
++    "origin": "transport draft/server records",
++    "reason": "data/value de transporte escapados, chaves e rótulos da tabela de custos são constantes; disabled e mode são enums.",
++    "producers": [
++      "transportBodyV723"
++    ]
++  },
++  "app/s11/20": {
++    "sha256": "914f7271b2648097aef906e6f3608046362b01994be3ece9790abfa910d9e653",
++    "classification": "escaped-output",
++    "origin": "purchase/trip data",
++    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
++    "producers": []
++  },
++  "app/s11/21": {
++    "sha256": "606a050d1314dd89c90bae885bfbc9fc3d65bc646c57f2741e4cae2cc1b0d597",
++    "classification": "escaped-output",
++    "origin": "purchase/trip data",
++    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
++    "producers": []
++  },
++  "app/s11/23": {
++    "sha256": "9f7d47bc46bee84641314e92a51148e556313aa043fde1622b3cf126521e6deb",
++    "classification": "escaped-output",
++    "origin": "purchase/trip data",
++    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
++    "producers": []
++  },
++  "app/s11/25": {
++    "sha256": "26f4ade3984dddc09d28a2c0ab94ef9fbe27abbbaebce327c552ed6af36a88cd",
++    "classification": "escaped-output",
++    "origin": "purchase/trip data",
++    "reason": "Madeira/descrição/cliente/destino/IDs escapados; campos físicos e moeda convertidos por Number e formatadores. linha/summary são rótulos fixos e moeda formatada.",
++    "producers": []
++  },
++  "app/s11/24": {
++    "sha256": "2063f4366f763220ec86415d3dae302666c2c760349e2e80f53fbbc26ec98352",
++    "classification": "reviewed-markup",
++    "origin": "trip report and company profile",
++    "reason": "Documento completo formado por produtor local. Cliente, espécie, produto, rota, motorista e data escapados; volume/quantidades formatados. companyHtml é apenas documentoEmpresaHtmlV421; não é HTML recebido no relatório.",
++    "producers": [
++      "sharedTripDocument",
++      "sharedTripPrintGroups",
++      "documentoEmpresaHtmlV421"
++    ]
++  },
++  "app/s11/28": {
++    "sha256": "b4bb2346a700f460d68783e890c9b09857907d5c60933813319a5f0e400678ea",
++    "classification": "escaped-output",
++    "origin": "log draft/purchase records",
++    "reason": "Espécie, fornecedor, referência, IDs e datas escapados; também escapadas quantidade, diâmetro e comprimento crus do histórico. Fórmula é escolha fixa e volume/preço são formatadores.",
++    "producers": []
++  },
++  "app/s11/29": {
++    "sha256": "2de3fbd6bce449d7105d68a356736afd4dd82354df1d758bbfc1501de3b2af3c",
++    "classification": "escaped-output",
++    "origin": "log draft/purchase records",
++    "reason": "Espécie, fornecedor, referência, IDs e datas escapados; também escapadas quantidade, diâmetro e comprimento crus do histórico. Fórmula é escolha fixa e volume/preço são formatadores.",
++    "producers": []
++  },
++  "app/s11/31": {
++    "sha256": "e3badd2c4d5ce7f99d4208bc5ceb6fbebfc136fa4887d66c8f2030579aeae157",
++    "classification": "reviewed-markup",
++    "origin": "fixed form plus local payment builder",
++    "reason": "Formulário é literal, exceto purchasePaymentFieldsV757 chamado com prefixo constante; produtor agora escapa todos os prefixos de ID.",
++    "producers": [
++      "purchasePaymentFieldsV757"
++    ]
++  },
++  "app/s11/33": {
++    "sha256": "f8f7a77f3f2aafc0410e82a31222a6cb13594c71510a305ca61f36eb9fa18f3e",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos. Conferido também vencimento condicional do serviço: esc na saída.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/34": {
++    "sha256": "d882264379b131f29d437e184e499b7c4605b612f2e31d24136e3c2d8473d4bd",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/35": {
++    "sha256": "f4ae23fa316bd7d9007f323d6550eee0c2d949bde95b48f3d2d1c356aa4e2b77",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/36": {
++    "sha256": "751f2508514d93aa74569ca9a8655359b9351332da09617cd7b7196d56dc42b2",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/38": {
++    "sha256": "9c362cd887fcdd429c8837007ebbceeff61a2734243bf68cede7cd987c4ace18",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/39": {
++    "sha256": "267eace2c66687973fc925a610c0085edf6e087697fdbc5990bb1953c548e894",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/42": {
++    "sha256": "2528b0cdcd3a46e1b4bae123d37f651ed49396e44d1ef38674cbe2cdcc35d39f",
++    "classification": "escaped-output",
++    "origin": "financial records",
++    "reason": "Campos livres e IDs escapados. Datas escapadas na saída HTML; números por moeda/Number. Formulários auxiliares escapam prefixos derivados de ID salvo. Disabled, rótulos e avisos estruturais são fixos.",
++    "producers": [
++      "purchasePaymentFieldsV757",
++      "saleReceiptPaymentFieldsV807"
++    ]
++  },
++  "app/s11/44": {
++    "sha256": "873904988c7dd04ee16f65a73ab05f025f366a17a72af62d8ff5d2a09da3f616",
++    "classification": "reviewed-markup",
++    "origin": "linked saved order snapshot",
++    "reason": "Snapshot: título, cliente, quantidade/medida textual e descrição do acréscimo escapados. Valores são centavos/aritimética. HTML de pedido incluído vem do produtor local, não de HTML enviado pelo solicitante.",
++    "producers": [
++      "orderDocHtmlV767",
++      "orderDocSnapshotHtmlV767",
++      "orderDocServicesV770"
++    ]
++  },
++  "app/s11/50": {
++    "sha256": "a63a6ca095fac77bc99cb309940d8b44b717c11e1110c35cc484e97adba7c255",
++    "classification": "reviewed-markup",
++    "origin": "linked saved order snapshot",
++    "reason": "Snapshot: título, cliente, quantidade/medida textual e descrição do acréscimo escapados. Valores são centavos/aritimética. HTML de pedido incluído vem do produtor local, não de HTML enviado pelo solicitante.",
++    "producers": [
++      "orderDocHtmlV767",
++      "orderDocSnapshotHtmlV767",
++      "orderDocServicesV770"
++    ]
++  },
++  "app/s11/47": {
++    "sha256": "489edadf757fe915a6de49b354a87bca905d2264a18e6bcb80a99291eae79a40",
++    "classification": "escaped-output",
++    "origin": "orders/unit stock/history",
++    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
++    "producers": []
++  },
++  "app/s11/48": {
++    "sha256": "bce18a0229dde159f52be4b10933c90540d1d11bed22d7b618d4c50ddbbf3111",
++    "classification": "escaped-output",
++    "origin": "orders/unit stock/history",
++    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
++    "producers": []
++  },
++  "app/s11/51": {
++    "sha256": "d45b046993cecc2c1b7aca4afb8667ee1e6c49093eab8dcfd182a0524c511e77",
++    "classification": "escaped-output",
++    "origin": "orders/unit stock/history",
++    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
++    "producers": []
++  },
++  "app/s11/52": {
++    "sha256": "0071ede23d86cbc589cfbc6be914fc6577362fbb92a5b992a6b7331d5ad67445",
++    "classification": "escaped-output",
++    "origin": "orders/unit stock/history",
++    "reason": "Nome/cliente/ID/código/data escapados; quantidades e valores via Number/formatadores. Texto do placeholder é escolha literal.",
++    "producers": []
++  },
++  "app/s11/56": {
++    "sha256": "a43dcfbfca887379b627e61dc42fb8db8002b2a2ed6aedbbdd8b81265cf05a07",
++    "classification": "fixed",
++    "origin": "local constant bell",
++    "reason": "bell é uma string literal de SVG local em mountCrmAgendaV960. Nenhum atributo/texto vem do servidor.",
++    "producers": []
++  },
++  "app/s11/58": {
++    "sha256": "68a09298756b7e09703247cb8603c0c87202b9bed55e40d21beba331ee10c5db",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/92": {
++    "sha256": "c6330353cac506e74c222fe364fc6ce4daa7d39403ff6679c4e4865bfbb177a1",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/94": {
++    "sha256": "0c3ba81f0d2231b139b161c2678f332ae9099e127aafa1483c0bcd440490b4ce",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/96": {
++    "sha256": "745d06ba896ac901aaa355c706dfae0b9d5c7387de7ebe2f8b09f51514e5a28e",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/98": {
++    "sha256": "2fe122fa89b1f3da0a70da48010fc7f600f843ad7a593ce186d244aa5c21cbd7",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/100": {
++    "sha256": "1c7646859501ac098f98b6506abdc1cf35166d9a86ebf863ce743f23befa4003",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/102": {
++    "sha256": "b799ff3a5e004189216e7e5d0ade9e9c3f41f99a95cbbad7a11c1fd19d936a8e",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/104": {
++    "sha256": "d1f859e17989a73d9981caa17866f07f2a21e04224ed8a9017b1cb3f271cb9d8",
++    "classification": "fixed",
++    "origin": "local stock name enum",
++    "reason": "nomeEstoque escolhido localmente entre Estoque 1 e Estoque 2; mensagens restantes fixas. Sem nomes de cliente/banco.",
++    "producers": []
++  },
++  "app/s11/59": {
++    "sha256": "fab5596428cf5afe00b3f218687b544324d2a029a9a11ab86976852bde43c8e6",
++    "classification": "escaped-output",
++    "origin": "planed stock",
++    "reason": "Nome e quantidade textual escapados; valores físicos via Number. ID sai de onclick e fica em data-planed-entry-id escapado; handler estático usa dataset.",
++    "producers": []
++  },
++  "app/s11/61": {
++    "sha256": "6108713ec9a05876c0b957fcd8d79710e154aa8a57b56caf41ffe4636395d00b",
++    "classification": "reviewed-markup",
++    "origin": "calculator local producer argument",
++    "reason": "Recebe somente renderLancamentos (duas chamadas). Espécie/medidas livres escapadas; unidade agora põe IDs em dataset, sem JavaScript interpolado. Demais quantidade/volumes agregados por Number, classes e cabeçalhos fixos.",
++    "producers": [
++      "renderLancamentos",
++      "resumoBlocoBotao",
++      "linhaTotalEspessuraResumo"
++    ]
++  },
++  "app/s11/62": {
++    "sha256": "f6f4fac04a6eed421043d5b171aea32f75718d7336d59bc0a94dfb9b15552528",
++    "classification": "escaped-output",
++    "origin": "stock/production item",
++    "reason": "Madeira, quantidade e medidas livres escapadas. Comprimento da lista e status/operação são derivados numéricos/enums; formulário não interpola valores em JS.",
++    "producers": []
++  },
++  "app/s11/110": {
++    "sha256": "a5609903b687d5e0504896898152069011961026a2b12bbdefc87bf0c57fdf53",
++    "classification": "escaped-output",
++    "origin": "stock/production item",
++    "reason": "Madeira, quantidade e medidas livres escapadas. Comprimento da lista e status/operação são derivados numéricos/enums; formulário não interpola valores em JS.",
++    "producers": []
++  },
++  "app/s11/71": {
++    "sha256": "bd063926c89d06a3c0f6003505803193681c54fef421b7cf653fd671ca58655e",
++    "classification": "typed-output",
++    "origin": "numeric width/length balance",
++    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
++    "producers": []
++  },
++  "app/s11/72": {
++    "sha256": "03d7278081e65c8c158ee2e024f6a1c99592c4ac536285180d6ddfa0ea96e56f",
++    "classification": "typed-output",
++    "origin": "numeric width/length balance",
++    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
++    "producers": []
++  },
++  "app/s11/74": {
++    "sha256": "40a623d8bee891d95fb8555c9c7432da9f7262c679db4e4bf3e40296c0b4c8b3",
++    "classification": "typed-output",
++    "origin": "numeric width/length balance",
++    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
++    "producers": []
++  },
++  "app/s11/75": {
++    "sha256": "527b0575fdc1f616381bc7fc9cd790905273c9a6051a41f49fec87b3b9cd537f",
++    "classification": "typed-output",
++    "origin": "numeric width/length balance",
++    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
++    "producers": []
++  },
++  "app/s11/76": {
++    "sha256": "ab027b24df6ea5b090ebc0dad8aa690a0ea0001afd7865bc6d75283fefde70c0",
++    "classification": "typed-output",
++    "origin": "numeric width/length balance",
++    "reason": "Saídas somente de fmtCmV353/fmtM3V353/fmtMetrosV370/fmtPctV370 (Number e toLocaleString). Nenhum rótulo livre; classes/seleção de frases são constantes.",
++    "producers": []
++  },
++  "app/s11/87": {
++    "sha256": "1faab3e4ae456d3c17e7ff5cd9da9c382ea83abe86d5b500d86c50190f529140",
++    "classification": "reviewed-markup",
++    "origin": "catalog records",
++    "reason": "Espécie, produto, qualidade, código, observação e regras textuais escapados. Valores/preços por Number; IDs em data-* escapados; código de ações estático.",
++    "producers": [
++      "normalizarBitolasCadastroV347"
++    ]
++  },
++  "app/s11/89": {
++    "sha256": "38e55e25dbd12d706b1b35e878a2ae87b71d954382d5bce2cdf5dff6141c712d",
++    "classification": "reviewed-markup",
++    "origin": "green stock records",
++    "reason": "Espécie escapada; identificadores via esc ou encodeURIComponent em atributos com aspas duplas. Datas convertidas de timestamps; medidas/contagens agregadas com Number, classes fixas.",
++    "producers": []
++  },
++  "app/s11/90": {
++    "sha256": "1c9154c09f476d55c8deba2525ccf9528898ffbfe7b1c170e31fef6fb99f177a",
++    "classification": "escaped-output",
++    "origin": "aggregated stock rows",
++    "reason": "Espécie e IDs escapados; formatoMedidaItem agora escapado na saída, inclusive produto e bitola livre. Quantidade do grupo é soma por Number em agruparItensMedida; preços/medidas via formatadores.",
++    "producers": []
++  },
++  "app/s11/91": {
++    "sha256": "02e2ed60a261a38d078284b1a440ac22e82bb6b95fd5d4200d4aa5fb42681e34",
++    "classification": "escaped-output",
++    "origin": "stock/load piece rows",
++    "reason": "Nome de produto, bitola e descrição da peça escapados; IDs em data-* escapados. Quantidade do menu é índice/contador ou formatador, handler fixo.",
++    "producers": []
++  },
++  "app/s11/130": {
++    "sha256": "d248f0e09ee3c5ba771455be7c5231a336f1cc1cf7eeb4af7734917226629928",
++    "classification": "escaped-output",
++    "origin": "stock/load piece rows",
++    "reason": "Nome de produto, bitola e descrição da peça escapados; IDs em data-* escapados. Quantidade do menu é índice/contador ou formatador, handler fixo.",
++    "producers": []
++  },
++  "app/s11/93": {
++    "sha256": "2677524f7c13b1de3b9c6c7309896ea98533f2ff1eb01f8c67087f79f56434b0",
++    "classification": "reviewed-markup",
++    "origin": "stock sheets",
++    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
++    "producers": [
++      "badgeReservaEstoqueV356",
++      "lastroLabelV826",
++      "rotuloBitolaM3"
++    ]
++  },
++  "app/s11/95": {
++    "sha256": "eb7bed1d0fe31393fbd8250765cbcbc51e3fcae782b50b4b313ee198a08c348c",
++    "classification": "reviewed-markup",
++    "origin": "stock sheets",
++    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
++    "producers": [
++      "badgeReservaEstoqueV356",
++      "lastroLabelV826",
++      "rotuloBitolaM3"
++    ]
++  },
++  "app/s11/97": {
++    "sha256": "73976908ca03ece22417b3e83c89261f2079147187c20d45136f40d267406ac8",
++    "classification": "reviewed-markup",
++    "origin": "stock sheets",
++    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
++    "producers": [
++      "badgeReservaEstoqueV356",
++      "lastroLabelV826",
++      "rotuloBitolaM3"
++    ]
++  },
++  "app/s11/99": {
++    "sha256": "7639f1e23eb58f551eaca7ed1074f142f69a7a427f3bd5549cefd95bde2306af",
++    "classification": "reviewed-markup",
++    "origin": "stock sheets",
++    "reason": "Espécie/produto/qualidade/código e IDs escapados; abas usam encodeURIComponent/Number; nomeEstoque é enum. Valores e contagens calculados por Number; títulos PDF em data-*; ações estáticas.",
++    "producers": [
++      "badgeReservaEstoqueV356",
++      "lastroLabelV826",
++      "rotuloBitolaM3"
++    ]
++  },
++  "app/s11/101": {
++    "sha256": "5dd8812f6614ba9d464b97e37dbd5d40ec4d780b27717fdd0afadcfe5b4191c0",
++    "classification": "reviewed-markup",
++    "origin": "stock movement history",
++    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
++    "producers": [
++      "separarDataHoraBR",
++      "historicoOrigemDestino"
++    ]
++  },
++  "app/s11/103": {
++    "sha256": "ffb1cd6a49a6a2fb4142f73c50c6d3191f1d9516a9b0a2b2fedd7134998e8eca",
++    "classification": "reviewed-markup",
++    "origin": "stock movement history",
++    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
++    "producers": [
++      "separarDataHoraBR",
++      "historicoOrigemDestino"
++    ]
++  },
++  "app/s11/105": {
++    "sha256": "fa14061a4b4c685b8ba3153421a61735ca58c58b6b602ee00f92e951cbbbe1d7",
++    "classification": "reviewed-markup",
++    "origin": "stock movement history",
++    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados.",
++    "producers": [
++      "separarDataHoraBR",
++      "historicoOrigemDestino"
++    ]
++  },
++  "app/s11/107": {
++    "sha256": "c563743c0472a8a95b9cdc451f9906a7e549d3d2f1e3bdeb577bdc5212bc4a35",
++    "classification": "escaped-output",
++    "origin": "catalog and stock",
++    "reason": "Nome/código escapados; saldo/preço/mínimo por Number, moeda e num*. Unidade e badge são escolhas fixas.",
++    "producers": []
++  },
++  "app/s11/109": {
++    "sha256": "641808cbb7c90eb0ae3ea3554ca403e5a389dfd50da26ebcfb1527923f9f8c52",
++    "classification": "reviewed-markup",
++    "origin": "production orders",
++    "reason": "escProd em cliente, ID, observação, espécie, medidas e material usado. Helpers de planejamento/checagem/sobras escapam dados. Índices de ações vêm de map/indexOf, booleanos escolhem literals.",
++    "producers": [
++      "observacaoProducaoHtml",
++      "productionCheckHtml",
++      "productionPlanedHtmlV1012",
++      "productionSurplusHtml"
++    ]
++  },
++  "app/s11/111": {
++    "sha256": "c0719f03bc58c034eeaf48bb621fb50239489544d0d12a9fc3dafb1543bbf303",
++    "classification": "reviewed-markup",
++    "origin": "saved order collections",
++    "reason": "aviso é markup local com contagem numérica; partes são blocos locais de pedidos produzidos por htmlPlanilhaOrcamentoGuardado. Sem HTML recebido do banco.",
++    "producers": [
++      "htmlPlanilhaOrcamentoGuardado"
++    ]
++  },
++  "app/s11/112": {
++    "sha256": "ec1eec28c4c6d0f1b0ab170c5d8bd23e6c3d2000defd162e0927b6cf0a5be868",
++    "classification": "fixed",
++    "origin": "local warning and fixed empty states",
++    "reason": "aviso deriva de contagem e textos fixos; termo apenas escolhe mensagem vazia, seu conteúdo não é interpolado.",
++    "producers": []
++  },
++  "app/s11/114": {
++    "sha256": "15ae59dbc7f29bb06f9c1981b3878c32f4d33fe0e0e5794d929486e94cfdf5e2",
++    "classification": "escaped-output",
++    "origin": "date picker input",
++    "reason": "Título escapado; partes[1..3] vêm de regex ancorada que captura exclusivamente dígitos de data. Nenhum texto livre em value.",
++    "producers": []
++  },
++  "app/s11/116": {
++    "sha256": "a429d00122a62d374753c78e1d608844df11382df1a21d0aa66bc51592e89f7b",
++    "classification": "reviewed-markup",
++    "origin": "budget item tables",
++    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
++    "producers": [
++      "unitBudgetRowsV912",
++      "botaoOpcaoOrc",
++      "compOrcamento"
++    ]
++  },
++  "app/s11/117": {
++    "sha256": "d3c64e0e4dfe45d42c254c6635423fa168f4ccd9543297e0c94fa7c5d0eabc28",
++    "classification": "reviewed-markup",
++    "origin": "budget item tables",
++    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
++    "producers": [
++      "unitBudgetRowsV912",
++      "botaoOpcaoOrc",
++      "compOrcamento"
++    ]
++  },
++  "app/s11/119": {
++    "sha256": "d2d5e10d40f9df26f23d04ead0b0d2a050a211e69ef91abfbae165bd8da69363",
++    "classification": "reviewed-markup",
++    "origin": "budget item tables",
++    "reason": "Espécie/IDs e produtos livres escapados; linearPieceText agora escapado na saída; unidades via Number/formatadores. Toggle recebe label/ref escapados; fragmentos CMDP/serviços são produzidos localmente.",
++    "producers": [
++      "unitBudgetRowsV912",
++      "botaoOpcaoOrc",
++      "compOrcamento"
++    ]
++  },
++  "app/s11/123": {
++    "sha256": "163f389776b0d064752f4bc53ae9902a3562bca3858f90d65489a6f5de88f21a",
++    "classification": "escaped-output",
++    "origin": "PDF title plus system clock",
++    "reason": "Título usa esc; data vem de new Date().toLocaleString, não do banco. Avisos e marcação fixos.",
++    "producers": []
++  },
++  "app/s11/138": {
++    "sha256": "9a4a0b5bc27e43ea6257acd944834a3da6fbab8965721f216a5eba367e0da6aa",
++    "classification": "escaped-output",
++    "origin": "PDF title plus system clock",
++    "reason": "Título usa esc; data vem de new Date().toLocaleString, não do banco. Avisos e marcação fixos.",
++    "producers": []
++  },
++  "app/s11/126": {
++    "sha256": "0b94052d11ce1e1b0f1c22c335e35d225aa5651703ea1a76c3d8d88dd8eeaee7",
++    "classification": "reviewed-markup",
++    "origin": "directed calculator preview",
++    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
++    "producers": [
++      "pcPlanilhaHtml",
++      "pcPlanilhaOrcamentoHtml",
++      "pcPlanilhaLinearHtml",
++      "pcPlanilhaEstoqueM3SemValorHtml",
++      "producaoDirecionadaHtml"
++    ]
++  },
++  "app/s11/127": {
++    "sha256": "df782f99f19dd50c3588434627e759c91df854bd23783f7116ca0402b4b94580",
++    "classification": "reviewed-markup",
++    "origin": "directed calculator preview",
++    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
++    "producers": [
++      "pcPlanilhaHtml",
++      "pcPlanilhaOrcamentoHtml",
++      "pcPlanilhaLinearHtml",
++      "pcPlanilhaEstoqueM3SemValorHtml",
++      "producaoDirecionadaHtml"
++    ]
++  },
++  "app/s11/128": {
++    "sha256": "0b94052d11ce1e1b0f1c22c335e35d225aa5651703ea1a76c3d8d88dd8eeaee7",
++    "classification": "reviewed-markup",
++    "origin": "directed calculator preview",
++    "reason": "Produtores locais escapam títulos, espécies, material, observações, IDs; quantidades textuais escapadas. Consulta vazia agora escapa nome selecionado. Demais medidas/índices/totais derivados por Number.",
++    "producers": [
++      "pcPlanilhaHtml",
++      "pcPlanilhaOrcamentoHtml",
++      "pcPlanilhaLinearHtml",
++      "pcPlanilhaEstoqueM3SemValorHtml",
++      "producaoDirecionadaHtml"
++    ]
++  },
++  "app/s11/129": {
++    "sha256": "994adf539a9b3c248bf55d03a07c01f2bdd1a753c970e51fc511d724477ccd2f",
++    "classification": "reviewed-markup",
++    "origin": "stock deficit preview",
++    "reason": "linhas são geradas localmente: nome e descricaoMedidaCargaV388 escapados; falta/medidas via Number. Botões e layout fixos.",
++    "producers": []
++  },
++  "app/s11/132": {
++    "sha256": "faf5f1b466de55bfabdad76edd47e5c685e7387beb4f6b0a20cd30d6530b09df",
++    "classification": "reviewed-markup",
++    "origin": "load original/commercial/transport documents",
++    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
++    "producers": [
++      "htmlCopiaComercialV400",
++      "documentoEmpresaHtmlV421",
++      "documentoClienteHtmlV407",
++      "documentoTransporteHtmlV414",
++      "blocosEspeciesPdfV406",
++      "blocoRomaneioV418",
++      "resumoFinanceiroHtmlV403",
++      "orderDocHtmlV767",
++      "unitLoadTableV912"
++    ]
++  },
++  "app/s11/133": {
++    "sha256": "192568edc5b6e8f8906cf9cd3d124b0ba6389bdc4f1f85b624adf7d93ca697fe",
++    "classification": "reviewed-markup",
++    "origin": "load original/commercial/transport documents",
++    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
++    "producers": [
++      "htmlCopiaComercialV400",
++      "documentoEmpresaHtmlV421",
++      "documentoClienteHtmlV407",
++      "documentoTransporteHtmlV414",
++      "blocosEspeciesPdfV406",
++      "blocoRomaneioV418",
++      "resumoFinanceiroHtmlV403",
++      "orderDocHtmlV767",
++      "unitLoadTableV912"
++    ]
++  },
++  "app/s11/134": {
++    "sha256": "2883b9aaffa42c8f4b0a2d07f2102109b1a96098ad546adefb2d3997bbd4504c",
++    "classification": "reviewed-markup",
++    "origin": "load original/commercial/transport documents",
++    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
++    "producers": [
++      "htmlCopiaComercialV400",
++      "documentoEmpresaHtmlV421",
++      "documentoClienteHtmlV407",
++      "documentoTransporteHtmlV414",
++      "blocosEspeciesPdfV406",
++      "blocoRomaneioV418",
++      "resumoFinanceiroHtmlV403",
++      "orderDocHtmlV767",
++      "unitLoadTableV912"
++    ]
++  },
++  "app/s11/141": {
++    "sha256": "59b5794053c7f231707c7e20f8885d8baeafb92c4137dfd97079790b5ffc6ee0",
++    "classification": "reviewed-markup",
++    "origin": "load original/commercial/transport documents",
++    "reason": "Produtores locais escapam empresa/cliente/endereço/observações/produto/qualidade/IDs. Percentuais/preços/calculados ficam em contexto numérico ou escapados; original e cópia mantêm mesma função/aritimética.",
++    "producers": [
++      "htmlCopiaComercialV400",
++      "documentoEmpresaHtmlV421",
++      "documentoClienteHtmlV407",
++      "documentoTransporteHtmlV414",
++      "blocosEspeciesPdfV406",
++      "blocoRomaneioV418",
++      "resumoFinanceiroHtmlV403",
++      "orderDocHtmlV767",
++      "unitLoadTableV912"
++    ]
++  },
++  "app/s11/137": {
++    "sha256": "fd4707fb8f4c9b4237e6500c8a950fd631bd24c625e705d73635056bab4fec5d",
++    "classification": "reviewed-markup",
++    "origin": "fiscal internal simulation",
++    "reason": "linha/status escapam valores cadastrais e fiscais; produtoRows/detalhesFiscais escapam descrição/códigos. Quantidades/totais numéricos; sem emissão/HTML externo.",
++    "producers": []
++  },
++  "app/s11/140": {
++    "sha256": "e41cea4a3ba6c43e18f6914bc71d8679da43dde2b136168693f9520fcbde0a76",
++    "classification": "reviewed-markup",
++    "origin": "load listing/forms",
++    "reason": "Menu usa esc em nomes/data/IDs; campos cliente/transporte/fiscal escapados, textarea escapado. Percentual agora escapado no value; status/classe retornam enums; idx/n são índices locais.",
++    "producers": [
++      "formularioFinanceiroHtmlV403",
++      "formularioClienteV407",
++      "formularioTransporteV414",
++      "formularioFiscalV559",
++      "planilhaBlocosCargaV599",
++      "htmlCopiaComercialV400"
++    ]
++  },
++  "app/s11/142": {
++    "sha256": "0db370913958a85fcd3ca005caaf0fc67d9a3da63a698fc0bffcd425fd942151",
++    "classification": "dom-serialization",
++    "origin": "locally generated note DOM",
++    "reason": "numeroPedido e parcela no title usam escapePromissoria; promissoriaCss é constante. sheet é DOM do produtor promissoriaSheet e assinatura é img.src validada pelo servidor; serialização não recebe HTML livre.",
++    "producers": [
++      "promissoriaSheet"
++    ]
++  },
++  "app/s11/144": {
++    "sha256": "6a0620a882f7a79eaf21f0547f9b2353281ee1f25704408e7cc887c2e16827f2",
++    "classification": "fixed",
++    "origin": "local promissory CSS and literal form",
++    "reason": "promissoriaCss é constante versionada; orderId só escolhe atributo hidden ou botão literal. Campos livres são preenchidos por value/textContent após criação.",
++    "producers": []
++  },
++  "app/s11/145": {
++    "sha256": "79c276b0fadb5b02658a7c94efe2b73e402cbc984032138c7a0bf802ee9b5a6d",
++    "classification": "reviewed-markup",
++    "origin": "promissory snapshot and form values",
++    "reason": "Nome/empresa/endereço/produto/detalhes/local/data escapados; parcela.numero/quantidade agora escapados. Logo raster base64 validado por regex; moeda convertida por valorPromissoria.",
++    "producers": [
++      "promissoriaSheet"
++    ]
++  },
++  "app/s11/146": {
++    "sha256": "54ff768e1f7a1467f1e4153c6927e47c5a60c5b32818a3e647d850fd91e86c23",
++    "classification": "reviewed-markup",
++    "origin": "promissory snapshot and form values",
++    "reason": "Nome/empresa/endereço/produto/detalhes/local/data escapados; parcela.numero/quantidade agora escapados. Logo raster base64 validado por regex; moeda convertida por valorPromissoria.",
++    "producers": [
++      "promissoriaSheet"
++    ]
++  },
++  "app/s11/147": {
++    "sha256": "c7f8c37ef441df9a92a54702c87f5d5a6b25abe5e3a73d403808a2b2330d393c",
++    "classification": "escaped-output",
++    "origin": "optional parcel number",
++    "reason": "parcela agora passa por esc no título do recebimento; campos restantes são fixos e preenchidos via DOM.",
++    "producers": []
++  },
++  "production/app/s11/96": {
++    "sha256": "c4fb2368aa180be039b316615be2c1f454b6225250cc021b45476930768864d8",
++    "classification": "reviewed-markup",
++    "origin": "stock movement history",
++    "reason": "Data/hora, espécie, origem e destino escapados (inclui fallback de data malformada). Quantidade/medidas/volumes numéricos; abas usam URI encoding em atributo duplamente delimitado; PDF usa dados. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
++    "producers": [
++      "separarDataHoraBR",
++      "historicoOrigemDestino"
++    ]
++  },
++  "production/app/s11/104": {
++    "sha256": "b9e9bf37528dce827fdbc1c9e359fb1c5d037d0e52870c8e3cdc1147ce482260",
++    "classification": "reviewed-markup",
++    "origin": "production orders",
++    "reason": "escProd em cliente, ID, observação, espécie, medidas e material usado. Helpers de planejamento/checagem/sobras escapam dados. Índices de ações vêm de map/indexOf, booleanos escolhem literals. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
++    "producers": [
++      "observacaoProducaoHtml",
++      "productionCheckHtml",
++      "productionPlanedHtmlV1012",
++      "productionSurplusHtml"
++    ]
++  },
++  "production/app/s11/134": {
++    "sha256": "ebab897c4fb39acdbcbfeaa6b43bbb816c79240c01a68f6ac64fdfe843a9cec9",
++    "classification": "reviewed-markup",
++    "origin": "load listing/forms",
++    "reason": "Menu usa esc em nomes/data/IDs; campos cliente/transporte/fiscal escapados, textarea escapado. Percentual agora escapado no value; status/classe retornam enums; idx/n são índices locais. Variante de produção conferida separadamente: diferenças limitadas a textos/funcionalidades de prévia; nome adicional de cliente usa esc.",
++    "producers": [
++      "formularioFinanceiroHtmlV403",
++      "formularioClienteV407",
++      "formularioTransporteV414",
++      "formularioFiscalV559",
++      "planilhaBlocosCargaV599",
++      "htmlCopiaComercialV400"
++    ]
++  }
++}
+diff --git a/docs/reviews/pr12-a6-xss-csp.md b/docs/reviews/pr12-a6-xss-csp.md
+new file mode 100644
+index 0000000..51a04cb
+--- /dev/null
++++ b/docs/reviews/pr12-a6-xss-csp.md
+@@ -0,0 +1,91 @@
++# A6 — saídas HTML e proposta de CSP
++
++Dados cadastrados podiam entrar como marcação em descrições de peças, previsões de entrega antigas, consulta vazia da espécie e alguns identificadores de ações. Este lote escapa esses valores na saída e move os identificadores restantes para `data-*`. Os cálculos, preços, persistência, autorizações e operações de estoque não foram alterados. A cópia comercial conserva seus produtores, valores e ações; somente o `value` de percentual recebe escape HTML.
++
++Base remota: `23822a2d96b64c64f18f053879689152a6ea0714`, branch `chatgpt/auditoria-a3`. O checkout local tinha SHA de metadados diferente (`ca5c33f`), mas a mesma árvore `a59b7e4df9a914dd03c4866af4cbf20da4e69173`. O novo commit remoto usa o pai remoto correto e a árvore local testada. Não foi criado PR, feito merge, deploy ou ativação. Main e PR 12 continuam fora deste lote.
++
++## Inventário e contrato da revisão
++
++`scripts/audit-html-security.mjs` usa Acorn sobre todos os scripts do HTML compilado, incluindo o TEMPLATE decodificado. Não conta menções em comentários ou strings. Inclui escritas em `innerHTML` (inclusive `+=`), `outerHTML`, `srcdoc`, `insertAdjacentHTML`, `createContextualFragment` e `document/doc.write`. `store.write` é armazenamento e não entra como DOM. Não encontramos `outerHTML=` nem `createContextualFragment` neste artefato.
++
++| Artefato | innerHTML | insertAdjacentHTML | srcdoc | document.write | Total |
++|---|---:|---:|---:|---:|---:|
++| Prévia | 152 | 2 | 2 | 1 | 157 |
++| Produção | 146 | 2 | 2 | 1 | 151 |
++
++A contagem não caiu: as correções são nas expressões e nos produtores, mantendo a marcação necessária para tabelas, documentos e ícones. A diferença entre prévia/produção já existe no build e foi revisada separadamente; não se transporta a revisão cegamente entre variantes.
++
++`pr12-a6-sink-review.json` contém classificação manual, origem, justificativa, produtores relevantes e SHA-256 de cada expressão (157 da prévia e 3 expressões adicionais diferentes em produção). Classes: `fixed`, `escaped-output`, `typed-output`, `reviewed-markup`, `dom-serialization`. `typed-output` significa dados convertidos por Number/formatadores, ou contadores/enums locais, não uma autorização para interpolar qualquer string numérica. `reviewed-markup` significa produtor local rastreado, não HTML livre aceito do banco. Exemplos: cabeçalho empresarial escapa nome/endereço e restringe logo raster base64; documentos de pedido/carga escapam campos livres e IDs; estoque agrega quantidades numericamente.
++
++O SHA do HTML inteiro também está fixado em `pr12-a6-artifacts.json`: mudança em produtor, helper ou script exige nova revisão, mesmo que a expressão final `host.innerHTML=html` permaneça igual. Fonte novo/desconhecido faz o inventário falhar como PENDING. Não é análise automática de taint nem prova matemática de ausência de XSS. A conclusão da inspeção é: **nenhuma saída dinâmica sem tratamento identificada no recorte integral deste HTML**, sujeita à revisão independente do Muse.
++
++Superfícies externas conferidas separadamente: `public/toras.mjs` monta formulário literal; `public/assinar-promissoria/app.mjs` usa o produtor `promissoriaSheet`; `public/promissoria-document.mjs` gera a impressão a partir desse DOM. As outras telas públicas examinadas usam criação de DOM/textContent em vez de novos sinks HTML. O inventário lexical complementar está nas evidências; não constitui análise completa do backend nem de dependências externas/Firebase.
++
++## Correções por contexto
++
++- `scripts/xss-output-contexts-build.mjs`, executado no fim do build da interface em prévia e produção, escapa descrições de produto/bitola no estoque e nas peças da carga, espécie na consulta vazia da calculadora, quantidades textuais, datas e vencimento do serviço de toras, referências/rótulos de serviço, parcelas do recebimento e campos de histórico de compras de toras. Prefixos de formulários derivados de IDs salvos também são escapados.
++- O resumo por unidade tinha um `onclick` construído por concatenação, que não era encontrado pela transformação anterior de templates. Agora usa `data-html-unit-ids` escapado e handler estático.
++- `ui/planed-stock.js` tinha escape HTML de ID dentro de uma string JavaScript. Agora usa `data-planed-entry-id` e `data-planed-stock`, preservando os argumentos originais do clique.
++- `public/promissoria-document.mjs` escapa também o número e a quantidade de parcelas. Os demais campos já eram escapados; logo continua restrito a raster base64.
++- As âncoras do build validam as ocorrências esperadas e distinguem a previsão do pedido na prévia e na produção. Alteração inesperada interrompe o build; não existe sanitização geral de HTML que apague tabelas ou ações legítimas.
++
++Não foram alterados: funções Netlify, regras/índices Firebase, filas, contadores/quota, decisões do A3, formatação de preços, funções de original/cópia, service worker ou configurações Netlify.
++
++## Testes e resultado
++
++Build completo executado em cópias isoladas, com `CONTEXT=deploy-preview` e `CONTEXT=production`; ambos passaram. Os artefatos gerados não substituem o HTML-base versionado.
++
++- Suíte de prévia no candidato final: **235/235 arquivos**, fail 0, skipped 0.
++- Verificação direcionada em produção: **69/69 testes**, fail 0, skipped 0: 66 cenários de dados, 1 contrato do build e 2 de inventário.
++- Payloads: `<script>`, `onerror`, quebra de aspas de JS, quebra de atributos, fechamento de textarea/SVG e nome normal com acentos/ampersand/aspas. Cobrem cliente, telefone/endereço/observação, produto/bitola, datas/vencimento, IDs, parcelas, histórico de toras e chaves de SVG.
++- Os renderizadores reais são extraídos do HTML construído; os testes conferem texto literal, ausência de nós/atributos injetados e os argumentos de cliques. Dependências de domínio são simuladas; não há banco real. JSDOM usa `outside-only`: não afirmamos execução automática de scripts por JSDOM; verificamos a ausência estrutural e acionamos os handlers legítimos. Chromium complementa a prova de execução.
++- Regressões existentes de documentos, cópia comercial, estoque, produção e promissórias passaram na suíte; não foram enfraquecidas ou removidas.
++
++Logs iniciais estão preservados: fixtures DOM faltavam globals e usavam `tr` dentro de `div`; corrigidos com globals de teste e `tbody` válido. O build inicialmente detectou que a produção tem texto de data diferente e foi corrigido com âncora específica. Uma data condicional adicional do serviço de toras foi encontrada na revisão final; foi escapada, recebeu teste e a suíte completa foi reexecutada. Os resultados finais se referem às execuções após essas correções de fixture e de build.
++
++Acorn 8.19.2, JSDOM 26.1.0 e Playwright Core 1.62.1 declarados como devDependencies. Nesta execução foram usadas as instalações locais existentes via `SM_AUDIT_ACORN`, `SM_SELECT_JSDOM` e `SM_AUDIT_PLAYWRIGHT`; não foi provada instalação limpa/CI/lockfile nesta etapa. A7 continua separado.
++
++## CSP proposta, não ativada
++
++`docs/security/csp-report-only-proposal.json` **não é consumido** pelo build nem pelo Netlify. `public/_headers` e `netlify.toml` não mudaram. Report-only precisa de cabeçalho HTTP; não foi colocado meta CSP que finja aplicar report-only.
++
++Duas propostas explícitas:
++
++1. **Compatibilidade:** origens do próprio site, SDK em `www.gstatic.com`, conexões Google de Auth/Firestore/instalação, imagens raster/data/blob, frames próprios, worker próprio. Mantém `unsafe-inline` para scripts/eventos/estilos legados. **Não é barreira eficaz contra XSS inline**; apenas proposta inicial de inventário de origens.
++2. **Diagnóstico de migração:** remove permissão inline de scripts/eventos/estilos, sempre em report-only no ensaio. Mede o que uma política futura restritiva quebraria. Para a restrição real: migrar eventos para listeners, resolver scripts inline via hash/nonce compatível com iframe/prints e revisar estilos dinâmicos antes de aprovar aplicação.
++
++Não há fonte remota de fontes/CDNs além do SDK no HTML principal examinado; namespaces SVG/OpenXML não são downloads. Origem de navegação WhatsApp não é origem de script. Redirecionamentos reais de pagamento/Firebase e eventuais recursos carregados pelo SDK ainda precisam ser observados em ambiente isolado hospedado. Política final das páginas públicas deve preservar suas restrições já existentes de enquadramento.
++
++### Medição local em Chromium
++
++`scripts/measure-csp-local.mjs` serve somente em loopback e aplica os cabeçalhos **Report-Only** às respostas locais. Requisições externas do browser são bloqueadas; não faz login, pagamentos nem chamadas reais ao Firebase. Usa dados sintéticos e produtores reais de estoque aplainado/formulários de pagamento.
++
++Chromium **154.0.8037.57**, artefato final da prévia com hash do manifesto:
++
++- 2 execuções, compatibilidade e diagnóstico; ambas executam os scripts e cliques legítimos; nenhum payload executa, nenhum elemento/atributo ativo aparece, IDs chegam intactos.
++- Compatibilidade: **0 relatórios no recorte observado**.
++- Diagnóstico: **11 relatórios**: 3 na fixture (script, evento e estilo inline); 8 no login real local (6 scripts, 1 bloco de estilo e 1 atributo style). Todos com disposição `report`, sem bloquear a interface.
++- Inventário estático da prévia: 7 scripts externos à interface, 34 scripts no app, 320 blocos de estilo, 275 atributos de eventos nos tipos enumerados. Contagens estáticas não são número de violações executadas: o navegador pode agrupar relatórios e o app autenticado completo não foi aberto.
++- Primeira tentativa do servidor local falhou com `listen EPERM`; a execução com permissão adicional de rede passou. Log final preservado; a primeira falha de loopback está identificada como registro narrativo, pois seu log bruto foi sobrescrito pela segunda execução.
++
++**SEM EVIDÊNCIA hospedada**: headers reais, login Auth/IAM, todos os fluxos autenticados, emissão/retorno Mercado Pago, impressão completa em aparelho, offline/SW e navegação real mobile. Não fechamos esses pontos com o ensaio local. CSP restritiva continua dependendo de aprovação e validação próprias.
++
++Não foi escolhido coletor de relatórios de produção. Mesmo sem `report-sample`, relatórios podem conter URL do documento e tokens; ativação futura exige redigir URLs/tokens antes de armazenar, limitar corpo/retenção e definir custos. Nenhuma telemetria foi enviada a terceiros.
++
++## Evidências e reprodução
++
++Pasta: `docs/reviews/evidence-a6-xss-csp/`. Manifesto cobre fontes alteradas, relatório, inventários, patch e logs. Os hashes dos dois HTMLs estão no resumo do artefato; os HTMLs de 5 MB não são duplicados no Git. O Muse pode conferir fontes e patch direto no commit da branch de auditoria.
++
++Após instalar as dependências e Chromium, executar o build **numa cópia isolada** (o build modifica seus arquivos de saída):
++
++```sh
++CONTEXT=deploy-preview sh -c '<comando build.command de netlify.toml>'
++node scripts/audit-html-security.mjs public/index.html
++node --test tests/*.test.mjs
++node --test --test-isolation=none tests/xss-output-contexts.test.mjs tests/html-security-inventory.test.mjs
++SM_AUDIT_CHROMIUM=/usr/bin/chromium node scripts/measure-csp-local.mjs public review/a6-csp-local
++```
++
++Para produção, partir novamente do HTML-base e executar com `CONTEXT=production`; a compilação de prévia já pronta não é uma entrada válida para trocar de contexto. Comandos exatos usados nesta execução estão em `commands.txt` das evidências.
++
++A6 está pronto para auditoria do código/inventário e da medição local; não constitui aprovação de publicação. Critério de fechamento hospedado permanece pendente caso Lorenzo/Muse exijam prova do app completo sob CSP report-only no ambiente isolado.
+diff --git a/docs/security/csp-report-only-proposal.json b/docs/security/csp-report-only-proposal.json
+new file mode 100644
+index 0000000..d4368dd
+--- /dev/null
++++ b/docs/security/csp-report-only-proposal.json
+@@ -0,0 +1,16 @@
++{
++  "status": "proposal-only; never consumed by Netlify or the production build",
++  "header": "Content-Security-Policy-Report-Only",
++  "routes": ["/", "/index.html", "/producao/", "/assinar-promissoria/", "/documento-compartilhado/", "/orcamento-online/"],
++  "compatibility": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; script-src-attr 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'self'",
++  "migrationDiagnostic": "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://www.gstatic.com; script-src-attr 'none'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebaseinstallations.googleapis.com; frame-src 'self' blob:; worker-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'self'",
++  "localReportPath": "/__a6-csp-report",
++  "productionCollector": null,
++  "limitations": [
++    "unsafe-inline compatibility is not an XSS barrier; migration diagnostic measures removal blockers without enforcing them",
++    "Only local Chromium with synthetic data is measured; real Firebase, payment redirects, mobile offline updates, all authenticated screens and hosted headers need separate proof",
++    "No report-sample: reports can still carry document URLs; any hosted collector needs URL/token redaction, payload limits and retention decisions before activation",
++    "CSP report-only must be an HTTP response header, not a meta tag; this file activates nothing",
++    "No external fonts or script CDNs besides www.gstatic.com were found in the compiled main artifact; dependency origins must be checked after SDK version changes"
++  ]
++}
+diff --git a/package.json b/package.json
+index 35b7e30..22b4562 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,14 @@
+     "@google-cloud/firestore": "^7.11.0",
+     "firebase-admin": "^13.0.0"
+   },
++  "devDependencies": {
++    "acorn": "8.19.2",
++    "jsdom": "26.1.0",
++    "playwright-core": "1.62.1"
++  },
+   "scripts": {
+-    "test": "node --test tests/*.test.mjs"
++    "test": "node --test tests/*.test.mjs",
++    "audit:html": "node scripts/audit-html-security.mjs",
++    "audit:csp:local": "node scripts/measure-csp-local.mjs"
+   }
+ }
+diff --git a/public/promissoria-document.mjs b/public/promissoria-document.mjs
+index 2e7cc3a..be7ad88 100644
+--- a/public/promissoria-document.mjs
++++ b/public/promissoria-document.mjs
+@@ -83,7 +83,7 @@ export function promissoriaSheet(numeroPedido, snapshot, vencimento, local, emis
+     ${recebidoPedidos>0&&!pagamento&&!creditoNaEmissao?`<div class="promissoria-total">${snapshot.origem==='pedido'?'CRÉDITO UTILIZADO NO PEDIDO':'RECEBIDO NOS PEDIDOS INCLUÍDOS'}: ${valorPromissoria(recebidoPedidos)}</div>`:''}
+     <hr class="promissoria-cut">
+     <section class="promissoria-note"><div class="promissoria-band promissoria-side">REPÚBLICA FEDERATIVA DO BRASIL</div><div>
+-      <h3>NOTA PROMISSÓRIA${parcela?` · PARCELA ${parcela.numero}/${parcela.quantidade}`: ''}</h3>
++      <h3>NOTA PROMISSÓRIA${parcela?` · PARCELA ${escapePromissoria(parcela.numero)}/${escapePromissoria(parcela.quantidade)}`: ''}</h3>
+       <table><tbody>
+         <tr><td><b>Número</b> ${escapePromissoria(numeroPedido)}</td><td><b>Vencimento</b> ${data}</td><td><b>Valor</b> ${valorNota}</td></tr>
+         <tr><td colspan="3"><b>Empresa</b> ${escapePromissoria(empresa.nome)}${empresa.cnpj?' · CNPJ '+escapePromissoria(empresa.cnpj):''}</td></tr>
+diff --git a/scripts/audit-html-security.mjs b/scripts/audit-html-security.mjs
+new file mode 100644
+index 0000000..83a50e6
+--- /dev/null
++++ b/scripts/audit-html-security.mjs
+@@ -0,0 +1,12 @@
++import {readFileSync} from 'node:fs';
++import {sinksOf,sha256} from './lib/html-security-audit.mjs';
++const file=process.argv[2]||'public/index.html',html=readFileSync(file,'utf8');
++const reviews=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-sink-review.json',import.meta.url),'utf8'));
++const artifacts=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-artifacts.json',import.meta.url),'utf8'));
++const artifactReviewed=Object.values(artifacts).some(row=>row?.sha256===sha256(html));
++const byHash=new Map(Object.values(reviews).map(review=>[review.sha256,review]));
++const sinks=sinksOf(html).map(sink=>{const review=reviews[sink.id]?.sha256===sink.sha256?reviews[sink.id]:byHash.get(sink.sha256);return {...sink,review:artifactReviewed&&review?.sha256===sink.sha256?review:{classification:'PENDING',reason:!artifactReviewed?'unreviewed artifact or upstream producer; manual review required':review?'source changed; manual review required':'new sink; manual review required'}};});
++const pending=sinks.filter(s=>s.review.classification==='PENDING');
++const result={artifactSha256:sha256(html),scope:'compiled main HTML including decoded iframe; extensions and public routes listed separately',artifactReviewed,total:sinks.length,byKind:sinks.reduce((out,s)=>(out[s.kind]=(out[s.kind]||0)+1,out),{}),pending:pending.length,limit:'Manual source review, not a proof of all possible data states or automatic taint analysis. SHA prevents silently inheriting review for changed expressions.',sinks};
++process.stdout.write(JSON.stringify(result,null,2)+'\n');
++if(pending.length)process.exitCode=1;
+diff --git a/scripts/lib/html-security-audit.mjs b/scripts/lib/html-security-audit.mjs
+new file mode 100644
+index 0000000..f2400f7
+--- /dev/null
++++ b/scripts/lib/html-security-audit.mjs
+@@ -0,0 +1,40 @@
++// Static inventory, not a taint analyser. Every dynamic fragment requires human review.
++import {createHash} from 'node:crypto';
++import {createRequire} from 'node:module';
++const require=createRequire(import.meta.url);
++export const sha256=value=>createHash('sha256').update(value).digest('hex');
++export function parser(){return require(process.env.SM_AUDIT_ACORN||'acorn');}
++export function walk(node,visitor,ancestors=[]){
++ if(!node||typeof node.type!=='string')return;
++ visitor(node,ancestors);
++ for(const [key,value] of Object.entries(node)){
++  if(key==='loc')continue;
++  if(Array.isArray(value))for(const child of value)walk(child,visitor,[...ancestors,node]);
++  else if(value&&typeof value.type==='string')walk(value,visitor,[...ancestors,node]);
++ }
++}
++export function templateOf(html){const match=html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/);if(!match)throw Error('TEMPLATE missing');return JSON.parse(match[1]);}
++export function scriptsOf(html){
++ return [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map((match,index)=>({index:index+1,attributes:match[1],code:match[2]})).filter(s=>s.code.trim());
++}
++export function parse(code){return parser().parse(code,{ecmaVersion:'latest',sourceType:'module',locations:true});}
++export function functionsOf(html){
++ const found=new Map();for(const script of scriptsOf(html))walk(parse(script.code),node=>{if(node.type==='FunctionDeclaration'&&node.id)found.set(node.id.name,script.code.slice(node.start,node.end));});return found;
++}
++export function sinksOf(html){
++ const rows=[];
++ for(const [scope,source] of [['outer',html],['app',templateOf(html)]])for(const script of scriptsOf(source)){
++  let occurrence=0;
++  walk(parse(script.code),(node,ancestors)=>{
++   const property=n=>n?.type==='MemberExpression'?(n.computed?n.property.value:n.property.name):null;
++   const prop=property(node.type==='AssignmentExpression'?node.left:node.type==='CallExpression'?node.callee:null);
++   const assignment=node.type==='AssignmentExpression'&&['innerHTML','outerHTML','srcdoc'].includes(prop);
++   const call=node.type==='CallExpression'&&(['insertAdjacentHTML','createContextualFragment'].includes(prop)||['write','writeln'].includes(prop)&&['document','doc'].includes(node.callee.object?.name));
++   if(!assignment&&!call)return;
++   const fn=ancestors.findLast(n=>['FunctionDeclaration','FunctionExpression','ArrowFunctionExpression'].includes(n.type));
++   const code=script.code.slice(node.start,node.end);
++   rows.push({id:`${scope}/s${script.index}/${++occurrence}`,scope,script:script.index,line:node.loc.start.line,kind:prop,operator:assignment?node.operator:null,function:fn?.id?.name||'(callback/global)',sha256:sha256(code),code});
++  });
++ }
++ return rows;
++}
+diff --git a/scripts/measure-csp-local.mjs b/scripts/measure-csp-local.mjs
+new file mode 100644
+index 0000000..937fe8d
+--- /dev/null
++++ b/scripts/measure-csp-local.mjs
+@@ -0,0 +1,58 @@
++// Local loopback only. No real Auth, payment, Firebase, credentials or production headers.
++import http from 'node:http';
++import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
++import {createRequire} from 'node:module';
++import {resolve,extname} from 'node:path';
++import {functionsOf,templateOf,sha256,scriptsOf} from './lib/html-security-audit.mjs';
++const require=createRequire(import.meta.url),{chromium}=require(process.env.SM_AUDIT_PLAYWRIGHT||'playwright-core');
++const publicRoot=resolve(process.argv[2]||'public'),output=resolve(process.argv[3]||'review/a6-csp-local');mkdirSync(output,{recursive:true});
++const html=readFileSync(resolve(publicRoot,'index.html'),'utf8'),app=templateOf(html),fns=functionsOf(app);
++const proposal=JSON.parse(readFileSync(new URL('../docs/security/csp-report-only-proposal.json',import.meta.url),'utf8'));
++const payloads=['<script>window.__a6Injected=1</script>','<img src=x onerror="window.__a6Injected=1">',`');window.__a6Injected=1;//`,`" autofocus onfocus="window.__a6Injected=1`,'</textarea><svg onload="window.__a6Injected=1">'];
++// Execute actual stock renderer in Chromium, not a rewritten copy of its output.
++const fixture=`<!doctype html><meta charset="utf-8"><style>body{font:16px sans-serif}</style><div id="stock"></div><div id="fields"></div><script>
++const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++let estoquePlanilhaAtivo='estoque1';const planedStockMatchesV992=()=>true;
++${fns.get('renderPlanedStockV992')}
++${fns.get('purchasePaymentFieldsV757')}
++const payloads=${JSON.stringify(payloads).replaceAll('<','\\u003c')};
++window.__a6Clicks=[];
++window.abrirPecasLinhaV224=(...args)=>window.__a6Clicks.push(args);
++const root=document.getElementById('stock');
++for(const id of payloads){const host=document.createElement('section');root.append(host);renderPlanedStockV992(host,host,[{id,madeira:id,quantidade:1,volume:1,espessura:5,largura:12,comprimento:4}],'Estoque 1');host.querySelector('[data-planed-entry-id]').click();}
++document.getElementById('fields').innerHTML=payloads.map(purchasePaymentFieldsV757).join('');
++window.__a6Done=true;
++</script>`;
++let reports=[],active='compatibility';const externalAttempts=[];
++const server=http.createServer((req,res)=>{
++ if(req.url.startsWith('/__a6-csp-report?policy=')){
++  const policy=new URL(req.url,'http://localhost').searchParams.get('policy');
++  if(!['compatibility','migrationDiagnostic'].includes(policy)){res.writeHead(400);res.end();return;}
++  let body='';req.on('data',chunk=>{body+=chunk;if(body.length>65536)req.destroy();});req.on('end',()=>{try{const r=JSON.parse(body)['csp-report'];reports.push({policy,directive:r['effective-directive'],blocked:r['blocked-uri'],disposition:r.disposition,document:new URL(r['document-uri']).pathname});}catch{}res.writeHead(204);res.end();});return;
++ }
++ res.setHeader(proposal.header,proposal[active]+'; report-uri /__a6-csp-report?policy='+active);res.setHeader('Cache-Control','no-store');
++ if(req.url==='/fixture'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(fixture);return;}
++ const path=new URL(req.url,'http://localhost').pathname;const target=resolve(publicRoot,'.'+(path==='/'?'/index.html':path));if(!target.startsWith(publicRoot+'/')){res.writeHead(403);res.end();return;}
++ try{const data=readFileSync(target);res.setHeader('Content-Type',extname(target)==='.mjs'?'text/javascript':extname(target)==='.html'?'text/html':'text/plain');res.end(data);}catch{res.writeHead(404);res.end();}
++});
++await new Promise((ok,fail)=>{server.once('error',fail);server.listen(0,'127.0.0.1',ok);});
++const origin='http://127.0.0.1:'+server.address().port;let browser;
++try{
++ browser=await chromium.launch({executablePath:process.env.SM_AUDIT_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
++ const runs=[];
++ for(const policy of ['compatibility','migrationDiagnostic']){
++  active=policy;const context=await browser.newContext({serviceWorkers:'block'});
++  await context.route('**/*',async route=>{if(route.request().url().startsWith(origin+'/'))return route.continue();externalAttempts.push({policy,origin:new URL(route.request().url()).origin});return route.abort();});
++  const page=await context.newPage();
++  await page.goto(origin+'/fixture');await page.waitForFunction(()=>window.__a6Done===true);await page.waitForTimeout(350);
++  const result=await page.evaluate(()=>({executed:window.__a6Done===true,injected:window.__a6Injected===1,clicks:window.__a6Clicks,unexpected:document.querySelectorAll('[onerror],[onfocus],[autofocus],svg[onload],img[src=x]').length}));
++  if(!result.executed||result.injected||result.unexpected||result.clicks.length!==payloads.length||result.clicks.some((args,i)=>args[2]!==payloads[i]))throw Error('Local XSS/control failure');
++  await page.goto(origin+'/');await page.waitForTimeout(500);const title=await page.title();
++  runs.push({policy,fixture:result,mainLoginLoaded:title,scope:'local login boot with external SDK requests blocked, plus real extracted planed renderer and payment-field builder; no real login or full authenticated app'});
++  await context.close();
++ }
++ const count={};for(const r of reports){const key=r.policy+'/'+r.document+'/'+r.directive+'/'+r.blocked;count[key]=(count[key]||0)+1;}
++ const result={browser:await browser.version(),artifactSha256:sha256(html),generatedAt:new Date().toISOString(),header:proposal.header,reportOnly:true,productionModified:false,runs,reports,counts:count,externalAttempts,staticInline:{outer:scriptsOf(html).length,app:scriptsOf(app).length,appStyleTags:(app.match(/<style\b/g)||[]).length,inlineEventAttributes:(app.match(/\bon(?:click|change|input|keydown)\s*=/g)||[]).length},limitations:proposal.limitations};
++ writeFileSync(resolve(output,'measurement.json'),JSON.stringify(result,null,2)+'\n');
++ console.log(JSON.stringify({runs:runs.length,reportCount:reports.length,counts:count,externalRequestsBlocked:externalAttempts.length}));
++}finally{await browser?.close();await new Promise(ok=>server.close(ok));}
+diff --git a/scripts/pending-preview-build.mjs b/scripts/pending-preview-build.mjs
+index 3367915..2eabf2a 100644
+--- a/scripts/pending-preview-build.mjs
++++ b/scripts/pending-preview-build.mjs
+@@ -1,3 +1,4 @@
++import {applyXssOutputContextsV1027} from './xss-output-contexts-build.mjs';
+ import {applyUniqueBlockIdsV1026} from './unique-block-ids-build.mjs';
+ import {applyOfflineStockQueueV1025} from './offline-stock-queue-build.mjs';
+ import {applyHtmlLoadActionsV1022} from './html-load-actions-build.mjs';
+@@ -361,6 +362,7 @@ export function applyPendingPreview(html){
+  app=applyOfflineStockQueueV1025(app);
+  app=applyHtmlRecordActionsV1021(app);
+  app=applyHtmlLoadActionsV1022(app);
++ app=applyXssOutputContextsV1027(app,{preview:financePreviewContext(process.env.CONTEXT)});
+  app=applyUniqueBlockIdsV1026(app);
+  return applyUnitReceiptOuterV912(applyDeliveryReceiptOuterV765(html.slice(0,start)+JSON.stringify(app).replaceAll('</','<\\/')+html.slice(end),read('ui/delivery-receipt-root.js')));
+ }
+diff --git a/scripts/xss-output-contexts-build.mjs b/scripts/xss-output-contexts-build.mjs
+new file mode 100644
+index 0000000..eec9658
+--- /dev/null
++++ b/scripts/xss-output-contexts-build.mjs
+@@ -0,0 +1,162 @@
++// A6_OUTPUT_CONTEXTS_V1027 — escape at HTML output; no stock, price or permission changes.
++const changes=[
++  {"label": "Vencimento livre do serviço de toras", "before": "'+stockChartLabelV720(row.payment.dueDate):", "after": "'+esc(stockChartLabelV720(row.payment.dueDate)):", "count": 1},
++  {label:"Previsão livre do pedido em produção",context:"production",before:"${o.dataEntrega?dataEntregaBR(o.dataEntrega):'não definida'}",after:"${o.dataEntrega?esc(dataEntregaBR(o.dataEntrega)):'não definida'}",count:1},
++  {
++    "label": "Medida livre no estoque",
++    "before": "formatoMedidaItem(x).replace(' x ',' × ')",
++    "after": "esc(formatoMedidaItem(x).replace(' x ',' × '))",
++    "count": 1
++  },
++  {
++    "label": "Descrição livre na lista de peças de carga",
++    "before": "${descricaoMedidaCargaV388(x)}",
++    "after": "${esc(descricaoMedidaCargaV388(x))}",
++    "count": 1
++  },
++  {
++    "label": "Espécie na consulta vazia da calculadora",
++    "before": "— ${madeiraOrcamentoV595.nome}</div>",
++    "after": "— ${esc(madeiraOrcamentoV595.nome)}</div>",
++    "count": 1
++  },
++  {
++    "label": "Quantidade textual nas tabelas",
++    "before": "${linearPieceTextV744(x)}",
++    "after": "${esc(linearPieceTextV744(x))}",
++    "count": 11
++  },
++  {
++    "label": "Quantidade textual na tabela linear",
++    "before": "'+linearPieceTextV744(x)+'",
++    "after": "'+esc(linearPieceTextV744(x))+'",
++    "count": 1
++  },
++  {
++    "label": "IDs de unidades fora do código de onclick",
++    "before": "'<tr class=\"resumo-unidade-v912\" onclick=\"abrirPecasLinhaV224(\\'resumo\\',\\'\\',\\''+x._ids.join(',')+'\\')\"><td colspan=\"3\">'",
++    "after": "'<tr class=\"resumo-unidade-v912\" data-html-unit-ids=\"'+esc(x._ids.join(','))+'\" onclick=\"abrirPecasLinhaV224(\\'resumo\\',\\'\\',this.dataset.htmlUnitIds)\"><td colspan=\"3\">'",
++    "count": 1
++  },
++  {
++    "label": "Prefixos de IDs purchasePaymentFieldsV757",
++    "before": "function purchasePaymentFieldsV757(prefix){return '<fieldset class=\"purchase-payment-v757\" data-payment-prefix=\"'+prefix+'\"><legend>Pagamento da compra</legend><label>Condição<select id=\"'+prefix+'ModeV757\"><option value=\"\">Selecione</option><option value=\"cash\">À vista — pago integralmente</option><option value=\"credit\">A prazo — ainda não pago</option><option value=\"partial\">Pagamento parcial</option></select></label><label id=\"'+prefix+'DueLabelV757\">Vencimento do restante<input type=\"date\" id=\"'+prefix+'DueV757\"></label><label id=\"'+prefix+'AmountLabelV757\">Valor já pago (R$)<input inputmode=\"decimal\" id=\"'+prefix+'AmountV757\"></label><label id=\"'+prefix+'DateLabelV757\">Data do pagamento (saída do dinheiro)<input type=\"date\" id=\"'+prefix+'DateV757\"></label></fieldset>';}",
++    "after": "function purchasePaymentFieldsV757(prefix){return '<fieldset class=\"purchase-payment-v757\" data-payment-prefix=\"'+esc(prefix)+'\"><legend>Pagamento da compra</legend><label>Condição<select id=\"'+esc(prefix)+'ModeV757\"><option value=\"\">Selecione</option><option value=\"cash\">À vista — pago integralmente</option><option value=\"credit\">A prazo — ainda não pago</option><option value=\"partial\">Pagamento parcial</option></select></label><label id=\"'+esc(prefix)+'DueLabelV757\">Vencimento do restante<input type=\"date\" id=\"'+esc(prefix)+'DueV757\"></label><label id=\"'+esc(prefix)+'AmountLabelV757\">Valor já pago (R$)<input inputmode=\"decimal\" id=\"'+esc(prefix)+'AmountV757\"></label><label id=\"'+esc(prefix)+'DateLabelV757\">Data do pagamento (saída do dinheiro)<input type=\"date\" id=\"'+esc(prefix)+'DateV757\"></label></fieldset>';}",
++    "count": 1
++  },
++  {
++    "label": "Prefixos de IDs saleReceiptPaymentFieldsV807",
++    "before": "function saleReceiptPaymentFieldsV807(prefix){return '<fieldset class=\"purchase-payment-v757\" data-sale-receipt-prefix=\"'+prefix+'\"><legend>Recebimento da venda</legend><label>Condição<select id=\"'+prefix+'ModeV757\"><option value=\"\">Selecione</option><option value=\"cash\">À vista — recebido integralmente</option><option value=\"credit\">A prazo — ainda não recebido</option><option value=\"partial\">Recebimento parcial</option></select></label><label id=\"'+prefix+'DueLabelV757\">Vencimento do restante<input type=\"date\" id=\"'+prefix+'DueV757\"></label><label id=\"'+prefix+'AmountLabelV757\">Valor já recebido (R$)<input inputmode=\"decimal\" id=\"'+prefix+'AmountV757\"></label><label id=\"'+prefix+'DateLabelV757\">Data do recebimento (entrada do dinheiro)<input type=\"date\" id=\"'+prefix+'DateV757\"></label></fieldset>';}",
++    "after": "function saleReceiptPaymentFieldsV807(prefix){return '<fieldset class=\"purchase-payment-v757\" data-sale-receipt-prefix=\"'+esc(prefix)+'\"><legend>Recebimento da venda</legend><label>Condição<select id=\"'+esc(prefix)+'ModeV757\"><option value=\"\">Selecione</option><option value=\"cash\">À vista — recebido integralmente</option><option value=\"credit\">A prazo — ainda não recebido</option><option value=\"partial\">Recebimento parcial</option></select></label><label id=\"'+esc(prefix)+'DueLabelV757\">Vencimento do restante<input type=\"date\" id=\"'+esc(prefix)+'DueV757\"></label><label id=\"'+esc(prefix)+'AmountLabelV757\">Valor já recebido (R$)<input inputmode=\"decimal\" id=\"'+esc(prefix)+'AmountV757\"></label><label id=\"'+esc(prefix)+'DateLabelV757\">Data do recebimento (entrada do dinheiro)<input type=\"date\" id=\"'+esc(prefix)+'DateV757\"></label></fieldset>';}",
++    "count": 1
++  },
++  {
++    "label": "Valores do histórico de toras row.quantidade",
++    "before": "'+row.quantidade+'",
++    "after": "'+esc(row.quantidade)+'",
++    "count": 2
++  },
++  {
++    "label": "Valores do histórico de toras row.diametro",
++    "before": "'+row.diametro+'",
++    "after": "'+esc(row.diametro)+'",
++    "count": 1
++  },
++  {
++    "label": "Valores do histórico de toras row.comprimento",
++    "before": "'+row.comprimento+'",
++    "after": "'+esc(row.comprimento)+'",
++    "count": 1
++  },
++  {
++    "label": "Valores do histórico de toras row.totalQuantity",
++    "before": "'+row.totalQuantity+'",
++    "after": "'+esc(row.totalQuantity)+'",
++    "count": 1
++  },
++  {
++    "label": "Valores do histórico de toras line.quantidade",
++    "before": "'+line.quantidade+'",
++    "after": "'+esc(line.quantidade)+'",
++    "count": 3
++  },
++  {
++    "label": "Valores do histórico de toras line.diametro",
++    "before": "'+line.diametro+'",
++    "after": "'+esc(line.diametro)+'",
++    "count": 1
++  },
++  {
++    "label": "Valores do histórico de toras line.comprimento",
++    "before": "'+line.comprimento+'",
++    "after": "'+esc(line.comprimento)+'",
++    "count": 3
++  },
++  {
++    "label": "Datas livres do pedido",
++    "context": "preview",
++    "before": "${dataEntregaBR(o.dataEntrega)}",
++    "after": "${esc(dataEntregaBR(o.dataEntrega))}",
++    "count": 1
++  },
++  {
++    "label": "Previsão livre do pedido",
++    "context": "preview",
++    "before": "${o.dataEntrega?dataEntregaBR(o.dataEntrega):'a combinar'}",
++    "after": "${o.dataEntrega?esc(dataEntregaBR(o.dataEntrega)):'a combinar'}",
++    "count": 1
++  },
++  {
++    "label": "Chave do período em SVG",
++    "before": "data-chart-period=\"'+r.key+'\"",
++    "after": "data-chart-period=\"'+esc(r.key)+'\"",
++    "count": 1
++  },
++  {
++    "label": "Chaves do período em tabela",
++    "before": "data-sc-row=\"'+row.key+'\"",
++    "after": "data-sc-row=\"'+esc(row.key)+'\"",
++    "count": 1
++  },
++  {
++    "label": "Chave do botão de período",
++    "before": "data-chart-period=\"'+row.key+'\"",
++    "after": "data-chart-period=\"'+esc(row.key)+'\"",
++    "count": 1
++  },
++  {
++    "label": "Percentual persistido da cópia comercial",
++    "before": "value=\"${g.percentual??''}\"",
++    "after": "value=\"${esc(g.percentual??'')}\"",
++    "count": 1
++  },
++  {
++    "label": "Parcela no diálogo de recebimento",
++    "before": "${parcela?'Recebimento da parcela '+parcela:'Recebimento do pedido'}",
++    "after": "${parcela?'Recebimento da parcela '+esc(parcela):'Recebimento do pedido'}",
++    "count": 1
++  },
++  {
++    "label": "Rótulos de serviço sem markup",
++    "before": "${rotulo}${ref?` <span class=\"orc-ref-inline\">${ref}</span>`:''}",
++    "after": "${esc(rotulo)}${ref?` <span class=\"orc-ref-inline\">${esc(ref)}</span>`:''}",
++    "count": 1
++  }
++];
++export function applyXssOutputContextsV1027(app,{preview=true}={}){
++ if(app.includes('<!-- A6_OUTPUT_CONTEXTS_V1027 -->'))return app;
++ for(const {label,before,after,count,context} of changes){
++  if(context&&context!==(preview?'preview':'production'))continue;
++  const actual=app.split(before).length-1;
++  if(actual!==count)throw Error('A6 anchor changed: '+label+' ('+actual+'/'+count+')');
++  app=app.replaceAll(before,after);
++ }
++ let dates=0;
++ app=app.split('\n').map(line=>{
++  if(!line.includes('.innerHTML')&&!(line.includes('return ')&&line.includes('</')))return line;
++  return line.replace(/(?<=\+)stockChartLabelV720\(([^()]*)\)(?=\+)/g,(_,args)=>{dates++;return 'esc(stockChartLabelV720('+args+'))';});
++ }).join('\n');
++ if(dates!==21)throw Error('A6 HTML date anchors changed: '+dates);
++ if(!app.includes('</head>'))throw Error('A6 head missing');
++ return app.replace('</head>','<!-- A6_OUTPUT_CONTEXTS_V1027 --></head>');
++}
+diff --git a/tests/helpers/a6-runtime.mjs b/tests/helpers/a6-runtime.mjs
+new file mode 100644
+index 0000000..bac6adf
+--- /dev/null
++++ b/tests/helpers/a6-runtime.mjs
+@@ -0,0 +1,28 @@
++import {readFileSync} from 'node:fs';
++import {createRequire} from 'node:module';
++import {functionsOf,templateOf} from '../../scripts/lib/html-security-audit.mjs';
++const require=createRequire(import.meta.url);
++export const {JSDOM}=require(process.env.SM_SELECT_JSDOM||'jsdom');
++export const html=readFileSync(new URL('../../public/index.html',import.meta.url),'utf8');
++export const app=templateOf(html),functions=functionsOf(app);
++export const payloads=[
++ '<script>window.__a6Injected=1</script>',
++ '<img src=x onerror="window.__a6Injected=1">',
++ `');window.__a6Injected=1;//`,
++ `" autofocus onfocus="window.__a6Injected=1`,
++ '</textarea><svg onload="window.__a6Injected=1">',
++ 'José & Filhos d’Água "Especial" <Madeiras>'
++];
++export function browser(markup='<div id="host"></div>'){
++ const dom=new JSDOM(markup,{url:'https://demo.invalid/',runScripts:'outside-only'}),w=dom.window;
++ w.esc=w.escProd=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
++ w.$=id=>w.document.getElementById(id);
++ return dom;
++}
++export function load(w,...names){for(const name of names){const source=functions.get(name);if(!source)throw Error('Missing real built function '+name);w.eval(source);}}
++export function assertNoInjection(assert,w,host){
++ assert.equal(host.querySelector('script,img[src="x"],svg[onload],iframe,object'),null);
++ assert.equal(host.querySelector('[onerror],[onfocus],[autofocus]'),null);
++ assert.equal(w.__a6Injected,undefined);
++ for(const el of host.querySelectorAll('*'))for(const attr of el.attributes)if(/^on/.test(attr.name))assert(!attr.value.includes('__a6Injected'),attr.value);
++}
+diff --git a/tests/html-security-inventory.test.mjs b/tests/html-security-inventory.test.mjs
+new file mode 100644
+index 0000000..b799b59
+--- /dev/null
++++ b/tests/html-security-inventory.test.mjs
+@@ -0,0 +1,18 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {sinksOf,sha256} from '../scripts/lib/html-security-audit.mjs';
++const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
++const reviews=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-sink-review.json',import.meta.url),'utf8'));
++const artifacts=JSON.parse(readFileSync(new URL('../docs/reviews/pr12-a6-artifacts.json',import.meta.url),'utf8'));
++test('compiled artifact and every DOM HTML sink have exact manual review fingerprints',()=>{
++ const artifact=Object.values(artifacts).find(row=>row?.sha256===sha256(html));assert(artifact,'artifact or upstream producers changed: review again');
++ const sinks=sinksOf(html),known=new Set(Object.values(reviews).map(row=>row.sha256));
++ assert.equal(sinks.length,artifact.sinks);assert.equal(sinks.filter(s=>s.kind==='innerHTML').length,artifact.innerHTML);
++ for(const sink of sinks)assert(known.has(sink.sha256),'Unreviewed sink '+sink.id);
++});
++test('AST inventory ignores comments/string mentions and storage.write but catches HTML assignments and document output',()=>{
++ const app='<script>/* el.innerHTML = attack */ const text="el.innerHTML = attack"; store.write("key",{}); node["innerHTML"]=user; node.outerHTML=other; document.write(markup); node.insertAdjacentHTML("beforeend",markup); frame.srcdoc=markup;</script>';
++ const source='<script>const TEMPLATE='+JSON.stringify(app).replaceAll('</','<\\/')+';</script>';
++ assert.deepEqual(sinksOf(source).map(row=>row.kind),['innerHTML','outerHTML','write','insertAdjacentHTML','srcdoc']);
++});
+diff --git a/tests/xss-output-contexts.test.mjs b/tests/xss-output-contexts.test.mjs
+new file mode 100644
+index 0000000..2036f68
+--- /dev/null
++++ b/tests/xss-output-contexts.test.mjs
+@@ -0,0 +1,96 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import {readFileSync} from 'node:fs';
++import {browser,load,payloads,app,assertNoInjection} from './helpers/a6-runtime.mjs';
++import {applyXssOutputContextsV1027} from '../scripts/xss-output-contexts-build.mjs';
++import {promissoriaSheet} from '../public/promissoria-document.mjs';
++test('output transformation is present in the built artifact and refuses changed input',()=>{
++ assert(app.includes('<!-- A6_OUTPUT_CONTEXTS_V1027 -->'));
++ assert.equal(applyXssOutputContextsV1027(app),app);
++ assert.throws(()=>applyXssOutputContextsV1027('<html></html>'),/anchor changed/);
++});
++for(const payload of payloads){
++ test('saved customer, free delivery date and quantities remain literal: '+payload,()=>{
++  const dom=browser(),w=dom.window;Object.assign(w,{
++   aplicarCobrancaOrcamento:x=>x,ordenarGruposPorEspecie:x=>x,agruparItensMedida:x=>x,
++   totaisOrcItens:()=>({subtotal:20,servicos:0,total:20}),urgenciaOrc:()=> 'baixa',rotuloUrgencia:()=> 'Baixa urgência',
++   dataHoraCurta:()=> '01/01/2027',assinaturaImagemPedido:()=>'',htmlReservaOrcamentoV380:()=>'',
++   statusProducaoPedido:()=> 'Aguardando',nomeClientePedido:o=>o.cliente,
++   numCm:n=>String(Number(n)),num2:n=>String(Number(n)),num4:n=>String(Number(n)),numCompOrc:n=>String(Number(n)),
++   linearPieceTextV744:x=>x.quantidade,compOrcamento:()=> '4 m',servicosM3:{},
++   moeda:n=>String(Number(n)),finOwnerV722:()=>false,budgetContactHtmlV950:()=>'',creditSummaryHtmlV1002:()=>''
++  });load(w,'dataEntregaBR','htmlPlanilhaOrcamentoGuardado');
++  const order={id:payload,cliente:payload,telefone:payload,dataEntrega:payload,status:'confirmado',itens:[{madeira:payload,quantidade:payload,tipoMedida:'m3',volume:1,largura:12,espessura:5,comprimento:4,valor:20}]};
++  const host=w.document.getElementById('host');host.innerHTML=w.htmlPlanilhaOrcamentoGuardado(order);
++  assert(host.textContent.includes(payload));assert.equal(host.querySelector('.pedido-data-entrega strong').textContent,payload);
++  assert.equal(host.querySelector('[data-html-safe-record-id]').dataset.htmlSafeRecordId,payload);assertNoInjection(assert,w,host);dom.window.close();
++ });
++ test('payment form prefixes keep IDs as data: '+payload,()=>{
++  const dom=browser(),w=dom.window;load(w,'purchasePaymentFieldsV757','saleReceiptPaymentFieldsV807');
++  for(const fn of ['purchasePaymentFieldsV757','saleReceiptPaymentFieldsV807']){
++   const host=w.document.getElementById('host');host.innerHTML=w[fn](payload);
++   assert.equal(host.querySelector('select').id,payload+'ModeV757');assert.equal(host.querySelectorAll('fieldset').length,1);assertNoInjection(assert,w,host);
++  }dom.window.close();
++ });
++ test('log purchase history escapes labels, reference and unexpected textual numeric fields: '+payload,()=>{
++  const dom=browser('<div id="lpHistoryV756"></div>'),w=dom.window;Object.assign(w,{
++   logElV756:id=>w.document.getElementById(id),finMoneyV722:n=>String(Number(n)),num4:n=>String(Number(n)),
++   logPurchaseRowsV756:[{id:payload,date:'2027-01-01',supplier:payload,reference:payload,totalCents:100,totalQuantity:payload,totalVolume:1,lines:[{especie:payload,quantidade:payload,diametro:payload,comprimento:payload,volume:1,unitCents:100}],goodsCents:100,addedCents:0,status:'active'}]
++  });load(w,'logHistoryRenderV756');w.logHistoryRenderV756();const host=w.document.getElementById('lpHistoryV756');assert(host.textContent.includes(payload));assertNoInjection(assert,w,host);dom.window.close();
++ });
++ test('planed-stock entry click carries the exact ID without interpreting it: '+payload,()=>{
++  const dom=browser(),w=dom.window;Object.assign(w,{estoquePlanilhaAtivo:'estoque1',estoque1Lancamentos:[{id:payload,madeira:payload,acabamentoV992:'aplainado',quantidade:1,volume:1,espessura:5,largura:12,comprimento:4}],estoque2Lancamentos:[],planedStockMatchesV992:()=>true});
++  w.eval(readFileSync(new URL('../ui/planed-stock.js',import.meta.url),'utf8'));
++  const host=w.document.getElementById('host');w.renderPlanedStockV992(host,host,w.estoque1Lancamentos,'Estoque 1');
++  const button=host.querySelector('[data-planed-entry-id]');assert(button);let args;
++  w.abrirPecasLinhaV224=(...values)=>{args=values;};new w.Function(button.getAttribute('onclick')).call(button);
++  assert.deepEqual(args,['estoque','est1',payload]);assertNoInjection(assert,w,host);dom.window.close();
++ });
++ test('promissory note customer, observation-like details, address and parcel remain literal: '+payload,()=>{
++  const dom=browser(),w=dom.window;
++  const snapshot={cliente:{nome:payload,documento:payload,logradouro:payload,complemento:payload,telefone:payload},empresa:{nome:payload,site:payload,logoDataUrl:payload},produtos:[{titulo:payload,volume:payload,centavos:100,medidas:payload,servicos:[payload],madeiraCentavos:100}],calc:{subtotal:1,desconto:0,frete:0,outras:0},totalPedidos:0,total:100,transporte:payload,origem:'pedido'};
++  const host=w.document.getElementById('host');host.innerHTML=promissoriaSheet(payload,snapshot,'2027-01-01',payload,payload,{numero:payload,quantidade:payload,centavos:100,vencimento:'2027-01-01'});
++  assert(host.textContent.includes(payload));assert(host.querySelector('.promissoria-note h3').textContent.includes(payload));assertNoInjection(assert,w,host);dom.window.close();
++ });
++}
++for(const payload of payloads){
++ test('stock measure labels and load piece descriptions are text: '+payload,()=>{
++  const totals=['est1','est2'].flatMap(prefix=>['Qtd','M3','M2','Valor'].map(s=>'<span id="'+prefix+s+'"></span>')).join('');
++  const dom=browser('<table><tbody id="tbEstoque1Lanc"></tbody><tbody id="tbEstoque2Lanc"></tbody></table>'+totals),w=dom.window;
++  Object.assign(w,{lotePacotesEmCurso:false,diferirRenderizacaoV595:()=>false,agruparItensMedida:rows=>rows.map(x=>({...x,_ids:[x.id]})),classeSeparacaoGrupo:()=>'',isLinearTotalV744:()=>false,num2:n=>String(Number(n)),num4:n=>String(Number(n)),numCm:n=>String(Number(n)),numM1:n=>String(Number(n)),moeda:n=>String(Number(n)),estoque1Lancamentos:[{id:'row',madeira:payload,produto:payload,tipoMedida:'linear',quantidade:1,volume:4,comprimento:4}],estoque2Lancamentos:[]});
++  load(w,'formatoMedidaItem','renderEstoqueLancamentos','descricaoMedidaCargaV388','abrirPecasCargaV388');
++  w.renderEstoqueLancamentos();assert(w.document.getElementById('tbEstoque1Lanc').textContent.includes(payload));
++  w.lancamentos=[{id:'row',produto:payload,qualidade:payload,bitolaUnidadeV910:payload,tipoMedida:'unidade',cargaFluxoV388:true,cargaStatus:'montagem',quantidade:1}];w.unitQuantityTextV912=()=> '1 un.';
++  w.abrirPecasCargaV388('row');assert(w.document.getElementById('v388MenuCarga').textContent.includes(payload));assertNoInjection(assert,w,w.document.body);dom.window.close();
++ });
++ test('production observation, customer and address renderers preserve free text: '+payload,()=>{
++  const dom=browser(),w=dom.window;
++  Object.assign(w,{podeEditarObservacaoProducao:()=>true,dadosClienteV407:()=>({nome:payload,documento:payload,logradouro:payload,numero:payload,complemento:payload,bairro:payload,cidade:payload,uf:payload,telefone:payload,email:payload}),documentoClienteFormatadoV417:x=>x,cepClienteFormatadoV417:x=>x,telefoneClienteFormatadoV417:x=>x,dadosTransporteV414:()=>({placa:payload,motorista:payload,transportadora:payload,observacoes:payload})});
++  load(w,'estadoObservacaoProducao','observacaoProducaoHtml','linhaClienteV407','documentoClienteHtmlV407','documentoTransporteHtmlV414');
++  const host=w.document.getElementById('host');host.innerHTML=w.observacaoProducaoHtml({id:payload,observacaoProducao:payload})+w.documentoClienteHtmlV407([])+w.documentoTransporteHtmlV414([]);
++  assert.equal(host.querySelector('textarea').value,payload);assert(host.textContent.includes(payload));assertNoInjection(assert,w,host);dom.window.close();
++ });
++ test('missing stock preview renders selected species literally: '+payload,()=>{
++  const dom=browser('<div id="pcDestinoConteudo"></div><div id="pcDestinoBadge"></div><div id="pcDestinoSub"></div><select id="calcMadeira"><option value="wood" selected>wood</option></select><input id="espessura" value="5"><input id="largura" value="12"><input id="comprimento" value="4">'),w=dom.window;
++  Object.assign(w,{innerWidth:1400,lotePacotesEmCurso:false,destinoSelecionado:()=> 'orcamento',pedidoProducaoDirecionadoId:'',modoMedida:'m3',madeiras:[{id:'wood',nome:payload}],estoque1Lancamentos:[],estoque2Lancamentos:[],orcamento:[],pcPlanilhaOrcamentoHtml:()=>'',pcCentralizarEspecieOrcamentoM2:()=>{}});
++  load(w,'pcAtualizarPlanilhaDirecionada');w.pcAtualizarPlanilhaDirecionada();const host=w.document.getElementById('pcDestinoConteudo');assert(host.textContent.includes(payload));assertNoInjection(assert,w,host);dom.window.close();
++ });
++ test('unit summary IDs are data and retain the original click arguments: '+payload,()=>{
++  const ids=['tbLancamentos','statSumValor','labelSumQtd','sumQtd','sumVolume','sumVolumeTopo','sumValor','sumTipos'].map(id=>'<div id="'+id+'"></div>').join(''),dom=browser('<table><tbody id="tbLancamentos"></tbody></table>'+ids.replace('<div id="tbLancamentos"></div>','')),w=dom.window;
++  Object.assign(w,{sessaoCargaAtual:'test-load',lotePacotesEmCurso:false,repriceLoadsV710:()=>{},priceDocumentNoticeV710:()=>{},fonteResumoAtual:()=>[{id:payload,madeira:payload,tipoMedida:'unidade',quantidade:1,volume:1}],organizarBlocosResumoV598:x=>x,agruparItensResumoCalculadora:rows=>rows.map(x=>({...x,_ids:[x.id]})),destinoSelecionado:()=> 'carga',chaveBlocoResumoV598:()=>'',totaisEspessuraResumo:()=>({}),stableCalculatorHtmlV831:(host,html)=>{host.innerHTML=html;},unitQuantityTextV912:()=> '1 un.',baseTotalTopo:{},chaveBaseTotalTopo:()=>'',lancamentos:[],itemPertenceModoCalculadoraV387:()=>true,modoMedida:'unidade',atualizarVolumeAntesLancamento:()=>{},atualizarIndicadorRegrasV376:()=>{},moeda:()=> '0'});
++  load(w,'renderLancamentos');w.renderLancamentos();const button=w.document.querySelector('[data-html-unit-ids]');assert(button);let received;w.abrirPecasLinhaV224=(...args)=>{received=args;};new w.Function(button.getAttribute('onclick')).call(button);assert.deepEqual(received,['resumo','',payload]);assertNoInjection(assert,w,w.document.body);dom.window.close();
++ });
++ test('SVG date keys cannot create attributes: '+payload,()=>{
++  const dom=browser(),w=dom.window;Object.assign(w,{stockChartsSelectionV720:'',stockChartFormatV720:n=>String(Number(n))});load(w,'stockChartLabelV720','movementChartMarkupV720');
++  const host=w.document.getElementById('host');host.innerHTML=w.movementChartMarkupV720([{key:payload,in:1,out:1}],'m3',400);
++  assert.equal(host.querySelector('[data-chart-period]').getAttribute('data-chart-period'),payload);assertNoInjection(assert,w,host);dom.window.close();
++ });
++}
++
++for(const payload of payloads)test('log labour due date and payment dates stay text: '+payload,()=>{
++ const dom=browser('<div id="llHistoryV804"></div><div id="llHistorySummaryV804"></div>'),w=dom.window;
++ Object.assign(w,{logLabourPaidV804:()=>0,logLabourRenderV804:()=>{},finMoneyV722:n=>String(Number(n)),cashDayV759:()=> '2027-01-01'});
++ load(w,'stockChartLabelV720','logLabourHistoryRenderV804');
++ const state={el:id=>w.document.getElementById(id),records:[{id:'service',date:'2027-01-01',client:payload,description:payload,totalCents:100,status:'active',payment:{dueDate:payload},payments:[{date:payload,amountCents:1}]}]};
++ w.logLabourHistoryRenderV804(state);const host=state.el('llHistoryV804');assert(host.textContent.includes(w.stockChartLabelV720(payload)));assertNoInjection(assert,w,host);dom.window.close();
++});
+diff --git a/ui/planed-stock.js b/ui/planed-stock.js
+index 6b26cf9..4f33c14 100644
+--- a/ui/planed-stock.js
++++ b/ui/planed-stock.js
+@@ -5,5 +5,5 @@ function renderPlanedStockV992(dest,bloco,fonte,nomeEstoque){
+  if(!rows.length){dest.innerHTML='<div class="empty">Nenhum aplainado disponível no '+esc(nomeEstoque)+'.</div>';return;}
+  const groups=new Map();for(const row of rows){const key=String(row.madeira||row.especie||'Material');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);}
+  const number=n=>Number(n||0).toLocaleString('pt-BR',{maximumFractionDigits:6});
+- dest.innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'pt-BR')).map(([name,items])=>'<div class="planilha-especie"><h3>'+esc(name)+'</h3><div class="planilha-estoque-chip">'+esc(nomeEstoque)+' · Aplainados</div><div class="export-actions no-print"><button type="button" class="btn btn-secondary" onclick="copiarBloco(this.closest(\'.planilha-especie\'))">Copiar</button><button type="button" class="btn btn-primary" onclick="gerarPdfBloco(this.closest(\'.planilha-especie\'),\'Aplainados\')">Gerar PDF</button></div><p>Volume disponível: <strong>'+number(items.reduce((sum,item)=>sum+Number(item.volume||0),0))+' m³</strong></p><div class="table-wrap"><table><thead><tr><th>Quantidade</th><th>Espessura</th><th>Largura</th><th>Comprimento</th><th>Volume</th><th>Acabamento</th><th class="no-print">Ação</th></tr></thead><tbody>'+items.map(item=>'<tr><td>'+esc(item.returnClosedVolumeV973||item.vendaFechadaM3||item.lastroM3V825?number(item.volume)+' m³':number(item.quantidade)+' pç')+'</td><td>'+number(item.espessura)+' cm</td><td>'+(Number(item.largura)>0?number(item.largura)+' cm':'Largura mista')+'</td><td>'+number(item.comprimento)+' m</td><td>'+number(item.volume)+' m³</td><td>Aplainado'+(item.endireitadoV992?' · Endireitado':'')+'</td><td class="no-print"><button type="button" class="btn btn-secondary" onclick="abrirPecasLinhaV224(\'estoque\',\''+(estoquePlanilhaAtivo==='estoque2'?'est2':'est1')+'\',\''+esc(String(item.id))+'\')">Ver entrada</button></td></tr>').join('')+'</tbody></table></div></div>').join('');
++ dest.innerHTML=[...groups].sort(([a],[b])=>a.localeCompare(b,'pt-BR')).map(([name,items])=>'<div class="planilha-especie"><h3>'+esc(name)+'</h3><div class="planilha-estoque-chip">'+esc(nomeEstoque)+' · Aplainados</div><div class="export-actions no-print"><button type="button" class="btn btn-secondary" onclick="copiarBloco(this.closest(\'.planilha-especie\'))">Copiar</button><button type="button" class="btn btn-primary" onclick="gerarPdfBloco(this.closest(\'.planilha-especie\'),\'Aplainados\')">Gerar PDF</button></div><p>Volume disponível: <strong>'+number(items.reduce((sum,item)=>sum+Number(item.volume||0),0))+' m³</strong></p><div class="table-wrap"><table><thead><tr><th>Quantidade</th><th>Espessura</th><th>Largura</th><th>Comprimento</th><th>Volume</th><th>Acabamento</th><th class="no-print">Ação</th></tr></thead><tbody>'+items.map(item=>'<tr><td>'+esc(item.returnClosedVolumeV973||item.vendaFechadaM3||item.lastroM3V825?number(item.volume)+' m³':number(item.quantidade)+' pç')+'</td><td>'+number(item.espessura)+' cm</td><td>'+(Number(item.largura)>0?number(item.largura)+' cm':'Largura mista')+'</td><td>'+number(item.comprimento)+' m</td><td>'+number(item.volume)+' m³</td><td>Aplainado'+(item.endireitadoV992?' · Endireitado':'')+'</td><td class="no-print"><button type="button" class="btn btn-secondary" data-planed-entry-id="'+esc(String(item.id))+'" data-planed-stock="'+(estoquePlanilhaAtivo==='estoque2'?'est2':'est1')+'" onclick="abrirPecasLinhaV224(\'estoque\',this.dataset.planedStock,this.dataset.planedEntryId)">Ver entrada</button></td></tr>').join('')+'</tbody></table></div></div>').join('');
+ }

@@ -1,0 +1,26 @@
+{
+  "remoteBase": "23822a2d96b64c64f18f053879689152a6ea0714",
+  "localBase": "ca5c33f1ac8f058926c241f6670fa424fe5e0df1",
+  "baseTree": "a59b7e4df9a914dd03c4866af4cbf20da4e69173",
+  "branch": "chatgpt/auditoria-a3",
+  "sourceScope": "A6 escaping, inventory, test tools and proposal-only CSP",
+  "unchanged": [
+    "main",
+    "PR 12",
+    "Firestore rules/indexes",
+    "Netlify configuration/headers",
+    "Netlify functions",
+    "service worker",
+    "A3 runtime policies"
+  ],
+  "tests": {
+    "previewFullFiles": 235,
+    "previewNewXssTests": 67,
+    "productionTargetedTests": 69,
+    "fail": 0,
+    "skipped": 0
+  },
+  "hostedEvidence": "SEM EVIDÊNCIA",
+  "realAuthFirebasePayments": "SEM EVIDÊNCIA; no real data or credentials used",
+  "CSP": "local HTTP report-only only; no activation/deployment"
+}

@@ -1,0 +1,210 @@
+{
+  "browser": "154.0.8037.57",
+  "artifactSha256": "1db19b0b18042695175c9019b08a02912b500f6fb94fbab5c34e04ea76fcbda7",
+  "generatedAt": "2026-12-26T20:37:35.313Z",
+  "header": "Content-Security-Policy-Report-Only",
+  "reportOnly": true,
+  "productionModified": false,
+  "runs": [
+    {
+      "policy": "compatibility",
+      "fixture": {
+        "executed": true,
+        "injected": false,
+        "clicks": [
+          [
+            "estoque",
+            "est1",
+            "<script>window.__a6Injected=1</script>"
+          ],
+          [
+            "estoque",
+            "est1",
+            "<img src=x onerror=\"window.__a6Injected=1\">"
+          ],
+          [
+            "estoque",
+            "est1",
+            "');window.__a6Injected=1;//"
+          ],
+          [
+            "estoque",
+            "est1",
+            "\" autofocus onfocus=\"window.__a6Injected=1"
+          ],
+          [
+            "estoque",
+            "est1",
+            "</textarea><svg onload=\"window.__a6Injected=1\">"
+          ]
+        ],
+        "unexpected": 0
+      },
+      "mainLoginLoaded": "Sistema de Madeiras — V683 assinatura de entrega",
+      "scope": "local login boot with external SDK requests blocked, plus real extracted planed renderer and payment-field builder; no real login or full authenticated app"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "fixture": {
+        "executed": true,
+        "injected": false,
+        "clicks": [
+          [
+            "estoque",
+            "est1",
+            "<script>window.__a6Injected=1</script>"
+          ],
+          [
+            "estoque",
+            "est1",
+            "<img src=x onerror=\"window.__a6Injected=1\">"
+          ],
+          [
+            "estoque",
+            "est1",
+            "');window.__a6Injected=1;//"
+          ],
+          [
+            "estoque",
+            "est1",
+            "\" autofocus onfocus=\"window.__a6Injected=1"
+          ],
+          [
+            "estoque",
+            "est1",
+            "</textarea><svg onload=\"window.__a6Injected=1\">"
+          ]
+        ],
+        "unexpected": 0
+      },
+      "mainLoginLoaded": "Sistema de Madeiras — V683 assinatura de entrega",
+      "scope": "local login boot with external SDK requests blocked, plus real extracted planed renderer and payment-field builder; no real login or full authenticated app"
+    }
+  ],
+  "reports": [
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/fixture"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/fixture"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-attr",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/fixture"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "style-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "style-src-attr",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "directive": "script-src-elem",
+      "blocked": "inline",
+      "disposition": "report",
+      "document": "/"
+    }
+  ],
+  "counts": {
+    "migrationDiagnostic//fixture/style-src-elem/inline": 1,
+    "migrationDiagnostic//fixture/script-src-elem/inline": 1,
+    "migrationDiagnostic//fixture/script-src-attr/inline": 1,
+    "migrationDiagnostic///style-src-elem/inline": 1,
+    "migrationDiagnostic///script-src-elem/inline": 6,
+    "migrationDiagnostic///style-src-attr/inline": 1
+  },
+  "externalAttempts": [
+    {
+      "policy": "compatibility",
+      "origin": "https://www.gstatic.com"
+    },
+    {
+      "policy": "compatibility",
+      "origin": "https://www.gstatic.com"
+    },
+    {
+      "policy": "compatibility",
+      "origin": "https://www.gstatic.com"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "origin": "https://www.gstatic.com"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "origin": "https://www.gstatic.com"
+    },
+    {
+      "policy": "migrationDiagnostic",
+      "origin": "https://www.gstatic.com"
+    }
+  ],
+  "staticInline": {
+    "outer": 7,
+    "app": 34,
+    "appStyleTags": 320,
+    "inlineEventAttributes": 275
+  },
+  "limitations": [
+    "unsafe-inline compatibility is not an XSS barrier; migration diagnostic measures removal blockers without enforcing them",
+    "Only local Chromium with synthetic data is measured; real Firebase, payment redirects, mobile offline updates, all authenticated screens and hosted headers need separate proof",
+    "No report-sample: reports can still carry document URLs; any hosted collector needs URL/token redaction, payload limits and retention decisions before activation",
+    "CSP report-only must be an HTTP response header, not a meta tag; this file activates nothing",
+    "No external fonts or script CDNs besides www.gstatic.com were found in the compiled main artifact; dependency origins must be checked after SDK version changes"
+  ]
+}

@@ -1,0 +1,29 @@
+Menu retrátil preparado somente para celular.
+Sincronização da cubagem de toras preparada.
+Marca d’água definida pela plataforma; controles das empresas removidos.
+Releitura integral redundante removida; confirmação por observador e medição local preparadas.
+Histórico de movimentações carregado somente ao abrir a tela de histórico.
+Abertura por vínculo ativo da empresa, com validações de isolamento preservadas.
+Formato dos itens do orçamento compatibilizado. Consulta completa preservada até validar regras e registros legados.
+Filtro do orçamento preparado; ativação: habilitada
+Orçamento usa fila única e confirmação transacional contra reenvio de itens excluídos.
+Manual rápido incluído em Configurações para todas as empresas.
+Aviso de teste e acompanhamento de suspensão por vínculo ativo preparados.
+file:///workspace/.test-runs/a6-production/scripts/xss-output-contexts-build.mjs:146
+  if(actual!==count)throw Error('A6 anchor changed: '+label+' ('+actual+'/'+count+')');
+                          ^
+
+Error: A6 anchor changed: Datas livres do pedido (0/1)
+    at applyXssOutputContextsV1027 (file:///workspace/.test-runs/a6-production/scripts/xss-output-contexts-build.mjs:146:27)
+    at applyPendingPreview (file:///workspace/.test-runs/a6-production/scripts/pending-preview-build.mjs:365:6)
+    at file:///workspace/.test-runs/a6-production/scripts/pending-preview-build.mjs:369:208
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command 'node scripts/build-mobile-menu.mjs && node scripts/build-toras-sync.mjs && node scripts/build-watermark-policy.mjs && node scripts/build-read-optimization.mjs && node scripts/build-history-on-demand.mjs && node scripts/build-company-onboarding.mjs && node scripts/build-budget-compatibility.mjs && node scripts/build-budget-active.mjs && node scripts/build-budget-queue.mjs && node scripts/build-quick-guide.mjs && node scripts/build-company-access.mjs && node scripts/pending-preview-build.mjs' returned non-zero exit status 1.

@@ -1,0 +1,81 @@
+{
+  "testedSources": [
+    {
+      "path": "package.json",
+      "sha256": "f6964d93ddef4c9d7bfa28f38f0fdf38fc35f462c292b7a01127d8b7789d2b91",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "public/promissoria-document.mjs",
+      "sha256": "7c3a8edef180f3e42c5f6b382c5bf849b3d85113c92447ff18fcac6b806406b0",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "scripts/audit-html-security.mjs",
+      "sha256": "bee4b00178098c1cda6b3412897d42794b65574ec593a5dee654aa8a02b4ae0b",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "scripts/lib/html-security-audit.mjs",
+      "sha256": "890416f44ee0e6d1c243e83f0e5493af953e0c8b3b0493394d8edd961b18bf0d",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "scripts/measure-csp-local.mjs",
+      "sha256": "7ae272505fa35626b062b81bce3216d38aa9f47e4578e123f05e4f7c341a7f63",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "scripts/pending-preview-build.mjs",
+      "sha256": "4bb2540ee19b0c93e8b082f18b337180c3dfecbd4abf9b08038fbf0dbfb65147",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "scripts/xss-output-contexts-build.mjs",
+      "sha256": "d38752eb2a8c590e3bfa86d2060e975f1fe0c9b4749f2fb09c83c24a0037abd0",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "tests/helpers/a6-runtime.mjs",
+      "sha256": "4c9a841b08af29e2ea4a642d2f59bc849662e3dd69cdfb1578f9ba3328e14f1c",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "tests/html-security-inventory.test.mjs",
+      "sha256": "005508546752b97a3ded8075027921f62b8942ceed6ddf810d82917f7085892e",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "tests/xss-output-contexts.test.mjs",
+      "sha256": "b3fad14bceebb0b65d6c7d5c09e51a84543ce88dbef8b58ba2752457ccb15405",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    },
+    {
+      "path": "ui/planed-stock.js",
+      "sha256": "d464ee3ce6386e44a17d3fac8dcaa06de3d2e38ddf594ac583495dd417012253",
+      "previewSourceIdentical": true,
+      "productionSourceIdentical": true
+    }
+  ],
+  "protectedFilesUnchangedFromBase": [
+    "firestore.rules",
+    "firestore.indexes.json",
+    "firebase.json",
+    "netlify.toml",
+    "public/_headers",
+    "public/sw.js"
+  ],
+  "normalizedRulesFingerprint": "bbce6dc74fdfff5af38125ffd7e5a3114ede7015382b7b5f8ba10accdd89979a",
+  "diffCheck": "source files clean; raw captured TAP log retains original trailing spaces",
+  "runtimeSourcesFrozenAfterTests": true
+}
