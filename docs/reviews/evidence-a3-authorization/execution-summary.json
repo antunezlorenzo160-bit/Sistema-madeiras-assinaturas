@@ -1,0 +1,56 @@
+{
+  "githubBaseCommit": "b569f165d77403edd9756e83b1f87901c4551bad",
+  "baseTree": "57b763e7943f278df455bf850fbddace31702c3e",
+  "branch": "chatgpt/auditoria-a3",
+  "scope": "Tests, fixtures, coverage inventory and logs only; no runtime/rule/UI change",
+  "newMatrix": {
+    "handlers": 29,
+    "requestTemplates": 104,
+    "deniedRequests": 638,
+    "writeControls": 18,
+    "readControls": 38,
+    "totalTestsIncludingSixParents": 700,
+    "fail": 0
+  },
+  "fullPreview": {
+    "passedFiles": 232,
+    "fail": 0,
+    "note": "file-level reporter; emulators not separately reexecuted in this stage"
+  },
+  "targetedPreview": {
+    "passedIncludingParentsAndSubtests": 843,
+    "fail": 0,
+    "skipped": 0
+  },
+  "auth": "shared production authenticate and business checks executed; Firebase transport, credentials and hosted rules check simulated",
+  "firestore": "in-memory fixture tracks reads, attempted writes and commits; not proof of real Firestore consistency",
+  "noNetwork": "matrix forbids external fetch; no real company seeded",
+  "intermediateResults": {
+    "initialMatrix": {
+      "tests": 571,
+      "pass": 564,
+      "fail": 7,
+      "explanation": "5 leaf expectations/fixtures and 2 parents; preserved log; HTTP tenant mismatch conventions and CRM clients permission corrected"
+    },
+    "htmlBaseTargeted": {
+      "tests": 843,
+      "pass": 842,
+      "fail": 1,
+      "explanation": "iframe listener assertion expects generated HTML; rerun successfully in built copy; original assertion unchanged"
+    }
+  },
+  "sourceIntegrity": "four new test/fixture files equal tested preview copy byte for byte; original runtime/rules unchanged",
+  "rulesFingerprint": "bbce6dc74fdfff5af38125ffd7e5a3114ede7015382b7b5f8ba10accdd89979a",
+  "unproven": [
+    "hosted Auth/IAM",
+    "published rules",
+    "every permission subset/allowed happy path/legacy role and plan state",
+    "29-handler caller behavior for 429",
+    "TTL/cost",
+    "Auth-console mirroring",
+    "old deployments"
+  ],
+  "features": "No quotas activated, no deploy or merge; direct SDK unchanged; PR12 and main kept separate",
+  "node": "24.19.0",
+  "buildContext": "deploy-preview"
+}
