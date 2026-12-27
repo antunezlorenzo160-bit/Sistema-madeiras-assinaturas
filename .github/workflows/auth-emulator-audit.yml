@@ -1,0 +1,79 @@
+name: Auth and Firestore emulator audit
+
+on:
+  push:
+    branches: [chatgpt/testes-auth-github]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: auth-emulator-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  auth-emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      METADATA_SERVER_DETECTION: none
+      GCLOUD_PROJECT: demo-session-audit
+      SESSION_REVOCATION_CONTROL_ENABLED: "false"
+      MERCADO_PAGO_LIVE_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Install application dependencies without lifecycle scripts
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Prepare isolated emulator tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          deps="$RUNNER_TEMP/auth-emulator-deps"
+          mkdir -p "$deps" artifacts
+          printf '{"private":true}\n' > "$deps/package.json"
+          npm install --prefix "$deps" --ignore-scripts --no-audit --no-fund firebase-tools@14.0.0 @firebase/rules-unit-testing@4.0.1 firebase@11.10.0 @google-cloud/firestore@7.11.0
+          echo "SM_FIRESTORE_TEST_DEPS=$deps" >> "$GITHUB_ENV"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const config = {
+            firestore: {rules: path.resolve('firestore.rules')},
+            emulators: {
+              firestore: {host: '127.0.0.1', port: 8180},
+              ui: {enabled: false},
+              singleProjectMode: false
+            }
+          };
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP, 'auth-emulators.json'), JSON.stringify(config));
+          JS
+      - name: Unit tests for employee permissions and session controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/employees.test.mjs tests/session-control.test.mjs tests/session-control-handlers.test.mjs tests/session-revocation.test.mjs tests/session-controls-ui.test.mjs 2>&1 | tee artifacts/auth-unit.tap
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('artifacts/auth-unit.tap','utf8'); if(!/^# skipped 0$/m.test(s) || /^ok .*# SKIP/im.test(s)) process.exit(1);"
+      - name: Full Firestore rules against real Web SDK in local emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$SM_FIRESTORE_TEST_DEPS/node_modules/.bin/firebase" emulators:exec --only firestore --project demo-session-audit --config "$RUNNER_TEMP/auth-emulators.json" 'node --test --test-isolation=none --test-concurrency=1 --test-reporter=tap tests/session-state-rules-emulator.test.mjs tests/catalog-permissions-rules-emulator.test.mjs' 2>&1 | tee artifacts/auth-emulator.log
+          node --input-type=module -e "import fs from 'node:fs'; const s=fs.readFileSync('artifacts/auth-emulator.log','utf8'); if(!/^# skipped 0$/m.test(s) || /^ok .*# SKIP/im.test(s)) process.exit(1);"
+      - name: Save emulator and test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-emulator-evidence
+          path: artifacts/
+          retention-days: 14
+          if-no-files-found: warn
