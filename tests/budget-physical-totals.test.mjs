@@ -21,7 +21,7 @@ function setup(items){
   exchangeRenderV990(){},creditRenderSummaryV1002(){},
   num4:format(4),num2:format(2),numCm:format(1),numCompOrc:format(2),moeda:n=>'R$ '+format(2)(n),
   esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
-  copiarBloco(){},setTimeout(){},save(){throw Error('Rendering must not persist data');}});
+  MutationObserver:dom.window.MutationObserver,queueMicrotask,copiarBloco(){},setTimeout(){},save(){throw Error('Rendering must not persist data');}});
  for(const name of ['cobrarServicosLinear','servicosLinearTexto','nomeGranelV385','isLastroM3V825','isLinearTotalV744','linearPieceTextV744','areaM2','volume','proximaMedidaComercial','aplicarCobrancaOrcamento','chaveAgrupamentoItem','agruparItensMedida','ordenarGruposPorEspecie','classeSeparacaoGrupo','compOrcamento','renderPdfOrcamentoPorEspecie','botaoOpcaoOrc','budgetSurchargeInputV950','repriceBudgetV710','priceDocumentNoticeV710','setSheetFooterV718','compactBudgetSheetV718','renderOrcamento'])if(app.includes('function '+name+'('))vm.runInContext(source(name),c);
  return {c,document,body:document.getElementById('tbOrcamento'),render(){c.renderOrcamento();c.compactBudgetSheetV718();},close:()=>dom.window.close()};
 }
@@ -42,4 +42,18 @@ test('new render, grouping, removal and empty budget reset physical totals and r
 });
 test('visual compaction never changes items, values or attaches new click handlers',()=>{
  const ui=setup([area,linear]);try{ui.c.renderOrcamento();const before=JSON.stringify(ui.c.orcamento),row=ui.body.querySelector('.orc-linha-m2'),action=row.getAttribute('onclick');ui.c.compactBudgetSheetV718();ui.body.firstElementChild.removeAttribute('data-sheet-v718');ui.c.compactBudgetSheetV718();assert.equal(JSON.stringify(ui.c.orcamento),before);assert.equal(ui.body.querySelector('.orc-linha-m2'),row);assert.equal(row.getAttribute('onclick'),action);}finally{ui.close();}
+});
+
+test('actual mutation observer keeps 3m2 and 30m after another live table row is inserted',async()=>{
+ const ui=setup([area,linear]);
+ try{
+  ui.c.renderOrcamento();ui.c.setTimeout=fn=>fn();
+  vm.runInContext(readFileSync(new URL('../ui/sheet-totals.js',import.meta.url),'utf8'),ui.c);
+  assert.deepEqual(totals(ui),['3,00 m²','30,00 m']);
+  const extra=ui.document.createElement('tr');const cell=ui.document.createElement('td');cell.textContent='Atualização da planilha';extra.append(cell);ui.body.prepend(extra);
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.deepEqual(totals(ui),['3,00 m²','30,00 m']);
+  assert.equal(ui.document.getElementById('orcAreaTotal').textContent,'3,00 m²');
+  assert.equal(ui.document.getElementById('orcLinearTotalV381').textContent,'30,00 m');
+ }finally{ui.close();}
 });
