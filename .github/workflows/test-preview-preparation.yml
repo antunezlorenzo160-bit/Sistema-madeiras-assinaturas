@@ -54,8 +54,15 @@ jobs:
         run: |
           set -euo pipefail
           npx --yes netlify-cli@23.11.0 deploy --help > artifacts/netlify-deploy-help.txt
-          rg -- '--no-build|--build' artifacts/netlify-deploy-help.txt
-          rg -- '--functions' artifacts/netlify-deploy-help.txt
+          python3 - <<'PY'
+          from pathlib import Path
+          help_text=Path('artifacts/netlify-deploy-help.txt').read_text()
+          assert '--build' in help_text or '--no-build' in help_text
+          assert '--functions' in help_text
+          for line in help_text.splitlines():
+              if '--build' in line or '--no-build' in line or '--functions' in line or '--context' in line:
+                  print(line)
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
