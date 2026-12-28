@@ -24,7 +24,6 @@ export function applyMovementHistoryV1035(app){
  patch("${numCm(e.espessura)} cm","${e.espessura>0?numCm(e.espessura)+' cm':'Espessura não informada'}");
  patch("${numCm(espAtiva.espessura)} cm","${espAtiva.espessura>0?numCm(espAtiva.espessura)+' cm':'Espessura não informada'}");
  patch("${numCm(x.espessura)} cm","${medidaHistoricoV1035(x.espessura)>0?numCm(x.espessura)+' cm':'—'}");
- patch("${numM1(x.comprimento)} m","${medidaHistoricoV1035(x.comprimento)>0?numM1(x.comprimento)+' m':'—'}");
  app=app.slice(0,start)+read('ui/movement-history.js')+'\n'+part+app.slice(end);
 
  const button='<button type="button" class="btn btn-secondary historico-tipo-btn" data-histtipo="m2">';
