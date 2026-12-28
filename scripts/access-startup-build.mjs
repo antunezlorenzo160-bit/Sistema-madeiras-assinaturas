@@ -54,9 +54,25 @@ export function applyAccessStartupDeadline(html){
  const built=applyAccessStartupDeadlineV9(html),start=built.indexOf('const TEMPLATE=')+15;let end=start+1;
  for(;end<built.length;end++){if(built[end]==='\\'){end++;continue;}if(built[end]==='"'){end++;break;}}
  let shell=built.slice(end);
- shell=shell.replaceAll("'validar a empresa');","'validar a empresa',3000);")
-  .replaceAll("'consultar os dados da empresa');","'consultar os dados da empresa',3000);")
-  .replaceAll("'ler o vínculo salvo');","'ler o vínculo salvo',1000);")
-  .replaceAll("'ler a regra de acesso salva').catch", "'ler a regra de acesso salva',1000).catch");
- return (built.slice(0,end)+shell).replace('Acesso offline • revisão 9','Acesso offline • revisão 10');
+ if(shell.includes('// FRESH_ACCESS_STARTUP_V11'))return built;
+ const replace=(from,to)=>{
+  if(shell.split(from).length!==2)throw Error('Startup V11: missing or ambiguous anchor '+from.slice(0,120));
+  shell=shell.replace(from,()=>to);
+ };
+ const helpersStart=shell.indexOf('// ACCESS_STARTUP_DEADLINE_V8'),openingStart=shell.indexOf('async function abrirSessaoV492(',helpersStart);
+ if(helpersStart<0||openingStart<helpersStart)throw Error('Startup V11: deadline helper missing');
+ shell=shell.slice(0,helpersStart)+'// ACCESS_STARTUP_DEADLINE_V8\n// FRESH_ACCESS_STARTUP_V11\n'
+  +readFileSync(new URL('../public/access-startup-deadline.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'
+  +readFileSync(new URL('../public/access-startup-policy.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+shell.slice(openingStart);
+ replace(" out.textContent='Conferindo vínculo da empresa…';"," out.textContent='Conferindo vínculo da empresa…';\n let savedStartupV11;try{savedStartupV11=JSON.parse(localStorage.getItem(chaveVinculoOffline(auth.currentUser?.uid))||'null');}catch{}\n const onlineWaitV11=accessStartupWaitV11(savedStartupV11,auth.currentUser?.uid);");
+ for(const [sdkCall,label]of [['getDocFromServer','validar a empresa'],['getDocsFromServer','consultar os dados da empresa']]){
+  const call="withAccessDeadline(()=>sdk."+sdkCall+"(ref),'"+label+"'";
+  if(shell.includes(call+',3000)'))replace(call+',3000)',call+',onlineWaitV11)');
+  else replace(call+')',call+',onlineWaitV11)');
+ }
+ replace('   await lerVinculoOffline(uid);sessaoOffline=true;','   try{await lerVinculoOffline(uid);sessaoOffline=true;}catch(cacheError){throw accessStartupFailureV11(e,cacheError,navigator.onLine!==false);}');
+ // Cached startup stays bounded, with the original membership and role checks.
+ shell=shell.replaceAll("'ler o vínculo salvo');","'ler o vínculo salvo',1000);")
+  .replaceAll("'ler a regra de acesso salva').catch","'ler a regra de acesso salva',1000).catch");
+ return (built.slice(0,end)+shell).replace(/Acesso offline • revisão (?:9|10)/,'Acesso offline • revisão 11');
 }
