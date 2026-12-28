@@ -22,7 +22,7 @@ function setup({record=null,delayMember=false,denyMember=false,exposedProbe=fals
  guardarVinculoOffline(){calls.saved++;current=known;},revogarVinculoOffline(){calls.revoked++;},
  window:{__smSetAccessPolicy(){},__smSetCompanyRoleContext(){},__smSetEmployeeMember(m){context.member=m;},__smEmployeeMember:()=>context.member,
  __smResolveCompanyMember:async data=>{calls.roles++;if(roleError)throw Object.assign(Error('private backend message'),{code:'unavailable'});return data;},
- __smBeginAccessSession(){},__smAccessState:()=>({phase:'active',read:true}),innerHeight:700},
+ __smEmployeeCollectionCan:()=>true,__smBeginAccessSession(){},__smAccessState:()=>({phase:'active',read:true}),innerHeight:700},
  out:{textContent:''},TEMPLATE:'<html></html>',document:{createElement:()=>({style:{}})},
  $:id=>{if(!nodes.has(id))nodes.set(id,{style:{},append(){}});return nodes.get(id);},
  sdk:{doc:(database,...parts)=>({database,parts}),collection:(database,...parts)=>({database,parts}),query:(ref)=>ref,limit:n=>n,
