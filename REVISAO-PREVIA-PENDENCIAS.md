@@ -2,6 +2,21 @@
 
 Somente branch de revisão: não publicar esta branch em produção até revisão do usuário. Não inclui aplicativo Play Store. O botão Zerar contador foi cancelado e não foi adicionado.
 
+
+## A8 — decisão fiscal de Lorenzo — 28/12/2026
+
+**Escopo atual: preparado para o seu emissor.** Por decisão expressa de Lorenzo, não integrar emissão fiscal agora. Emissão integrada sai da lista de pendências de integração desta etapa e fica adiada; a tela fiscal passa a ser acabamento de apresentação e cópia, ainda a implementar/conferir e validar.
+
+- Preparar destinatário, itens, quantidades/unidades, valores, impostos calculados e observações para copiar campo a campo e em bloco único no emissor de costume do madeireiro (contador, prefeitura ou emissor próprio).
+- Interface, ajuda e anúncios não devem prometer emissão de NF-e/NFC-e. A cópia não equivale a documento fiscal emitido.
+- Preservar fontes, valores e permissões; identificar dados ausentes ou impostos não calculados, sem inventar informações para completar a tela.
+- A experiência Fiscal anteriormente revertida não é reativada por esta decisão. Não há integração, homologação ou acabamento declarados como concluídos.
+- Integração real somente quando houver cliente pagando e pedindo e nova decisão de Lorenzo.
+- Sem merge, publicação, piloto ou ativação. Somente documentação na branch de trabalho, para auditoria somente leitura do Muse.
+
+Decisão completa, critérios de aceite e limites: [A8 — fiscal preparado para o emissor do cliente](docs/reviews/pr12-a8-fiscal-decisao-lorenzo.md).
+
+
 ## Alterações
 
 - Cadastro → Preços automáticos por documento. Limites gerais da empresa por m³, m² e metro linear, desativados inicialmente. Até o limite inclusive: varejo; acima: atacado para todas as espécies do documento. Usa volume físico, sem acréscimo de CMDP. Granel soma ao m³. Limite vazio mantém varejo; zero habilita atacado para qualquer quantidade positiva. Madeira verde mantém preço próprio.
