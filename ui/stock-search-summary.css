@@ -1,0 +1,6 @@
+.stock-summary-v1036{padding:14px;margin:0 0 12px;border:1px solid var(--border,#476255);border-radius:12px;background:var(--card,#182820);overflow-wrap:anywhere}
+.stock-summary-v1036 h3{margin:0 0 10px;font-size:17px}
+.stock-summary-v1036 p{margin:6px 0}
+.stock-species-v1036{padding:10px 0;border-top:1px solid var(--border,#476255)}
+.stock-summary-v1036 [hidden]{display:none!important}
+@media(max-width:760px){.stock-summary-v1036{padding:12px;font-size:14px}}

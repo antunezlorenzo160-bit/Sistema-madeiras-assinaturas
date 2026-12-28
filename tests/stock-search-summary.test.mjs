@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {parseExpressionAt} from 'acorn';
 import {JSDOM} from 'jsdom';
@@ -59,7 +60,7 @@ test('initial inventory committed by server appears as physical 10m3 in selected
  const now=Date.UTC(2026,11,28,12);
  for(const stock of ['estoque1','estoque2']){
   const s=financeDbV804([['empresas/tenant/dados/sm2_madeiras/registros/muse',wood]]);
-  const input={companyId:'tenant',id:'opening-proof-'+stock,date:'2026-12-28',reference:'Teste Muse',stock,operation:'opening',acknowledged:true,lines:[{id:'line',madeiraId:'muse',tipoMedida:'m3',largura:100,espessura:100,comprimento:2,quantidade:5,volume:10,estadoMadeira:'seca',unitCents:null}]};
+  const input={companyId:'tenant',id:randomUUID(),date:'2026-12-28',reference:'Teste Muse',stock,operation:'opening',acknowledged:true,lines:[{id:randomUUID(),madeiraId:'muse',tipoMedida:'m3',largura:100,espessura:100,comprimento:2,quantidade:5,volume:10,estadoMadeira:'seca',unitCents:null}]};
   await confirmInitialStockV811(s.db,s.identity,input,now);const writes=s.writes.length;await confirmInitialStockV811(s.db,s.identity,input,now+1);assert.equal(s.writes.length,writes);
   const rows=[...s.records].filter(([p])=>p.startsWith('empresas/tenant/dados/sm2_'+stock+'/registros/')).map(([,r])=>r),ui=setup(rows,[wood],stock);
   try{ui.render();assert.match(ui.document.querySelector('[data-stock-physical-v1036]').textContent,/10,0000 m³/);assert.equal(s.writes.length,writes);}finally{ui.close();}
