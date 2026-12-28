@@ -33,7 +33,7 @@ test('malformed preferences, unexpected destinations and injected selector synta
 function setup(storage=new Map(),mode='m3'){
  const start=app.indexOf('<section id="calculadora"'),end=app.indexOf('</section>',start);assert(start>=0&&end>start);
  const dom=new JSDOM('<body>'+app.slice(start,end+10)+'</body>',{url:'https://test.invalid'});
- const document=dom.window.document,calls={save:[],queue:[],write:[],navigation:[],paint:[]},alerts=[];
+ const document=dom.window.document,calls={save:[],queue:[],write:[],navigation:[],paint:[],scheduled:0},alerts=[];
  let failSave=false,failPreferences=false;
  const c=vm.createContext({document,window:dom.window,console,Date,JSON,Object,Array,Set,Map,Number,String,Math,Promise,crypto:{randomUUID},Event:dom.window.Event,
  $:id=>document.getElementById(id),modoMedida:mode,lotePacotesEmCurso:false,contadorPacotesLigado:false,contadorPacotes:0,
@@ -48,6 +48,7 @@ function setup(storage=new Map(),mode='m3'){
  areaM2:(l,c,q)=>(l/100)*c*q,volume:(l,e,c,q)=>(l/100)*(e/100)*c*q,
  atualizarTelasAposLancamento:d=>calls.paint.push(d),
  save:keys=>{if(failSave)throw Error('disk');calls.save.push(keys);},
+ agendarSyncLancamentoV902:()=>calls.scheduled++,
  enfileirarOffline:(col,id,data)=>calls.queue.push({col,id,data}),
  gravarDoc:async(col,id,data)=>calls.write.push({col,id,data}),
  abrirInicioDestinoV492:route=>calls.navigation.push(route),
@@ -102,10 +103,10 @@ function prepareM2(s){
 test('actual launch adds one 3m2 item to the active budget and its existing queue; opening the budget cannot duplicate it',async()=>{
  const s=setup();prepareM2(s);await s.c.lancar();await Promise.resolve();
  assert.equal(s.alerts.length,0);assert.equal(s.c.orcamento.length,1);assert.equal(s.c.orcamento[0].volume,3);assert.equal(s.c.orcamento[0].valor,30);
- assert.equal(s.calls.save.length,1);assert.equal(s.calls.queue.length,1);assert.equal(s.calls.write.length,1);assert.equal(s.calls.queue[0].col,'budget-items');
+ assert.equal(s.calls.save.length,1);assert.equal(s.calls.queue.length,1);assert.equal(s.calls.write.length,0);assert.equal(s.calls.scheduled,1);assert.equal(s.calls.queue[0].col,'budget-items');
  assert.equal(s.c.movimentos.length,0);assert.equal(s.c.carregamentos.length,0);
  assert.match(s.document.getElementById('calcOrcamentoStatusV1040').textContent,/Item adicionado.*em edição/);
- s.document.getElementById('calcAbrirOrcamentoV1040').click();assert.equal(s.c.orcamento.length,1);assert.equal(s.calls.write.length,1);s.close();
+ s.document.getElementById('calcAbrirOrcamentoV1040').click();assert.equal(s.c.orcamento.length,1);assert.equal(s.calls.queue.length,1);assert.equal(s.calls.write.length,0);s.close();
 });
 test('invalid launch has no success feedback, queue or write',async()=>{
  const s=setup();prepareM2(s);s.document.getElementById('largura').value='0';s.c.informarItemOrcamentoV1040();
