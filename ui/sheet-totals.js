@@ -17,7 +17,10 @@ function compactBudgetSheetV718(){
  const body=document.getElementById('tbOrcamento');if(!body||body.firstElementChild?.dataset.sheetV718==='1')return;
  for(const row of body.querySelectorAll('.orc-tipo-subtotal')){
   const label=row.querySelector('.orc-subtotal-label'),value=row.querySelector('.v229-total-volume-valor');if(!label||!value)continue;
-  const original=label.textContent.toLowerCase();const kind=original.includes('granel')?'granel':original.includes('linear')?'linear':original.includes('m²')?'m2':'m3';
+  // Keep the modality as data: the display label is rewritten below and cannot be parsed again.
+  const original=label.textContent.toLowerCase(),stored=row.dataset.budgetKindV1037;
+  const kind=['m3','m2','linear','granel'].includes(stored)?stored:original.includes('granel')?'granel':(original.includes('linear')||original.includes('metragem'))?'linear':(original.includes('m²')||original.includes('área'))?'m2':'m3';
+  row.dataset.budgetKindV1037=kind;
   const total=orcamento.filter(i=>(i.tipoMedida||'m3')===kind).reduce((n,i)=>n+Number(i.volume||0),0);
   label.textContent=kind==='m2'?'Área total do bloco':kind==='linear'?'Metragem total do bloco':'Volume total do bloco';
   value.textContent=(['m3','granel'].includes(kind)?num4(total):num2(total))+' '+(kind==='m2'?'m²':kind==='linear'?'m':'m³');

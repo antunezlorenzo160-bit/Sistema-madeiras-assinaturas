@@ -18,7 +18,7 @@ function setup(items){
  const c=vm.createContext({document,window:dom.window,parent:{__smAccessState:()=>({read:true,write:false})},console,
   $:id=>document.getElementById(id),orcamento:structuredClone(items),madeiras:[],servicosM3:{endireitamento:10,aplainamento:5},
   lotePacotesEmCurso:false,sheetItemTotals,orderSurchargeV950,estoque1Lancamentos:[],estoque2Lancamentos:[],
-  exchangeRenderV990(){},
+  exchangeRenderV990(){},creditRenderSummaryV1002(){},
   num4:format(4),num2:format(2),numCm:format(1),numCompOrc:format(2),moeda:n=>'R$ '+format(2)(n),
   esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   copiarBloco(){},setTimeout(){},save(){throw Error('Rendering must not persist data');}});
