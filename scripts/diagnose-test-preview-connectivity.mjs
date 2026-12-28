@@ -45,7 +45,7 @@ try{
     db=fire.initializeFirestore(app,{experimentalForceLongPolling:true,localCache:fire.memoryLocalCache()});
     try{
      await Promise.race([
-      fire.getDocFromServer(fire.doc(db,'membros','__codex_anonymous_connectivity_probe__')),
+      fire.getDocFromServer(fire.doc(db,'membros','codex-connectivity-probe-readonly')),
       new Promise((_,reject)=>setTimeout(()=>reject(Object.assign(Error('Probe timed out'),{code:'diagnostic-timeout'})),20000))
      ]);
      return {code:'unexpected-read-allowed',elapsedMs:Math.round(performance.now()-start)};
