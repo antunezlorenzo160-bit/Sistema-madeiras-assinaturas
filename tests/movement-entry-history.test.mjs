@@ -9,7 +9,7 @@ import {JSDOM} from 'jsdom';
 import {planedStockMatchesV992} from '../public/planed-stock.mjs';
 import {closedReturnQuantityV997} from '../public/closed-return-display.mjs';
 import {financeDbV804} from './fixtures/finance-db.mjs';
-import {confirmInitialStockV811} from '../Netlify/Funtions/lib/stock-purchase.mjs';
+import {confirmInitialStockV811,confirmStockPurchase} from '../Netlify/Funtions/lib/stock-purchase.mjs';
 
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const start = html.indexOf('const TEMPLATE=') + 'const TEMPLATE='.length;
@@ -80,7 +80,7 @@ async function opening(kind='m3',stock='estoque1') {
   const writes=s.writes.length;
   await confirmInitialStockV811(s.db,s.identity,input,now+1);
   assert.equal(s.writes.length,writes,'retry cannot duplicate stock or movement');
-  return {rows,s};
+  return {rows,s,input};
 }
 for (const kind of ['m3','m2','linear','granel']) {
   test('confirmed '+kind+' entry reaches actual movement table with 10 units in each stock',async()=>{
@@ -152,4 +152,25 @@ test('linear history escapes catalog and partner text without mutating the recor
     assert.match(ui.host.textContent,/10,00 m/);
     assert.equal(JSON.stringify(rows),before);
   } finally {ui.close();}
+});
+
+test('a new purchase entry is committed once and displayed after initial stock in the same history',async()=>{
+  for(const stock of ['estoque1','estoque2']){
+    const {s,input}=await opening('m3',stock);
+    const purchase={companyId:'tenant',id:randomUUID(),date:input.date,supplier:'Fornecedor Teste Muse',reference:'Entrada nova',stock,freightCents:0,otherCents:0,freightIncluded:true,otherIncluded:true,lines:input.lines.map(line=>({...line,id:randomUUID(),unitCents:1000}))};
+    await confirmStockPurchase(s.db,s.identity,purchase,now+1000);
+    const writes=s.writes.length;
+    await confirmStockPurchase(s.db,s.identity,purchase,now+2000);
+    assert.equal(s.writes.length,writes);
+    const rows=[...s.records].filter(([p])=>p.startsWith('empresas/tenant/dados/sm2_movimentos/registros/')).map(([,row])=>structuredClone(row));
+    assert.equal(rows.length,2);
+    const ui=setup(rows,'m3',stock),before=JSON.stringify(rows);
+    try {
+      ui.render();
+      assert.equal(ui.host.querySelectorAll('tbody tr').length,2);
+      assert.match(ui.host.textContent,/Fornecedor Teste Muse/);
+      assert.match(ui.host.textContent,/20,0000 m³/);
+      assert.equal(JSON.stringify(rows),before);
+    } finally {ui.close();}
+  }
 });

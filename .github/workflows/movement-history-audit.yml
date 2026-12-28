@@ -9,6 +9,8 @@ on:
       - 'public/**'
       - 'tests/**'
       - 'Netlify/Funtions/lib/stock-purchase.mjs'
+      - 'docs/reviews/pr12-a6-artifacts.json'
+      - 'docs/reviews/pr12-a6-sink-review.json'
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,15 +53,27 @@ jobs:
                   raise SystemExit('Unexpected build command.')
               subprocess.run(args, check=True)
           PY
+      - name: Inventory changed HTML output for source review
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {sinksOf,sha256} from './scripts/lib/html-security-audit.mjs';
+          const html=fs.readFileSync('public/index.html','utf8'),sinks=sinksOf(html);
+          const known=new Set(Object.values(JSON.parse(fs.readFileSync('docs/reviews/pr12-a6-sink-review.json','utf8'))).map(r=>r.sha256));
+          const result={context:process.env.CONTEXT,artifactSha256:sha256(html),sinks:sinks.length,innerHTML:sinks.filter(s=>s.kind==='innerHTML').length,changedSinks:sinks.filter(s=>!known.has(s.sha256))};
+          fs.writeFileSync('artifacts/movement-security-delta.json',JSON.stringify(result,null,2));
+          console.log('MOVEMENT_SECURITY_DELTA '+JSON.stringify(result));
+          JS
       - name: Entry to real history renderer and related regressions
         shell: bash
         run: |
           set -euo pipefail
           extras=()
           if [ "$CONTEXT" = "deploy-preview" ]; then
-            extras+=(tests/planed-history-display.test.mjs)
+            extras+=(tests/planed-history-display.test.mjs tests/xss-output-contexts.test.mjs tests/html-load-actions.test.mjs tests/html-record-actions.test.mjs tests/html-text-safety.test.mjs)
           fi
-          node --test --test-reporter=tap "${extras[@]}" tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs 2>&1 | tee artifacts/movement-tests.tap
+          node --test --test-reporter=tap "${extras[@]}" tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs tests/mobile-menu-startup.test.mjs tests/reports-navigation.test.mjs tests/offline-stock-queue.test.mjs tests/html-security-inventory.test.mjs 2>&1 | tee artifacts/movement-tests.tap
           node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('artifacts/movement-tests.tap','utf8');if(!/^# skipped 0$/m.test(s))process.exit(1);"
       - uses: actions/upload-artifact@v4
         if: always()
