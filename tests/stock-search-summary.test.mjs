@@ -40,15 +40,15 @@ test('search normalizes accents, case and repeated spaces; filters summary and s
  const ui=setup([row()],[wood,{id:'other',nome:'Outra espécie',tipoCadastro:'m3',estoque:1}]);
  try{ui.render();ui.document.getElementById('pcBuscaEspecie').value='  TESTE   MÚSE ';assert.equal(ui.c.pcBuscarEspecie(),1);
  const sheets=ui.document.querySelectorAll('#planilhasM3Especies .planilha-especie');assert.equal(sheets[0].style.display,'');assert.equal(sheets[1].style.display,'none');
- const summaries=ui.document.querySelectorAll('[data-stock-species-v1036]');assert.equal(summaries[0].hidden,false);assert.equal(summaries[1].hidden,true);
- ui.render();assert.equal(ui.document.querySelectorAll('[data-stock-species-v1036]')[1].hidden,true);
+ const summaries=ui.document.querySelectorAll('[data-stock-species-v1036]');assert.equal([...summaries].find(n=>n.dataset.stockSpeciesV1036==='Teste Muse').hidden,false);assert.equal([...summaries].find(n=>n.dataset.stockSpeciesV1036==='Outra espécie').hidden,true);
+ ui.render();assert.equal([...ui.document.querySelectorAll('[data-stock-species-v1036]')].find(n=>n.dataset.stockSpeciesV1036==='Outra espécie').hidden,true);
  ui.c.pcBuscarEspecie('');assert.equal(sheets[1].style.display,'');assert.equal(ui.document.querySelectorAll('[data-stock-species-v1036]')[1].hidden,false);
  }finally{ui.close();}
 });
 test('delegated input handles a replacement search field and clearing search without new subscriptions',()=>{
  const ui=setup();
  try{assert.equal(typeof ui.c.instalarBuscaEstoqueV1036,'function');ui.c.instalarBuscaEstoqueV1036();ui.c.instalarBuscaEstoqueV1036();
- const input=ui.document.getElementById('pcBuscaEspecie');input.value='ausente';input.dispatchEvent(new ui.document.defaultView.Event('input',{bubbles:true}));assert.equal(ui.document.querySelector('.planilha-especie').style.display,'none');
+ const old=ui.document.getElementById('pcBuscaEspecie'),input=old.cloneNode();old.replaceWith(input);input.value='ausente';input.dispatchEvent(new ui.document.defaultView.Event('input',{bubbles:true}));assert.equal(ui.document.querySelector('.planilha-especie').style.display,'none');
  input.value='';input.dispatchEvent(new ui.document.defaultView.Event('search',{bubbles:true}));assert.equal(ui.document.querySelector('.planilha-especie').style.display,'');
  }finally{ui.close();}
 });
@@ -69,4 +69,14 @@ test('initial inventory committed by server appears as physical 10m3 in selected
 test('stock summary renders untrusted species literally using DOM text nodes',()=>{
  const name='<img src=x onerror=alert(1)>',ui=setup([row({madeira:name})],[{...wood,nome:name}]);
  try{ui.render();const card=ui.document.getElementById('estoqueResumoV1036');assert.equal(card.querySelector('img,script,svg'),null);assert.ok(card.textContent.includes(name));}finally{ui.close();}
+});
+
+test('real stock renderer retains catalog summary even when no physical entry exists',()=>{
+ const ui=setup();
+ try{
+  ui.c.$=id=>ui.document.getElementById(id);ui.c.queueStockChartsV720=()=>{};ui.c.diferirRenderizacaoV595=()=>false;
+  vm.runInContext(source('renderPlanilhasM3Especies'),ui.c);ui.c.renderPlanilhasM3Especies();
+  assert.match(ui.document.getElementById('planilhasM3Especies').textContent,/Nenhum lançamento/);
+  assert.match(ui.document.getElementById('estoqueResumoV1036').textContent,/10,0000 m³/);
+ }finally{ui.close();}
 });
