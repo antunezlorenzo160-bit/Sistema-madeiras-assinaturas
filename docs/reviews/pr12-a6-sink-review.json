@@ -1397,5 +1397,35 @@
       "numM1"
     ],
     "review": "Codex source review for movement-history V1035; evidence in docs/reviews/pr12-telas-movimentacoes.md"
+  },
+  "charts-v1038/app/s11/10": {
+    "sha256": "e5cad23d59a85d1bdb7e0335fb86c4ccefc1e16b2e36b2282e33ce3c2d2d7468",
+    "classification": "escaped-output",
+    "origin": "stock chart catalog references and physical inventory",
+    "reason": "Nome da espécie, title/aria-label e rótulo de referência passam por esc. O rótulo novo contém apenas texto fixo e números finitos formatados; os balanços cadastrais não alteram os saldos físicos nem larguras CSS. As linhas sem entrada usam zero e legenda fixa, sem inventar volume. Estrutura e classes são literais; nenhum handler ou código dinâmico novo.",
+    "producers": [
+      "public/stock-charts.mjs:stockChartCatalogV1038",
+      "public/stock-charts.mjs:stockChartWithCatalogV1038",
+      "ui/stock-charts.js:stockChartCatalogLabelV1038",
+      "aggregateChartInventory",
+      "stockChartFormatV720",
+      "esc"
+    ],
+    "review": "Codex source review, charts V1038; compiled DOM injection and arithmetic isolation tests in tests/stock-charts-catalog.test.mjs."
+  },
+  "charts-v1038/app/s11/11": {
+    "sha256": "950e7169e2c8eff9f71d82a1d8df803b27fadd118d137dd3ed3e7861f4076f08",
+    "classification": "escaped-output",
+    "origin": "stock chart catalog references and physical inventory",
+    "reason": "Nome da espécie, title/aria-label e rótulo de referência passam por esc. O rótulo novo contém apenas texto fixo e números finitos formatados; os balanços cadastrais não alteram os saldos físicos nem larguras CSS. As linhas sem entrada usam zero e legenda fixa, sem inventar volume. Estrutura e classes são literais; nenhum handler ou código dinâmico novo.",
+    "producers": [
+      "public/stock-charts.mjs:stockChartCatalogV1038",
+      "public/stock-charts.mjs:stockChartWithCatalogV1038",
+      "ui/stock-charts.js:stockChartCatalogLabelV1038",
+      "aggregateChartInventory",
+      "stockChartFormatV720",
+      "esc"
+    ],
+    "review": "Codex source review, charts V1038; compiled DOM injection and arithmetic isolation tests in tests/stock-charts-catalog.test.mjs."
   }
 }

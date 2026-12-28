@@ -64,8 +64,9 @@ test('confirmed initial 10m3 reaches charts once in either stock and never inclu
   const input={companyId:'tenant',id:randomUUID(),date:'2026-12-28',reference:'Teste Muse',stock,operation:'opening',acknowledged:true,lines:[{id:randomUUID(),madeiraId:'muse',tipoMedida:'m3',largura:100,espessura:100,comprimento:2,quantidade:5,volume:10,estadoMadeira:'seca',unitCents:null}]};
   await confirmInitialStockV811(s.db,s.identity,input,now);const writes=s.writes.length;await confirmInitialStockV811(s.db,s.identity,input,now+1);assert.equal(s.writes.length,writes);
   const rows=[...s.records].filter(([p])=>p.startsWith('empresas/tenant/dados/sm2_'+stock+'/registros/')).map(([,r])=>r);
-  const ui=setup(stock==='estoque1'?{stock1:rows}:{stock2:rows});
-  try{ui.node('scStockV720').value=stock;ui.render();assert.match(ui.node('scStatsV720').textContent,/10,0000 m³/);assert.doesNotMatch(ui.node('scStatsV720').textContent,/20,0000/);assert.equal(s.writes.length,writes);}finally{ui.close();}
+  const history=[...s.records].filter(([p])=>p.startsWith('empresas/tenant/dados/sm2_movimentos/registros/')).map(([,r])=>r);
+  const ui=setup(stock==='estoque1'?{stock1:rows,history}:{stock2:rows,history});
+  try{ui.node('scStockV720').value=stock;ui.render();assert.match(ui.node('scStatsV720').textContent,/10,0000 m³/);assert.doesNotMatch(ui.node('scStatsV720').textContent,/20,0000/);assert.match(ui.node('scMovementTableV720').textContent,/10,0000 m³/);assert.equal(s.writes.length,writes);}finally{ui.close();}
  }
 });
 

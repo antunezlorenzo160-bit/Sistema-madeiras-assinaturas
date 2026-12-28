@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "5ac5d0c9144e7db015de41e0bb0581d0d3a848eb4d07fd538ac2758961cc69c8",
+    "sha256": "03598d56d6e52f8523501d0b429666acf73760c1de0d2c353a91609715ddc9cd",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "df5992a64d19c2e31dee14db189dfe46ec12f46217f79e141526a9436ea99a06",
+    "sha256": "c822f034ee568e5af1550f2c5f8aef01eb34735e8c0a3dac8dc3d22550a46b01",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -37,6 +37,16 @@
   },
   "stock-7dd5c4b-production": {
     "sha256": "5aba229e592fdd8e901dc6ad1c0116534391d3c50bf0f2e9912a6e5e78e3d70b",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "budget-3dd7bc2-preview": {
+    "sha256": "5ac5d0c9144e7db015de41e0bb0581d0d3a848eb4d07fd538ac2758961cc69c8",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "budget-3dd7bc2-production": {
+    "sha256": "df5992a64d19c2e31dee14db189dfe46ec12f46217f79e141526a9436ea99a06",
     "sinks": 153,
     "innerHTML": 148
   }
