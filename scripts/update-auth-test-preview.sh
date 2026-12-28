@@ -12,7 +12,7 @@ command -v node >/dev/null
 command -v npm >/dev/null
 command -v gcloud >/dev/null
 python3 - <<'PY'
-import io,json,os,pathlib,subprocess,tarfile,urllib.request
+import io,json,os,pathlib,subprocess,tarfile,urllib.request,urllib.error
 root=pathlib.Path(os.environ['SM_WORK_DIR'])
 sha=os.environ['SM_SOURCE_COMMIT']
 url='https://codeload.github.com/antunezlorenzo160-bit/Sistema-madeiras-assinaturas/tar.gz/'+sha
@@ -34,10 +34,16 @@ token=subprocess.run(['gcloud','auth','print-access-token','--quiet'],check=True
 project=os.environ['SM_TEST_PROJECT']
 base='https://firebase.googleapis.com/v1beta1/'
 def get(path):
-    request=urllib.request.Request(base+path,headers={'Authorization':'Bearer '+token})
+    request=urllib.request.Request(base+path,headers={'Authorization':'Bearer '+token,'x-goog-user-project':project})
     try:
         with urllib.request.urlopen(request,timeout=40) as response:
             return json.load(response)
+    except urllib.error.HTTPError as error:
+        try:
+            reason=json.load(error).get('error',{}).get('message','Sem descrição')
+        except (ValueError,AttributeError):
+            reason='Sem descrição'
+        raise SystemExit('Consulta Firebase recusada: HTTP '+str(error.code)+': '+reason+'. Nenhum deploy executado.')
     except Exception as error:
         raise SystemExit('Consulta da configuração pública Firebase falhou: '+type(error).__name__+'. Nenhum deploy executado.')
 apps=get('projects/'+project+'/webApps').get('apps',[])
