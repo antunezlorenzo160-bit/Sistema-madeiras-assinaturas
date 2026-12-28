@@ -68,3 +68,13 @@ test('confirmed initial 10m3 reaches charts once in either stock and never inclu
   try{ui.node('scStockV720').value=stock;ui.render();assert.match(ui.node('scStatsV720').textContent,/10,0000 m³/);assert.doesNotMatch(ui.node('scStatsV720').textContent,/20,0000/);assert.equal(s.writes.length,writes);}finally{ui.close();}
  }
 });
+
+test('unit opening posted marker preserves existing one-time physical opening behavior',()=>{
+ const catalog=[{id:'unit',nome:'Poste Muse',tipoCadastro:'unidade',estoque:3}],ui=setup({catalog});
+ try{
+  ui.node('scKindV720').value='unidade';ui.render();assert.match(ui.node('scStatsV720').textContent,/3 un\./);
+  ui.c.madeiras[0].unitOpeningPostedV912=true;
+  ui.c.estoque1Lancamentos.push({id:'posted',madeira:'Poste Muse',tipoMedida:'unidade',volume:3,quantidade:3});
+  ui.render();assert.match(ui.node('scStatsV720').textContent,/3 un\./);assert.doesNotMatch(ui.node('scStatsV720').textContent,/6 un\./);
+ }finally{ui.close();}
+});

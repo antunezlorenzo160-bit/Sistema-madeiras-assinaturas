@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {aggregateChartInventory,aggregateChartMovements,stockChartMovementDay,stockChartPeriods,stockChartName} from '../public/stock-charts.mjs';
+import {aggregateChartInventory,aggregateChartMovements,stockChartMovementDay,stockChartPeriods,stockChartName,stockChartCatalogV1038,stockChartWithCatalogV1038} from '../public/stock-charts.mjs';
 const options={stock:'estoque1',kind:'m3',from:'2026-11-01',to:'2026-11-07'};
 const movement=(more={})=>({origem:'Estoque 1',tipoCadastro:'m3',madeira:'Garapeira',data:'03/11/2026, 09:00:00',tipo:'entrada',volume:1,...more});
 test('daily chart fills empty days and separates transfers and adjustments without changing data',()=>{
@@ -30,4 +30,26 @@ test('units and species filters never mix cubic, square, linear and bulk stock o
   const history=aggregateChartMovements([movement({madeira:'A',tipoCadastro:kind,volume:3}),movement({madeira:'B',tipoCadastro:kind,volume:50})],{...options,kind,species:'A'});assert.equal(history.totals.in,3);
  }
  assert.equal(stockChartName({especie:'Pinus',produto:'Forro',qualidade:'A'}),'Pinus — Forro — A');
+});
+
+test('catalog references never change physical totals in any unit and never mutate input',()=>{
+ for(const kind of ['m3','m2','linear','granel','unidade']){
+  const catalog=[{id:'wood',nome:'Teste Muse',tipoCadastro:kind,estoque:10}],physical=[{madeira:'Teste Muse',tipoMedida:kind,volume:12}];
+  const current=aggregateChartInventory(physical,{kind}),before=JSON.stringify({catalog,physical,current});
+  const combined=stockChartWithCatalogV1038(current,stockChartCatalogV1038(catalog,{kind}));
+  assert.equal(combined.totals.total,12);assert.equal(combined.rows[0].catalogBalance,10);
+  assert.equal(JSON.stringify({catalog,physical,current}),before);
+ }
+});
+test('unknown or partial catalog quantities remain qualified and negative catalog balance is not physical stock',()=>{
+ const refs=stockChartCatalogV1038([{nome:'A',estoque:10},{nome:'A',estoque:'bad'},{nome:'B',estoque:-2},{nome:'C'}]);
+ assert.deepEqual(refs,[{name:'A',balance:10,partial:true},{name:'B',balance:-2,partial:false},{name:'C',balance:null,partial:false}]);
+ const current=stockChartWithCatalogV1038(aggregateChartInventory([]),refs);
+ assert.equal(current.totals.total,0);assert(current.rows.every(row=>row.total===0&&row.catalogOnly));assert.equal(current.rows.find(row=>row.name==='B').catalogBalance,-2);
+});
+test('catalog product naming follows physical chart naming and selected species stays isolated',()=>{
+ const a={nome:'Madeira',especie:'Pinus',produto:'Forro',qualidade:'A',tipoCadastro:'linear',estoque:30};
+ const b={nome:'Outra',tipoCadastro:'linear',estoque:99},refs=stockChartCatalogV1038([a,b,{...b,tipoCadastro:'m2'}],{kind:'linear'});
+ const name=stockChartName({...a,madeira:a.nome}),current=stockChartWithCatalogV1038(aggregateChartInventory([],{kind:'linear'}),refs,{species:name});
+ assert.equal(name,'Pinus — Forro — A');assert.equal(current.rows.length,1);assert.equal(current.rows[0].name,name);assert.equal(current.rows[0].catalogBalance,30);assert.equal(current.totals.total,0);
 });
