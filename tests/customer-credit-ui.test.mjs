@@ -22,9 +22,9 @@ test('unknown response preserves immutable payout command across reload; retry n
 test('late response after company switch keeps original command for recovery and cannot update new company',async()=>{
  const s=setup(),cmd={action:'refund',id:randomUUID(),amountCents:1};let done;s.setSend(()=>new Promise(r=>done=r));const task=s.c.creditSendV978(cmd);for(let i=0;i<8&&!done;i++)await Promise.resolve();s.c.empresaV456='other';done({companyId:'tenant'});await assert.rejects(task,/sessão mudou/);assert(s.storage.has('customer_credit_pending_v978:tenant:owner'));assert(!s.storage.has('customer_credit_pending_v978:other:owner'));
 });
-test('original native final confirmation invokes server only for credit intent and retains normal confirmation path',()=>{
+test('in-app final confirmation precedes server credit consumption and retains normal write path',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),app=JSON.parse(html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),start=app.indexOf('async function confirmarCompraOrcamento(id){'),end=app.indexOf('\nasync function ',start+1),native=app.slice(start,end);
- assert(native.indexOf('if(!confirm(')<native.indexOf('await creditConfirmOrderV978(o,atualizado)'));assert.match(native,/else\{await gravarDoc\(COL.orcamentosGuardados,id,atualizado\)\}/);assert.match(app,/creditIntentV978:creditIntentV978\(validateCredit\)/);assert.match(app,/Crédito \/ devolver dinheiro/);assert.match(app,/Créditos de clientes/);
+ assert(native.indexOf('await pedirConfirmacaoPedidoV1039(o)')>=0);assert(native.indexOf('if(!escolha)return;')<native.indexOf('await creditConfirmOrderV978(o,atualizado)'));assert.match(native,/else\{await gravarDoc\(COL.orcamentosGuardados,id,atualizado\)\}/);assert.match(app,/creditIntentV978:creditIntentV978\(validateCredit\)/);assert.match(app,/Crédito \/ devolver dinheiro/);assert.match(app,/Créditos de clientes/);
 });
 
 test('restoring and autosaving a pending credit draft does not require balance; explicit save remains guarded',()=>{
