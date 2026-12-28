@@ -78,8 +78,9 @@ for step in command.split(' && '):
 PY
 node scripts/verify-test-preview.mjs
 # --prod changes the primary URL of THIS TEST SITE ONLY. Production site ID is never used.
-# Backend credentials remain the existing test site's production-context credentials.
-if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --context production --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-3 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
+# --prod selects this test site's existing production-context backend credentials.
+# Explicit --context is incompatible with --no-build in CLI 23.11.0.
+if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-3 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
   printf '\nDeploy não confirmado. Se o erro for de autenticação, execute: npx --yes netlify-cli@23.11.0 login\n'
   printf 'O resultado e o pacote ficaram em: %s\n' "$SM_WORK_DIR"
   exit 1
