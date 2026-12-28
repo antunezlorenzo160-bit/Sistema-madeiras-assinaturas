@@ -67,3 +67,24 @@ export function aggregateChartInventory(items,{kind='m3',species=''}={}){
  const totals=rows.reduce((sum,row)=>({ready:sum.ready+row.ready,green:sum.green+row.green,total:sum.total+row.total}),{ready:0,green:0,total:0});
  return {rows,totals,invalidVolume};
 }
+
+// Catalog balances are unallocated references, never extra physical stock or movements.
+export function stockChartCatalogV1038(items,{kind='m3'}={}){
+ const groups=new Map();
+ for(const wood of Array.isArray(items)?items:[]){
+  if(stockChartKind(wood)!==kind)continue;
+  const name=stockChartName({...wood,madeira:wood.nome||wood.madeira});
+  if(!groups.has(name))groups.set(name,{name,balance:0,known:0,missing:0});
+  const group=groups.get(name),value=Number(wood.estoque);
+  if(wood.estoque===null||wood.estoque===undefined||wood.estoque===''||!Number.isFinite(value))group.missing++;
+  else{group.balance+=value;group.known++;}
+ }
+ return [...groups.values()].map(group=>({name:group.name,balance:group.known?group.balance:null,partial:group.missing>0&&group.known>0})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+export function stockChartWithCatalogV1038(current,catalog,{species=''}={}){
+ const references=catalog.filter(item=>!species||item.name===species),byName=new Map(references.map(item=>[item.name,item]));
+ const attach=(row,ref)=>ref?{...row,catalogReference:true,catalogBalance:ref.balance,catalogPartial:ref.partial}:{...row};
+ const rows=current.rows.map(row=>attach(row,byName.get(row.name))),present=new Set(rows.map(row=>row.name));
+ for(const ref of references)if(!present.has(ref.name))rows.push(attach({name:ref.name,ready:0,green:0,total:0,catalogOnly:true},ref));
+ return {...current,rows,totals:{...current.totals}};
+}

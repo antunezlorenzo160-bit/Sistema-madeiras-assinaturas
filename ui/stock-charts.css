@@ -72,3 +72,5 @@
  #relatorios #stockChartsV720 #scInventoryTableV720 table th:nth-child(n),#relatorios #stockChartsV720 #scInventoryTableV720 table td:nth-child(n){font-size:10.5px!important;padding:7px 3px!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35!important}
  #relatorios #stockChartsV720 #scInventoryTableV720 table th:first-child,#relatorios #stockChartsV720 #scInventoryTableV720 table td:first-child{width:34%!important}
 }
+
+.sc-catalog-reference-v1038{display:block;font-size:12px;line-height:1.4;margin:4px 0;color:var(--muted,#a8b9b0);overflow-wrap:anywhere}
