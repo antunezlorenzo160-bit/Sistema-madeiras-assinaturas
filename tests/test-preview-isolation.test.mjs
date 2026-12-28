@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseExpressionAt} from 'acorn';
-import {prepareTestHtml,validateTestConfig,TEST_PROJECT} from '../scripts/prepare-test-preview.mjs';
+import {prepareTestHtml,prepareTestModule,validateTestConfig,TEST_PROJECT} from '../scripts/prepare-test-preview.mjs';
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const config={apiKey:'AIza'+'x'.repeat(35),authDomain:TEST_PROJECT+'.firebaseapp.com',projectId:TEST_PROJECT,storageBucket:TEST_PROJECT+'.firebasestorage.app',messagingSenderId:'123456789',appId:'1:123456789:web:0123456789abcdef'};
 function split(text){const at=text.indexOf('const TEMPLATE=')+'const TEMPLATE='.length,end=parseExpressionAt(text,at,{ecmaVersion:'latest'}).end;return {app:JSON.parse(text.slice(at,end)),outer:text.slice(0,at)+text.slice(end)};}
@@ -23,4 +23,15 @@ test('missing or changed configuration anchors stop preparation instead of leavi
 });
 test('unexpected production reference outside the two configurations blocks output',()=>{
  assert.throws(()=>prepareTestHtml(html+'\n<!-- estoque-madeiras-cc4d7 -->',config),/produção permaneceu/);
+});
+
+test('standalone team, employee and registration pages also use the isolated project',()=>{
+ for(const path of ['cadastro','equipe','funcionario','plataforma','producao','pagamento','contratacao']){
+  const original=readFileSync(new URL('../public/'+path+'/app.mjs',import.meta.url),'utf8');
+  const next=prepareTestModule(original,config);
+  assert.ok(!next.includes('estoque-madeiras-cc4d7'),path);
+  assert.ok(next.includes('"projectId":"'+TEST_PROJECT+'"'),path);
+  assert.ok(next.includes("'sm-madeiras-login'"),'Firebase app name and login persistence stay unchanged');
+ }
+ assert.throws(()=>prepareTestModule("const unexpected='estoque-madeiras-cc4d7';",config));
 });

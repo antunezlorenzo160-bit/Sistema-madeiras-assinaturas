@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,readdirSync,statSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseExpressionAt} from 'acorn';
@@ -35,10 +35,27 @@ export function prepareTestHtml(html,input){
  if(result.includes('estoque-madeiras-cc4d7'))throw Error('Configuração de produção permaneceu no HTML.');
  return result;
 }
+export function prepareTestModule(text,input){
+ const config=validateTestConfig(input);
+ let cursor=0;
+ while(true){
+  const found=text.indexOf('initializeApp(',cursor);
+  if(found<0)break;
+  const begin=found+'initializeApp('.length,node=parseExpressionAt(text,begin,{ecmaVersion:'latest'});
+  const current=text.slice(begin,node.end);
+  if(node.type==='ObjectExpression'&&current.includes('estoque-madeiras-cc4d7')){
+   const next=JSON.stringify(config);text=text.slice(0,begin)+next+text.slice(node.end);cursor=begin+next.length;
+  }else cursor=node.end;
+ }
+ if(text.includes('estoque-madeiras-cc4d7'))throw Error('Referência de produção inesperada em módulo público.');
+ return text;
+}
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const config=JSON.parse(readFileSync(process.argv[2],'utf8'));
  const file=new URL('../public/index.html',import.meta.url);
- const next=prepareTestHtml(readFileSync(file,'utf8'),config);
- writeFileSync(file,next);
+ const plan=[[file,prepareTestHtml(readFileSync(file,'utf8'),config)]];
+ function modules(dir){for(const name of readdirSync(dir)){const path=new URL(name,dir);if(statSync(path).isDirectory())modules(new URL(name+'/',dir));else if(/\.mjs$/.test(name))plan.push([path,prepareTestModule(readFileSync(path,'utf8'),config)]);}}
+ modules(new URL('../public/',import.meta.url));
+ for(const [path,text]of plan)writeFileSync(path,text);
  console.log('Configuração pública aplicada apenas ao projeto '+TEST_PROJECT+'. Build ainda será executado.');
 }

@@ -14,7 +14,7 @@ for(const name of ['firebaseConfig','config']){
  if(config.projectId!==TEST_PROJECT)throw Error('Projeto incorreto em '+name);
 }
 function scan(dir){
- for(const file of readdirSync(dir)){const path=new URL(file,dir);if(statSync(path).isDirectory())scan(new URL(file+'/',dir));else if(/\.(?:html|mjs|js|json|webmanifest)$/.test(file)&&readFileSync(path,'utf8').includes('estoque-madeiras-cc4d7'))throw Error('Referência de produção no arquivo '+file);}
+ for(const file of readdirSync(dir)){const path=new URL(file,dir);if(statSync(path).isDirectory())scan(new URL(file+'/',dir));else if(/\.(?:html|mjs|js|json|webmanifest)$/.test(file)&&readFileSync(path,'utf8').includes('estoque-madeiras-cc4d7'))throw Error('Referência de produção no arquivo '+path.pathname);}
 }
 scan(new URL('public/',root));
 if(!readFileSync(new URL('Netlify/Funtions/lib/finance-context.mjs',root),'utf8').includes('FINANCE_PREVIEW=true'))throw Error('Namespace financeiro não é o de prévia.');
