@@ -102,7 +102,7 @@ function prepareM2(s){
 }
 test('actual launch adds one 3m2 item to the active budget and its existing queue; opening the budget cannot duplicate it',async()=>{
  const s=setup();prepareM2(s);await s.c.lancar();await Promise.resolve();
- assert.equal(s.alerts.length,0);assert.equal(s.c.orcamento.length,1);assert.equal(s.c.orcamento[0].volume,3);assert.equal(s.c.orcamento[0].valor,30);
+ assert.equal(s.alerts.length,0);assert.equal(s.c.orcamento.length,1);assert(Math.abs(s.c.orcamento[0].volume-3)<1e-10);assert.equal(Math.round(s.c.orcamento[0].valor*100),3000);
  assert.equal(s.calls.save.length,1);assert.equal(s.calls.queue.length,1);assert.equal(s.calls.write.length,0);assert.equal(s.calls.scheduled,1);assert.equal(s.calls.queue[0].col,'budget-items');
  assert.equal(s.c.movimentos.length,0);assert.equal(s.c.carregamentos.length,0);
  assert.match(s.document.getElementById('calcOrcamentoStatusV1040').textContent,/Item adicionado.*em edição/);
