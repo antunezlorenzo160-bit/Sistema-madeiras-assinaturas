@@ -43,7 +43,7 @@ function setup(storage=new Map(),mode='m3'){
  COL:{orcamento:'budget-items',cargas:'loads',estoque1:'stock1',estoque2:'stock2',movimentos:'movements'},STORAGE:{orcamento:'budget'},
  alert:m=>alerts.push(m),setTimeout:()=>0,clearTimeout(){},
  conferirMedidaContadorPacotes(){},preencherSelects(){},preencherTiposLinearV381(){},atualizarPrecoBitolaCalculadora(){},posicionarQuantidadeLinear(){},
- unitCatalogRefreshV962(){},unitCalcModeV912(){},calcPreview(){},atualizarControleMadeiraVerde(){},atualizarIdentificacaoMovimento(){},
+ unitCatalogRefreshV962(){},unitCalcModeV912(){},calcPreview(){},atualizarControleMadeiraVerde(){},atualizarIdentificacaoMovimento(){},repriceBudgetV710(){},
  renderLancamentos(){},aplicarCobrancaOrcamento:x=>x,attachPriceV710:x=>x,
  areaM2:(l,c,q)=>(l/100)*c*q,volume:(l,e,c,q)=>(l/100)*(e/100)*c*q,
  atualizarTelasAposLancamento:d=>calls.paint.push(d),
@@ -56,7 +56,7 @@ function setup(storage=new Map(),mode='m3'){
  });
  dom.window.__v456Local={getItem:key=>storage.get(key)||null,setItem:(key,v)=>{if(failPreferences)throw Error('disk');storage.set(key,v);}};
  vm.runInContext(readFileSync(new URL('../public/calculator-destination.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/calculator-budget.js',import.meta.url),'utf8'),c);
- for(const name of ['atualizarDisponibilidadePlaina','atualizarEscolhaEstoqueCarga','atualizarPainelPacotes','aplicarModoMedida','destinoSelecionado','lancar'])vm.runInContext(fn(name),c);
+ for(const name of ['lastroSelectedV828','atualizarDisponibilidadePlaina','atualizarEscolhaEstoqueCarga','atualizarPainelPacotes','aplicarModoMedida','destinoSelecionado','lancar'])vm.runInContext(fn(name),c);
  Object.assign(c,{estoqueCargaAtual:'estoque1'});
  const change=app.split('\n').find(line=>line.startsWith('document.querySelectorAll(\'input[name="destinoLancamento"]\').forEach(el=>el.addEventListener(\'change\',()=>{if(!el.checked)return;lembrarDestinoCalculadoraV1040'));
  assert(change,'built destination event handler');vm.runInContext(change,c);
