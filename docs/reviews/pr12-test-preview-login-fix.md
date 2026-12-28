@@ -147,11 +147,11 @@ Retenção dos artefatos: 14 dias. Os registros consultados não alteraram
 variáveis do Netlify, regras Firestore, quotas, IAM, usuários ou dados.
 Nenhum segredo foi copiado para a branch ou artefatos.
 
-## Aplicação pendente no Cloud Shell
+## Comando de aplicação no Cloud Shell
 
 O ambiente de execução compartilhado desta conversa está indisponível.
 O conector de deploy retorna um comando, não executa o deploy. Por isso,
-a aplicação depende de executar no Cloud Shell o comando revisado abaixo.
+foi necessário executar no Cloud Shell o comando revisado abaixo.
 Ele cria diretório novo, monta a fonte fixa e atualiza **somente o site de
 teste**. Reutiliza a sessão existente do Netlify.
 
@@ -185,9 +185,43 @@ Isso ainda não prova o login de usuário: o Muse deve entrar por canal
 seguro na empresa de teste e conferir as telas. Não enviar senha, token
 ou arquivo de conta de serviço no chat.
 
-A prévia ainda é o deploy `6b3291ec336429f9e8aa9a05`, revisão 10;
-não declarar o problema resolvido no site até aplicar e testar.
+Antes da aplicação, a prévia era o deploy `6b3291ec336429f9e8aa9a05`,
+revisão 10. O resultado da aplicação está registrado abaixo.
 Produção continua fora do escopo. Main e PR 12 permanecem nos hashes
 `2fe6d17045b0c21d70d37b5a5c8a9aa78944f435` e
 `15c59b31254a5cbca4dc33febd8ca25612426a53`.
 Todos os commits usam `[skip netlify]`.
+
+## Aplicação confirmada e checagem posterior
+
+Lorenzo executou o comando no Cloud Shell. Conferência pelo conector Netlify:
+- site `4052d628-fe08-429b-a457-a69eeb3dc24d`;
+- deploy **6b32f40706ab029647d1aa79**, estado **ready**, ativo;
+- publicado em **28/12/2026 às 23:47:20 UTC**;
+- título de deploy: blocos 1–3, login rev11, fonte 3dd7bc2;
+- 40 funções presentes.
+
+O diagnóstico somente leitura foi repetido após a atualização:
+[execução 52409453304, tentativa 2](https://github.com/antunezlorenzo160-bit/Sistema-madeiras-assinaturas/actions/runs/52409453304/attempts/2),
+job 162124904834. Mesma sonda sem credencial real, sem login e sem escrita.
+
+| Origin | Página | Backend com token fictício | Firestore anônimo |
+|---|---|---|---|
+| URL principal atualizada | 200 | **401 invalid-token-rejected**, sessionRequired true | permission-denied |
+| Permalink antigo 6b3291ec… | 200 | **503 server-project-mismatch** | permission-denied |
+
+A recusa 401 do token propositalmente inválido é o resultado esperado.
+Comprova que o bloqueio por projeto deixou de ocorrer na URL principal,
+preservando a recusa de autenticação inválida. Não comprova ainda login de
+usuário, confirmação real de perfil ou testes visuais do Muse.
+
+**Usar a URL principal atualizada:**
+https://madeiras-ensaio-auth-20261227.netlify.app/
+
+Permalink novo, se necessário:
+https://6b32f40706ab029647d1aa79--madeiras-ensaio-auth-20261227.netlify.app/
+
+O permalink antigo continua servindo o deploy antigo com erro; não deve ser
+reutilizado pelo Muse. Próximo passo: login no navegador novo com acesso
+autorizado à empresa de teste, por canal seguro. Produção permanece fora do
+escopo.
