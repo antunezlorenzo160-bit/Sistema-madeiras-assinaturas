@@ -1,0 +1,64 @@
+name: Isolated test preview preparation
+on:
+  push:
+    branches: [chatgpt/auditoria-a3]
+    paths:
+      - '.github/workflows/test-preview-preparation.yml'
+      - 'scripts/prepare-test-preview.mjs'
+      - 'scripts/verify-test-preview.mjs'
+      - 'scripts/update-auth-test-preview.sh'
+      - 'tests/test-preview-isolation.test.mjs'
+permissions:
+  contents: read
+jobs:
+  prepare-without-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CONTEXT: deploy-preview
+      MERCADO_PAGO_LIVE_ENABLED: "false"
+      METADATA_SERVER_DETECTION: none
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install without lifecycle scripts
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Isolation and shell syntax
+        run: |
+          set -euo pipefail
+          node --test tests/test-preview-isolation.test.mjs
+          bash -n scripts/update-auth-test-preview.sh
+      - name: Build isolated test variant using fake public configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          node --input-type=module -e "import fs from 'node:fs';import {TEST_PROJECT} from './scripts/prepare-test-preview.mjs';fs.writeFileSync('.test-preview-firebase.json',JSON.stringify({apiKey:'AIza'+'x'.repeat(35),authDomain:TEST_PROJECT+'.firebaseapp.com',projectId:TEST_PROJECT,storageBucket:TEST_PROJECT+'.firebasestorage.app',messagingSenderId:'123456789',appId:'1:123456789:web:0123456789abcdef'}));"
+          node scripts/prepare-test-preview.mjs .test-preview-firebase.json
+          python3 - <<'PY' 2>&1 | tee artifacts/test-preview-build.log
+          import pathlib,subprocess,tomllib
+          command=tomllib.loads(pathlib.Path('netlify.toml').read_text())['build']['command']
+          for step in command.split(' && '):
+              args=step.split()
+              if len(args)!=2 or args[0]!='node' or not args[1].startswith('scripts/') or not args[1].endswith('.mjs'):
+                  raise SystemExit('Unexpected build command')
+              subprocess.run(args,check=True)
+          PY
+          node scripts/verify-test-preview.mjs | tee artifacts/test-preview-verification.json
+          cp public/sm-preview-version.json artifacts/
+      - name: Confirm CLI flags without deploying
+        run: |
+          set -euo pipefail
+          npx --yes netlify-cli@23.11.0 deploy --help > artifacts/netlify-deploy-help.txt
+          rg -- '--no-build|--build' artifacts/netlify-deploy-help.txt
+          rg -- '--functions' artifacts/netlify-deploy-help.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: isolated-test-preview-preparation
+          path: artifacts/
+          retention-days: 14
