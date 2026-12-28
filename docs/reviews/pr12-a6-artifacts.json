@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "03598d56d6e52f8523501d0b429666acf73760c1de0d2c353a91609715ddc9cd",
+    "sha256": "1c559af42ccd08c05a2bd4bbac9437e214d8828e7fbc5d0fa5012627aa2a7d71",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "c822f034ee568e5af1550f2c5f8aef01eb34735e8c0a3dac8dc3d22550a46b01",
+    "sha256": "6b49152ae00e5042f30de1dc8e11fd06b8baf3299292a5a49a4c0e34ac75b4fb",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -47,6 +47,16 @@
   },
   "budget-3dd7bc2-production": {
     "sha256": "df5992a64d19c2e31dee14db189dfe46ec12f46217f79e141526a9436ea99a06",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "charts-81371ac-preview": {
+    "sha256": "03598d56d6e52f8523501d0b429666acf73760c1de0d2c353a91609715ddc9cd",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "charts-81371ac-production": {
+    "sha256": "c822f034ee568e5af1550f2c5f8aef01eb34735e8c0a3dac8dc3d22550a46b01",
     "sinks": 153,
     "innerHTML": 148
   }

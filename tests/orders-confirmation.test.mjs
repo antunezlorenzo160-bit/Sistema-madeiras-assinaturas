@@ -83,15 +83,16 @@ test('initial empty list shows loading, offline and failure honestly; cached row
  s.setOnline(true);s.c.atualizarEstadoPedidosV1039('carregando');assert.match(s.document.body.textContent,/Atualizando/);
  s.c.atualizarEstadoPedidosV1039('pronto');assert.equal(s.document.querySelector('[role=status]'),null);s.dom.window.close();
 });
-test('first applied server response marks empty list ready even with no changed rows; reset and observer error update status',()=>{
+test('first applied server response marks empty list ready even with no changed rows; reset and observer error update status',async()=>{
  const s=setup(),keys=['madeiras','est1','est2','cargas','orcamento','orcGuardados','servicos'],snap={exists:()=>false};
  Object.assign(s.c,{cadastroSyncRodando:false,orcMutationVersion:0,cargaMutationVersionV396:0,cargaMutationDepthV396:0,contadorAutoCadastro:0,db:{},sessaoSyncV428:0,cancelamentosV428:[],agendamentoV428:null,observadoresBloqueadosV429:false,reprocessarV428:false,
+ offlineOps:()=>[],confirmacoesPendentesV700:new Set(),
  dadosEscutadosV428:new Map(keys.map(k=>[k,snap]).concat([['teste',snap]])),colecoesEscutadasV428:keys.map(k=>[k,k]),
  madeiras:[],estoque1Lancamentos:[],estoque2Lancamentos:[],carregamentos:[],movimentos:[],orcamento:[],servicosM3:{},ultimoTesteAutomaticoVisto:0,
  setBootStep(){},docsParaArray:()=>[],temOperacoesPendentesV428:()=>false,assinaturaMadeiras:JSON.stringify,assinaturaLancamentos:JSON.stringify,normalizarMadeiras:x=>x,aplicarCobrancaOrcamento:x=>x,
  renderOrcamento(){},renderHistoricoEntregas(){},marcarSyncOk(){},marcarSyncErro:e=>{throw e;},clearTimeout(){},agendarAplicacaoV428(){}});
  vm.runInContext(fn('sincronizarSomenteCadastros')+'\n'+fn('encerrarObservadoresV428')+'\n'+fn('falhaObservadorV428'),s.c);
- s.c.sincronizarSomenteCadastros();assert.equal(s.document.querySelector('[role=status]'),null);assert.match(s.document.body.textContent,/Nenhum orçamento/);
+ await s.c.sincronizarSomenteCadastros();assert.equal(s.document.querySelector('[role=status]'),null);assert.match(s.document.body.textContent,/Nenhum orçamento/);
  s.c.encerrarObservadoresV428();assert.match(s.document.body.textContent,/Carregando/);
  // Restore normal external error reporting; the observer must leave the explicit failure message.
  s.c.marcarSyncErro=()=>{};s.c.falhaObservadorV428({code:'permission-denied'},'orders');assert.match(s.document.body.textContent,/Não foi possível atualizar/);s.dom.window.close();
