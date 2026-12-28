@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseExpressionAt} from 'acorn';
-import {prepareTestHtml,prepareTestModule,validateTestConfig,TEST_PROJECT} from '../scripts/prepare-test-preview.mjs';
+import {prepareTestHtml,prepareTestModule,prepareTestServer,validateTestConfig,TEST_PROJECT} from '../scripts/prepare-test-preview.mjs';
 const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8');
 const config={apiKey:'AIza'+'x'.repeat(35),authDomain:TEST_PROJECT+'.firebaseapp.com',projectId:TEST_PROJECT,storageBucket:TEST_PROJECT+'.firebasestorage.app',messagingSenderId:'123456789',appId:'1:123456789:web:0123456789abcdef'};
 function split(text){const at=text.indexOf('const TEMPLATE=')+'const TEMPLATE='.length,end=parseExpressionAt(text,at,{ecmaVersion:'latest'}).end;return {app:JSON.parse(text.slice(at,end)),outer:text.slice(0,at)+text.slice(end)};}
@@ -34,4 +34,14 @@ test('standalone team, employee and registration pages also use the isolated pro
   assert.ok(next.includes("'sm-madeiras-login'"),'Firebase app name and login persistence stay unchanged');
  }
  assert.throws(()=>prepareTestModule("const unexpected='estoque-madeiras-cc4d7';",config));
+});
+
+test('test packaging changes only the backend project guard and keeps the default production source intact',()=>{
+ const path=new URL('../Netlify/Funtions/lib/platform-auth.mjs',import.meta.url),source=readFileSync(path,'utf8');
+ const prepared=prepareTestServer(source);
+ assert.equal(prepared,source.replace("account.project_id !== 'estoque-madeiras-cc4d7'","account.project_id !== '"+TEST_PROJECT+"'"));
+ assert.equal(prepareTestServer(prepared),prepared);
+ assert.equal(readFileSync(path,'utf8'),source);
+ assert.match(source,/account\.project_id !== 'estoque-madeiras-cc4d7'/);
+ assert.throws(()=>prepareTestServer(source.replace('account.project_id !==','account.project_id ===')),/Guarda/);
 });

@@ -15,6 +15,10 @@ try{
   if(!mr.ok)throw Error('Test manifest unavailable: '+mr.status);
   const manifest=await mr.json();
   if(manifest.projectId!==project||manifest.siteId!==site)throw Error('Unexpected test target.');
+  const backendResponse=await fetch(new URL('/.netlify/functions/company-session',url),{headers:{Authorization:'Bearer diagnostic-not-a-token'},cache:'no-store',signal:AbortSignal.timeout(30000)});
+  const backendBody=await backendResponse.json();
+  const knownConfigErrors={'Projeto do servidor inválido.':'server-project-mismatch','O servidor da plataforma ainda não foi configurado.':'server-not-configured','Configuração do servidor inválida.':'server-config-invalid'};
+  result.backendProbe={status:backendResponse.status,classification:knownConfigErrors[backendBody.error]||(backendResponse.status===401?'invalid-token-rejected':'other-response'),sessionRequired:backendBody.sessionRequired===true};
   result.manifest={projectId:manifest.projectId,reviewedSourceCommit:manifest.reviewedSourceCommit,htmlSha256:manifest.htmlSha256};
   result.downloadedHtmlSha256=createHash('sha256').update(html).digest('hex');
   const start=html.indexOf('const TEMPLATE=')+15;

@@ -8,6 +8,9 @@ on:
       - 'scripts/verify-test-preview.mjs'
       - 'scripts/update-auth-test-preview.sh'
       - 'tests/test-preview-isolation.test.mjs'
+      - 'scripts/access-startup-build.mjs'
+      - 'public/access-startup-deadline.mjs'
+      - 'public/access-startup-policy.mjs'
 permissions:
   contents: read
 jobs:
@@ -21,6 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3dd7bc2618b02d85583986018e1af10073281d07
+          path: test-preview-base
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -37,6 +45,10 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p artifacts
+          cp scripts/prepare-test-preview.mjs scripts/verify-test-preview.mjs scripts/access-startup-build.mjs test-preview-base/scripts/
+          cp public/access-startup-deadline.mjs public/access-startup-policy.mjs test-preview-base/public/
+          cd test-preview-base
+          mkdir -p artifacts
           node --input-type=module -e "import fs from 'node:fs';import {TEST_PROJECT} from './scripts/prepare-test-preview.mjs';fs.writeFileSync('.test-preview-firebase.json',JSON.stringify({apiKey:'AIza'+'x'.repeat(35),authDomain:TEST_PROJECT+'.firebaseapp.com',projectId:TEST_PROJECT,storageBucket:TEST_PROJECT+'.firebasestorage.app',messagingSenderId:'123456789',appId:'1:123456789:web:0123456789abcdef'}));"
           node scripts/prepare-test-preview.mjs .test-preview-firebase.json
           python3 - <<'PY' 2>&1 | tee artifacts/test-preview-build.log
@@ -50,6 +62,7 @@ jobs:
           PY
           node scripts/verify-test-preview.mjs | tee artifacts/test-preview-verification.json
           cp public/sm-preview-version.json artifacts/
+          cp artifacts/* ../artifacts/
       - name: Confirm CLI flags without deploying
         run: |
           set -euo pipefail

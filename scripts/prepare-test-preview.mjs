@@ -51,10 +51,19 @@ export function prepareTestModule(text,input){
  if(text.includes('estoque-madeiras-cc4d7'))throw Error('Referência de produção inesperada em módulo público.');
  return text;
 }
+// Only the disposable test build calls this. Default serverDb stays production-only.
+export function prepareTestServer(text){
+ const productionGuard="if (account.project_id !== 'estoque-madeiras-cc4d7') throw new PlatformError(503,'Projeto do servidor inválido.');";
+ const testGuard="if (account.project_id !== '"+TEST_PROJECT+"') throw new PlatformError(503,'Projeto do servidor inválido.');";
+ if(text.includes(testGuard)&&!text.includes(productionGuard))return text;
+ if(text.split(productionGuard).length!==2)throw Error('Guarda do projeto do servidor mudou; preparação de teste interrompida.');
+ return text.replace(productionGuard,testGuard);
+}
 if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
  const config=JSON.parse(readFileSync(process.argv[2],'utf8'));
  const file=new URL('../public/index.html',import.meta.url);
- const plan=[[file,prepareTestHtml(readFileSync(file,'utf8'),config)]];
+ const serverFile=new URL('../Netlify/Funtions/lib/platform-auth.mjs',import.meta.url);
+ const plan=[[file,prepareTestHtml(readFileSync(file,'utf8'),config)],[serverFile,prepareTestServer(readFileSync(serverFile,'utf8'))]];
  function modules(dir){for(const name of readdirSync(dir)){const path=new URL(name,dir);if(statSync(path).isDirectory())modules(new URL(name+'/',dir));else if(/\.mjs$/.test(name))plan.push([path,prepareTestModule(readFileSync(path,'utf8'),config)]);}}
  modules(new URL('../public/',import.meta.url));
  for(const [path,text]of plan)writeFileSync(path,text);

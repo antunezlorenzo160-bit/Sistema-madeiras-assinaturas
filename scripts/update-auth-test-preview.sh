@@ -10,7 +10,6 @@ SM_WORK_DIR="$(mktemp -d "$HOME/sm-previa-blocos-123.XXXXXX")"
 export SM_WORK_DIR SM_SOURCE_COMMIT SM_TEST_SITE SM_TEST_PROJECT
 command -v node >/dev/null
 command -v npm >/dev/null
-command -v gcloud >/dev/null
 python3 - <<'PY'
 import io,json,os,pathlib,subprocess,tarfile,urllib.request,urllib.error
 root=pathlib.Path(os.environ['SM_WORK_DIR'])
@@ -29,41 +28,39 @@ with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as package:
         target=root.joinpath(*relative.parts)
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(package.extractfile(member).read())
-# Reuse the existing Cloud Shell Google session; never print its bearer token.
-token=subprocess.run(['gcloud','auth','print-access-token','--quiet'],check=True,capture_output=True,text=True).stdout.strip()
-project=os.environ['SM_TEST_PROJECT']
-base='https://firebase.googleapis.com/v1beta1/'
-def get(path):
-    request=urllib.request.Request(base+path,headers={'Authorization':'Bearer '+token,'x-goog-user-project':project})
-    try:
-        with urllib.request.urlopen(request,timeout=40) as response:
-            return json.load(response)
-    except urllib.error.HTTPError as error:
-        try:
-            reason=json.load(error).get('error',{}).get('message','Sem descrição')
-        except (ValueError,AttributeError):
-            reason='Sem descrição'
-        raise SystemExit('Consulta Firebase recusada: HTTP '+str(error.code)+': '+reason+'. Nenhum deploy executado.')
-    except Exception as error:
-        raise SystemExit('Consulta da configuração pública Firebase falhou: '+type(error).__name__+'. Nenhum deploy executado.')
-apps=get('projects/'+project+'/webApps').get('apps',[])
-apps=[app for app in apps if app.get('state','ACTIVE')=='ACTIVE']
-if not apps:
-    raise SystemExit('Nenhum aplicativo web ativo no projeto de teste. Nenhum deploy executado.')
-config=get(apps[0]['name']+'/config')
-if config.get('projectId')!=project:
-    raise SystemExit('Configuração retornada é de outro projeto. Nenhum deploy executado.')
-(root/'.test-preview-firebase.json').write_text(json.dumps(config))
 print('Fonte revisada: '+sha)
 print('Projeto Firebase confirmado: '+project)
 print('Diretório novo: '+str(root))
 PY
 cp -- "$SM_TOOLS_DIR/prepare-test-preview.mjs" "$SM_WORK_DIR/scripts/prepare-test-preview.mjs"
 cp -- "$SM_TOOLS_DIR/verify-test-preview.mjs" "$SM_WORK_DIR/scripts/verify-test-preview.mjs"
+cp -- "$SM_TOOLS_DIR/access-startup-build.mjs" "$SM_WORK_DIR/scripts/access-startup-build.mjs"
+cp -- "$SM_TOOLS_DIR/access-startup-deadline.mjs" "$SM_WORK_DIR/public/access-startup-deadline.mjs"
+cp -- "$SM_TOOLS_DIR/access-startup-policy.mjs" "$SM_WORK_DIR/public/access-startup-policy.mjs"
 cd -- "$SM_WORK_DIR"
 # CLI state and generated files stay in this disposable checkout, outside version control.
 printf '\n.netlify/\n.test-preview-firebase.json\n' >> .gitignore
 npm install --ignore-scripts --no-audit --no-fund
+# The Firebase web config is public. No Google token or service-account file is needed.
+node --input-type=module <<'JS'
+import fs from 'node:fs';
+import {parseExpressionAt} from 'acorn';
+import {validateTestConfig,TEST_SITE,TEST_PROJECT,REVIEWED_COMMIT} from './scripts/prepare-test-preview.mjs';
+const origin='https://madeiras-ensaio-auth-20261227.netlify.app/';
+const response=await fetch(origin,{signal:AbortSignal.timeout(45000),cache:'no-store'});
+if(!response.ok)throw Error('Prévia de teste indisponível: '+response.status);
+const html=await response.text(),mr=await fetch(new URL('sm-preview-version.json',origin),{signal:AbortSignal.timeout(30000),cache:'no-store'});
+if(!mr.ok)throw Error('Manifesto de teste ausente.');
+const manifest=await mr.json();
+if(manifest.projectId!==TEST_PROJECT||manifest.siteId!==TEST_SITE||manifest.reviewedSourceCommit!==REVIEWED_COMMIT)throw Error('Manifesto fora do alvo fixo de teste.');
+const start=html.indexOf('const TEMPLATE=')+15;
+if(start<15)throw Error('Template da prévia ausente.');
+const suffix=html.slice(parseExpressionAt(html,start,{ecmaVersion:'latest'}).end),match=/const config=\s*/.exec(suffix);
+if(!match)throw Error('Configuração pública ausente.');
+const at=match.index+match[0].length,config=validateTestConfig(JSON.parse(suffix.slice(at,parseExpressionAt(suffix,at,{ecmaVersion:'latest'}).end)));
+fs.writeFileSync('.test-preview-firebase.json',JSON.stringify(config));
+console.log('Configuração pública confirmada no projeto '+TEST_PROJECT+'.');
+JS
 node scripts/prepare-test-preview.mjs .test-preview-firebase.json
 export CONTEXT=deploy-preview
 export MERCADO_PAGO_LIVE_ENABLED=false
@@ -80,7 +77,7 @@ node scripts/verify-test-preview.mjs
 # --prod changes the primary URL of THIS TEST SITE ONLY. Production site ID is never used.
 # --prod selects this test site's existing production-context backend credentials.
 # Explicit --context is incompatible with --no-build in CLI 23.11.0.
-if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-3 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
+if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-3 login rev11 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
   printf '\nDeploy não confirmado. Se o erro for de autenticação, execute: npx --yes netlify-cli@23.11.0 login\n'
   printf 'O resultado e o pacote ficaram em: %s\n' "$SM_WORK_DIR"
   exit 1

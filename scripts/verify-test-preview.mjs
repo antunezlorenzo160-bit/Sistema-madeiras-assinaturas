@@ -17,10 +17,13 @@ function scan(dir){
  for(const file of readdirSync(dir)){const path=new URL(file,dir);if(statSync(path).isDirectory())scan(new URL(file+'/',dir));else if(/\.(?:html|mjs|js|json|webmanifest)$/.test(file)&&readFileSync(path,'utf8').includes('estoque-madeiras-cc4d7'))throw Error('Referência de produção no arquivo '+path.pathname);}
 }
 scan(new URL('public/',root));
+const backend=readFileSync(new URL('Netlify/Funtions/lib/platform-auth.mjs',root),'utf8');
+if(!backend.includes("if (account.project_id !== '"+TEST_PROJECT+"')")||backend.includes("if (account.project_id !== 'estoque-madeiras-cc4d7')"))throw Error('Servidor não foi isolado no projeto de teste.');
+if(!html.includes('// FRESH_ACCESS_STARTUP_V11')||!html.includes('Acesso offline • revisão 11'))throw Error('Correção de primeiro acesso ausente.');
 if(!readFileSync(new URL('Netlify/Funtions/lib/finance-context.mjs',root),'utf8').includes('FINANCE_PREVIEW=true'))throw Error('Namespace financeiro não é o de prévia.');
 const reviewed=new Set(Object.values(JSON.parse(readFileSync(new URL('docs/reviews/pr12-a6-sink-review.json',root),'utf8'))).map(row=>row.sha256));
 const sinks=sinksOf(html);
 if(sinks.some(sink=>!reviewed.has(sink.sha256)))throw Error('Saída HTML mudou; revisão de fonte necessária antes do deploy.');
-const manifest={environment:'test-only',projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT,blocks:[1,2,3],htmlSha256:createHash('sha256').update(html).digest('hex'),sinks:sinks.length,generatedAt:new Date().toISOString()};
+const manifest={environment:'test-only',projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT,blocks:[1,2,3],loginRevision:11,serverProjectId:TEST_PROJECT,htmlSha256:createHash('sha256').update(html).digest('hex'),sinks:sinks.length,generatedAt:new Date().toISOString()};
 writeFileSync(new URL('public/sm-preview-version.json',root),JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest,null,2));
