@@ -41,8 +41,9 @@ export function prepareTestModule(text,input){
  while(true){
   const found=text.indexOf('initializeApp(',cursor);
   if(found<0)break;
-  const begin=found+'initializeApp('.length,node=parseExpressionAt(text,begin,{ecmaVersion:'latest'});
-  const current=text.slice(begin,node.end);
+  const call=parseExpressionAt(text,found,{ecmaVersion:'latest'}),node=call.arguments?.[0];
+  if(!node){cursor=found+'initializeApp('.length;continue;}
+  const begin=node.start,current=text.slice(begin,node.end);
   if(node.type==='ObjectExpression'&&current.includes('estoque-madeiras-cc4d7')){
    const next=JSON.stringify(config);text=text.slice(0,begin)+next+text.slice(node.end);cursor=begin+next.length;
   }else cursor=node.end;
