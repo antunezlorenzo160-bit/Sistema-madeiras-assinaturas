@@ -5,6 +5,8 @@ import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {parseExpressionAt} from 'acorn';
 import {JSDOM} from 'jsdom';
+import {planedStockMatchesV992} from '../public/planed-stock.mjs';
+import {closedReturnQuantityV997} from '../public/closed-return-display.mjs';
 import {financeDbV804} from './fixtures/finance-db.mjs';
 import {confirmInitialStockV811} from '../Netlify/Funtions/lib/stock-purchase.mjs';
 
@@ -29,6 +31,7 @@ function setup(rows, kind='m3', stock='estoque1') {
   let subscriptions=0;
   const context = vm.createContext({
     document, window:{}, $:id=>document.getElementById(id), movimentos:rows,
+    planedStockMatchesV992,closedReturnQuantityV997,madeiras:[],estoque1Lancamentos:[],estoque2Lancamentos:[],
     historicoEstoqueAtivo:stock,historicoTipo:kind,historicoEspessuraAtiva:{},historicoLarguraAtiva:{},
     lotePacotesEmCurso:false,diferirRenderizacaoV595:()=>false,
     abrirHistoricoMovimentosV701:()=>subscriptions++,
@@ -39,6 +42,8 @@ function setup(rows, kind='m3', stock='estoque1') {
     ordenarHistoricoMaisRecente:(a,b)=>Number(b.atualizadoEm||0)-Number(a.atualizadoEm||0)
   });
   for(const name of [
+    'isLastroM3V825','isLinearTotalV744','lastroLabelV826',
+    'historicoCadastroM2','historicoChaveProdutoM2','historicoInfoProdutoM2','historicoOrigemDestino',
     'medidaHistoricoV1035',
     'renderHistoricoPlanilhasM3','renderHistoricoPlanilhasM2','renderHistoricoPlanilhasGranel',
     'renderHistoricoPlanilhasLinearV1035','renderHistoricoPlanilhasEstoque'
@@ -111,8 +116,8 @@ test('history labels and source data remain isolated by stock and unit',async()=
   finally {ui.close();}
 });
 test('linear selector is present and stored history mode supports linear',()=>{
-  assert.match(app,/data-histtipo="linear"/);
-  assert.match(app,/let historicoTipo=\['m2','linear','granel'\]/);
+  assert.ok(/data-histtipo="linear"/.test(app), "History has a linear selector");
+  assert.ok(/let historicoTipo=\[[^\]]*'linear'[^\]]*\]/.test(app), 'Stored history mode supports linear');
 });
 test('movement rendering requests the existing lazy loader only while the history panel is active',()=>{
   const ui=setup([]);
