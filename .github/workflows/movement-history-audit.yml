@@ -16,9 +16,12 @@ jobs:
   movement-history:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      matrix:
+        context: [deploy-preview, production]
     env:
       CI: "true"
-      CONTEXT: deploy-preview
+      CONTEXT: ${{ matrix.context }}
       METADATA_SERVER_DETECTION: none
       MERCADO_PAGO_LIVE_ENABLED: "false"
       SESSION_REVOCATION_CONTROL_ENABLED: "false"
@@ -51,11 +54,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node --test --test-reporter=tap tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs 2>&1 | tee artifacts/movement-tests.tap
+          extras=()
+          if [ "$CONTEXT" = "deploy-preview" ]; then
+            extras+=(tests/planed-history-display.test.mjs)
+          fi
+          node --test --test-reporter=tap "${extras[@]}" tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs 2>&1 | tee artifacts/movement-tests.tap
           node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('artifacts/movement-tests.tap','utf8');if(!/^# skipped 0$/m.test(s))process.exit(1);"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: movement-history-evidence
+          name: movement-history-evidence-${{ matrix.context }}
           path: artifacts/
           retention-days: 14

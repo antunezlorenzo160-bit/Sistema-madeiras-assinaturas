@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {parseExpressionAt} from 'acorn';
+import {applyMovementHistoryV1035} from '../scripts/movement-history-build.mjs';
 import {JSDOM} from 'jsdom';
 import {planedStockMatchesV992} from '../public/planed-stock.mjs';
 import {closedReturnQuantityV997} from '../public/closed-return-display.mjs';
@@ -136,4 +137,19 @@ test('stock header is explicitly hidden in history even during overlapping navig
     for(const id of ['estoqueFerramentasV492','estoqueTituloFixoV633'])
       assert.equal(dom.window.getComputedStyle(dom.window.document.getElementById(id)).display,'none');
   } finally {dom.window.close();}
+});
+
+test('movement finishing is idempotent on the built app',()=>{
+  assert.equal(applyMovementHistoryV1035(app),app);
+});
+test('linear history escapes catalog and partner text without mutating the records',()=>{
+  const rows=[{id:'text',madeira:'<img src=x onerror=alert(1)>',produto:'<svg onload=alert(1)>',tipoCadastro:'linear',tipo:'entrada',origem:'Estoque 1',fornecedorOrigem:'<script>bad()</script>',volume:10,quantidade:0,comprimento:0,atualizadoEm:now}];
+  const ui=setup(rows,'linear'),before=JSON.stringify(rows);
+  try {
+    ui.render();
+    assert.equal(ui.host.querySelectorAll('img,svg,script').length,0);
+    assert.ok(ui.host.textContent.includes('<img src=x onerror=alert(1)>'));
+    assert.match(ui.host.textContent,/10,00 m/);
+    assert.equal(JSON.stringify(rows),before);
+  } finally {ui.close();}
 });

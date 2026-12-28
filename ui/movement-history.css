@@ -1,0 +1,10 @@
+/* History and inventory share a section, but not a fixed header. */
+body.historico-topo-v507 #estoqueFerramentasV492,
+body.historico-topo-v507 #estoqueTituloFixoV633{
+ display:none!important;
+}
+@media screen and (max-width:760px){
+ body.historico-topo-v507 #historicoDockV507>.historico-tipo-tabs{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
