@@ -22,7 +22,7 @@ function setup(items){
   num4:format(4),num2:format(2),numCm:format(1),numCompOrc:format(2),moeda:n=>'R$ '+format(2)(n),
   esc:v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
   copiarBloco(){},setTimeout(){},save(){throw Error('Rendering must not persist data');}});
- for(const name of ['isLastroM3V825','isLinearTotalV744','linearPieceTextV744','areaM2','volume','proximaMedidaComercial','aplicarCobrancaOrcamento','chaveAgrupamentoItem','agruparItensMedida','ordenarGruposPorEspecie','classeSeparacaoGrupo','compOrcamento','renderPdfOrcamentoPorEspecie','botaoOpcaoOrc','budgetSurchargeInputV950','repriceBudgetV710','priceDocumentNoticeV710','setSheetFooterV718','compactBudgetSheetV718','renderOrcamento'])if(app.includes('function '+name+'('))vm.runInContext(source(name),c);
+ for(const name of ['cobrarServicosLinear','servicosLinearTexto','nomeGranelV385','isLastroM3V825','isLinearTotalV744','linearPieceTextV744','areaM2','volume','proximaMedidaComercial','aplicarCobrancaOrcamento','chaveAgrupamentoItem','agruparItensMedida','ordenarGruposPorEspecie','classeSeparacaoGrupo','compOrcamento','renderPdfOrcamentoPorEspecie','botaoOpcaoOrc','budgetSurchargeInputV950','repriceBudgetV710','priceDocumentNoticeV710','setSheetFooterV718','compactBudgetSheetV718','renderOrcamento'])if(app.includes('function '+name+'('))vm.runInContext(source(name),c);
  return {c,document,body:document.getElementById('tbOrcamento'),render(){c.renderOrcamento();c.compactBudgetSheetV718();},close:()=>dom.window.close()};
 }
 const totals=ui=>[...ui.body.querySelectorAll('.v229-total-volume-valor')].map(n=>n.textContent);
