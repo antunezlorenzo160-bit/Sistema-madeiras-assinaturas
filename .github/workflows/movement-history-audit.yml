@@ -75,7 +75,7 @@ jobs:
           if [ "$CONTEXT" = "deploy-preview" ]; then
             extras+=(tests/planed-stock-ui.test.mjs tests/planed-history-display.test.mjs tests/xss-output-contexts.test.mjs tests/html-load-actions.test.mjs tests/html-record-actions.test.mjs tests/html-text-safety.test.mjs)
           fi
-          node --test --test-reporter=tap "${extras[@]}" tests/beneficiado-stock-display.test.mjs tests/stock-search-summary.test.mjs tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs tests/mobile-menu-startup.test.mjs tests/reports-navigation.test.mjs tests/offline-stock-queue.test.mjs tests/html-security-inventory.test.mjs 2>&1 | tee artifacts/movement-tests.tap
+          node --test --test-reporter=tap "${extras[@]}" tests/budget-physical-totals.test.mjs tests/sheet-item-totals.test.mjs tests/budget-extras.test.mjs tests/beneficiado-stock-display.test.mjs tests/stock-search-summary.test.mjs tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs tests/mobile-menu-startup.test.mjs tests/reports-navigation.test.mjs tests/offline-stock-queue.test.mjs tests/html-security-inventory.test.mjs 2>&1 | tee artifacts/movement-tests.tap
           node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('artifacts/movement-tests.tap','utf8');if(!/^# skipped 0$/m.test(s))process.exit(1);"
       - uses: actions/upload-artifact@v4
         if: always()
