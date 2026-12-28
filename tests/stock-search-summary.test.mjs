@@ -80,3 +80,9 @@ test('real stock renderer retains catalog summary even when no physical entry ex
   assert.match(ui.document.getElementById('estoqueResumoV1036').textContent,/10,0000 m³/);
  }finally{ui.close();}
 });
+
+test('species search alone tolerates phone keyboard spacing without depending on summary rendering',()=>{
+ const ui=setup();
+ try{assert.equal(ui.c.pcBuscarEspecie('  TESTE   MÚSE  '),1);assert.equal(ui.document.querySelectorAll('.planilha-especie')[1].style.display,'none');}
+ finally{ui.close();}
+});
