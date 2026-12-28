@@ -1,4 +1,5 @@
 import test from 'node:test';
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseExpressionAt} from 'acorn';
@@ -44,4 +45,18 @@ test('test packaging changes only the backend project guard and keeps the defaul
  assert.equal(readFileSync(path,'utf8'),source);
  assert.match(source,/account\.project_id !== 'estoque-madeiras-cc4d7'/);
  assert.throws(()=>prepareTestServer(source.replace('account.project_id !==','account.project_id ===')),/Guarda/);
+});
+
+test('prepared server accepts only test credentials while unchanged default server accepts only production credentials',()=>{
+ const original=readFileSync(new URL('../Netlify/Funtions/lib/platform-auth.mjs',import.meta.url),'utf8');
+ const invoke=(source,project)=>{
+  const code=source.slice(source.indexOf('export function serverDb(){')).replace('export ','');
+  const marker={},c=vm.createContext({process:{env:{FIREBASE_SERVICE_ACCOUNT_JSON:JSON.stringify({project_id:project})}},PlatformError:class extends Error{constructor(status,message){super(message);this.status=status;}},getApps:()=>[],cert:account=>({project:account.project_id}),initializeApp(){},getFirestore:()=>marker});
+  vm.runInContext(code,c);return c.serverDb();
+ };
+ assert.throws(()=>invoke(original,TEST_PROJECT),e=>e.status===503);
+ assert.doesNotThrow(()=>invoke(original,'estoque-madeiras-cc4d7'));
+ const isolated=prepareTestServer(original);
+ assert.doesNotThrow(()=>invoke(isolated,TEST_PROJECT));
+ for(const project of ['estoque-madeiras-cc4d7','other-project',null])assert.throws(()=>invoke(isolated,project),e=>e.status===503);
 });
