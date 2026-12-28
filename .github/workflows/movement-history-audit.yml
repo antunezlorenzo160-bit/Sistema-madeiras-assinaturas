@@ -1,0 +1,61 @@
+name: Movement entry and history regression
+on:
+  push:
+    branches: [chatgpt/auditoria-a3]
+    paths:
+      - '.github/workflows/movement-history-audit.yml'
+      - 'scripts/**'
+      - 'ui/**'
+      - 'public/**'
+      - 'tests/**'
+      - 'Netlify/Funtions/lib/stock-purchase.mjs'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  movement-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CI: "true"
+      CONTEXT: deploy-preview
+      METADATA_SERVER_DETECTION: none
+      MERCADO_PAGO_LIVE_ENABLED: "false"
+      SESSION_REVOCATION_CONTROL_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install dependencies without lifecycle scripts
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Build locally once without deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python3 - <<'PY' 2>&1 | tee artifacts/movement-build.log
+          import subprocess
+          import tomllib
+          from pathlib import Path
+          command = tomllib.loads(Path('netlify.toml').read_text())['build']['command']
+          for step in command.split(' && '):
+              args = step.split()
+              if len(args) != 2 or args[0] != 'node' or not args[1].startswith('scripts/') or not args[1].endswith('.mjs'):
+                  raise SystemExit('Unexpected build command.')
+              subprocess.run(args, check=True)
+          PY
+      - name: Entry to real history renderer and related regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --test --test-reporter=tap tests/movement-entry-history.test.mjs tests/history-on-demand.test.mjs tests/history-paint.test.mjs tests/initial-stock.test.mjs tests/stock-purchase.test.mjs tests/stock-charts-ui.test.mjs 2>&1 | tee artifacts/movement-tests.tap
+          node --input-type=module -e "import fs from 'node:fs';const s=fs.readFileSync('artifacts/movement-tests.tap','utf8');if(!/^# skipped 0$/m.test(s))process.exit(1);"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: movement-history-evidence
+          path: artifacts/
+          retention-days: 14
