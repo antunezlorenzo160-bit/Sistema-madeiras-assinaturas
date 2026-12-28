@@ -11,7 +11,7 @@ export SM_WORK_DIR SM_SOURCE_COMMIT SM_TEST_SITE SM_TEST_PROJECT
 command -v node >/dev/null
 command -v npm >/dev/null
 python3 - <<'PY'
-import io,json,os,pathlib,subprocess,tarfile,urllib.request,urllib.error
+import io,os,pathlib,tarfile,urllib.request
 root=pathlib.Path(os.environ['SM_WORK_DIR'])
 sha=os.environ['SM_SOURCE_COMMIT']
 url='https://codeload.github.com/antunezlorenzo160-bit/Sistema-madeiras-assinaturas/tar.gz/'+sha
@@ -29,7 +29,7 @@ with tarfile.open(fileobj=io.BytesIO(archive),mode='r:gz') as package:
         target.parent.mkdir(parents=True,exist_ok=True)
         target.write_bytes(package.extractfile(member).read())
 print('Fonte revisada: '+sha)
-print('Projeto Firebase confirmado: '+project)
+print('Alvo Firebase: '+os.environ['SM_TEST_PROJECT'])
 print('Diretório novo: '+str(root))
 PY
 cp -- "$SM_TOOLS_DIR/prepare-test-preview.mjs" "$SM_WORK_DIR/scripts/prepare-test-preview.mjs"
