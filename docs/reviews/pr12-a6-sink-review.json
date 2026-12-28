@@ -1341,5 +1341,61 @@
       "planilhaBlocosCargaV599",
       "htmlCopiaComercialV400"
     ]
+  },
+  "movement-v1035/deploy-preview/app/s11/100": {
+    "sha256": "618931887c8505599bb6f3b62ad53af1e7a9e57f19c5db7cf827fe83b4df9b32",
+    "classification": "fixed",
+    "origin": "fixed stock-name choice",
+    "reason": "Mensagem fixa e nomeEstoque escolhido exclusivamente entre Estoque 1 e Estoque 2.",
+    "producers": [
+      "ui/movement-history.js",
+      "historicoOrigemDestino",
+      "esc",
+      "num2",
+      "numM1"
+    ],
+    "review": "Codex source review for movement-history V1035; evidence in docs/reviews/pr12-telas-movimentacoes.md"
+  },
+  "movement-v1035/deploy-preview/app/s11/101": {
+    "sha256": "95a58af405703a300934c304939ff0574a1bfe6c43cb85c00e05bfb11412fafe",
+    "classification": "escaped",
+    "origin": "Firestore movements rendered as text and numeric metrics",
+    "reason": "Espécie, produto, data/hora, origem, destino e rótulos passam por esc; metros e totais passam por formatadores numéricos. Estrutura, atributos e seletores são literais; ações usam addEventListener, sem interpolar valores em JavaScript.",
+    "producers": [
+      "ui/movement-history.js",
+      "historicoOrigemDestino",
+      "esc",
+      "num2",
+      "numM1"
+    ],
+    "review": "Codex source review for movement-history V1035; evidence in docs/reviews/pr12-telas-movimentacoes.md"
+  },
+  "movement-v1035/deploy-preview/app/s11/103": {
+    "sha256": "0d84e67b033a8cbb6d1858223d2239d144199165d9b82c7baf0e9e869e90f38d",
+    "classification": "escaped",
+    "origin": "existing movement renderer with numeric missing-dimension labels",
+    "reason": "Mantidas as proteções contextuais anteriores: textos passam por esc, chave usa encodeURIComponent e o PDF usa data-html-safe-pdf. A mudança normaliza medidas para agrupamento e insere apenas rótulos fixos ou saídas numéricas, sem incorporar texto livre em código.",
+    "producers": [
+      "scripts/movement-history-build.mjs",
+      "renderHistoricoPlanilhasM3",
+      "esc",
+      "numCm",
+      "numM1"
+    ],
+    "review": "Codex source review for movement-history V1035; evidence in docs/reviews/pr12-telas-movimentacoes.md"
+  },
+  "movement-v1035/production/app/s11/98": {
+    "sha256": "96e5314c2a9da44e331704074f60aa33ec6d5150662330f1a6f7c227c1df4ea0",
+    "classification": "escaped",
+    "origin": "existing movement renderer with numeric missing-dimension labels",
+    "reason": "Mantidas as proteções contextuais anteriores: textos passam por esc, chave usa encodeURIComponent e o PDF usa data-html-safe-pdf. A mudança normaliza medidas para agrupamento e insere apenas rótulos fixos ou saídas numéricas, sem incorporar texto livre em código.",
+    "producers": [
+      "scripts/movement-history-build.mjs",
+      "renderHistoricoPlanilhasM3",
+      "esc",
+      "numCm",
+      "numM1"
+    ],
+    "review": "Codex source review for movement-history V1035; evidence in docs/reviews/pr12-telas-movimentacoes.md"
   }
 }

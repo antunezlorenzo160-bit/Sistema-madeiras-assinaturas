@@ -1,13 +1,23 @@
 {
   "preview": {
+    "sha256": "ce49a1c53084e324eb3329b0c2454b8577c7f6c5502b7ea265a6fb7af792ec3d",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "production": {
+    "sha256": "a426b21385db4b5797faeee3a5e03b41735c1c9d49d376ba90030b8afaa76c9b",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "limit": "Hashes pin the complete built HTML, including upstream producers; any change requires renewed source review, not just matching sink syntax.",
+  "a6-base-590caed-preview": {
     "sha256": "1db19b0b18042695175c9019b08a02912b500f6fb94fbab5c34e04ea76fcbda7",
     "sinks": 157,
     "innerHTML": 152
   },
-  "production": {
+  "a6-base-590caed-production": {
     "sha256": "a5374bcda9048d55bfad786abd5bddf1b5563252001f0581a4f3966ad80447aa",
     "sinks": 151,
     "innerHTML": 146
-  },
-  "limit": "Hashes pin the complete built HTML, including upstream producers; any change requires renewed source review, not just matching sink syntax."
+  }
 }

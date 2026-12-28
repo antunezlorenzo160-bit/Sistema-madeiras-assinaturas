@@ -36,7 +36,9 @@ jobs:
         with:
           node-version: "24"
       - name: Install dependencies without lifecycle scripts
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: |
+          npm install --ignore-scripts --no-audit --no-fund
+          echo "SM_SELECT_JSDOM=$GITHUB_WORKSPACE/node_modules/jsdom" >> "$GITHUB_ENV"
       - name: Build locally once without deploy
         shell: bash
         run: |
