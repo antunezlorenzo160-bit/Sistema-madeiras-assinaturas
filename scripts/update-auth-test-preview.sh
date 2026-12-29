@@ -2,11 +2,11 @@
 # Only the isolated Auth test site may be updated by this script.
 set -euo pipefail
 umask 077
-SM_SOURCE_COMMIT=3dd7bc2618b02d85583986018e1af10073281d07
+SM_SOURCE_COMMIT=3a0173a20da9f4024f6286532eebc26b1c1f5c9f
 SM_TEST_SITE=4052d628-fe08-429b-a457-a69eeb3dc24d
 SM_TEST_PROJECT=sistema-de-madeiras-teste
 SM_TOOLS_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
-SM_WORK_DIR="$(mktemp -d "$HOME/sm-previa-blocos-123.XXXXXX")"
+SM_WORK_DIR="$(mktemp -d "$HOME/sm-previa-blocos-123456.XXXXXX")"
 export SM_WORK_DIR SM_SOURCE_COMMIT SM_TEST_SITE SM_TEST_PROJECT
 command -v node >/dev/null
 command -v npm >/dev/null
@@ -45,14 +45,14 @@ npm install --ignore-scripts --no-audit --no-fund
 node --input-type=module <<'JS'
 import fs from 'node:fs';
 import {parseExpressionAt} from 'acorn';
-import {validateTestConfig,TEST_SITE,TEST_PROJECT,REVIEWED_COMMIT} from './scripts/prepare-test-preview.mjs';
+import {validateTestConfig,validateExistingTestManifest,TEST_SITE,TEST_PROJECT,REVIEWED_COMMIT} from './scripts/prepare-test-preview.mjs';
 const origin='https://madeiras-ensaio-auth-20261227.netlify.app/';
 const response=await fetch(origin,{signal:AbortSignal.timeout(45000),cache:'no-store'});
 if(!response.ok)throw Error('Prévia de teste indisponível: '+response.status);
 const html=await response.text(),mr=await fetch(new URL('sm-preview-version.json',origin),{signal:AbortSignal.timeout(30000),cache:'no-store'});
 if(!mr.ok)throw Error('Manifesto de teste ausente.');
 const manifest=await mr.json();
-if(manifest.projectId!==TEST_PROJECT||manifest.siteId!==TEST_SITE||manifest.reviewedSourceCommit!==REVIEWED_COMMIT)throw Error('Manifesto fora do alvo fixo de teste.');
+validateExistingTestManifest(manifest);
 const start=html.indexOf('const TEMPLATE=')+15;
 if(start<15)throw Error('Template da prévia ausente.');
 const suffix=html.slice(parseExpressionAt(html,start,{ecmaVersion:'latest'}).end),match=/const config=\s*/.exec(suffix);
@@ -77,7 +77,7 @@ node scripts/verify-test-preview.mjs
 # --prod changes the primary URL of THIS TEST SITE ONLY. Production site ID is never used.
 # --prod selects this test site's existing production-context backend credentials.
 # Explicit --context is incompatible with --no-build in CLI 23.11.0.
-if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-3 login rev11 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
+if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-6 login rev11 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
   printf '\nDeploy não confirmado. Se o erro for de autenticação, execute: npx --yes netlify-cli@23.11.0 login\n'
   printf 'O resultado e o pacote ficaram em: %s\n' "$SM_WORK_DIR"
   exit 1

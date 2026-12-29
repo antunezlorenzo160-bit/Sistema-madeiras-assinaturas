@@ -5,7 +5,7 @@ import {TEST_PROJECT,TEST_SITE,REVIEWED_COMMIT} from './prepare-test-preview.mjs
 import {sinksOf} from './lib/html-security-audit.mjs';
 const root=new URL('../',import.meta.url),html=readFileSync(new URL('public/index.html',root),'utf8');
 const start=html.indexOf('const TEMPLATE=')+'const TEMPLATE='.length,app=JSON.parse(html.slice(start,parseExpressionAt(html,start,{ecmaVersion:'latest'}).end));
-for(const marker of ['MOVEMENT_HISTORY_V1035','STOCK_SEARCH_SUMMARY_V1036','budgetKindV1037'])if(!app.includes(marker))throw Error('Correção ausente: '+marker);
+for(const marker of ['MOVEMENT_HISTORY_V1035','STOCK_SEARCH_SUMMARY_V1036','budgetKindV1037','stockChartCatalogV1038','stockChartWithCatalogV1038','ORDERS_CONFIRMATION_V1039','pedirConfirmacaoPedidoV1039','CALCULATOR_DESTINATION_V1040','calcAbrirOrcamentoV1040'])if(!app.includes(marker))throw Error('Correção ausente: '+marker);
 for(const name of ['firebaseConfig','config']){
  const text=name==='firebaseConfig'?app:html.slice(parseExpressionAt(html,start,{ecmaVersion:'latest'}).end);
  const pattern=new RegExp('const '+name+'\\s*=\\s*'),match=pattern.exec(text);
@@ -24,6 +24,8 @@ if(!readFileSync(new URL('Netlify/Funtions/lib/finance-context.mjs',root),'utf8'
 const reviewed=new Set(Object.values(JSON.parse(readFileSync(new URL('docs/reviews/pr12-a6-sink-review.json',root),'utf8'))).map(row=>row.sha256));
 const sinks=sinksOf(html);
 if(sinks.some(sink=>!reviewed.has(sink.sha256)))throw Error('Saída HTML mudou; revisão de fonte necessária antes do deploy.');
-const manifest={environment:'test-only',projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT,blocks:[1,2,3],loginRevision:11,serverProjectId:TEST_PROJECT,htmlSha256:createHash('sha256').update(html).digest('hex'),sinks:sinks.length,generatedAt:new Date().toISOString()};
+const title='Prévia TESTE — blocos 1–6 — '+REVIEWED_COMMIT.slice(0,7);
+if(!html.includes('<title>'+title+'</title>')||!app.includes('<title>'+title+'</title>'))throw Error('Título não identifica os blocos 1–6.');
+const manifest={environment:'test-only',projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT,blocks:[1,2,3,4,5,6],loginRevision:11,serverProjectId:TEST_PROJECT,htmlSha256:createHash('sha256').update(html).digest('hex'),sinks:sinks.length,generatedAt:new Date().toISOString()};
 writeFileSync(new URL('public/sm-preview-version.json',root),JSON.stringify(manifest,null,2)+'\n');
 console.log(JSON.stringify(manifest,null,2));
