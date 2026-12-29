@@ -19,11 +19,14 @@ try{
   const backendBody=await backendResponse.json();
   const knownConfigErrors={'Projeto do servidor inválido.':'server-project-mismatch','O servidor da plataforma ainda não foi configurado.':'server-not-configured','Configuração do servidor inválida.':'server-config-invalid'};
   result.backendProbe={status:backendResponse.status,classification:knownConfigErrors[backendBody.error]||(backendResponse.status===401?'invalid-token-rejected':'other-response'),sessionRequired:backendBody.sessionRequired===true};
-  result.manifest={projectId:manifest.projectId,reviewedSourceCommit:manifest.reviewedSourceCommit,htmlSha256:manifest.htmlSha256};
+  result.manifest={projectId:manifest.projectId,reviewedSourceCommit:manifest.reviewedSourceCommit,blocks:manifest.blocks||[],loginRevision:manifest.loginRevision||null,serverProjectId:manifest.serverProjectId||null,htmlSha256:manifest.htmlSha256};
+  const blockMarkers=[[1,'MOVEMENT_HISTORY_V1035'],[2,'STOCK_SEARCH_SUMMARY_V1036'],[3,'budgetKindV1037'],[4,'stockChartCatalogV1038'],[5,'ORDERS_CONFIRMATION_V1039'],[6,'CALCULATOR_DESTINATION_V1040']];
+  const templateStart=html.indexOf('const TEMPLATE=')+15,templateEnd=parseExpressionAt(html,templateStart,{ecmaVersion:'latest'}).end,template=JSON.parse(html.slice(templateStart,templateEnd));
+  result.blocksInCode=blockMarkers.filter(([,marker])=>template.includes(marker)).map(([id])=>id);
   result.downloadedHtmlSha256=createHash('sha256').update(html).digest('hex');
   const start=html.indexOf('const TEMPLATE=')+15;
   if(start<15)throw Error('Test app template missing.');
-  const end=parseExpressionAt(html,start,{ecmaVersion:'latest'}).end,suffix=html.slice(end),match=/const config=\s*/.exec(suffix);
+  const end=parseExpressionAt(html,start,{ecmaVersion:'latest'}).end,app=JSON.parse(html.slice(start,end)),suffix=html.slice(end),match=/const config=\s*/.exec(suffix);
   if(!match)throw Error('Public Firebase config missing.');
   const at=match.index+match[0].length,config=JSON.parse(suffix.slice(at,parseExpressionAt(suffix,at,{ecmaVersion:'latest'}).end));
   if(config.projectId!==project)throw Error('Firebase project is not the test project.');
