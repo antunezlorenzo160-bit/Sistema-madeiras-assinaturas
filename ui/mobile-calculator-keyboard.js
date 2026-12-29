@@ -1,4 +1,4 @@
-// Keep native input focus during in-place calculator actions. Never force a closed keyboard open.
+// Keep native input focus. A new launch rearms the next field; later dismissal still wins.
 (() => {
  const media=window.matchMedia('(max-width:760px) and (pointer:coarse)');
  const calc=document.getElementById('calculadora'),main=document.querySelector('body > main');if(!calc||!main)return;
@@ -33,7 +33,7 @@
  }
  function schedule(reveal=false){checkField||=reveal;if(!raf)raf=requestAnimationFrame(update);}
  window.__smCalcKeyboardV733={
-  beginLaunch(){if(active()){launchGeneration=generation;launchEditVersion=editVersion;launchField=document.activeElement;launchValue=launchField?.value;}},
+  beginLaunch(){if(active()){dismissed=false;armed=true;launchGeneration=generation;launchEditVersion=editVersion;launchField=document.activeElement;launchValue=launchField?.value;}},
   canResetAfterLaunch(){return !media.matches||editVersion===launchEditVersion;},
   canRestoreFocus(field){
    if(!media.matches)return true;
