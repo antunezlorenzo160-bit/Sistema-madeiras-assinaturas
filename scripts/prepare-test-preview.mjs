@@ -4,10 +4,10 @@ import {pathToFileURL} from 'node:url';
 import {parseExpressionAt} from 'acorn';
 export const TEST_PROJECT='sistema-de-madeiras-teste';
 export const TEST_SITE='4052d628-fe08-429b-a457-a69eeb3dc24d';
-export const REVIEWED_COMMIT='3a0173a20da9f4024f6286532eebc26b1c1f5c9f';
+export const REVIEWED_COMMIT='27ac416f802f10397dd5a15ba7500a86342b904d';
 // Accept only the audited previous test source or this exact replacement.
 export function validateExistingTestManifest(manifest){
- const sources=[REVIEWED_COMMIT,'3dd7bc2618b02d85583986018e1af10073281d07'];
+ const sources=[REVIEWED_COMMIT,'3a0173a20da9f4024f6286532eebc26b1c1f5c9f','3dd7bc2618b02d85583986018e1af10073281d07'];
  if(manifest?.projectId!==TEST_PROJECT||manifest?.siteId!==TEST_SITE||!sources.includes(manifest?.reviewedSourceCommit))throw Error('Manifesto fora do alvo fixo de teste.');
  return manifest;
 }
@@ -34,7 +34,7 @@ export function prepareTestHtml(html,input){
  }
  app=replaceConfig(app,'const firebaseConfig = ');
  suffix=replaceConfig(suffix,'const config=');
- const title='Prévia TESTE — blocos 1–6 — '+REVIEWED_COMMIT.slice(0,7);
+ const title='Prévia TESTE — blocos 1–7 + acabamento — '+REVIEWED_COMMIT.slice(0,7);
  const updateTitle=text=>text.replace(/<title>[^<]*<\/title>/i,'<title>'+title+'</title>');
  app=updateTitle(app);prefix=updateTitle(prefix);
  const result=prefix+JSON.stringify(app).replaceAll('</','<\\/')+suffix;
@@ -75,3 +75,4 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  for(const [path,text]of plan)writeFileSync(path,text);
  console.log('Configuração pública aplicada apenas ao projeto '+TEST_PROJECT+'. Build ainda será executado.');
 }
+

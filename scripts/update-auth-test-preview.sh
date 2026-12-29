@@ -2,11 +2,11 @@
 # Only the isolated Auth test site may be updated by this script.
 set -euo pipefail
 umask 077
-SM_SOURCE_COMMIT=3a0173a20da9f4024f6286532eebc26b1c1f5c9f
+SM_SOURCE_COMMIT=27ac416f802f10397dd5a15ba7500a86342b904d
 SM_TEST_SITE=4052d628-fe08-429b-a457-a69eeb3dc24d
 SM_TEST_PROJECT=sistema-de-madeiras-teste
 SM_TOOLS_DIR="$(cd -- "$(dirname -- "$0")" && pwd)"
-SM_WORK_DIR="$(mktemp -d "$HOME/sm-previa-blocos-123456.XXXXXX")"
+SM_WORK_DIR="$(mktemp -d "$HOME/sm-previa-blocos-1234567.XXXXXX")"
 export SM_WORK_DIR SM_SOURCE_COMMIT SM_TEST_SITE SM_TEST_PROJECT
 command -v node >/dev/null
 command -v npm >/dev/null
@@ -77,10 +77,11 @@ node scripts/verify-test-preview.mjs
 # --prod changes the primary URL of THIS TEST SITE ONLY. Production site ID is never used.
 # --prod selects this test site's existing production-context backend credentials.
 # Explicit --context is incompatible with --no-build in CLI 23.11.0.
-if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-6 login rev11 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
+if ! npx --yes netlify-cli@23.11.0 deploy --prod --site "$SM_TEST_SITE" --dir public --functions Netlify/Funtions --no-build --message "Previa teste blocos 1-7 acabamento login rev11 fonte $SM_SOURCE_COMMIT" --json > sm-test-deploy-result.json; then
   printf '\nDeploy não confirmado. Se o erro for de autenticação, execute: npx --yes netlify-cli@23.11.0 login\n'
   printf 'O resultado e o pacote ficaram em: %s\n' "$SM_WORK_DIR"
   exit 1
 fi
 node --input-type=module -e 'import fs from "node:fs";const d=JSON.parse(fs.readFileSync("sm-test-deploy-result.json","utf8"));console.log(JSON.stringify({deployId:d.deploy_id,url:d.deploy_url||d.ssl_url||d.url,siteId:process.env.SM_TEST_SITE,sourceCommit:process.env.SM_SOURCE_COMMIT},null,2));'
 printf '\nEnvie somente o resumo acima ao Codex para conferir o deploy. Não envie arquivos de credenciais.\n'
+

@@ -61,23 +61,25 @@ test('prepared server accepts only test credentials while unchanged default serv
  for(const project of ['estoque-madeiras-cc4d7','other-project',null])assert.throws(()=>invoke(isolated,project),e=>e.status===503);
 });
 
-test('test update command overlays revision 11 on the pinned six-block source and never requests a Google access token',()=>{
+test('test update command overlays revision 11 on the pinned integrated source and never requests a Google access token',()=>{
  const script=readFileSync(new URL('../scripts/update-auth-test-preview.sh',import.meta.url),'utf8');
- assert.match(script,/SM_SOURCE_COMMIT=3a0173a20da9f4024f6286532eebc26b1c1f5c9f/);
+ assert(script.includes('SM_SOURCE_COMMIT='+REVIEWED_COMMIT));
  assert.match(script,/SM_TEST_SITE=4052d628-fe08-429b-a457-a69eeb3dc24d/);
  for(const file of ['access-startup-build.mjs','access-startup-deadline.mjs','access-startup-policy.mjs'])assert(script.includes('cp -- "$SM_TOOLS_DIR/'+file+'"'));
  assert.doesNotMatch(script,/gcloud|print-access-token|c1ed8396-56a7-4354-a693-eee228eecdea/);
  assert.match(script,/validateTestConfig\(JSON\.parse/);
 });
 
-test('upgrade accepts only the audited previous test source or the exact six-block replacement',()=>{
+test('upgrade accepts only the audited previous test source or the exact integrated replacement',()=>{
  const target={projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT};
  assert.equal(validateExistingTestManifest(target),target);
+ assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'3a0173a20da9f4024f6286532eebc26b1c1f5c9f'}));
  assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'3dd7bc2618b02d85583986018e1af10073281d07'}));
  for(const changed of [{projectId:'estoque-madeiras-cc4d7'},{siteId:'other-site'},{reviewedSourceCommit:'main'},{}]){
   if(Object.keys(changed).length)assert.throws(()=>validateExistingTestManifest({...target,...changed}));
   else assert.throws(()=>validateExistingTestManifest(changed));
  }
  const prepared=split(prepareTestHtml(html,config));
- for(const text of [prepared.app,prepared.outer])assert(text.includes('<title>Prévia TESTE — blocos 1–6 — '+REVIEWED_COMMIT.slice(0,7)+'</title>'));
+ for(const text of [prepared.app,prepared.outer])assert(text.includes('<title>Prévia TESTE — blocos 1–7 + acabamento — '+REVIEWED_COMMIT.slice(0,7)+'</title>'));
 });
+
