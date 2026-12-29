@@ -7,6 +7,9 @@
  html body button:not(:disabled):active{filter:brightness(.82);transform:translateY(1px)}
  html body :is(button,a,summary,input,select,textarea):focus-visible{outline:3px solid var(--accent,#e5b347)!important;outline-offset:3px!important}
  html body input:focus-visible+span{outline:3px solid var(--accent,#e5b347);outline-offset:2px}
+ /* Keep the original attached field outline, without a second outer frame. */
+ html body #calculadora :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea):focus-visible{outline-width:2px!important;outline-offset:0!important}
+ html body #calculadora input:not([type="checkbox"]):not([type="radio"]):focus-visible+span{outline:none!important}
  html body :is(main,header) :is(input,select,textarea){box-sizing:border-box;min-width:0;max-width:100%}
  html body main :is(.grid,.grid3)>*{min-width:0}
  html body main label{line-height:1.4}

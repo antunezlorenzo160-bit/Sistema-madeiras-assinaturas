@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "b7a9e517ecca66508bb00b1bda6f84beff9157e610f85869d230de82343814aa",
+    "sha256": "a451c5112b3154f78115a2c3e27e2f90b86bea56a445eed11055a988c0336e7c",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "73dc6b0f23d6d3c891a33291005006372ae9410a0f3e6575f0c03163a4e74922",
+    "sha256": "d7bc1719d3f05c9bb049a22a2837868a452cb06e5b5de0f0018ce2028663d260",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -187,6 +187,16 @@
   },
   "calculator-width-reset-production": {
     "sha256": "73dc6b0f23d6d3c891a33291005006372ae9410a0f3e6575f0c03163a4e74922",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "calculator-outline-entry-notice-preview": {
+    "sha256": "a451c5112b3154f78115a2c3e27e2f90b86bea56a445eed11055a988c0336e7c",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "calculator-outline-entry-notice-production": {
+    "sha256": "d7bc1719d3f05c9bb049a22a2837868a452cb06e5b5de0f0018ce2028663d260",
     "sinks": 153,
     "innerHTML": 148
   }

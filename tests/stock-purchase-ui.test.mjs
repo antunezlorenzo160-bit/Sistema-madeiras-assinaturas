@@ -18,6 +18,18 @@ function setup(storage=new Map()){
 }
 const item=()=>({id:randomUUID(),madeiraId:'wood',madeira:'Garapeira',tipoMedida:'m3',largura:100,espessura:100,comprimento:1,quantidade:1,volume:1,preco:3000,valor:3000});
 const response=receipt=>({ok:true,json:async()=>({receipt})});
+test('a confirmed cart explains the blocked launch beside the calculator without clearing or adding another measure',async()=>{
+ const s=setup(),dom=new JSDOM('<div class="largura-lancar-row"><input id="largura" value="12"><button id="btnLancar">Lançar</button></div>');
+ try{
+  const doc=dom.window.document;s.c.document.getElementById=id=>doc.getElementById(id)||s.nodes[id];s.c.document.createElement=tag=>doc.createElement(tag);
+  let resets=0;s.c.prepararProximoLancamentoM3=()=>{resets++;};s.c.stockPurchaseCaptureV728(item(),'estoque1');
+  s.setSend(async()=>response({totalCents:100000,stock:'estoque1',lines:[]}));await s.c.purchaseConfirmV728();
+  const saved=s.storage.get('stock_purchase_v728:tenant'),calls=s.calls.length;resets=0;s.c.stockPurchaseCaptureV728(item(),'estoque1');
+  const status=doc.getElementById('purchaseLaunchStatusV1045');assert.equal(status.previousElementSibling.className,'largura-lancar-row');assert.equal(status.hidden,false);assert.match(status.textContent,/Medida não adicionada.*já foi confirmada.*Novo descarregamento/);
+  assert.equal(resets,0);assert.equal(doc.getElementById('largura').value,'12');assert.equal(s.storage.get('stock_purchase_v728:tenant'),saved);assert.equal(s.calls.length,calls);
+  s.c.purchaseLaunchNoticeV1045('<img src=x>');assert.equal(status.querySelector('img'),null);s.nodes.purchaseNewV728.onclick();assert.equal(status.hidden,true);assert.equal(doc.querySelectorAll('#purchaseLaunchStatusV1045').length,1);
+ }finally{dom.window.close();}
+});
 test('purchase draft uses the compact summary table and preserves original removal indexes without stock writes',()=>{
  const s=setup();s.c.stockPurchaseCaptureV728({...item(),largura:50,volume:.5},'estoque1');s.c.stockPurchaseCaptureV728(item(),'estoque1');
  const before=s.storage.get('stock_purchase_v728:tenant');s.c.purchaseRenderV728();assert.equal(s.storage.get('stock_purchase_v728:tenant'),before);

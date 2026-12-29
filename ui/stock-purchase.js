@@ -2,6 +2,17 @@
 let stockPurchaseDraftV728=null,stockPurchaseBusyV728=false,stockPurchaseUnitV755=null;
 const purchaseElV728=id=>document.getElementById(id),purchaseStorageV728=()=>'stock_purchase_v728:'+empresaV456;
 const purchaseOwnerV728=()=>parent.__smEmployeeMember?.()?.papel==='admin';
+function purchaseLaunchNoticeV1045(text){
+ const button=purchaseElV728('btnLancar');if(!button)return;
+ let node=purchaseElV728('purchaseLaunchStatusV1045');
+ if(!node){
+  if(!text)return;
+  node=document.createElement('p');node.id='purchaseLaunchStatusV1045';node.className='note no-print';
+  node.setAttribute('role','status');node.setAttribute('aria-live','polite');
+  (button.closest('.largura-lancar-row')||button).after(node);
+ }
+ node.textContent=String(text||'');node.hidden=!text;
+}
 function purchaseTodayV819(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function purchaseDateDefaultV819(){const d=stockPurchaseDraftV728;if(d&&!stockPurchaseBusyV728&&!d.pending&&!d.confirmed&&d.operation!=='opening'&&!d.dateManualV819){d.date=purchaseTodayV819();purchaseElV728('purchaseDateV728').value=d.date;}}
 function purchaseFreshV728(){return {id:crypto.randomUUID(),operation:'purchase',acknowledged:false,enabled:false,confirmed:false,pending:null,lines:[],stock:null,supplier:'',date:purchaseTodayV819(),dateManualV819:false,reference:'',unit:'',freight:'',other:'',freightIncluded:false,otherIncluded:false};}
@@ -75,6 +86,7 @@ function purchaseFillV728(){purchaseDateDefaultV819();const d=stockPurchaseDraft
 function stockPurchaseCaptureV728(item,destination){
  if(!['m3','granel','m2','linear'].includes(item.tipoMedida)||!purchaseOwnerV728()||!stockPurchaseDraftV728||!purchaseElV728('purchaseEnabledV728').checked)return false;
  const status=purchaseElV728('purchaseStatusV728');purchaseElV728('stockPurchaseV728').open=true;
+ purchaseLaunchNoticeV1045('');
  try{
   if(stockPurchaseBusyV728||stockPurchaseDraftV728.pending)throw Error('Confira a confirmação pendente antes de adicionar outra entrada.');
   if(stockPurchaseDraftV728.confirmed)throw Error('Esta compra já foi confirmada. Toque em Novo descarregamento.');
@@ -90,7 +102,7 @@ function stockPurchaseCaptureV728(item,destination){
   purchasePayloadV728({...next,supplier:next.supplier||'Fornecedor a preencher'},false);
   purchaseStoreV728(next);purchaseFillV728();status.textContent=next.lines.length<draft.lines.length+1?'Medida agrupada na lista: peças e volume somados. O estoque ainda não foi alterado.':'Item adicionado à lista. O estoque ainda não foi alterado.';
   if(item.tipoMedida==='m3')prepararProximoLancamentoM3();else if(item.tipoMedida==='granel'){$('volumeGranelV384').value='';calcPreview();}else{if(item.tipoMedida==='linear'&&window.__smCalcKeyboardV733?.canResetAfterLaunch()!==false)$('comprimento').value='';calcPreview();if(typeof atualizarPainelPacotes==='function')atualizarPainelPacotes();}
- }catch(e){if(item.contadoComoPacote===true&&typeof contadorPacotes!=='undefined'){contadorPacotes--;salvarContador();if(typeof atualizarPainelPacotes==='function')atualizarPainelPacotes();}status.textContent=e.message;}
+ }catch(e){if(item.contadoComoPacote===true&&typeof contadorPacotes!=='undefined'){contadorPacotes--;salvarContador();if(typeof atualizarPainelPacotes==='function')atualizarPainelPacotes();}status.textContent=e.message;purchaseLaunchNoticeV1045('Medida não adicionada. '+e.message);}
  return true;
 }
 async function purchaseRequestV728(payload){
@@ -141,7 +153,7 @@ function purchaseMountV728(){
  for(const input of node.querySelectorAll('input,select'))input.addEventListener('change',()=>{if(input.id==='purchaseDateV728'&&!stockPurchaseBusyV728&&!stockPurchaseDraftV728.pending&&!stockPurchaseDraftV728.confirmed)stockPurchaseDraftV728.dateManualV819=true;purchasePaymentVisibilityV757('purchasePay');purchaseInputV728();});
  purchaseElV728('purchaseLinesV728').addEventListener('click',event=>{const button=event.target.closest('[data-purchase-remove]');if(!button||stockPurchaseBusyV728||stockPurchaseDraftV728.pending||stockPurchaseDraftV728.confirmed)return;try{purchaseStoreV728({...purchaseReadFieldsV728(),lines:stockPurchaseDraftV728.lines.filter((_,n)=>n!==Number(button.dataset.purchaseRemove))});purchaseRenderV728();purchaseElV728('purchaseStatusV728').textContent='Item retirado da lista. O estoque não foi alterado.';}catch(e){purchaseElV728('purchaseStatusV728').textContent=e.message;}});
  purchaseElV728('purchaseConfirmV728').onclick=purchaseConfirmV728;
- purchaseElV728('purchaseNewV728').onclick=()=>{if(stockPurchaseBusyV728||stockPurchaseDraftV728.pending)return;if(stockPurchaseDraftV728.lines.length&&!stockPurchaseDraftV728.confirmed&&!confirm('Descartar a lista ainda não confirmada?'))return;try{purchaseStoreV728(purchaseFreshV728());purchaseFillV728();purchaseElV728('purchaseStatusV728').textContent='Novo descarregamento. Nenhum item adicionado ainda.';}catch(e){purchaseElV728('purchaseStatusV728').textContent=e.message;}};
+ purchaseElV728('purchaseNewV728').onclick=()=>{if(stockPurchaseBusyV728||stockPurchaseDraftV728.pending)return;if(stockPurchaseDraftV728.lines.length&&!stockPurchaseDraftV728.confirmed&&!confirm('Descartar a lista ainda não confirmada?'))return;try{purchaseStoreV728(purchaseFreshV728());purchaseFillV728();purchaseLaunchNoticeV1045('');purchaseElV728('purchaseStatusV728').textContent='Novo descarregamento. Nenhum item adicionado ainda.';}catch(e){purchaseElV728('purchaseStatusV728').textContent=e.message;}};
  document.addEventListener('change',stockPurchaseVisibilityV728);
  if(stockPurchaseDraftV728.pending)purchaseElV728('purchaseStatusV728').textContent='Há uma confirmação pendente. Use Conferir confirmação / tentar novamente; não lance a compra outra vez.';
 }
