@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "a42b141b658b6950076ebbe6dcf9ab66d3ecc6afb534fc3eb66b0892490fae82",
+    "sha256": "30dd14cacfefda8fcd09796312afe91aef4c9e4e374826af69eefa9697cca1f1",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "c0dea889b73740ff7748c1ae4010bee244d80d0503b1ec3dd2c0d96f2c2dbccf",
+    "sha256": "566a7941e1561475fa53ef5204010e3ee023169182d86649e31f505d2ab37b9d",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -97,6 +97,16 @@
   },
   "interface-69d5ee8-ci-production": {
     "sha256": "c0dea889b73740ff7748c1ae4010bee244d80d0503b1ec3dd2c0d96f2c2dbccf",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "company-fields-v1042-preview": {
+    "sha256": "30dd14cacfefda8fcd09796312afe91aef4c9e4e374826af69eefa9697cca1f1",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "company-fields-v1042-production": {
+    "sha256": "566a7941e1561475fa53ef5204010e3ee023169182d86649e31f505d2ab37b9d",
     "sinks": 153,
     "innerHTML": 148
   }
