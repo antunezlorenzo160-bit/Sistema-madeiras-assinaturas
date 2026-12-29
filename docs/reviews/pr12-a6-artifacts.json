@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "b43fbd3f3574eb179aad01ee08648bfea7eb95e584f54b909a333e276d05dde5",
+    "sha256": "4f54c37f3539f3da243ef4a959f2da7cf64715bd99beb65bbed5e3082a6af2cc",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "37143f4df734ed7880d52a0ea5b624fe2ca12c0f50caa4030224cd81e263254f",
+    "sha256": "e9d2bad76791f8d702fa290896ce3c5a45be13bd2a197a5abe5a5145acc64706",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -117,6 +117,36 @@
   },
   "wood-wheel-v1043-production": {
     "sha256": "37143f4df734ed7880d52a0ea5b624fe2ca12c0f50caa4030224cd81e263254f",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "linear-fields-v1042-production": {
+    "sha256": "db4cd6e529b8b4a1823daf4754ea8fbf9a6be95ee8b83721cde1659b7f803564",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "linear-fields-v1042-preview": {
+    "sha256": "48f737c92c1cd003a17bb26cd8bc153d0a283b94ae76ff3d6a7f4e751576fb07",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "budget-price-v1043-production": {
+    "sha256": "de75313f44d67668b2b09119d6391faae62907a538b730c431c36dc979d38693",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "budget-price-v1043-preview": {
+    "sha256": "b9419290698dcad6f9cbdf022f54dc139d072ba66a37b0be646324db3554b8ee",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "consolidated-prices-preview": {
+    "sha256": "4f54c37f3539f3da243ef4a959f2da7cf64715bd99beb65bbed5e3082a6af2cc",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "consolidated-prices-production": {
+    "sha256": "e9d2bad76791f8d702fa290896ce3c5a45be13bd2a197a5abe5a5145acc64706",
     "sinks": 153,
     "innerHTML": 148
   }

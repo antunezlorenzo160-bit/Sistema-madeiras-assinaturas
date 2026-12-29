@@ -56,6 +56,7 @@ function setup(storage=new Map(),mode='m3'){
  });
  dom.window.__v456Local={getItem:key=>storage.get(key)||null,setItem:(key,v)=>{if(failPreferences)throw Error('disk');storage.set(key,v);}};
  vm.runInContext(readFileSync(new URL('../public/calculator-destination.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/calculator-budget.js',import.meta.url),'utf8'),c);
+ vm.runInContext(readFileSync(new URL('../ui/budget-price-guard.js',import.meta.url),'utf8'),c);
  for(const name of ['lastroSelectedV828','atualizarDisponibilidadePlaina','atualizarEscolhaEstoqueCarga','atualizarPainelPacotes','aplicarModoMedida','destinoSelecionado','lancar'])vm.runInContext(fn(name),c);
  Object.assign(c,{estoqueCargaAtual:'estoque1'});
  const change=app.split('\n').find(line=>line.startsWith('document.querySelectorAll(\'input[name="destinoLancamento"]\').forEach(el=>el.addEventListener(\'change\',()=>{if(!el.checked)return;lembrarDestinoCalculadoraV1040'));
@@ -98,7 +99,7 @@ function prepareM2(s){
  s.switchMode('m2');s.choose('orcamento');
  s.c.madeiras=[{id:'wood',nome:'Madeira fictícia',tipoCadastro:'m2',preco:10}];
  const select=s.document.getElementById('calcMadeira');select.replaceChildren(new s.dom.window.Option('Madeira fictícia','wood'));select.value='wood';
- for(const [id,value]of Object.entries({largura:10,espessura:2,comprimento:3,quantidade:10}))s.document.getElementById(id).value=String(value);
+ for(const [id,value]of Object.entries({largura:10,espessura:2,comprimento:3,quantidade:10,precoM3:10}))s.document.getElementById(id).value=String(value);
 }
 test('actual launch adds one 3m2 item to the active budget and its existing queue; opening the budget cannot duplicate it',async()=>{
  const s=setup();prepareM2(s);await s.c.lancar();await Promise.resolve();
@@ -111,6 +112,11 @@ test('actual launch adds one 3m2 item to the active budget and its existing queu
 test('invalid launch has no success feedback, queue or write',async()=>{
  const s=setup();prepareM2(s);s.document.getElementById('largura').value='0';s.c.informarItemOrcamentoV1040();
  await s.c.lancar();assert.equal(s.c.orcamento.length,0);assert.equal(s.calls.queue.length,0);assert.equal(s.calls.write.length,0);assert.equal(s.document.getElementById('calcOrcamentoStatusV1040').textContent,'');assert(s.alerts.length);s.close();
+});
+test('m2 width without a resolved price is rejected inline before packets, draft and queue change',async()=>{
+ const s=setup();prepareM2(s);s.c.madeiras[0].preco=100;s.c.madeiras[0].regrasM2=[{larguras:'10',precoVarejo:100}];
+ s.document.getElementById('largura').value='100';s.document.getElementById('quantidade').value='1';s.document.getElementById('precoM3').value='0';s.c.contadorPacotesLigado=true;s.c.contadorPacotes=7;
+ await s.c.lancar();assert.equal(s.alerts.length,0);assert.equal(s.c.orcamento.length,0);assert.equal(s.calls.queue.length,0);assert.equal(s.calls.save.length,0);assert.equal(s.c.contadorPacotes,7);assert.equal(s.document.getElementById('largura').value,'100');assert.match(s.document.getElementById('calcOrcamentoStatusV1040').textContent,/100 cm × 3 m: sem preço/);s.close();
 });
 test('local save failure cannot claim successful inclusion or queue the failed item',async()=>{
  const s=setup();prepareM2(s);s.failSave();await s.c.lancar();

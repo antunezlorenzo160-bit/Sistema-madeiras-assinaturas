@@ -21,6 +21,10 @@
  html body #mobileMenuToggle{opacity:1!important;background:var(--panel,#10291d)!important;border:1px solid var(--line,#638371)!important;border-radius:8px!important;color:var(--text,#fff)!important}
  html body #cadastro .table-wrap{max-width:100%;overflow-x:auto!important;overscroll-behavior-x:contain;touch-action:pan-x pan-y!important}
  html body #cadastro :is(th,td){overflow-wrap:anywhere}
+ /* The old compact grid hides every label, including new labels containing inputs. */
+ html body #cadastro #cadRegrasLinearListaV381 .linear-width-row-v921 label,
+ html body #cadastro #cadRegrasLinearListaV381 .linear-product-header-v922 label{display:block!important;line-height:1.4!important;margin-bottom:5px!important}
+ html body #cadastro #cadRegrasLinearBoxV381>.cad-regras-linear-cab-v381{display:none!important}
  html body .interface-status-v1041{padding:10px 12px;margin:10px 0;border:1px solid var(--line,#638371);border-left:4px solid var(--accent,#e5b347);border-radius:8px;line-height:1.5;overflow-wrap:anywhere}
  html body .interface-status-v1041[data-state="success"]{border-left-color:#35b979}
  html body .interface-status-v1041[data-state="error"]{border-left-color:#e57a7a}

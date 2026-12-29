@@ -27,6 +27,7 @@ function setup(orders=[]){
  renderOrcamentosGuardadosBaseV1039(){const host=document.getElementById('listaOrcGuardados');host.replaceChildren();const p=document.createElement('p');p.textContent=orders.length?'Registro local preservado':'Nenhum orçamento ou pedido nesta lista.';host.append(p);}
  });
  dom.window.__v456Local={setItem(){}};
+ vm.runInContext(readFileSync(new URL('../ui/budget-price-guard.js',import.meta.url),'utf8'),c);
  vm.runInContext(fn('normalizarDataEntrega')+'\n'+fn('dataEntregaBR')+'\n'+fn('nomeClientePedido')+'\n'+readFileSync(new URL('../ui/orders-confirmation.js',import.meta.url),'utf8')+'\n'+fn('confirmarCompraOrcamento'),c);
  const form=()=>document.querySelector('dialog form');
  const submit=(date,position)=>{const f=form();assert(f);f.elements.dataEntrega.value=date;f.elements.dataEntrega.dispatchEvent(new dom.window.Event('input'));if(position!==undefined)f.elements.posicao.value=String(position);f.dispatchEvent(new dom.window.Event('submit',{cancelable:true}));};
