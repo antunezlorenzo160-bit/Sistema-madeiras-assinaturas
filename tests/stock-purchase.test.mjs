@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {normalizeStockPurchase,stockCostKey,groupStockPurchaseLinesV754,purchasePacketCountV755} from '../public/stock-purchase.mjs';
-import {confirmStockPurchase,purchaseRecordsPath,purchaseRecordId} from '../Netlify/Funtions/lib/stock-purchase.mjs';
+import {confirmStockPurchase,confirmInitialStockV811,purchaseRecordsPath,purchaseRecordId} from '../Netlify/Funtions/lib/stock-purchase.mjs';
 import {financeCollectionPath,saveFinanceEntry,cancelFinanceEntry} from '../Netlify/Funtions/lib/company-finance.mjs';
 import {projectLoadSales,saveLoadSaleConfig} from '../Netlify/Funtions/lib/load-sales.mjs';
 import {billingAccessWindow,BILLING_ACCESS_DAY} from '../public/billing-access.mjs';
@@ -163,5 +163,59 @@ test('multiple lastros retain their count and multiply purchase volume without i
 test('registered m³ type is preserved in stock and movements and an obsolete type cannot confirm',async()=>{
  const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';s.records.set(path,{...s.records.get(path),bitolas:[{espessuraRegra:'100',tipo:'Prancha'}]});
  const input=purchase({lines:[line({tipoBitolaV829:'Prancha'})]});await confirmStockPurchase(s.db,s.identity,input,at);const rows=[...s.records.values()].filter(x=>x.tipoBitolaV829==='Prancha'&&x.tipoMedida==='m3');assert(rows.length>=2);assert(rows.every(x=>x.produto==='Prancha'));
- const other=purchaseTestDb();await assert.rejects(()=>confirmStockPurchase(other.db,other.identity,input,at),/tipo desta espessura mudou/);assert.equal(other.writes.length,0);
+ const other=purchaseTestDb();await assert.rejects(()=>confirmStockPurchase(other.db,other.identity,input,at),/O tipo informado não está disponível/);assert.equal(other.writes.length,0);
+});
+
+test('general m³ catalog types accepted by the calculator can confirm at every compatible thickness',async()=>{
+ for(const espessura of [80,100,120]){
+  const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';
+  s.records.set(path,{...s.records.get(path),tiposGeraisM3:['Tábua','Caibro'],bitolas:[{espessuraRegra:'100',tipo:'Prancha'}]});
+  const input=purchase({lines:[line({espessura,volume:2*espessura/100,tipoBitolaV829:'Caibro'})]}),before=structuredClone(s.records.get(path));
+  const result=await confirmStockPurchase(s.db,s.identity,input,at);
+  assert.equal(result.receipt.lines[0].tipoBitolaV829,'Caibro');
+  const stock=s.records.get('empresas/tenant/dados/sm2_estoque1/registros/'+result.receipt.lines[0].stockId);
+  assert.equal(stock.tipoBitolaV829,'Caibro');assert.equal(stock.produto,'Caibro');assert.equal(stock.volume,2*espessura/100);
+  assert.deepEqual(s.records.get(path),before,'confirmation never rewrites the catalog');
+  const count=s.writes.length;assert((await confirmStockPurchase(s.db,s.identity,input,at+1)).repeated);assert.equal(s.writes.length,count);
+ }
+});
+
+test('removed types explain the exact item, thickness, selected type and current choices without any write',async()=>{
+ const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';
+ s.records.set(path,{...s.records.get(path),tiposGeraisM3:['Tábua'],bitolas:[{espessuraRegra:'2,5',tipo:'Forro'}]});
+ const input=purchase({lines:[line({tipoBitolaV829:'Tábua'}),line({id:'a2d00244-a75c-44a4-aa30-bd78176a744d',espessura:2.5,volume:.05,tipoBitolaV829:'Prancha'})]}),before=structuredClone(input);
+ await assert.rejects(()=>confirmStockPurchase(s.db,s.identity,input,at),error=>{
+  assert.equal(error.status,400);assert.match(error.message,/Item 2 — Garapeira — espessura 2,5 cm/);
+  assert.match(error.message,/Tipo no item: “Prancha”/);assert.match(error.message,/Cadastro atual: “Tábua”, “Forro”/);
+  assert.match(error.message,/substitua somente este item/);return true;
+ });
+ assert.equal(s.writes.length,0);assert.deepEqual(input,before);
+});
+
+test('missing current types are explicit and do not silently accept an obsolete type',async()=>{
+ const s=purchaseTestDb();await assert.rejects(()=>confirmStockPurchase(s.db,s.identity,purchase({lines:[line({tipoBitolaV829:'Prancha'})]}),at),error=>{
+  assert.equal(error.status,400);assert.match(error.message,/Cadastro atual: nenhum tipo disponível/);assert.match(error.message,/Tipo no item: “Prancha”/);return true;
+ });assert.equal(s.writes.length,0);
+});
+
+test('legacy general-type text and confirmed retries preserve the original subtype even after a later catalog edit',async()=>{
+ const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';s.records.set(path,{...s.records.get(path),tiposGeraisM3:'Tábua\nCaibro'});
+ const input=purchase({lines:[line({tipoBitolaV829:'Caibro'})]}),first=await confirmStockPurchase(s.db,s.identity,input,at),count=s.writes.length;
+ s.records.get(path).tiposGeraisM3=[];
+ const retry=await confirmStockPurchase(s.db,s.identity,input,at+1);assert(retry.repeated);assert.equal(s.writes.length,count);assert.deepEqual(retry.receipt,first.receipt);
+});
+
+test('initial stock uses the same general-type validation without creating a financial purchase',async()=>{
+ const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';s.records.set(path,{...s.records.get(path),tiposGeraisM3:['Caibro']});
+ const input={companyId:'tenant',id,date:'2026-11-08',reference:'Teste estoque inicial',stock:'estoque1',operation:'opening',acknowledged:true,lines:[line({tipoBitolaV829:'Caibro',unitCents:null})]};
+ const first=await confirmInitialStockV811(s.db,s.identity,input,at);assert.equal(first.receipt.lines[0].tipoBitolaV829,'Caibro');assert.equal(first.receipt.entryId,null);assert.equal(s.writes.length,3);
+ const other=purchaseTestDb();await assert.rejects(()=>confirmInitialStockV811(other.db,other.identity,input,at),/Cadastro atual: nenhum tipo disponível/);assert.equal(other.writes.length,0);
+});
+
+test('catalog-change diagnostics stay bounded when many long current types exist',async()=>{
+ const s=purchaseTestDb(),path='empresas/tenant/dados/sm2_madeiras/registros/wood';
+ s.records.set(path,{...s.records.get(path),nome:'Teste\n'+('M'.repeat(300)),tiposGeraisM3:Array.from({length:8},(_,i)=>'Tipo '+i+' '+('T'.repeat(200)))});
+ await assert.rejects(()=>confirmStockPurchase(s.db,s.identity,purchase({lines:[line({tipoBitolaV829:'Prancha'})]}),at),error=>{
+  assert(error.message.length<1400);assert.doesNotMatch(error.message,/[\r\n]/);assert.match(error.message,/e mais 3 tipo\(s\)/);assert.match(error.message,/Item 1/);return true;
+ });assert.equal(s.writes.length,0);
 });
