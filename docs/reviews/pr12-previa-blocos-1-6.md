@@ -124,7 +124,7 @@ subprocess.run(['bash', str(pasta / 'update-auth-test-preview.sh')], check=True)
 PY
 ```
 
-## Conferência após aplicar — pendente
+## Conferência após aplicar
 
 URL principal:
 https://madeiras-ensaio-auth-20261227.netlify.app/
@@ -144,3 +144,45 @@ Main e PR 12 conferidas intactas:
 `2fe6d17045b0c21d70d37b5a5c8a9aa78944f435` e
 `15c59b31254a5cbca4dc33febd8ca25612426a53`.
 Commits desta tarefa incluem `[skip netlify]`.
+
+## Atualização aplicada e endereço confirmado
+
+Lorenzo executou o comando no Cloud Shell. A CLI apresentou erro e
+“Deploy não confirmado”, mas a consulta independente ao Netlify confirmou
+a publicação. Não foi preciso repetir o comando nem refazer autenticação.
+A causa específica do erro de retorno da CLI não foi determinada.
+
+Deploy **6b32fdb690094e1226903fe0**, no site de teste fixo:
+- estado **ready**, ativo na URL principal;
+- publicado em **29/12/2026 às 00:25:58 UTC**;
+- título de deploy com blocos 1–6, revisão 11, fonte 3a0173a;
+- 40 funções presentes; nenhum erro registrado no deploy.
+
+A checagem somente leitura foi repetida após a publicação:
+[execução 52414480020, tentativa 2](https://github.com/antunezlorenzo160-bit/Sistema-madeiras-assinaturas/actions/runs/52414480020/attempts/2),
+job 162142830902, concluído com sucesso.
+
+Na URL principal, conferido diretamente:
+- HTTP 200;
+- título **Prévia TESTE — blocos 1–6 — 3a0173a**;
+- manifesto com fonte `3a0173a20da9f4024f6286532eebc26b1c1f5c9f`
+  e `blocks: [1,2,3,4,5,6]`;
+- os seis marcadores também presentes no HTML compilado servido;
+- loginRevision 11, frontend e servidor no projeto de teste;
+- backend recusa token fictício com **401**, sem o antigo 503 de projeto;
+- Firestore anônimo continua recusado com `permission-denied`.
+
+O permalink antigo usado como controle mantém os blocos 1–3 e o 503
+original; não deve ser enviado para esta rodada de conferência.
+
+**Link confirmado para o Muse:**
+https://madeiras-ensaio-auth-20261227.netlify.app/
+
+Permalink desta atualização:
+https://6b32fdb690094e1226903fe0--madeiras-ensaio-auth-20261227.netlify.app/
+
+Isso comprova a versão e a disponibilidade do endpoint, sem entrar como
+usuário. O login real da versão anterior já funcionou segundo o Muse;
+a entrada e os testes visuais/operacionais dos seis blocos nesta nova
+versão continuam a cargo da conferência autorizada na empresa de teste.
+Não foi feito merge ou publicação em produção.
