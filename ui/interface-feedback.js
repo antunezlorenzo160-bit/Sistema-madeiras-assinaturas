@@ -1,4 +1,9 @@
 // INTERFACE_POLISH_V1041
+// A wheel gesture scrolls the page instead of stepping a focused wood price.
+document.addEventListener('wheel',()=>{
+ const field=document.activeElement;
+ if(field?.matches('#cadastro input[type="number"]')&&!field.readOnly&&!field.disabled&&field.matches('#cadPrecoM3,#cadPrecoVerde,#cadBaseVarejoM3,#cadBaseAtacadoM3,#cadGranelAtacadoV383,#cadGranelVarejoV383,.cad-bitola-atacado,.cad-bitola-varejo,.cad-largura-atacado-v347,.cad-largura-varejo-v347,.cad-m2-varejo-v326,.cad-m2-atacado-v326,.cad-linear-atacado-v381,.cad-linear-varejo-v381,[data-width-wholesale],[data-width-retail]'))field.blur();
+},{capture:true,passive:true});
 function destinoMenuV1041(tela,subaba,historico){
  if(tela==='estoque')return historico?'movimentacoes':'estoque';
  if(tela==='orcamento')return subaba==='carregamentos'?'carregamentos':(['guardados','historico'].includes(subaba)?'pedidos':'orcamento');

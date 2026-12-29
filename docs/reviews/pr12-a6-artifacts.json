@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "30dd14cacfefda8fcd09796312afe91aef4c9e4e374826af69eefa9697cca1f1",
+    "sha256": "b43fbd3f3574eb179aad01ee08648bfea7eb95e584f54b909a333e276d05dde5",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "566a7941e1561475fa53ef5204010e3ee023169182d86649e31f505d2ab37b9d",
+    "sha256": "37143f4df734ed7880d52a0ea5b624fe2ca12c0f50caa4030224cd81e263254f",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -107,6 +107,16 @@
   },
   "company-fields-v1042-production": {
     "sha256": "566a7941e1561475fa53ef5204010e3ee023169182d86649e31f505d2ab37b9d",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "wood-wheel-v1043-preview": {
+    "sha256": "b43fbd3f3574eb179aad01ee08648bfea7eb95e584f54b909a333e276d05dde5",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "wood-wheel-v1043-production": {
+    "sha256": "37143f4df734ed7880d52a0ea5b624fe2ca12c0f50caa4030224cd81e263254f",
     "sinks": 153,
     "innerHTML": 148
   }

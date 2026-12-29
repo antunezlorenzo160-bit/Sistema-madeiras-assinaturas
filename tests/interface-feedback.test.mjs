@@ -7,6 +7,24 @@ import {applyInterfacePolishV1041} from '../scripts/interface-polish-build.mjs';
 import {sinksOf} from '../scripts/lib/html-security-audit.mjs';
 
 const feedback=readFileSync(new URL('../ui/interface-feedback.js',import.meta.url),'utf8');
+test('wheel blurs focused wood prices without cancelling page scrolling or emitting value changes',()=>{
+ const s=setup();try{
+  const doc=s.dom.window.document,section=doc.createElement('section');section.id='cadastro';doc.body.append(section);
+  for(const attributes of [{id:'cadPrecoM3'},{id:'cadBaseVarejoM3'},{class:'cad-bitola-varejo'},{class:'cad-m2-atacado-v326'},{'data-width-retail':''},{id:'cadGranelVarejoV383'}]){
+   const input=doc.createElement('input');input.type='number';input.value='100';for(const[k,v]of Object.entries(attributes))input.setAttribute(k,v);section.append(input);
+   let changes=0;input.addEventListener('input',()=>changes++);input.addEventListener('change',()=>changes++);input.focus();
+   const event=new s.dom.window.WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:400});input.dispatchEvent(event);
+   assert.notEqual(doc.activeElement,input);assert.equal(input.value,'100');assert.equal(changes,0);assert.equal(event.defaultPrevented,false);
+   input.focus();input.value='123.45';input.dispatchEvent(new s.dom.window.Event('input',{bubbles:true}));assert.equal(input.value,'123.45');assert.equal(doc.activeElement,input);
+  }
+ }finally{s.dom.window.close();}
+});
+test('wheel leaves dimensions, text prices, readonly prices and fields outside wood registration focused',()=>{
+ const s=setup();try{
+  const doc=s.dom.window.document;doc.body.insertAdjacentHTML('beforeend','<section id="cadastro"><input id="cadEstoque" type="number"><input id="cadPrecoM3" type="number" readonly><input data-width-retail type="text"></section><input id="outside" type="number">');
+  for(const input of doc.querySelectorAll('input')){input.focus();input.dispatchEvent(new s.dom.window.WheelEvent('wheel',{bubbles:true}));assert.equal(doc.activeElement,input);}
+ }finally{s.dom.window.close();}
+});
 function setup(options={}){
  const dom=new JSDOM('<div class="row-actions"><button id="btnSalvarMadeira">Salvar madeira</button></div><input id="editId"><input id="nomeMadeira" value="Teste Codex — retorno">');
  const rows=[{id:'anterior',nome:'Teste Muse'}],queue=[];let writes=0;

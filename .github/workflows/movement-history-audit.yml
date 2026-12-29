@@ -1,7 +1,7 @@
 name: Movement entry and history regression
 on:
   push:
-    branches: [chatgpt/auditoria-a3, chatgpt/logica-espessura-bloco7, chatgpt/consolidacao-interface-bloco7, chatgpt/empresa-documentos-bloco8]
+    branches: [chatgpt/auditoria-a3, chatgpt/logica-espessura-bloco7, chatgpt/consolidacao-interface-bloco7, chatgpt/empresa-documentos-bloco8, chatgpt/madeiras-preco-rolagem-bloco9]
     paths:
       - '.github/workflows/movement-history-audit.yml'
       - 'scripts/**'
