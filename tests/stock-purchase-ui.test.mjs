@@ -1,4 +1,8 @@
 import {isLastroM3V825} from '../public/linear-total.mjs';
+import {JSDOM} from 'jsdom';
+import {financeDbV804} from './fixtures/finance-db.mjs';
+import {confirmStockPurchase} from '../Netlify/Funtions/lib/stock-purchase.mjs';
+import {platformFailure} from '../Netlify/Funtions/lib/platform.mjs';
 import {normalizeInitialStockV811} from '../public/initial-stock.mjs';
 import {normalizePurchasePaymentV757,purchasePaymentCentsV758,purchasePaidCentsV757} from '../public/purchase-payments.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';
@@ -13,6 +17,32 @@ function setup(storage=new Map()){
 }
 const item=()=>({id:randomUUID(),madeiraId:'wood',madeira:'Garapeira',tipoMedida:'m3',largura:100,espessura:100,comprimento:1,quantidade:1,volume:1,preco:3000,valor:3000});
 const response=receipt=>({ok:true,json:async()=>({receipt})});
+test('catalog rejection reaches the real status DOM as text, preserves both draft lines and retries without duplication',async()=>{
+ const s=setup(),dom=new JSDOM('<p id="status"></p>'),status=dom.window.document.getElementById('status');
+ s.nodes.purchaseStatusV728=status;
+ const catalogPath='empresas/tenant/dados/sm2_madeiras/registros/wood';
+ const backend=financeDbV804([[catalogPath,{nome:'Teste <img src=x onerror=alert(1)>',tipoCadastro:'m3',tiposGeraisM3:['Tábua','Forro <svg onload=alert(1)>']}]]);
+ s.setSend(async(url,options)=>{
+  assert.match(url,/company-stock-purchase$/);
+  try{return response((await confirmStockPurchase(backend.db,backend.identity,JSON.parse(options.body),Date.now())).receipt);}
+  catch(error){return {ok:false,status:error.status,json:async()=>platformFailure(error).body};}
+ });
+ try{
+  s.c.stockPurchaseCaptureV728({...item(),tipoBitolaV829:'Tábua'},'estoque1');
+  s.c.stockPurchaseCaptureV728({...item(),tipoBitolaV829:'Prancha'},'estoque1');
+  const key='stock_purchase_v728:tenant',before=JSON.parse(s.storage.get(key));
+  await s.c.purchaseConfirmV728();
+  const after=JSON.parse(s.storage.get(key));assert.deepEqual(after.lines,before.lines);assert.equal(after.id,before.id);assert.equal(after.pending,null);assert.equal(after.confirmed,false);assert.equal(backend.writes.length,0);
+  assert.match(status.textContent,/Item 2/);assert.match(status.textContent,/Tipo no item: “Prancha”/);assert.match(status.textContent,/Cadastro atual: “Tábua”, “Forro <svg/);assert.match(status.textContent,/rascunho foi preservado/);
+  assert.equal(status.querySelectorAll('img,svg,script').length,0,'server catalog labels must remain literal text');
+  await s.c.purchaseConfirmV728();assert.equal(backend.writes.length,0);assert.equal(s.calls.length,2);
+  const commands=s.calls.map(call=>JSON.parse(call.options.body));assert.deepEqual(commands[1],commands[0]);
+  // Simulate an authorized catalog correction, keeping the same draft and command IDs.
+  backend.records.get(catalogPath).tiposGeraisM3.push('Prancha');
+  await s.c.purchaseConfirmV728();assert.equal(s.calls.length,3);assert.equal(backend.writes.length,7);assert(JSON.parse(s.storage.get(key)).confirmed);
+  await s.c.purchaseConfirmV728();assert.equal(s.calls.length,3);assert.equal(backend.writes.length,7);
+ }finally{dom.window.close();}
+});
 test('adding purchase items keeps stock untouched, saves a draft and uses purchase rather than selling price',()=>{
  const s=setup();assert.equal(s.c.stockPurchaseCaptureV728(item(),'estoque1'),true);assert.equal(s.c.estoque1Lancamentos.length,0);assert.equal(s.calls.length,0);const d=JSON.parse(s.storage.get('stock_purchase_v728:tenant'));assert.equal(d.lines[0].unitCents,100000);assert.equal(d.lines[0].preco,undefined);assert.equal(d.lines.length,1);assert.match(s.nodes.purchaseStatusV728.textContent,/ainda não foi alterado/);
  s.nodes.purchaseUnitV728.value='1200,00';s.c.stockPurchaseCaptureV728(item(),'estoque1');assert.equal(JSON.parse(s.storage.get('stock_purchase_v728:tenant')).lines[1].unitCents,120000);
