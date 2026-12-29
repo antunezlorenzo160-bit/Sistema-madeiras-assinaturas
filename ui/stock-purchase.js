@@ -25,6 +25,26 @@ function purchaseLineTextV755(line){
  const detail=kind==='granel'?'A granel':kind==='linear'?(line.produto+' · '+(Number(line.largura)>0?line.largura+' cm · ':'')+(line.linearTotalV744===true?'Metragem total':line.comprimento+' m · '+line.quantidade+' peças')):kind==='m2'?(line.largura+' cm · '+line.comprimento+' m · '+line.quantidade+' peças'+(line.purchasePacketsV755?' · '+line.purchasePacketsV755+' pacote(s)':'')):line.espessura+' × '+line.largura+' cm · '+line.comprimento+' m · '+(line.lastroM3V825===true?String(line.lastrosV826||1)+' Lstr':line.quantidade+' peças');
  return (line.tipoBitolaV829?line.tipoBitolaV829+' · ':'')+detail+' · '+num4(line.volume)+' '+unit+' · '+(line.unitCents===null?'Custo não informado':finMoneyV722(line.unitCents)+'/'+unit);
 }
+function purchaseTableHtmlV1044(lines){
+ if(!lines.length)return '<p class="note">Preencha a medida na calculadora e toque em Lançar para adicionar.</p>';
+ const groups=new Map();
+ lines.forEach((line,index)=>{
+  const key=JSON.stringify([line.madeiraId,line.madeira,line.tipoMedida,line.tipoBitolaV829,line.produto,line.unitCents]);
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push({line,index});
+ });
+ const number=value=>esc(Number(value||0).toLocaleString('pt-BR',{maximumFractionDigits:4}));
+ const rows=[...groups.values()].map(group=>{
+  const first=group[0].line,unit=purchaseUnitSymbolV755(first.tipoMedida);
+  const title=[first.madeira,first.tipoBitolaV829,first.produto].filter(Boolean).join(' · ');
+  const cost=first.unitCents===null?'Custo não informado':'Preço de entrada: '+finMoneyV722(first.unitCents)+'/'+unit;
+  return '<tr class="purchase-species-v1044"><th colspan="6" scope="rowgroup">'+esc(title)+'<small>'+esc(cost)+'</small></th></tr>'+group.map(({line,index})=>{
+   const kind=line.tipoMedida,bulk=kind==='granel',total=kind==='linear'&&line.linearTotalV744===true;
+   const quantity=bulk?'—':total?'Metragem total':line.lastroM3V825===true?number(line.lastrosV826||1)+' Lstr':number(line.quantidade)+' pç'+(line.purchasePacketsV755?'<small>'+number(line.purchasePacketsV755)+' pacote(s)</small>':'');
+   return '<tr><td>'+quantity+'</td><td>'+(kind==='m3'?number(line.espessura):'—')+'</td><td>'+(bulk||!Number(line.largura)?'—':number(line.largura))+'</td><td>'+(bulk||total?'—':number(line.comprimento))+'</td><td>'+esc(num4(line.volume))+' '+esc(purchaseUnitSymbolV755(kind))+'</td><td class="no-print"><button type="button" class="btn btn-secondary" data-purchase-remove="'+index+'" aria-label="Retirar medida de '+esc(line.madeira)+'">Retirar</button></td></tr>';
+  }).join('');
+ }).join('');
+ return '<div class="table-wrap purchase-table-wrap-v1044"><table class="purchase-table-v1044"><caption>Resumo da entrada no estoque</caption><thead><tr><th scope="col">Qtd.</th><th scope="col">Esp.<small>cm</small></th><th scope="col">Larg.<small>cm</small></th><th scope="col">Comp.<small>m</small></th><th scope="col">Volume/Área</th><th scope="col" class="no-print">Ação</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
 function stockPurchaseVisibilityV728(){
  const node=purchaseElV728('stockPurchaseV728');if(!node)return;
  const stock=['estoque1','estoque2'].includes(destinoSelecionado()),supported=['m3','granel','m2','linear'].includes(modoMedida);node.hidden=!purchaseOwnerV728()||!stock||!supported;
@@ -40,7 +60,7 @@ function purchaseRenderV728(){
  const linesHost=purchaseElV728('purchaseLinesV728'),linesSignature=JSON.stringify(draft.lines);
  // Keep remove buttons mounted across input blur/change so their click is not lost.
  if(linesHost.dataset.linesSignatureV753!==linesSignature){
- linesHost.innerHTML=draft.lines.map((line,index)=>'<div class="purchase-line-v728"><strong>'+esc(line.madeira)+'</strong><span>'+esc(purchaseLineTextV755(line))+'</span><button type="button" class="btn btn-secondary" data-purchase-remove="'+index+'">Retirar da lista</button></div>').join('')||'<p class="note">Preencha a medida na calculadora e toque em Lançar para adicionar.</p>';
+ linesHost.innerHTML=purchaseTableHtmlV1044(draft.lines);
  linesHost.dataset.linesSignatureV753=linesSignature;
  }
  try{const totals=purchasePayloadV728(draft);purchaseElV728('purchaseTotalV728').textContent=opening?'Estoque inicial · Custo conhecido: '+finMoneyV722(totals.goodsCents)+(totals.unknownCostLines?' · '+totals.unknownCostLines+' item(ns) com custo não informado':''):(draft.stock==='estoque2'?'Estoque 2':'Estoque 1')+' · Madeira: '+finMoneyV722(totals.goodsCents)+' · Gastos acrescentados: '+finMoneyV722(totals.addedCents)+' · Compra: '+finMoneyV722(totals.totalCents);}catch{purchaseElV728('purchaseTotalV728').textContent=draft.lines.length+' item(ns) na lista. Preencha fornecedor, data e gastos para conferir o total.';}

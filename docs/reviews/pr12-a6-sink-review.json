@@ -1427,5 +1427,16 @@
       "esc"
     ],
     "review": "Codex source review, charts V1038; compiled DOM injection and arithmetic isolation tests in tests/stock-charts-catalog.test.mjs."
+  },
+  "purchase-table-v1044": {
+    "sha256": "d4389576cf4581b6ebbdecd44302e1931aecac0d3ad9c5a22d2e8be2026e3137",
+    "classification": "escaped",
+    "origin": "purchase draft lines",
+    "reason": "purchaseTableHtmlV1044 usa marcação fixa; madeira, subtipo, produto, custo e volume são escapados em texto/atributo por esc. Medidas/quantidades são números formatados e escapados. Índice data-purchase-remove nasce somente do índice do array. Sem eventos inline ou URLs dinâmicas. Não altera storage nem payload.",
+    "producers": [
+      "purchaseTableHtmlV1044",
+      "esc",
+      "purchaseUnitSymbolV755"
+    ]
   }
 }

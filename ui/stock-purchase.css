@@ -1,1 +1,11 @@
 #stockPurchaseV728{margin:10px 0;min-width:0}#stockPurchaseV728[hidden],#purchaseFieldsV728[hidden]{display:none!important}#stockPurchaseV728 label{display:block;margin:10px 0}#stockPurchaseV728 label:has(input[type=checkbox]){display:flex;gap:9px;align-items:center}#stockPurchaseV728 input[type=checkbox]{width:auto;flex:0 0 auto}#stockPurchaseV728 input:not([type=checkbox]){width:100%;box-sizing:border-box}#stockPurchaseV728 button{margin:5px 0;max-width:100%;white-space:normal}.purchase-line-v728{display:grid;gap:6px;border-bottom:1px solid #ffffff25;padding:10px 0}.purchase-line-v728 span{font-size:.9em;overflow-wrap:anywhere}#stockPurchaseV728 summary{font-weight:bold;color:var(--accent,#dca83d)}
+/* Same compact columns as the calculator summary; never stack rows into cards. */
+#stockPurchaseV728 .purchase-table-v1044{width:100%;min-width:340px;table-layout:fixed;font-size:11px;line-height:1.15}
+#stockPurchaseV728 .purchase-table-v1044 caption{text-align:left;font-weight:700;padding:10px 0}
+#stockPurchaseV728 .purchase-table-v1044 :is(th,td){padding:8px 3px;overflow-wrap:anywhere;vertical-align:middle}
+#stockPurchaseV728 .purchase-table-v1044 thead th{position:static;text-align:center}
+#stockPurchaseV728 .purchase-table-v1044 td{text-align:center}
+#stockPurchaseV728 .purchase-table-v1044 small{display:block;font-size:inherit;font-weight:400;margin-top:3px}
+#stockPurchaseV728 .purchase-species-v1044 th{text-align:left;position:static;padding-top:14px}
+#stockPurchaseV728 .purchase-table-v1044 button{margin:0;padding:6px 3px;min-height:32px;font-size:10px;line-height:1.15}
+#stockPurchaseV728 .purchase-table-wrap-v1044{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}

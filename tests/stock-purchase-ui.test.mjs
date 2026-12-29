@@ -1,5 +1,6 @@
 import {isLastroM3V825} from '../public/linear-total.mjs';
 import {JSDOM} from 'jsdom';
+import {templateOf,functionsOf} from '../scripts/lib/html-security-audit.mjs';
 import {financeDbV804} from './fixtures/finance-db.mjs';
 import {confirmStockPurchase} from '../Netlify/Funtions/lib/stock-purchase.mjs';
 import {platformFailure} from '../Netlify/Funtions/lib/platform.mjs';
@@ -17,6 +18,30 @@ function setup(storage=new Map()){
 }
 const item=()=>({id:randomUUID(),madeiraId:'wood',madeira:'Garapeira',tipoMedida:'m3',largura:100,espessura:100,comprimento:1,quantidade:1,volume:1,preco:3000,valor:3000});
 const response=receipt=>({ok:true,json:async()=>({receipt})});
+test('purchase draft uses the compact summary table and preserves original removal indexes without stock writes',()=>{
+ const s=setup();s.c.stockPurchaseCaptureV728({...item(),largura:50,volume:.5},'estoque1');s.c.stockPurchaseCaptureV728(item(),'estoque1');
+ const before=s.storage.get('stock_purchase_v728:tenant');s.c.purchaseRenderV728();assert.equal(s.storage.get('stock_purchase_v728:tenant'),before);
+ const dom=new JSDOM(s.nodes.purchaseLinesV728.innerHTML);try{
+  const doc=dom.window.document;assert.equal(doc.querySelectorAll('table').length,1);assert.equal(doc.querySelectorAll('thead th').length,6);assert.equal(doc.querySelectorAll('.purchase-line-v728').length,0);
+  assert.equal(doc.querySelectorAll('.purchase-species-v1044').length,1);assert.deepEqual([...doc.querySelectorAll('[data-purchase-remove]')].map(b=>b.dataset.purchaseRemove),['0','1']);
+  assert.equal(doc.querySelectorAll('tbody tr:not(.purchase-species-v1044)').length,2);assert.match(doc.body.textContent,/Garapeira/);assert.match(doc.body.textContent,/Preço de entrada/);
+  assert.equal(s.calls.length,0);assert.equal(s.c.estoque1Lancamentos.length,0);
+ }finally{dom.window.close();}
+});
+test('confirmed purchase keeps the table and disables its real remove buttons',async()=>{
+ const s=setup(),dom=new JSDOM('<details id="stockPurchaseV728"><div id="purchaseLinesV728"></div></details>');
+ try{
+  s.nodes.stockPurchaseV728=dom.window.document.getElementById('stockPurchaseV728');s.nodes.purchaseLinesV728=dom.window.document.getElementById('purchaseLinesV728');
+  s.c.stockPurchaseCaptureV728(item(),'estoque1');assert.equal(s.nodes.purchaseLinesV728.querySelector('button').disabled,false);
+  s.setSend(async()=>response({totalCents:100000,stock:'estoque1',lines:[]}));await s.c.purchaseConfirmV728();
+  assert(s.nodes.purchaseLinesV728.querySelector('table'));assert.equal(s.nodes.purchaseLinesV728.querySelector('button').disabled,true);
+ }finally{dom.window.close();}
+});
+test('table labels use the real application escaping for untrusted wood and subtype text',()=>{
+ const s=setup(),app=templateOf(readFileSync(new URL('../public/index.html',import.meta.url),'utf8'));vm.runInContext(functionsOf(app).get('esc'),s.c);
+ const name='<img src=x onerror=alert(1)>',html=s.c.purchaseTableHtmlV1044([{...item(),madeira:name,tipoBitolaV829:'"><svg onload=alert(1)>',unitCents:10000}]);
+ const dom=new JSDOM(html);try{assert.equal(dom.window.document.querySelectorAll('img,svg,script').length,0);assert.match(dom.window.document.body.textContent,/<img src=x/);assert.equal(dom.window.document.querySelector('button').getAttribute('aria-label'),'Retirar medida de '+name);}finally{dom.window.close();}
+});
 test('catalog rejection reaches the real status DOM as text, preserves both draft lines and retries without duplication',async()=>{
  const s=setup(),dom=new JSDOM('<p id="status"></p>'),status=dom.window.document.getElementById('status');
  s.nodes.purchaseStatusV728=status;
