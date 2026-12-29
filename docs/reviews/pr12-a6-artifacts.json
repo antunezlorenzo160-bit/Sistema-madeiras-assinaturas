@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "3412cb11e06c76dee466285192b1fa8d4f8e7aadb25b11568354affb684c68ad",
+    "sha256": "a42b141b658b6950076ebbe6dcf9ab66d3ecc6afb534fc3eb66b0892490fae82",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "1d1aefed952cc1b5a71f301059e22fbb61f676a996283f4e574f84929a68f0f6",
+    "sha256": "c0dea889b73740ff7748c1ae4010bee244d80d0503b1ec3dd2c0d96f2c2dbccf",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -89,5 +89,15 @@
     "sha256": "3412cb11e06c76dee466285192b1fa8d4f8e7aadb25b11568354affb684c68ad",
     "sinks": 159,
     "innerHTML": 154
+  },
+  "interface-69d5ee8-ci-preview": {
+    "sha256": "a42b141b658b6950076ebbe6dcf9ab66d3ecc6afb534fc3eb66b0892490fae82",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "interface-69d5ee8-ci-production": {
+    "sha256": "c0dea889b73740ff7748c1ae4010bee244d80d0503b1ec3dd2c0d96f2c2dbccf",
+    "sinks": 153,
+    "innerHTML": 148
   }
 }

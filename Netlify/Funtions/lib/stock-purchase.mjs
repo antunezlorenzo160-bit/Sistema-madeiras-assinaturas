@@ -14,6 +14,12 @@ const hash=input=>createHash('sha256').update(JSON.stringify(input)).digest('hex
 export const initialStockRecordsPathV811=id=>financeCollectionPath(id)+'EstoqueInicial';
 export const confirmStockPurchase=(db,identity,input,now=Date.now())=>confirmStockEntryV811(db,identity,input,now,false);
 export const confirmInitialStockV811=(db,identity,input,now=Date.now())=>confirmStockEntryV811(db,identity,input,now,true);
+function unavailablePurchaseTypeV1041(line,wood,types,index){
+ const text=value=>String(value??'').replace(/[\u0000-\u001f\u007f]/g,' ').replace(/\s+/g,' ').trim().slice(0,120);
+ const name=text(wood.nome||wood.especie)||'Madeira',chosen=text(line.tipoBitolaV829);
+ const current=types.length?types.slice(0,5).map(type=>'“'+text(type)+'”').join(', ')+(types.length>5?' e mais '+(types.length-5)+' tipo(s)':''):'nenhum tipo disponível para esta espessura';
+ return 'Item '+(index+1)+' — '+name+' — espessura '+String(line.espessura).replace('.',',')+' cm. Tipo no item: “'+chosen+'”. Cadastro atual: '+current+'. O tipo informado não está disponível para esta espessura. Confira o cadastro atualizado e substitua somente este item na lista antes de confirmar.';
+}
 async function confirmStockEntryV811(db,identity,input,now,opening){
  let config;try{config=opening?normalizeInitialStockV811(input):normalizeStockPurchase(input);}catch(e){throw new PlatformError(400,e.message);}
  if(opening&&config.date>paymentTodayV757(now))throw new PlatformError(400,'O estoque inicial não pode ter data futura.');
@@ -26,11 +32,14 @@ async function confirmStockEntryV811(db,identity,input,now,opening){
   if(saved){if(saved.signature!==signature)throw new PlatformError(409,'Este descarregamento já foi confirmado com outros valores. Confira o financeiro antes de lançar novamente.');return {empresaId:context.empresaId,preview:FINANCE_PREVIEW,receipt:saved,repeated:true};}
   const entryId=purchaseRecordId(config.id,'entry'),entryRef=db.doc(financeCollectionPath(context.empresaId)+'/'+entryId),entrySnap=await tx.get(entryRef);if(!opening&&entrySnap.exists)throw new PlatformError(409,'Registro financeiro já existente. Confira o descarregamento.');
   const catalogs=new Map(await Promise.all([...new Set(config.lines.map(i=>i.madeiraId))].map(async id=>{const snap=await tx.get(db.doc(`empresas/${context.empresaId}/dados/sm2_madeiras/registros/${id}`));if(!snap.exists)throw new PlatformError(400,'Madeira não encontrada no cadastro desta empresa.');return [id,snap.data()];})));
-  const rows=await Promise.all(config.lines.map(async line=>{
+  const rows=await Promise.all(config.lines.map(async (line,index)=>{
    const stockId=purchaseRecordId(config.id,line.id,'stock'),movementId=purchaseRecordId(config.id,line.id,'movement'),stockRef=db.doc(`empresas/${context.empresaId}/dados/sm2_${config.stock}/registros/${stockId}`),movementRef=db.doc(`empresas/${context.empresaId}/dados/sm2_movimentos/registros/${movementId}`);
    const [stockSnap,movementSnap]=await Promise.all([tx.get(stockRef),tx.get(movementRef)]);if(stockSnap.exists||movementSnap.exists)throw new PlatformError(409,'Um item desta compra já existe. Confira o descarregamento.');
    const wood=catalogs.get(line.madeiraId),kind=wood.tipoCadastro||'m3';if(kind!==line.tipoMedida)throw new PlatformError(400,'A unidade mudou no cadastro. Confira o item da compra.');
-   if(line.tipoBitolaV829&&!m3TypeChoicesV829(wood.bitolas,line.espessura).includes(line.tipoBitolaV829))throw new PlatformError(400,'O tipo desta espessura mudou no cadastro. Confira a compra.');
+   if(line.tipoBitolaV829){
+    const types=m3TypeChoicesV829(wood.bitolas,line.espessura,wood.tiposGeraisM3);
+    if(!types.includes(line.tipoBitolaV829))throw new PlatformError(400,unavailablePurchaseTypeV1041(line,wood,types,index));
+   }
    let linearRule=null;
    if(line.tipoMedida==='linear'){
     linearRule=(wood.regrasLinear||[]).find(r=>String(r.tipo||'').trim()===line.produto&&(!line.codigoProduto||String(r.codigo||'')===line.codigoProduto));
