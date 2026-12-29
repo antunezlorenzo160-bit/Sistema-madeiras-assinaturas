@@ -3,7 +3,7 @@ function setup({mobile=true}={}){
  const docEvents=new Map(),viewEvents=new Map(),windowEvents=new Map(),mutations=[],frames=[],timers=[],styles=new Map(),bodyClasses=new Set(),media={matches:mobile,addEventListener(){}};
  let calcActive=true;
  const main={scrollTop:0,getBoundingClientRect(){const top=Number((styles.get('--calc-visible-top-v733')||'0').replace('px',''));return {top:top+120,bottom:top+Number((styles.get('--calc-visible-height-v733')||'800').replace('px',''))};}};
- const calc={classList:{contains:()=>calcActive},contains:n=>n?.inCalc===true};
+ const calc={classList:{contains:()=>calcActive},contains:n=>n?.inCalc===true,querySelectorAll:()=>Object.values(nodes)};
  const document={hidden:false,activeElement:null,body:{classList:{contains:c=>bodyClasses.has(c),toggle(c,on){on?bodyClasses.add(c):bodyClasses.delete(c);}},style:{setProperty:(k,v)=>styles.set(k,v),removeProperty:k=>styles.delete(k)}},getElementById:id=>id==='calculadora'?calc:null,querySelector:()=>main,addEventListener:(name,fn)=>{if(!docEvents.has(name))docEvents.set(name,[]);docEvents.get(name).push(fn);}};
  const field=id=>({id,tagName:'INPUT',type:'number',inCalc:true,disabled:false,readOnly:false,value:'',focuses:0,selects:0,top:600,setAttribute(){},focus(){this.focuses++;document.activeElement=this;},select(){this.selects++;},getBoundingClientRect(){return {top:this.top-main.scrollTop,bottom:this.top+44-main.scrollTop};},closest:()=>null});
  const width=field('largura'),length=field('comprimento'),quantity=field('quantidade'),packages=field('pacotesAdicionar'),nodes={largura:width,comprimento:length,quantidade:quantity,pacotesAdicionar:packages};
@@ -45,6 +45,18 @@ test('an explicit new launch after closing the keyboard restores the normal next
  const raw=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),app=JSON.parse(raw.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),a=app.indexOf('function prepararProximoLancamentoM3(){'),b=app.indexOf('// Renderizações fora da tela',a);
  vm.runInContext(app.slice(a,b),s.c);s.width.value='12';s.c.prepararProximoLancamentoM3();s.flush();s.timers.splice(0).forEach(fn=>fn());
  assert.equal(s.document.activeElement,s.width);assert.equal(s.width.value,'');assert.equal(s.quantity.value,1);
+});
+test('unchanged native input commit after launch-button focus cannot prevent clearing the launched width',()=>{
+ const s=setup();s.focus(s.width);s.width.value='12';s.document.activeElement=s.button;s.api.beginLaunch();
+ s.fire('input',s.width,{isTrusted:true});
+ const raw=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),app=JSON.parse(raw.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),a=app.indexOf('function prepararProximoLancamentoM3(){'),b=app.indexOf('// Renderizações fora da tela',a);
+ vm.runInContext(app.slice(a,b),s.c);s.c.prepararProximoLancamentoM3();s.flush();s.timers.splice(0).forEach(fn=>fn());
+ assert.equal(s.width.value,'');assert.equal(s.document.activeElement,s.width);assert.equal(s.quantity.value,1);
+});
+test('typing a new measurement still wins when its final value equals the launched width',()=>{
+ const s=setup();s.focus(s.width);s.width.value='12';s.document.activeElement=s.button;s.api.beginLaunch();
+ s.width.value='1';s.fire('input',s.width,{isTrusted:true});s.width.value='12';s.fire('input',s.width,{isTrusted:true});
+ assert.equal(s.api.canResetAfterLaunch(),false);
 });
 test('real generated post-launch callbacks preserve quickly typed digits and respect native keyboard dismissal',()=>{
  const html=readFileSync(new URL('../public/index.html',import.meta.url),'utf8'),app=JSON.parse(html.match(/const TEMPLATE\s*=\s*("(?:\\.|[^"\\])*")/)[1]),start=app.indexOf('function prepararProximoLancamentoM3(){'),end=app.indexOf('// Renderizações fora da tela',start);assert(start>=0&&end>start);

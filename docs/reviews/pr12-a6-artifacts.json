@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "2b9d3fb5cce4ac2d8a47b0ac33823111bd663d7d7c93949b98a6b38ffd568410",
+    "sha256": "b7a9e517ecca66508bb00b1bda6f84beff9157e610f85869d230de82343814aa",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "de5b24356b25ef2efea7f5dabb92e821936c33dd76cd112b7625b3c55b94a0f8",
+    "sha256": "73dc6b0f23d6d3c891a33291005006372ae9410a0f3e6575f0c03163a4e74922",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -177,6 +177,16 @@
   },
   "calculator-width-focus-production": {
     "sha256": "de5b24356b25ef2efea7f5dabb92e821936c33dd76cd112b7625b3c55b94a0f8",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "calculator-width-reset-preview": {
+    "sha256": "b7a9e517ecca66508bb00b1bda6f84beff9157e610f85869d230de82343814aa",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "calculator-width-reset-production": {
+    "sha256": "73dc6b0f23d6d3c891a33291005006372ae9410a0f3e6575f0c03163a4e74922",
     "sinks": 153,
     "innerHTML": 148
   }
