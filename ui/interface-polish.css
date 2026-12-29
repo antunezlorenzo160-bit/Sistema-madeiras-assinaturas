@@ -52,6 +52,4 @@
  html body.historico-topo-v507 #historicoDockV507>.historico-tipo-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  html body.historico-topo-v507 #historicoDockV507 button{min-height:44px!important;font-size:12px!important;line-height:1.25!important;padding:8px 4px!important}
  html body #cadastro :is(#painelCadastroM3,#painelCadastroM2,#painelCadastroLinear) table{min-width:520px!important}
- html body #calculadora .destinos-lancamento{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
- html body #calculadora .destinos-lancamento .destino-op span{min-height:44px!important;font-size:12px!important;padding:8px 4px!important}
 }
