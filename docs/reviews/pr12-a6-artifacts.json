@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "3412cb11e06c76dee466285192b1fa8d4f8e7aadb25b11568354affb684c68ad",
+    "sha256": "48f737c92c1cd003a17bb26cd8bc153d0a283b94ae76ff3d6a7f4e751576fb07",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "1d1aefed952cc1b5a71f301059e22fbb61f676a996283f4e574f84929a68f0f6",
+    "sha256": "db4cd6e529b8b4a1823daf4754ea8fbf9a6be95ee8b83721cde1659b7f803564",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -87,6 +87,16 @@
   },
   "interface-v1041-preview": {
     "sha256": "3412cb11e06c76dee466285192b1fa8d4f8e7aadb25b11568354affb684c68ad",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "linear-fields-v1042-production": {
+    "sha256": "db4cd6e529b8b4a1823daf4754ea8fbf9a6be95ee8b83721cde1659b7f803564",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "linear-fields-v1042-preview": {
+    "sha256": "48f737c92c1cd003a17bb26cd8bc153d0a283b94ae76ff3d6a7f4e751576fb07",
     "sinks": 159,
     "innerHTML": 154
   }
