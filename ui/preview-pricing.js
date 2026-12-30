@@ -93,7 +93,7 @@ function mountPricePolicyV710(){
  const status=card.querySelector('[role=status]');const form=card.querySelector('form');
  const fill=()=>{document.getElementById('pricePolicyEnabledV710').checked=pricePolicyV710.enabled;for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710'],['unidade','priceLimitUnitV969']])document.getElementById(id).value=pricePolicyV710.limits[u]??'';};fill();
  const set=p=>{pricePolicyV710=normalizePricePolicy(p);pricePolicyUnavailableV1031=false;window.__v456Local.setItem('price_policy_v710',JSON.stringify(pricePolicyV710));fill();repriceLoadsV710();calcPreview();};
- const reload=async()=>{try{set(await pricePolicyRequestV710());status.textContent='Limites da empresa atualizados.';}catch(error){if(error.status===401||error.status===403)pricePolicyUnavailableV1031=true;status.textContent=pricePolicyUnavailableV1031?'Limites indisponíveis. Atualize com uma conta autorizada antes de lançar.':'Não foi possível consultar os limites. Dados salvos neste aparelho preservados.';}};
+ const reload=async()=>{try{set(await pricePolicyRequestV710());status.textContent='Limites de preço consultados.';}catch(error){if(error.status===401||error.status===403)pricePolicyUnavailableV1031=true;status.textContent=pricePolicyUnavailableV1031?'Limites indisponíveis. Atualize com uma conta autorizada antes de lançar.':'Não foi possível consultar os limites. Dados salvos neste aparelho preservados.';}};
  const admin=pricePolicyAllowedV1031(true);form.hidden=!admin;
  if(!admin){status.textContent='Somente o responsável pela empresa pode configurar os limites.';}
  form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{

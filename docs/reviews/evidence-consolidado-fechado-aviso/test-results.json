@@ -1,0 +1,22 @@
+[
+  {
+    "context": "deploy-preview",
+    "exit": 0,
+    "summary": [
+      "# tests 479",
+      "# pass 479",
+      "# fail 0",
+      "# skipped 0"
+    ]
+  },
+  {
+    "context": "production",
+    "exit": 0,
+    "summary": [
+      "# tests 344",
+      "# pass 344",
+      "# fail 0",
+      "# skipped 0"
+    ]
+  }
+]

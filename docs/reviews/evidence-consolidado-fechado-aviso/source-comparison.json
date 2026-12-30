@@ -1,0 +1,39 @@
+{
+  "base": "10954d970be3de0d2827180da5d6c6bd9c4c2dd6",
+  "parent": "320b176c9e048c99d9e0f14bf33cf5a109b23f53",
+  "integratedDeltaFrom": "597ff1482f63c4755bdbc40c70e6fe1f15691504",
+  "method": "Delta 10954d9..597ff14 reaplicado sobre 320b176; nenhum merge em main/PR12.",
+  "exactReusedFilesFrom597ff14": [
+    "docs/reviews/cadeia-previa-10954d9-aviso-limites.md",
+    "docs/reviews/evidence-preview-10954d9/candidate-test-results.json",
+    "docs/reviews/evidence-preview-10954d9/commit-chain.json",
+    "docs/reviews/evidence-preview-10954d9/evidence-files.json",
+    "docs/reviews/evidence-preview-10954d9/netlify-deploy.json",
+    "docs/reviews/evidence-preview-10954d9/netlify.prebuilt.toml",
+    "docs/reviews/evidence-preview-10954d9/prova-aviso.json",
+    "docs/reviews/evidence-preview-10954d9/public-assets.json",
+    "docs/reviews/evidence-preview-10954d9/scripts/prepare-test-preview.mjs",
+    "docs/reviews/evidence-preview-10954d9/scripts/verify-prebuilt-hash.mjs",
+    "docs/reviews/evidence-preview-10954d9/scripts/verify-test-preview.mjs",
+    "docs/reviews/evidence-preview-10954d9/sm-preview-version.json",
+    "docs/reviews/evidence-preview-10954d9/tests/test-preview-isolation.test.mjs",
+    "docs/reviews/evidence-preview-10954d9/verificacao-reproducao.json",
+    "ui/preview-pricing.js"
+  ],
+  "runtimeDeltaFrom320b176": [
+    "ui/preview-pricing.js"
+  ],
+  "historicalA6FingerprintsPreservedFromBothSources": true,
+  "buildFiles": {
+    "sha256": "897e5a0eab31a34abf27faab44aa8ae8519ad402e8489510a545209607637826",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "productionBuildFiles": {
+    "sha256": "c117a8e502839883a81ee111845210111ea3a810dd0d5a65d8f2e45546b591fa",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "deployed": false,
+  "remoteDatabaseTouched": false
+}

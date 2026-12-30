@@ -1,0 +1,8 @@
+[build]
+ command = "node scripts/verify-test-preview.mjs && node scripts/verify-prebuilt-hash.mjs"
+ publish = "public"
+ functions = "Netlify/Funtions"
+[functions]
+ node_bundler = "esbuild"
+[build.environment]
+ MERCADO_PAGO_LIVE_ENABLED = "false"

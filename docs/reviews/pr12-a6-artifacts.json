@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "75103cb7cc3486d13528d240d7f92eca8d4f618ff64b53b1abd743c5de77632f",
+    "sha256": "897e5a0eab31a34abf27faab44aa8ae8519ad402e8489510a545209607637826",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "285e91f75aef11f441e800ee6a5354f4d3a8cd4ad92eb02fc9ee2cd9ca209d65",
+    "sha256": "c117a8e502839883a81ee111845210111ea3a810dd0d5a65d8f2e45546b591fa",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -207,6 +207,26 @@
   },
   "m3-fechado-v1046-production": {
     "sha256": "285e91f75aef11f441e800ee6a5354f4d3a8cd4ad92eb02fc9ee2cd9ca209d65",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "aviso-consulta-limites-v1047-preview": {
+    "sha256": "7debff21ad44c32846aa223e775fce0ccb790bd62336f9ea9dc9e4db75e81497",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "aviso-consulta-limites-v1047-production": {
+    "sha256": "8371dd1b8d8fe6252fe6b7cfc9fa9241b8e54a2bcae4a7b6b23eb27117b08e16",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "consolidado-fechado-aviso-preview": {
+    "sha256": "897e5a0eab31a34abf27faab44aa8ae8519ad402e8489510a545209607637826",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "consolidado-fechado-aviso-production": {
+    "sha256": "c117a8e502839883a81ee111845210111ea3a810dd0d5a65d8f2e45546b591fa",
     "sinks": 153,
     "innerHTML": 148
   }

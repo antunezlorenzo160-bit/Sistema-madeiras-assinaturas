@@ -1,0 +1,22 @@
+[
+  {
+    "context": "deploy-preview",
+    "checks": {
+      "closedModuleMarkers": 1,
+      "closedSourceDefinitions": 1,
+      "policyMountDefinitions": 1,
+      "consultationNotices": 1,
+      "oldConsultationNotices": 0
+    }
+  },
+  {
+    "context": "production",
+    "checks": {
+      "closedModuleMarkers": 1,
+      "closedSourceDefinitions": 1,
+      "policyMountDefinitions": 1,
+      "consultationNotices": 1,
+      "oldConsultationNotices": 0
+    }
+  }
+]

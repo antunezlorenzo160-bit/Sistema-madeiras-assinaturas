@@ -1,0 +1,38 @@
+[
+  {
+    "sha": "39c6cf83a565b1bad922e33b381f3d5a9cc215a4",
+    "parents": "baec66826d353932604493f5de37ea67090c95a6",
+    "tree": "c82a9526c27cd8c46937fcdfe200000afb120587",
+    "subject": "fix(revisao): consolidar blocos 7-9 e delta de precos para auditoria [skip netlify]"
+  },
+  {
+    "sha": "4665d07c330b4fb23b093a5d4c7ca4a72c8b8d34",
+    "parents": "39c6cf83a565b1bad922e33b381f3d5a9cc215a4",
+    "tree": "57c74bf4e2bdc8be3080530d4fec743d8b6444e0",
+    "subject": "fix(calculadora): restaurar formato anterior dos botoes de destino [skip netlify]"
+  },
+  {
+    "sha": "c1abd2f941b72d2bc65446ffcb5f8154c6f5c33b",
+    "parents": "4665d07c330b4fb23b093a5d4c7ca4a72c8b8d34",
+    "tree": "88127282d4b815ada2976f14d84354ec3825efeb",
+    "subject": "fix(calculadora): apresentar entrada no estoque em tabela compacta [skip netlify]"
+  },
+  {
+    "sha": "9339f8c547bb6c171768cfda6d8d24d5b9db34f7",
+    "parents": "c1abd2f941b72d2bc65446ffcb5f8154c6f5c33b",
+    "tree": "82dbb0f982aa0715e949c89fca285b14f81aa353",
+    "subject": "fix(calculadora): voltar foco a largura apos novo lancamento [skip netlify]"
+  },
+  {
+    "sha": "0b9deaae236cdb1c667643d7fcdc723ae966f827",
+    "parents": "9339f8c547bb6c171768cfda6d8d24d5b9db34f7",
+    "tree": "d98042ffe53895e01d89d8ffefa9d649c6478b0c",
+    "subject": "fix(calculadora): limpar largura apos commit nativo de valor inalterado [skip netlify]"
+  },
+  {
+    "sha": "10954d970be3de0d2827180da5d6c6bd9c4c2dd6",
+    "parents": "0b9deaae236cdb1c667643d7fcdc723ae966f827",
+    "tree": "7de0f607875c46a78ead3812d2c7fd6b723bc3ba",
+    "subject": "fix(calculadora): contorno unico e aviso junto ao lancamento bloqueado [skip netlify]"
+  }
+]
