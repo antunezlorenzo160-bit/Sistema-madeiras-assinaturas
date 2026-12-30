@@ -2,18 +2,20 @@
 import {createHash} from 'node:crypto';
 import {financeOwnerContext} from './finance-access.mjs';
 import {PlatformError} from './platform.mjs';
-import {stockCostKey,purchasePhysicalQuantityV755} from '../../../public/stock-purchase.mjs';
+import {stockCostKey,purchasePhysicalQuantityV755,purchaseVolumeUnits} from '../../../public/stock-purchase.mjs';
+import {isClosedM3StockV1046,closedStockOriginV1046} from '../../../public/linear-total.mjs';
 const validId=value=>typeof value==='string'&&/^[-\w]{1,120}$/.test(value);
 const root=(company,collection)=>`empresas/${company}/dados/${collection}/registros`;
 const fail=(status,message)=>{throw new PlatformError(status,message);};
 const close=(a,b)=>Math.abs(a-b)<=Math.max(1e-9,Math.abs(b)*1e-8);
 function physical(row){
- if((row.tipoMedida||row.tipoCadastro||'m3')!=='m3'||row.lastroM3V825||row.vendaFechadaM3||row.linearTotalV744||row.returnClosedVolumeV973)fail(409,'Esta modalidade ainda não está habilitada na reconciliação.');
+ if((row.tipoMedida||row.tipoCadastro||'m3')!=='m3'||row.lastroM3V825||row.vendaFechadaM3||row.linearTotalV744||row.returnClosedVolumeV973||row.closedVolumeM3V1046)fail(409,'Esta modalidade ainda não está habilitada na reconciliação.');
  if(!validId(row.madeiraId)||!Number.isSafeInteger(row.quantidade)||row.quantidade<=0||row.quantidade>1000000)fail(409,'Confira as peças e a identificação da madeira.');
  for(const field of ['espessura','largura','comprimento'])if(typeof row[field]!=='number'||!Number.isFinite(row[field])||row[field]<=0)fail(409,'Medidas inválidas na reconciliação.');
  const volume=purchasePhysicalQuantityV755(row);
  if(!Number.isFinite(volume)||volume<=0||typeof row.volume!=='number'||!close(row.volume,volume))fail(409,'O volume não corresponde às peças e medidas.');
- return {key:stockCostKey(row),volume,unitVolume:volume/row.quantidade,finish:row.acabamentoV992||'normal'};
+ if(closedStockOriginV1046(row.estoqueOrigem)){let units;try{units=purchaseVolumeUnits(volume);}catch{fail(409,'Volume das peças fora do limite do saldo fechado.');}if(!units)fail(409,'Volume das peças abaixo da precisão do saldo fechado.');}
+ return {key:stockCostKey(row),volume,unitVolume:volume/row.quantidade,finish:row.acabamentoV992||'normal',closedOrigin:closedStockOriginV1046(row.estoqueOrigem)};
 }
 function normalize(input){
  if(!input||!validId(input.operationId)||!validId(input.companyId)||!validId(input.loadId)||!['estoque1','estoque2'].includes(input.source)||input.physicallyConfirmed!==true)fail(400,'Confirme as peças físicas e a identificação da operação.');
@@ -47,32 +49,44 @@ export async function reconcileOfflinePiecesV1024(db,identity,input,now=Date.now
   for(const line of command.lines){
    const ref=db.doc(root(company,'sm2_carregamentos')+'/'+line.id),snap=await tx.get(ref),row=snap.exists?snap.data():null;
    if(!row||row.grupoCargaId!==command.loadId||row.cargaStatus!=='aguardando_conferencia'||row.cargaBaixadaEm||row.cargaArquivadaInconsistenteEm)fail(409,'O item não está disponível para esta baixa.');
-   if((row.estoqueOrigem||'estoque1')!==command.source)fail(409,'O estoque de origem do item mudou.');
+   if((closedStockOriginV1046(row.estoqueOrigem)?.stock||row.estoqueOrigem||'estoque1')!==command.source)fail(409,'O estoque de origem do item mudou.');
    const model=physical(row);
    if(row.quantidade!==line.quantity||!close(model.volume,line.volume)||model.key!==line.materialKey||model.finish!==line.finish)fail(409,'As peças ou medidas do carregamento mudaram. Confira novamente.');
    loads.push({ref,row,model});
   }
   const stock=new Map();
   for(const wood of new Set(loads.map(load=>load.row.madeiraId))){
-   const snapshot=await tx.get(db.collection(root(company,stockCollection)).where('madeiraId','==',wood).where('quantidade','>',0).limit(301));
-   if(snapshot.docs.length>300)fail(409,'Há muitos lançamentos desta madeira para uma única reconciliação.');
-   for(const snap of snapshot.docs)stock.set(snap.id,{ref:snap.ref,row:snap.data(),changed:false});
+   const requests=[];
+   if(loads.some(load=>load.row.madeiraId===wood&&!load.model.closedOrigin))requests.push(db.collection(root(company,stockCollection)).where('madeiraId','==',wood).where('quantidade','>',0).limit(301));
+   if(loads.some(load=>load.row.madeiraId===wood&&load.model.closedOrigin))requests.push(db.collection(root(company,stockCollection)).where('madeiraId','==',wood).where('closedVolumeM3V1046','==',true).limit(301));
+   for(const query of requests){
+    const snapshot=await tx.get(query);
+    if(snapshot.docs.length>300)fail(409,'Há muitos lançamentos desta madeira para uma única reconciliação.');
+    for(const snap of snapshot.docs)stock.set(snap.id,{ref:snap.ref,row:snap.data(),changed:false});
+   }
    if(stock.size>300)fail(409,'Há muitos lançamentos para reconciliar juntos. Preserve esta operação para conferência.');
   }
   const movements=[],loadUpdates=[];let adjustedPieces=0,withdrawnPieces=0;
   for(const [index,load] of loads.entries()){
-   const {row,model}=load;let remaining=row.quantidade;
-   const candidates=[...stock].filter(([,item])=>item.row&&item.row.quantidade>0&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).sort(([a],[b])=>a.localeCompare(b));
+   const {row,model}=load;let remaining=model.closedOrigin?purchaseVolumeUnits(model.volume):row.quantidade;
+   const availableForModel=item=>item.row&&(model.closedOrigin?isClosedM3StockV1046(item.row)&&item.row.stockReconciliationProtectedV1025===true&&item.row.quantidade===0&&item.row.largura===0&&item.row.volume>0:item.row.quantidade>0&&!isClosedM3StockV1046(item.row))&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish;
+   const candidates=[...stock].filter(([,item])=>availableForModel(item)).sort(([a],[b])=>a.localeCompare(b));
    for(const [,item]of candidates){
+    if(model.closedOrigin){
+     const old=item.row,available=purchaseVolumeUnits(old.volume),taken=Math.min(available,remaining);if(!taken)continue;
+     remaining-=taken;item.changed=true;item.row={...old,quantidade:0,volume:(available-taken)/1e9,volumeReal:(available-taken)/1e9,atualizadoEm:startedAt+index*2+1};
+     if(!remaining)break;continue;
+    }
     const old=item.row,available=physical(old),taken=Math.min(old.quantidade,remaining);
     if(!taken)continue;
     remaining-=taken;item.changed=true;
     item.row={...old,stockReconciliationProtectedV1025:true,quantidade:old.quantidade-taken,volume:available.unitVolume*(old.quantidade-taken),...(typeof old.valor==='number'?{valor:old.valor*(old.quantidade-taken)/old.quantidade}:{}),atualizadoEm:startedAt+index*2+1};
     if(!remaining)break;
    }
+   if(model.closedOrigin&&remaining)fail(409,'Saldo de m³ fechado insuficiente para estas peças. Nenhuma baixa foi gravada; confira madeira, espessura, comprimento, estado e estoque de origem.');
    const adjustmentAt=startedAt+index*2,withdrawalAt=adjustmentAt+1;
-   const base={madeira:row.madeira||row.especie||'',madeiraId:row.madeiraId,tipoCadastro:'m3',tipoMedida:'m3',espessura:row.espessura,largura:row.largura,comprimento:row.comprimento,estadoMadeira:JSON.parse(model.key)[2],...(row.acabamentoV992?{acabamentoV992:row.acabamentoV992}:{}),grupoCargaId:command.loadId,offlineReconciliationIdV1024:command.operationId,conferidoPor:identity.uid,origem:command.source==='estoque1'?'Estoque 1':'Estoque 2'};
-   const balance=[...stock.values()].filter(item=>item.row&&item.row.quantidade>0&&stockCostKey(item.row)===model.key&&(item.row.acabamentoV992||'normal')===model.finish).reduce((sum,item)=>sum+item.row.volume,0);
+   const base={...(model.closedOrigin?{estoqueOrigem:row.estoqueOrigem,observacao:'Retirada por peças do saldo de m³ fechado.'}:{}),madeira:row.madeira||row.especie||'',madeiraId:row.madeiraId,tipoCadastro:'m3',tipoMedida:'m3',espessura:row.espessura,largura:row.largura,comprimento:row.comprimento,estadoMadeira:JSON.parse(model.key)[2],...(row.acabamentoV992?{acabamentoV992:row.acabamentoV992}:{}),grupoCargaId:command.loadId,offlineReconciliationIdV1024:command.operationId,conferidoPor:identity.uid,origem:command.source==='estoque1'?'Estoque 1':'Estoque 2'};
+   const balance=[...stock.values()].filter(availableForModel).reduce((sum,item)=>sum+item.row.volume,0);
    const displayDate=at=>new Date(at).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});
    if(remaining){adjustedPieces+=remaining;movements.push({...base,id:command.operationId+'-adjust-'+index,tipo:'ajuste',data:displayDate(adjustmentAt),saldo:balance+model.volume,ajusteConferenciaV391:true,quantidade:remaining,volume:remaining*model.unitVolume,observacao:'Ajuste automático de peças físicas conferidas offline; não é uma nova compra.',costRecordedAtV728:adjustmentAt,atualizadoEm:adjustmentAt});}
    movements.push({...base,id:command.operationId+'-out-'+index,tipo:'saida',data:displayDate(withdrawalAt),saldo:balance,quantidade:row.quantidade,volume:model.volume,costRecordedAtV728:withdrawalAt,atualizadoEm:withdrawalAt});

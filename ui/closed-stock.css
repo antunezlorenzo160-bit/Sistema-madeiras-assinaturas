@@ -1,0 +1,9 @@
+@media screen{
+ html body.modo-fechado-v387 #calculadora .destino-op:has(input[value="estoque1"]),
+ html body.modo-fechado-v387 #calculadora .destino-op:has(input[value="estoque2"]){display:flex!important}
+ html body.modo-fechado-v387 #calculadora .destinos-lancamento{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #closedStockChoiceV1046[hidden],#closedStockEntryV1046[hidden],#closedDryingLabelV1046[hidden],#closedStockTableV1046[hidden]{display:none!important}
+ #closedStockChoiceV1046,#closedStockEntryV1046{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
+ #closedStockChoiceV1046 input[type="checkbox"]{width:auto;flex:0 0 auto}
+ #closedStockTableV1046 table{min-width:440px;font-size:12px}
+}

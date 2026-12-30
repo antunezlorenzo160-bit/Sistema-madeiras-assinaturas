@@ -79,3 +79,11 @@ test('stale cached stock is refreshed even when a later operation touches no rem
  const backend=fixture([10,2]),s=setup({backend});await backend.run(0);assert.equal(s.c.estoque1Lancamentos[0].quantidade,10);
  await s.c.queuePhysicalStockConferenceV1025('load-1',s.items().filter(row=>row.grupoCargaId==='load-1'));s.online(true);await s.sync();assert.equal(s.queue.length,0);assert(s.calls.reads.includes('sm2_estoque1/entry'));assert.deepEqual(JSON.parse(s.calls.cache.get('estoque1_lancamentos_v1')),[]);assert.equal(movements(backend).filter(row=>row.tipo==='ajuste').reduce((sum,row)=>sum+row.quantidade,0),2);
 });
+
+test('optional closed-source queue confirms on the server, refreshes a positive zero-piece pool and finishes without another deduction',async()=>{
+ const backend=fixture([10],0),row=backend.records.get(loadRoot+'/line-0');Object.assign(row,{estoqueOrigem:'fechado1',espessura:2.5,largura:10,comprimento:3,volume:.075});
+ const closed={id:'closed',madeiraId:'wood',madeira:'Madeira teste',tipoMedida:'m3',closedVolumeM3V1046:true,stockReconciliationProtectedV1025:true,espessura:2.5,largura:0,comprimento:3,quantidade:0,volume:2,estadoMadeira:'seca'};backend.records.set(stockRoot+'/closed',closed);
+ const s=setup({backend});await s.queueLoad();assert.equal(s.queue.length,1);assert.equal(s.queue[0].obj.source,'estoque1');assert.equal(JSON.parse(s.queue[0].obj.lines[0].materialKey)[3],'fechado');assert.equal(closed.volume,2);
+ s.online(true);await s.sync();assert.equal(s.queue.length,0);assert.equal(backend.records.get(stockRoot+'/closed').volume,1.925);assert.equal(backend.records.get(stockRoot+'/closed').quantidade,0);
+ const cached=JSON.parse(s.calls.cache.get('estoque1_lancamentos_v1'));assert.equal(cached.find(row=>row.id==='closed').volume,1.925);assert.equal(movements(backend).filter(row=>row.tipo==='ajuste').length,0);const writes=backend.writes.length;await s.sync();assert.equal(backend.writes.length,writes);
+});

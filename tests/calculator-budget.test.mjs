@@ -74,10 +74,10 @@ test('real mode switch no longer overwrites the m3 selection; each mode returns 
  s.choose('estoque1');s.switchMode('m2');s.choose('orcamento');s.switchMode('m3');assert.equal(s.selected(),'estoque2');s.close();
  const reload=setup(storage);reload.switchMode('m3');assert.equal(reload.selected(),'estoque2');reload.switchMode('m2');assert.equal(reload.selected(),'orcamento');reload.switchMode('granel');assert.equal(reload.selected(),'estoque1');reload.close();
 });
-test('plaina survives a temporary incompatible mode; closed m3 still requires budget',()=>{
+test('plaina survives a temporary incompatible mode; closed m3 allows explicit stock entry',()=>{
  const s=setup(new Map([['destino_lancamento_v1','plaina']]));
  s.switchMode('m3');assert.equal(s.selected(),'plaina');s.switchMode('linear');assert.equal(s.selected(),'carga');s.switchMode('m3');assert.equal(s.selected(),'plaina');
- s.switchMode('m3fechado');assert.equal(s.selected(),'orcamento');s.choose('estoque1');assert.equal(s.selected(),'orcamento');
+ s.switchMode('m3fechado');assert.equal(s.selected(),'orcamento');s.choose('estoque1');assert.equal(s.selected(),'estoque1');
  s.switchMode('unidade');assert.notEqual(s.selected(),'plaina');s.switchMode('m3');assert.equal(s.selected(),'plaina');s.close();
 });
 test('budget mode labels the launch action and exposes the real navigation to guardar without saving automatically',()=>{

@@ -18,7 +18,7 @@ function renderResumoEstoqueV1036(){
  const rows=itensResumoEstoqueV1036(),groups=new Map();
  const group=(name,id)=>{
   const key=normalizarBuscaEstoqueV1036(name)||String(id||'sem-especie');
-  if(!groups.has(key))groups.set(key,{name:String(name||'Sem espécie'),volume:0,pieces:0,catalog:0});
+  if(!groups.has(key))groups.set(key,{name:String(name||'Sem espécie'),volume:0,pieces:0,catalog:0,closedVolume:0});
   return groups.get(key);
  };
  const catalogKind=estoqueTipo==='aplainados'?'m3':estoqueTipo;
@@ -28,7 +28,8 @@ function renderResumoEstoqueV1036(){
   const name=item.especie||item.madeira||item.nomeMadeira||wood?.especie||wood?.nome||'Sem espécie';
   const g=group(name,item.madeiraId),volume=Number(item.volume),pieces=Number(item.quantidade);
   if(Number.isFinite(volume))g.volume+=volume;
-  if(Number.isFinite(pieces))g.pieces+=pieces;
+  if(item.closedVolumeM3V1046===true&&Number.isFinite(volume))g.closedVolume+=volume;
+  else if(Number.isFinite(pieces))g.pieces+=pieces;
  }
  // Catalog balance has no stock/dimensions lineage. Display it; never add it to physical entries.
  if(estoqueTipo!=='aplainados')for(const wood of catalog){
@@ -45,7 +46,7 @@ function renderResumoEstoqueV1036(){
  for(const g of [...groups.values()].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))){
   const item=document.createElement('div');item.dataset.stockSpeciesV1036=g.name;item.className='stock-species-v1036';
   const name=document.createElement('strong');name.textContent=g.name;
-  const physical=document.createElement('p');physical.textContent='Entradas físicas: '+fmt(g.volume)+' · '+g.pieces.toLocaleString('pt-BR')+' peças';
+  const physical=document.createElement('p');physical.textContent='Entradas físicas: '+fmt(g.volume)+' · '+g.pieces.toLocaleString('pt-BR')+' peças'+(g.closedVolume?' informadas · m³ fechado: '+fmt(g.closedVolume)+' (sem contagem de peças)':'');
   item.append(name,physical);
   if(g.catalog!==0){const balance=document.createElement('p');balance.textContent='Saldo no cadastro: '+fmt(g.catalog)+' (geral, sem separação por estoque). Não é somado às entradas físicas.';item.append(balance);}
   content.append(item);

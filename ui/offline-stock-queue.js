@@ -4,9 +4,9 @@ function localSummarySignatureV1025(row){const canonical=value=>Array.isArray(va
 function pendingStockConferencesV1025(){return offlineOps().filter(op=>['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)&&op.nome==='__stock_reconciliation_v1025');}
 function pendingStockGroupV1025(gid){return pendingStockConferencesV1025().find(op=>op.obj?.companyId===empresaV456&&op.obj.loadId===String(gid));}
 function supportsStockConferenceV1025(items){
- return Array.isArray(items)&&items.length>0&&items.length<=20&&new Set(items.map(row=>row.estoqueOrigem||'estoque1')).size===1&&items.every(row=>{
+ return Array.isArray(items)&&items.length>0&&items.length<=20&&new Set(items.map(row=>String(row.estoqueOrigem||'').startsWith('fechado')?closedStockOriginV1046(row.estoqueOrigem)?.stock:row.estoqueOrigem||'estoque1')).size===1&&items.every(row=>{
   const q=row.quantidade,v=Number(row.espessura)/100*Number(row.largura)/100*Number(row.comprimento)*q;
-  return row.cargaStatus==='aguardando_conferencia'&&typeof row.id==='string'&&/^[-\w]{1,120}$/.test(row.id)&&typeof row.grupoCargaId==='string'&&/^[-\w]{1,120}$/.test(row.grupoCargaId)&&(row.tipoMedida||row.tipoCadastro||'m3')==='m3'&&!row.lastroM3V825&&!row.vendaFechadaM3&&!row.returnClosedVolumeV973&&['estoque1','estoque2'].includes(row.estoqueOrigem||'estoque1')&&typeof row.madeiraId==='string'&&/^[-\w]{1,120}$/.test(row.madeiraId)&&Number.isSafeInteger(q)&&q>0&&q<=1000000&&['largura','espessura','comprimento','volume'].every(key=>typeof row[key]==='number'&&Number.isFinite(row[key])&&row[key]>0)&&Math.abs(v-row.volume)<=Math.max(1e-9,v*1e-8);
+  return row.cargaStatus==='aguardando_conferencia'&&typeof row.id==='string'&&/^[-\w]{1,120}$/.test(row.id)&&typeof row.grupoCargaId==='string'&&/^[-\w]{1,120}$/.test(row.grupoCargaId)&&(row.tipoMedida||row.tipoCadastro||'m3')==='m3'&&!row.lastroM3V825&&!row.vendaFechadaM3&&!row.returnClosedVolumeV973&&(['estoque1','estoque2'].includes(row.estoqueOrigem||'estoque1')||/^fechado(Verde)?[12]$/.test(row.estoqueOrigem||''))&&typeof row.madeiraId==='string'&&/^[-\w]{1,120}$/.test(row.madeiraId)&&Number.isSafeInteger(q)&&q>0&&q<=1000000&&['largura','espessura','comprimento','volume'].every(key=>typeof row[key]==='number'&&Number.isFinite(row[key])&&row[key]>0)&&Math.abs(v-row.volume)<=Math.max(1e-9,v*1e-8);
  });
 }
 async function queuePhysicalStockConferenceV1025(gid,items){
@@ -23,8 +23,10 @@ async function queuePhysicalStockConferenceV1025(gid,items){
    const itemIds=new Set(items.map(row=>String(row.id)));
    if(offlineOps().some(old=>old.nome===COL.cargas&&old.modo==='delete'&&itemIds.has(String(old.id))))throw Error('Há uma exclusão pendente desta carga. Preserve os dados e confira antes de registrar a baixa.');
    if(offlineOps().some(old=>!['reconcile-stock-v1025','refresh-stock-v1025'].includes(old.modo)&&old.obj?.grupoCargaId===key&&(old.obj.cargaBaixadaEm||old.obj.tipo==='saida')))throw Error('Há uma baixa antiga pendente desta carga. Preserve-a para conferência; não registre outra.');
-   if(!confirm('Confirma que estas peças foram carregadas e conferidas? A diferença de quantidade será ajustada automaticamente ao sincronizar, sem gerar outra compra.'))return;
-   const operationId=crypto.randomUUID(),command={operationId,companyId:company,loadId:key,source:items[0].estoqueOrigem||'estoque1',physicallyConfirmed:true,lines:items.map(row=>({id:String(row.id),quantity:row.quantidade,volume:row.volume,materialKey:stockCostKey(row),finish:row.acabamentoV992||'normal'}))};
+   const hasClosed=items.some(row=>/^fechado(Verde)?[12]$/.test(row.estoqueOrigem||''));
+   if(!confirm(hasClosed?'Confirma estas peças? A parte escolhida como m³ fechado será descontada pelo volume das peças, sem ajuste automático de falta.':'Confirma que estas peças foram carregadas e conferidas? A diferença de quantidade será ajustada automaticamente ao sincronizar, sem gerar outra compra.'))return;
+   const origin=items[0].estoqueOrigem||'estoque1',source=/^fechado/.test(origin)?closedStockOriginV1046(origin).stock:origin;
+   const operationId=crypto.randomUUID(),command={operationId,companyId:company,loadId:key,source,physicallyConfirmed:true,lines:items.map(row=>({id:String(row.id),quantity:row.quantidade,volume:row.volume,materialKey:stockCostKey(row),finish:row.acabamentoV992||'normal'}))};
    op={chave:'stock-reconciliation|'+company+'|'+key,nome:'__stock_reconciliation_v1025',id:operationId,modo:'reconcile-stock-v1025',obj:command,criadoEm:Date.now(),revisao:operationId};
    if(typeof lancamentos!=='undefined'&&Array.isArray(lancamentos))op.localSummarySnapshotsV1025=lancamentos.filter(row=>itemIds.has(String(row.id))&&String(row.grupoCargaId||'')===key).map(row=>({id:String(row.id),signature:localSummarySignatureV1025(row)}));
    salvarOfflineOps([...offlineOps(),op]);
@@ -71,7 +73,7 @@ async function refreshConfirmedStockCacheV1025(op,result){
   if(target.name===source)expectedStock.push({id:target.id,row});
   else{
    const line=command.lines.find(item=>item.id===target.id);
-   if(!row||row.cargaStatus!=='concluido'||row.offlineReconciliationIdV1024!==command.operationId||row.grupoCargaId!==command.loadId||(row.estoqueOrigem||'estoque1')!==command.source||row.quantidade!==line.quantity||Math.abs(row.volume-line.volume)>Math.max(1e-9,Math.abs(row.volume)*1e-8)||stockCostKey(row)!==line.materialKey)throw Error('A confirmação remota da carga não corresponde às peças conferidas.');
+   if(!row||row.cargaStatus!=='concluido'||row.offlineReconciliationIdV1024!==command.operationId||row.grupoCargaId!==command.loadId||(closedStockOriginV1046(row.estoqueOrigem)?.stock||row.estoqueOrigem||'estoque1')!==command.source||row.quantidade!==line.quantity||Math.abs(row.volume-line.volume)>Math.max(1e-9,Math.abs(row.volume)*1e-8)||stockCostKey(row)!==line.materialKey)throw Error('A confirmação remota da carga não corresponde às peças conferidas.');
    expectedLoads.push({id:target.id,row});
   }
  }

@@ -181,3 +181,10 @@ test('purchase date follows local today across midnight until manually chosen; l
  s.storage.set(key,JSON.stringify({...draft,dateManualV819:true}));assert.equal(setup(s.storage).nodes.purchaseDateV728.value,'2026-11-20');
  s.storage.set(key,JSON.stringify({...draft,operation:'opening'}));assert.equal(setup(s.storage).nodes.purchaseDateV728.value,'2026-11-20');
 });
+
+test('closed entry captures volume without pieces, clears its own field, and cannot fall through when entry is disabled',()=>{
+ const s=setup();s.c.modoMedida='m3fechado';let resets=0;s.c.prepararProximoLancamentoFechadoV387=()=>resets++;
+ s.c.stockPurchaseCaptureV728({...item(),vendaFechadaM3:true,volumeFechado:2,volume:2,espessura:2.5,comprimento:3,largura:99,quantidade:1},'estoque1');
+ const draft=JSON.parse(s.storage.get('stock_purchase_v728:tenant'));assert.equal(draft.lines[0].closedVolumeM3V1046,true);assert.equal(draft.lines[0].volume,2);assert.equal(draft.lines[0].largura,0);assert.equal(draft.lines[0].quantidade,0);assert.equal(resets,1);assert.equal(s.calls.length,0);assert.equal(s.c.estoque1Lancamentos.length,0);
+ s.nodes.purchaseEnabledV728.checked=false;assert.equal(s.c.stockPurchaseCaptureV728({...item(),vendaFechadaM3:true},'estoque1'),true);assert.equal(s.storage.get('stock_purchase_v728:tenant'),JSON.stringify(draft));assert.equal(resets,1);
+});
