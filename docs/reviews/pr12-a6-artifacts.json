@@ -1,11 +1,11 @@
 {
   "preview": {
-    "sha256": "897e5a0eab31a34abf27faab44aa8ae8519ad402e8489510a545209607637826",
+    "sha256": "fd6db39cdd0b72067ff9f537c72b630c626485a5cd6782aeae7f3cb5084ac257",
     "sinks": 159,
     "innerHTML": 154
   },
   "production": {
-    "sha256": "c117a8e502839883a81ee111845210111ea3a810dd0d5a65d8f2e45546b591fa",
+    "sha256": "bd70184296d423fab5af1ceea4263314047a40813143ab07a9308b1d609577dc",
     "sinks": 153,
     "innerHTML": 148
   },
@@ -227,6 +227,16 @@
   },
   "consolidado-fechado-aviso-production": {
     "sha256": "c117a8e502839883a81ee111845210111ea3a810dd0d5a65d8f2e45546b591fa",
+    "sinks": 153,
+    "innerHTML": 148
+  },
+  "toras-entry-flow-v1048-preview": {
+    "sha256": "fd6db39cdd0b72067ff9f537c72b630c626485a5cd6782aeae7f3cb5084ac257",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "toras-entry-flow-v1048-production": {
+    "sha256": "bd70184296d423fab5af1ceea4263314047a40813143ab07a9308b1d609577dc",
     "sinks": 153,
     "innerHTML": 148
   }

@@ -124,7 +124,7 @@ export function applyPendingPreview(html){
  // The reusable-client listener lives outside V407's closure; use its own field schema.
  replace('for(const[k]of camposClienteV407){const campo=form.querySelector(', 'for(const[k]of camposClientesV492){const campo=form.querySelector(');
  // V756: owner-only log purchases live inside Toras, backed by the private financial API.
- replace('import { iniciarCubagemToras, criarSincronismoToras } from "/toras.mjs";', 'import { iniciarCubagemToras, criarSincronismoToras, volumeToras, chaveEspecieToras } from "/toras.mjs";');
+ replace('import { iniciarCubagemToras, criarSincronismoToras } from "/toras.mjs";', 'import { iniciarCubagemToras, criarSincronismoToras, volumeToras, chaveEspecieToras, instalarAtalhosToras, prepararProximaToraV1048 } from "/toras.mjs";');
  replace('iniciarCubagemToras({...sincronismoListaToras,storage:', 'iniciarCubagemToras({montarFinanceiro:mountLogLabourV804,montarCompras:mountLogPurchaseV756,...sincronismoListaToras,storage:');
  // V755: purchase packets carry their true count even when measures were grouped.
  app=app.replaceAll('g.pacotes+=1','g.pacotes+=purchasePacketCountV755(x)');

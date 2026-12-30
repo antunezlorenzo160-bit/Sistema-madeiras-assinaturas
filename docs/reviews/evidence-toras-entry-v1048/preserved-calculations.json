@@ -1,0 +1,16 @@
+{
+  "base": "0632e584737f5ef3e73033479358b904548cbc22",
+  "applicationAncestor": "d4dd353828ec9bdbe625df3eae7854497ecf83c8",
+  "byteIdenticalFunctions": [
+    "formulaTorasV786",
+    "nomeFormulaTorasV786",
+    "volumeToras",
+    "chaveEspecieToras",
+    "precoMaoObraToras",
+    "valorMaoObraToras",
+    "agruparToras",
+    "criarSincronismoToras"
+  ],
+  "backendChanged": false,
+  "priceOrFormulaChanged": false
+}

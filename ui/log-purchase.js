@@ -30,7 +30,7 @@ function logAddV756(event){
  event?.preventDefault();if(!logOwnerV756()||logPurchaseBusyV756||logPurchaseDraftV756.pending||logPurchaseDraftV756.confirmed)return;
  try{
   const row={id:crypto.randomUUID(),especie:logElV756('lpSpeciesV756').value.trim(),diametro:Number(logElV756('lpDiameterV756').value),comprimento:Number(logElV756('lpLengthV756').value),quantidade:Number(logElV756('lpQuantityV756').value),unitCents:financeCents(logElV756('lpUnitV756').value),formula:logElV756('lpFormulaV786')?.value||'cilindrica'};
-  const draft=logReadV756(),next={...draft,lines:groupLogPurchaseLinesV756([...draft.lines,row])};normalizeLogPurchaseV756({...logRawV756(next,false),supplier:next.supplier||'Fornecedor a preencher'});logStoreV756(next);logRenderV756();logStatusV756('Toras adicionadas à lista. Confirme a compra para registrar no financeiro.');logElV756('lpDiameterV756').value='';
+  const draft=logReadV756(),next={...draft,lines:groupLogPurchaseLinesV756([...draft.lines,row])};normalizeLogPurchaseV756({...logRawV756(next,false),supplier:next.supplier||'Fornecedor a preencher'});logStoreV756(next);logRenderV756();logStatusV756('Toras adicionadas à lista. Confirme a compra para registrar no financeiro.');prepararProximaToraV1048(logElV756('lpDiameterV756'),logElV756('lpQuantityV756'));
  }catch(e){logStatusV756(e.message);}
 }
 function logRemoveV756(event){const button=event.target.closest('[data-lp-remove]');if(!button||logPurchaseBusyV756||logPurchaseDraftV756.pending||logPurchaseDraftV756.confirmed)return;try{const n=Number(button.dataset.lpRemove);if(!Number.isSafeInteger(n)||n<0||n>=logPurchaseDraftV756.lines.length)return;logStoreV756({...logReadV756(),lines:logPurchaseDraftV756.lines.filter((_,i)=>i!==n)});logRenderV756();logStatusV756('Medida retirada da lista.');}catch(e){logStatusV756(e.message);}}
@@ -90,6 +90,7 @@ function mountLogPurchaseV756({dialog,doc}){
  const select=purchase=>{if(!logOwnerV756())return;dialog.querySelector('.toras-layout').hidden=purchase;root.hidden=!purchase;nav.querySelector('#lpShowV756').setAttribute('aria-pressed',String(purchase));nav.querySelector('#lpCubageV756').setAttribute('aria-pressed',String(!purchase));if(purchase&&!root.dataset.loaded){root.dataset.loaded='1';logHistoryLoadV756();}};
  nav.querySelector('#lpShowV756').onclick=()=>select(true);nav.querySelector('#lpCubageV756').onclick=()=>select(false);
  logElV756('lpFormV756').onsubmit=logAddV756;
+ instalarAtalhosToras(logElV756('lpFormV756'),doc.defaultView,{nextFields:{lpSpeciesV756:'lpDiameterV756',lpUnitV756:'lpDiameterV756',lpDiameterV756:'lpLengthV756',lpLengthV756:'lpQuantityV756',lpQuantityV756:'lpDiameterV756'},numericFields:['lpDiameterV756','lpLengthV756','lpQuantityV756']});
  for(const id of ['lpSupplierV756','lpDateV756','lpReferenceV756','lpFreightV756','lpOtherV756','lpFreightIncludedV756','lpOtherIncludedV756','lpPayModeV757','lpPayDueV757','lpPayAmountV757','lpPayDateV757'])logElV756(id)?.addEventListener('change',()=>{if(logPurchaseBusyV756||logPurchaseDraftV756.pending||logPurchaseDraftV756.confirmed)return;try{purchasePaymentVisibilityV757('lpPay');logStoreV756(logReadV756());logRenderV756();}catch(e){logStatusV756(e.message);}});
  logElV756('lpLinesV756').addEventListener('click',logRemoveV756);
  logElV756('lpConfirmV756').onclick=logConfirmV756;

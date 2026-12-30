@@ -43,28 +43,43 @@ export function agruparToras(linhas) {
   return [...grupos.values()];
 }
 
-// Keyboard entry uses the same form validation and submit path as the button.
-export function instalarAtalhosToras(form, view) {
-  const fields = ['toraMaoObra','toraCliente','toraEspecie','toraDiametro','toraComprimento','toraQuantidade'];
-  const numeric = new Set(['toraDiametro','toraComprimento','toraQuantidade']);
+// LOG_ENTRY_FLOW_V1048 — row entry only; financial confirmation stays explicit.
+const torasEntryFormsV1048 = new WeakSet();
+function focarMedidaTorasV1048(field) {
+  field?.focus?.({preventScroll:true}); field?.select?.();
+  field?.scrollIntoView?.({block:'nearest',inline:'nearest'});
+}
+export function prepararProximaToraV1048(diameter, quantity) {
+  diameter.value = ''; quantity.value = '1'; focarMedidaTorasV1048(diameter);
+}
+// Keyboard entry uses the same native validation and submit path as the row button.
+export function instalarAtalhosToras(form, view, options = {}) {
+  if (torasEntryFormsV1048.has(form)) return;
+  torasEntryFormsV1048.add(form);
+  const nextFields = new Map(Object.entries(options.nextFields || {
+    toraMaoObra:'toraCliente',toraCliente:'toraEspecie',toraEspecie:'toraDiametro',
+    toraDiametro:'toraComprimento',toraComprimento:'toraQuantidade',toraQuantidade:'toraDiametro'
+  }));
+  const numeric = new Set(options.numericFields || ['toraDiametro','toraComprimento','toraQuantidade']);
+  for (const id of nextFields.keys()) form.querySelector('#'+id)?.setAttribute?.('enterkeyhint','next');
   form.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
-    if (!view.matchMedia('(min-width: 901px)').matches) return;
     const target = event.target;
-    if (!target || !form.contains(target)) return;
-    const index = fields.indexOf(target.id);
-    if (index < 0) return;
+    if (!target || !form.contains(target) || target.disabled || target.readOnly || !nextFields.has(target.id)) return;
     const enter = event.key === 'Enter';
     const space = event.code === 'Space' || event.key === ' ' || event.key === 'Spacebar';
-    if (!enter && !(space && numeric.has(target.id))) return;
-    event.preventDefault();
-    event.stopPropagation();
+    if (!enter && !(space && numeric.has(target.id) && view.matchMedia('(min-width: 901px)').matches)) return;
+    event.preventDefault(); event.stopPropagation();
     if (event.repeat) return;
-    if (enter) {
-      const next = form.querySelector('#' + fields[index + 1 === fields.length ? 3 : index + 1]);
-      next?.focus({preventScroll:true}); next?.select();
-    } else form.requestSubmit();
+    if (enter) focarMedidaTorasV1048(form.querySelector('#'+nextFields.get(target.id)));
+    else { const launch=form.querySelector('button[type="submit"]'); if(launch&&!launch.disabled)form.requestSubmit(launch); }
   }, true);
+  // Keep native keyboard focus on a tap; touch/drag scrolling remains untouched.
+  form.addEventListener('mousedown', event => {
+    const launch=form.querySelector('button[type="submit"]'),active=form.ownerDocument?.activeElement;
+    if (event.button!==0 || !event.cancelable || !launch || launch.disabled || !active || active.tagName!=='INPUT' || active.disabled || active.readOnly || !form.contains(active)) return;
+    if (event.target?.closest?.('button[type="submit"]')===launch) event.preventDefault();
+  });
 }
 
 export function iniciarCubagemToras({ document: doc = document, storage, copiar, pdf, observarPrecos, salvarPrecos, observarLista, gravarLinha, salvarIdentificacao, montarCompras, montarFinanceiro }) {
@@ -403,7 +418,7 @@ export function iniciarCubagemToras({ document: doc = document, storage, copiar,
       agruparToras([...linhas, item]);
       linhas.push(item); salvar(); render();
       if (gravarLinha) Promise.resolve().then(() => gravarLinha(item.id, item)).catch(falhaSync);
-      el('toraDiametro').value = ''; preview(); el('toraDiametro').focus({preventScroll:true});
+      prepararProximaToraV1048(el('toraDiametro'),el('toraQuantidade')); preview();
     } catch (e) { el('toraPreview').textContent = e.message; }
   });
   abrir.addEventListener('click', () => { montarCompras?.({dialog,doc}); montarServicoFinanceiroV804(); aplicarTema(); dialog.showModal(); dialog.scrollTop=0; dialog.querySelector('.toras-calculo').scrollTop=0; dialog.querySelector('.toras-planilha').scrollTop=0; el('toraDiametro').focus({preventScroll:true}); });
