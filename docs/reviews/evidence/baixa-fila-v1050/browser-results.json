@@ -1,0 +1,16 @@
+[
+  {
+    "name": "desktop",
+    "nativeDialogs": 0,
+    "result": false,
+    "focus": "launch",
+    "visibleMessage": "Conferência do carregamento\n\nConferência cancelada.\n\nFechar aviso"
+  },
+  {
+    "name": "touch",
+    "nativeDialogs": 0,
+    "result": true,
+    "focus": "launch",
+    "visibleMessage": "Conferência do carregamento\n\nConferência aceita para envio.\n\nFechar aviso"
+  }
+]

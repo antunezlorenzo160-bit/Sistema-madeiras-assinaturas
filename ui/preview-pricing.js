@@ -74,10 +74,13 @@ function repriceLoadsV710(checkpoint=false){
  carregamentos=carregamentos.map(row=>changed.get(row.id)||row);
  window.__v456Local.setItem('carregamentos_lancamentos_v1',JSON.stringify(carregamentos));window.__v456Local.setItem(STORAGE.lancamentos,JSON.stringify(lancamentos));
 }
-async function pricePolicyRequestV710(input){
+async function pricePolicyRequestV710(input,trace={}){
+ trace.stage='autenticação';
  const user=authV456.currentUser,company=parent.__smEmployeeMember?.()?.empresaId;if(!user)throw Error('Entre com sua conta.');
  if(!pricePolicyAllowedV1031(!!input))throw Object.assign(Error('Consulta ou alteração dos limites não permitida.'),{status:403});
- const response=await fetch('/.netlify/functions/company-price-policy',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+await user.getIdToken(),'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(8000)});
+ const token=await user.getIdToken();trace.stage='consulta';
+ const response=await fetch('/.netlify/functions/company-price-policy',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(8000)});
+ trace.httpStatus=response.status;const requestId=response.headers?.get?.('x-nf-request-id');if(typeof requestId==='string'&&/^[a-zA-Z0-9_:-]{1,150}$/.test(requestId))trace.requestId=requestId;trace.stage='resposta';
  const data=await response.json();if(!pricePolicyAllowedV1031(!!input)||authV456.currentUser!==user||parent.__smEmployeeMember?.()?.empresaId!==company||data.empresaId&&data.empresaId!==company)throw Object.assign(Error('A conta ou empresa mudou. Atualize a página.'),{status:403});
  if(!response.ok)throw Object.assign(Error(data.error||'Não foi possível consultar os preços.'),{status:response.status});
  if(!data.policy||typeof data.policy.enabled!=='boolean'||!data.policy.limits||typeof data.policy.limits!=='object'||!Number.isSafeInteger(data.policy.revision)||data.policy.revision<0)throw Error('Resposta dos limites inválida. Os preços salvos foram preservados.');return data.policy;
@@ -92,8 +95,22 @@ function mountPricePolicyV710(){
  host.appendChild(card);
  const status=card.querySelector('[role=status]');const form=card.querySelector('form');
  const fill=()=>{document.getElementById('pricePolicyEnabledV710').checked=pricePolicyV710.enabled;for(const [u,id] of [['m3','priceLimitM3V710'],['m2','priceLimitM2V710'],['linear','priceLimitLinearV710'],['unidade','priceLimitUnitV969']])document.getElementById(id).value=pricePolicyV710.limits[u]??'';};fill();
- const set=p=>{pricePolicyV710=normalizePricePolicy(p);pricePolicyUnavailableV1031=false;window.__v456Local.setItem('price_policy_v710',JSON.stringify(pricePolicyV710));fill();repriceLoadsV710();calcPreview();};
- const reload=async()=>{try{set(await pricePolicyRequestV710());status.textContent='Limites de preço consultados.';}catch(error){if(error.status===401||error.status===403)pricePolicyUnavailableV1031=true;status.textContent=pricePolicyUnavailableV1031?'Limites indisponíveis. Atualize com uma conta autorizada antes de lançar.':'Não foi possível consultar os limites. Dados salvos neste aparelho preservados.';}};
+ const set=(p,trace={})=>{trace.stage='normalização';pricePolicyV710=normalizePricePolicy(p);pricePolicyUnavailableV1031=false;trace.stage='armazenamento local';window.__v456Local.setItem('price_policy_v710',JSON.stringify(pricePolicyV710));trace.stage='campos da tela';fill();trace.stage='cálculos da carga';repriceLoadsV710();trace.stage='prévia do cálculo';calcPreview();};
+ let consultationBusyV1050=false;
+ const clearDetails=()=>card.querySelector('[data-price-diagnostic-v1050]')?.remove();
+ const diagnostic=(trace,error)=>{clearDetails();const detail=document.createElement('details'),summary=document.createElement('summary'),pre=document.createElement('pre'),copy=document.createElement('button');detail.dataset.priceDiagnosticV1050='';summary.textContent='Detalhes da consulta';pre.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere';const code=typeof error?.code==='string'||typeof error?.code==='number'?String(error.code).slice(0,80):String(error?.name||'Erro').slice(0,80);pre.textContent='Etapa: '+trace.stage+'\nHTTP: '+(trace.httpStatus??'sem resposta recebida pelo navegador')+'\nCódigo: '+code+(trace.requestId?'\nRequisição: '+trace.requestId:'');copy.type='button';copy.className='btn btn-secondary';copy.textContent='Copiar diagnóstico';copy.onclick=async()=>{try{await navigator.clipboard.writeText(pre.textContent);copy.textContent='Diagnóstico copiado';}catch{copy.textContent='Selecione e copie os detalhes acima';}};detail.append(summary,pre,copy);card.append(detail);};
+ const reload=async()=>{
+  if(consultationBusyV1050)return;
+  consultationBusyV1050=true;const button=document.getElementById('pricePolicyReloadV710');button.disabled=true;const trace={stage:'consulta',httpStatus:null};let received=false;
+  clearDetails();status.textContent='Consultando os limites de preço…';
+  try{const policy=await pricePolicyRequestV710(undefined,trace);received=true;set(policy,trace);status.textContent='Limites de preço consultados.';}
+  catch(error){
+   if(error.status===401||error.status===403)pricePolicyUnavailableV1031=true;
+   status.textContent=received?'Limites recebidos, mas não foi possível atualizar esta tela. Recarregue a página antes de continuar.':pricePolicyUnavailableV1031?'Limites indisponíveis. Atualize com uma conta autorizada antes de lançar.':error?.name==='TimeoutError'||error?.code===23?'A consulta demorou além do tempo de espera. Limites salvos neste aparelho preservados. Tente novamente.':'Não foi possível consultar os limites. Dados salvos neste aparelho preservados. Tente novamente.';
+   diagnostic(trace,error);
+  }finally{consultationBusyV1050=false;button.disabled=false;}
+ };
+
  const admin=pricePolicyAllowedV1031(true);form.hidden=!admin;
  if(!admin){status.textContent='Somente o responsável pela empresa pode configurar os limites.';}
  form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;try{

@@ -1,4 +1,6 @@
 // OFFLINE_SYNC_BATCHES_V794
+function isClosedStockRefusalV1050(op,error){return op?.nome==='__stock_reconciliation_v1025'&&op.modo==='reconcile-stock-v1025'&&!op.serverReceiptV1025&&error?.status===409&&String(error.message||'').startsWith('Saldo de m³ fechado insuficiente');}
+function offlineErrorTextV1050(error){return error?.name==='TimeoutError'||error?.code===23||error?.code==='23'?'Tempo esgotado ao aguardar a confirmação do envio. As pendências foram preservadas.':String(error?.message||error?.code||'Falha no envio.').slice(0,250);}
 let offlineSyncPromiseV396=null;
 const offlineSessionPauseKeyV1028='offline_session_pause_v1028';
 function offlineSessionIdentityV1028(){
@@ -92,7 +94,7 @@ async function offlineRateResumeV1035(){
  try{window.__v456Local.setItem(offlineRatePauseKeyV1035,'null');await window.__v456Local.flush?.();offlineRatePauseV1035=null;offlineRatePersistenceFailedV1035=false;offlineRateRenderControlV1035();}
  catch(error){window.__v456Local.setItem(offlineRatePauseKeyV1035,JSON.stringify(pause));throw error;}
 }
-const offlineSyncProgressV794={active:false,startedAt:0,lastConfirmedAt:0,confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null};
+const offlineSyncProgressV794={active:false,startedAt:0,lastConfirmedAt:0,confirmed:0,lastBatchSize:0,lastError:'',lastErrorMessage:'',blockedReason:'',failedOperation:null};
 // LAUNCH_SYNC_IDLE_V902 — only network dispatch waits; local rows and queue are already saved.
 let launchSyncTimerV902=null,launchSyncFirstV902=null;
 function cancelarSyncLancamentoV902(){
@@ -129,7 +131,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
  let sendingIdentity;try{sendingIdentity=offlineSessionIdentityV1028();offlineSessionAssertV1028(sendingIdentity);if(offlineRateLoadV1035()){offlineRateRenderControlV1035();atualizarStatusSync('aguarda',offlineRateMessageV1035());return;}}catch(error){atualizarStatusSync('aguarda',error.message);return;}
  // Defer the task so the single-flight promise is installed before any callback.
  offlineSyncPromiseV396=Promise.resolve().then(async()=>{
-  Object.assign(offlineSyncProgressV794,{active:true,startedAt:Date.now(),confirmed:0,lastBatchSize:0,lastError:'',blockedReason:'',failedOperation:null});
+  Object.assign(offlineSyncProgressV794,{active:true,startedAt:Date.now(),confirmed:0,lastBatchSize:0,lastError:'',lastErrorMessage:'',blockedReason:'',failedOperation:null});
   await window.__v456Local.flush?.();
   while(conexaoOnline()&&!lotePacotesEmCurso&&acessoPlanoAtual().write){
    const snapshot=offlineOps();if(!snapshot.length)break;
@@ -141,6 +143,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
     try{
      offlineSessionAssertV1028(sendingIdentity);
      for(const op of operations){currentOperation=op;const allowed=['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)?parent.__smEmployeeCan('loads',true)&&parent.__smEmployeeCan('stock',true):parent.__smEmployeeCollectionCan(op.nome,true);if(!allowed){const error=Error('Sem permissão de envio nesta coleção.');error.code='permission-denied';throw error;}}
+     if(group.reconciliation&&currentOperation.closedStockRefusalV1050)continue; // Known server refusal: preserve intent, never automatically resend it.
      if(!group.reconciliation){
       if(typeof parent.__smOfflineDispatchPermit!=='function')throw Error('Atualize a interface para liberar o envio. Pendências preservadas.');
       await parent.__smOfflineDispatchPermit({companyId:sendingIdentity.company,kind:group.budget?'budget':'batch',count:operations.length,collections:[...new Set(operations.map(op=>op.nome))]},sendingIdentity.uid);
@@ -164,6 +167,9 @@ async function sincronizarOfflineOps({automatic=false}={}){
      }
      if(!conexaoOnline())return;
     }catch(error){
+     if(isClosedStockRefusalV1050(currentOperation,error)&&typeof window.__smMarkStockRefusedV1050==='function'){
+      try{offlineSessionAssertV1028(sendingIdentity);await window.__smMarkStockRefusedV1050(currentOperation,error);progressed=true;continue;}catch(storageError){error=storageError;}
+     }
      if(offlineRateErrorV1035(error)){try{await offlineRateRecordV1035(sendingIdentity,error);}catch(storageError){atualizarStatusSync('erro','Não foi possível confirmar a pausa no aparelho. Preserve os dados e não repita o envio.');}}
      try{offlineSessionAssertV1028(sendingIdentity);}catch{}
      await offlineSessionCheckDenialV1030(sendingIdentity,error);
@@ -171,15 +177,16 @@ async function sincronizarOfflineOps({automatic=false}={}){
      if(offlineSessionPauseV1028)await window.__v456Local.flush?.();
      const code=String(error?.code||error?.name||'falha no envio').slice(0,80);
      erroEnvioOfflineV792={key:currentOperation.chave,revision:String(currentOperation.revisao||currentOperation.criadoEm||0),code};
-     offlineSyncProgressV794.lastError=code;
-     offlineSyncProgressV794.failedOperation={collection:currentOperation.nome,id:currentOperation.id,mode:currentOperation.modo,fieldNames:Object.keys(currentOperation.obj||{}),message:String(error?.message||error).slice(0,250)};
+     offlineSyncProgressV794.lastError=code;offlineSyncProgressV794.lastErrorMessage=offlineErrorTextV1050(error);
+     offlineSyncProgressV794.failedOperation={collection:currentOperation.nome,id:currentOperation.id,mode:currentOperation.modo,fieldNames:Object.keys(currentOperation.obj||{}),errorCode:code,message:offlineErrorTextV1050(error)};
      if(operations.some(op=>op.nome===COL.madeiras))erroCadastroSyncV457=code;
-     atualizarStatusSync('erro','Envio não confirmado: '+code+' • pendências preservadas');
+     atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastErrorMessage+' • pendências preservadas');
      return; // No automatic retry or destructive queue clearing after a rejected batch.
     }
     try{offlineSessionAssertV1028(sendingIdentity);}catch(error){await window.__v456Local.flush?.();atualizarStatusSync('aguarda',error.message);return;}
     const remaining=acknowledgeOfflineBatchV794(offlineOps(),operations);
     salvarOfflineOps(remaining);await window.__v456Local.flush?.();
+    if(group.reconciliation&&currentOperation.modo==='refresh-stock-v1025')window.__smStockUIV1050?.settled?.(currentOperation.obj.loadId);
     progressed=true;offlineSyncProgressV794.confirmed+=operations.length;offlineSyncProgressV794.lastConfirmedAt=Date.now();offlineSyncProgressV794.lastBatchSize=operations.length;
     if(group.budget||group.reconciliation)agendarAplicacaoV428();
     if(group.reconciliation)try{renderCarregamentosV392();atualizarFluxoCargaV388();}catch{}
@@ -191,13 +198,15 @@ async function sincronizarOfflineOps({automatic=false}={}){
   }
  }).catch(error=>{
   offlineSyncProgressV794.lastError=String(error?.code||error?.name||'falha de persistência').slice(0,80);
+  offlineSyncProgressV794.lastErrorMessage=offlineErrorTextV1050(error);
   marcarSyncErro(error,'Envio interrompido • preserve os dados deste aparelho');
  }).finally(()=>{
   offlineSyncProgressV794.active=false;offlineSyncPromiseV396=null;
   offlineRateRenderControlV1035();
   if(offlineRatePauseV1035)atualizarStatusSync('aguarda',offlineRateMessageV1035());
   else if(offlineSessionPauseV1028)atualizarStatusSync('aguarda','Entre novamente com a conta original e use Enviar pendências. Os dados foram preservados.');
-  else if(offlineSyncProgressV794.lastError)atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastError+' • pendências preservadas');
+  else if(offlineSyncProgressV794.lastError)atualizarStatusSync('erro','Envio não confirmado: '+(offlineSyncProgressV794.lastErrorMessage||offlineSyncProgressV794.lastError)+' • pendências preservadas');
+  else if(offlineOps().some(op=>op.closedStockRefusalV1050))atualizarStatusSync('aguarda','Conferência recusada por saldo fechado insuficiente • preservada para revisão; nenhum reenvio automático dessa conferência');
   else if(offlineOps().length)atualizarStatusSync('aguarda','Lançamentos salvos neste aparelho • envio pendente');
   else atualizarStatusSync('ok','Envios confirmados');
  });

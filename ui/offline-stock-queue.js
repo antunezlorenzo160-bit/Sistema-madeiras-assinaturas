@@ -9,41 +9,77 @@ function supportsStockConferenceV1025(items){
   return row.cargaStatus==='aguardando_conferencia'&&typeof row.id==='string'&&/^[-\w]{1,120}$/.test(row.id)&&typeof row.grupoCargaId==='string'&&/^[-\w]{1,120}$/.test(row.grupoCargaId)&&(row.tipoMedida||row.tipoCadastro||'m3')==='m3'&&!row.lastroM3V825&&!row.vendaFechadaM3&&!row.returnClosedVolumeV973&&(['estoque1','estoque2'].includes(row.estoqueOrigem||'estoque1')||/^fechado(Verde)?[12]$/.test(row.estoqueOrigem||''))&&typeof row.madeiraId==='string'&&/^[-\w]{1,120}$/.test(row.madeiraId)&&Number.isSafeInteger(q)&&q>0&&q<=1000000&&['largura','espessura','comprimento','volume'].every(key=>typeof row[key]==='number'&&Number.isFinite(row[key])&&row[key]>0)&&Math.abs(v-row.volume)<=Math.max(1e-9,v*1e-8);
  });
 }
+function stockClosedShortageV1050(items){
+ const closed=items.filter(row=>!!closedStockOriginV1046(row.estoqueOrigem));if(!closed.length)return null;
+ return linearConferenceV744(closed,fonteFisicaCargaV388,(stock,row)=>stock.stockReconciliationProtectedV1025===true&&closedStockMatchesV1046(stock,row),ehMadeiraVerde)[0]||null;
+}
+function stockQueueOutcomeV1050(gid,op){
+ const pending=pendingStockGroupV1025(gid),progress=typeof offlineSyncProgressV794!=='undefined'?offlineSyncProgressV794:null;
+ if(pending?.closedStockRefusalV1050)return {phase:'refused',message:'Baixa recusada: '+pending.closedStockRefusalV1050.message+' A conferência continua preservada para revisão; nenhuma baixa foi registrada.',details:'HTTP: 409\nOperação: '+pending.id};
+ if(!pending){const result=stockConferenceResultsV1025.get(String(gid));return {phase:'success',message:'Carregamento confirmado no servidor.'+(result?.adjustedPieces?' Ajuste automático de '+result.adjustedPieces+' peça(s).':'')};}
+ const count=offlineOps().length,failed=progress?.failedOperation;
+ let reason=progress?.blockedReason||'';
+ if(typeof offlineRatePauseV1035!=='undefined'&&offlineRatePauseV1035)reason=offlineRateMessageV1035();
+ if(typeof offlineSessionPauseV1028!=='undefined'&&offlineSessionPauseV1028)reason='Entre novamente com a conta original para enviar as pendências.';
+ if(failed)reason=(failed.id===op?.id?'Esta conferência não foi concluída. ':'Uma pendência anterior impediu o envio desta conferência. ')+(failed.message||progress.lastError);
+ if(!conexaoOnline())reason='Sem conexão para enviar. A conferência permanece neste aparelho.';
+ const receipt=!!pending.serverReceiptV1025;
+ return {phase:'blocked',message:(receipt?'Baixa confirmada no servidor; atualização local ainda pendente. ':'Conferência salva neste aparelho; nenhuma baixa desta operação foi confirmada. ')+(reason||'O envio ainda não terminou. ')+ ' '+count+' pendência(s) preservada(s). Não repita a baixa.',details:failed?'Coleção: '+failed.collection+'\nOperação: '+failed.mode+'\nCódigo: '+(failed.errorCode||progress?.lastError||'não informado'):''};
+}
 async function queuePhysicalStockConferenceV1025(gid,items){
- const company=empresaV456,key=String(gid);if(stockConferenceBusyV1025.has(key))return;
+ const company=empresaV456,key=String(gid),ui=window.__smStockUIV1050;
+ if(stockConferenceBusyV1025.has(key)){ui.show(key,'Esta conferência já está em andamento. Aguarde a confirmação aberta ou o envio; as pendências foram preservadas.','info');return;}
  stockConferenceBusyV1025.add(key);
  try{
   employeeRequireLoadAdmin();exigirEscritaPlano();
   if(window.__smLoadRecoveryNeedsReload||window.__smLoadDeductionJournal.busy||lotePacotesEmCurso)throw Error('Aguarde a gravação em andamento.');
   if(!conexaoOnline()&&window.__v456Local.durable!==true)throw Error('O aparelho não confirmou o armazenamento offline. Preserve os dados e conecte à internet.');
   let op=pendingStockGroupV1025(key);
+  if(op?.closedStockRefusalV1050){const outcome=stockQueueOutcomeV1050(key,op);ui.show(key,outcome.message,outcome.phase,outcome.details);return;}
   if(!op){
    if(!supportsStockConferenceV1025(items))throw Error('Esta modalidade ainda usa a conferência existente.');
    if(items.some(row=>row.cargaBaixadaEm||row.stockReconciliationProtectedV1025))throw Error('O carregamento já possui baixa. Atualize a tela.');
    const itemIds=new Set(items.map(row=>String(row.id)));
    if(offlineOps().some(old=>old.nome===COL.cargas&&old.modo==='delete'&&itemIds.has(String(old.id))))throw Error('Há uma exclusão pendente desta carga. Preserve os dados e confira antes de registrar a baixa.');
    if(offlineOps().some(old=>!['reconcile-stock-v1025','refresh-stock-v1025'].includes(old.modo)&&old.obj?.grupoCargaId===key&&(old.obj.cargaBaixadaEm||old.obj.tipo==='saida')))throw Error('Há uma baixa antiga pendente desta carga. Preserve-a para conferência; não registre outra.');
+   const shortage=stockClosedShortageV1050(items);
+   if(shortage){const fmt=n=>Number(n).toLocaleString('pt-BR',{minimumFractionDigits:4,maximumFractionDigits:9});throw Error('Saldo de m³ fechado insuficiente no saldo exibido: '+fmt(shortage.disponivel)+' m³ disponíveis para '+fmt(shortage.solicitado)+' m³ solicitados. Nenhuma baixa enviada. Sincronize e confira o estoque antes de continuar.');}
    const hasClosed=items.some(row=>/^fechado(Verde)?[12]$/.test(row.estoqueOrigem||''));
-   if(!confirm(hasClosed?'Confirma estas peças? A parte escolhida como m³ fechado será descontada pelo volume das peças, sem ajuste automático de falta.':'Confirma que estas peças foram carregadas e conferidas? A diferença de quantidade será ajustada automaticamente ao sincronizar, sem gerar outra compra.'))return;
+   ui.show(key,'Confira a confirmação aberta para este carregamento. Nenhuma baixa foi enviada.','confirm');
+   if(!await ui.confirm(key,items,hasClosed)){ui.show(key,'Conferência cancelada. Nenhuma nova baixa foi enviada; dados e pendências preservados.','cancelled');return;}
+   if(company!==empresaV456)throw Error('A empresa mudou. Reabra o carregamento na conta correta.');
+   employeeRequireLoadAdmin();exigirEscritaPlano();
    const origin=items[0].estoqueOrigem||'estoque1',source=/^fechado/.test(origin)?closedStockOriginV1046(origin).stock:origin;
    const operationId=crypto.randomUUID(),command={operationId,companyId:company,loadId:key,source,physicallyConfirmed:true,lines:items.map(row=>({id:String(row.id),quantity:row.quantidade,volume:row.volume,materialKey:stockCostKey(row),finish:row.acabamentoV992||'normal'}))};
    op={chave:'stock-reconciliation|'+company+'|'+key,nome:'__stock_reconciliation_v1025',id:operationId,modo:'reconcile-stock-v1025',obj:command,criadoEm:Date.now(),revisao:operationId};
    if(typeof lancamentos!=='undefined'&&Array.isArray(lancamentos))op.localSummarySnapshotsV1025=lancamentos.filter(row=>itemIds.has(String(row.id))&&String(row.grupoCargaId||'')===key).map(row=>({id:String(row.id),signature:localSummarySignatureV1025(row)}));
    salvarOfflineOps([...offlineOps(),op]);
   }
+  ui.show(key,'Gravando a conferência neste aparelho. '+offlineOps().length+' pendência(s) preservada(s).','local');
   await window.__v456Local.flush?.();
   if(company!==empresaV456)throw Error('A empresa mudou. A operação foi preservada no aparelho.');
   try{renderCarregamentosV392();atualizarFluxoCargaV388();}catch{}
   atualizarStatusSync('aguarda','Conferência física salva • reconciliação de estoque pendente');
+  ui.show(key,conexaoOnline()?'Enviando pendências na ordem salva. Aguarde a confirmação do servidor.':'Conferência salva neste aparelho; sem conexão para enviar.','sending');
   if(conexaoOnline())await sincronizarOfflineOps();
-  if(pendingStockGroupV1025(key)){
-   const failed=typeof offlineSyncProgressV794!=='undefined'?offlineSyncProgressV794.failedOperation:null;
-   alert((pendingStockGroupV1025(key)?.serverReceiptV1025?'Baixa confirmada no servidor. A atualização deste aparelho continua pendente.':'Conferência salva neste aparelho. A baixa e o ajuste automático serão confirmados na sincronização.')+(failed?.id===op.id?'\n\nEnvio não confirmado: '+failed.message:'')+'\n\nNão repita a baixa.');
-  }
-  else{const result=stockConferenceResultsV1025.get(key);alert('Carregamento confirmado no servidor.'+(result?.adjustedPieces?' Ajuste automático de '+result.adjustedPieces+' peça(s).':''));}
- }catch(error){alert(String(error?.message||error));}
+  const outcome=stockQueueOutcomeV1050(key,op);ui.show(key,outcome.message,outcome.phase,outcome.details);
+ }catch(error){ui.show(key,String(error?.message||error),'error');}
  finally{stockConferenceBusyV1025.delete(key);}
 }
+window.__smRetryStockConferenceV1050=async gid=>{
+ const ui=window.__smStockUIV1050,key=String(gid),op=pendingStockGroupV1025(key);if(!op){ui.show(key,'Não há conferência pendente para reenviar. Atualize o carregamento.','info');return;}
+ try{employeeRequireLoadAdmin();exigirEscritaPlano();
+ if(op.closedStockRefusalV1050){const ids=new Set(op.obj.lines.map(row=>row.id)),items=carregamentos.filter(row=>ids.has(row.id)&&row.grupoCargaId===op.obj.loadId);if(items.length!==ids.size)throw Error('Reabra e confira os itens originais antes de reavaliar a conferência.');const shortage=stockClosedShortageV1050(items);if(shortage)throw Error('O saldo fechado exibido continua insuficiente. Sincronize e confira o estoque; a recusa e a conferência foram preservadas.');if(!await ui.confirm(key,items,true))return;employeeRequireLoadAdmin();exigirEscritaPlano();if(op.obj.companyId!==empresaV456)throw Error('A empresa mudou. Pendência preservada.');await updateStockQueuePhaseV1025(op,{closedStockRefusalV1050:null},':retry');}
+ ui.show(key,'Tentando enviar as pendências preservadas. A mesma conferência será reutilizada.','sending');await window.tentarEnviarPendenciasV794();const outcome=stockQueueOutcomeV1050(key,op);ui.show(key,outcome.message,outcome.phase,outcome.details);}catch(error){ui.show(key,String(error?.message||error),'error');}
+};
+
+window.__smMarkStockRefusedV1050=async(op,error)=>{
+ if(op.obj?.companyId!==empresaV456||op.modo!=='reconcile-stock-v1025'||op.serverReceiptV1025)throw Error('A recusa não pertence à conferência ativa. Pendência preservada.');
+ const originalRows=offlineOps(),current=originalRows.find(row=>row.chave===op.chave&&row.revisao===op.revisao);if(!current)throw Error('A pendência mudou. Confira o carregamento.');
+ try{salvarOfflineOps(originalRows.map(row=>row===current?{...row,closedStockRefusalV1050:{status:409,message:String(error.message).slice(0,350),recordedAt:Date.now()},revisao:String(op.revisao)+':refused'}:row));await window.__v456Local.flush?.();}
+ catch(storageError){const rows=offlineOps(),tagged=rows.find(row=>row.chave===op.chave&&row.revisao===String(op.revisao)+':refused');if(tagged)salvarOfflineOps(rows.map(row=>row===tagged?current:row));throw storageError;}
+ window.__smStockUIV1050?.refused?.(op.obj.loadId,String(error.message));
+};
 async function updateStockQueuePhaseV1025(op,patch,suffix){
  const current=offlineOps(),active=current.find(row=>row.chave===op.chave&&row.revisao===op.revisao);
  if(!active)return;
@@ -122,4 +158,4 @@ window.__smSendStockReconciliationV1025=async op=>{
  stockConferenceResultsV1025.set(command.loadId,result);
  return result;
 };
-window.__smStockPendingBadgeV1025=gid=>{const op=pendingStockGroupV1025(gid);return !op?'':op.serverReceiptV1025?'<span class="note" role="status">Baixa confirmada no servidor • atualização local pendente</span>':'<span class="note" role="status">Conferido no aparelho • baixa e ajuste pendentes de sincronização</span>';};
+window.__smStockPendingBadgeV1025=gid=>{const op=pendingStockGroupV1025(gid);return !op?'':op.closedStockRefusalV1050?'<span class="note" role="status">Baixa recusada • conferência preservada para revisão</span>':op.serverReceiptV1025?'<span class="note" role="status">Baixa confirmada no servidor • atualização local pendente</span>':'<span class="note" role="status">Conferido no aparelho • baixa e ajuste pendentes de sincronização</span>';};
