@@ -1,0 +1,50 @@
+[
+  {
+    "path": "candidate-test-results.json",
+    "sha256": "f232c20d630a2e73d5b8b5c15186cf4bff62bf347ada7e0b8d63a9818724a53e"
+  },
+  {
+    "path": "commit-chain.json",
+    "sha256": "cce240f616aac9747106a4de3a07afbfc02f90a7fc789d044d629ca8adae4b19"
+  },
+  {
+    "path": "netlify-deploy.json",
+    "sha256": "e5bbe6b935413fbdb59b829f17708ded3d27b0183897ca2958a49122b2925d4b"
+  },
+  {
+    "path": "netlify.prebuilt.toml",
+    "sha256": "2fa8faaba3f922018f16553180bd0947615626daafb7b9913a9d55b0ade53c5d"
+  },
+  {
+    "path": "prova-aviso.json",
+    "sha256": "933acde8ce85c3a26feacb68c93e0b35d03f0f987cce1473933ef34373f67ca0"
+  },
+  {
+    "path": "public-assets.json",
+    "sha256": "62aea7af7d4dcd850a48810e36064b451c78f50e926ee84b9cc65a17dcc98ca3"
+  },
+  {
+    "path": "scripts/prepare-test-preview.mjs",
+    "sha256": "c59dda952905983a01497be91e3f7ef602a4afa8923442fa8771806ea1c76a2f"
+  },
+  {
+    "path": "scripts/verify-prebuilt-hash.mjs",
+    "sha256": "d1f8a79c300e5a5957de94cf1569aa7832c7121a5ec6e0dfab5af4bd66c7f4b1"
+  },
+  {
+    "path": "scripts/verify-test-preview.mjs",
+    "sha256": "3a5fa6c1c56740cca4da4030fd3b67690cde9eb81784637f4797c2110ea50f8f"
+  },
+  {
+    "path": "sm-preview-version.json",
+    "sha256": "7953577935325ff7bcc1eb23ee2069dd19389417b0eb84e94fe620ae1a2e9ced"
+  },
+  {
+    "path": "tests/test-preview-isolation.test.mjs",
+    "sha256": "24924cefc20fa2333fc62ec1babf0532c2ab0a6fdc937265f7c13c8d07e8424a"
+  },
+  {
+    "path": "verificacao-reproducao.json",
+    "sha256": "dc9415e75062ddb7e04fced6166d081599d74d2d7d7609a124b312c445439304"
+  }
+]

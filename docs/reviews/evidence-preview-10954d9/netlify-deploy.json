@@ -1,0 +1,11 @@
+{
+  "id": "6b343dce45f8ca64ef5779ee",
+  "site_id": "4052d628-fe08-429b-a457-a69eeb3dc24d",
+  "state": "ready",
+  "published_at": "2026-12-29T23:10:52.272Z",
+  "context": "production",
+  "deploy_source": "api",
+  "commit_ref": null,
+  "branch": null,
+  "note": "O contexto production é o endereço principal deste site isolado de TESTE. Não é o site de produção do sistema."
+}

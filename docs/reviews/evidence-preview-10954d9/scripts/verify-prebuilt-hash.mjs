@@ -1,0 +1,1 @@
+import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';const h=createHash('sha256').update(readFileSync(new URL('../public/index.html',import.meta.url))).digest('hex');if(h!=="67ccebc533ff4648ab58f88b2a68d9dbf5ad835f5baa0c40e249f201d3ea0060")throw Error('Pacote alterado.');console.log('Contorno e aviso 10954d9 conferidos.');

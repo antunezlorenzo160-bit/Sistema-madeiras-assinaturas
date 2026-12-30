@@ -1,0 +1,52 @@
+[
+  {
+    "source": "10954d9",
+    "autoConsultStatus": "Limites da empresa atualizados.",
+    "requests": [
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "GET",
+        "bodyPresent": false
+      },
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "GET",
+        "bodyPresent": false
+      },
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "POST",
+        "bodyPresent": true
+      }
+    ],
+    "revisionAfterReads": 4,
+    "revisionAfterExplicitSubmit": 5,
+    "explicitSubmitStatus": "Limites salvos. Quando ativados, valem para a carga atual em montagem e para os novos documentos.",
+    "environment": "jsdom + mocked HTTP; no remote writes"
+  },
+  {
+    "source": "candidate",
+    "autoConsultStatus": "Limites de preço consultados.",
+    "requests": [
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "GET",
+        "bodyPresent": false
+      },
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "GET",
+        "bodyPresent": false
+      },
+      {
+        "path": "/.netlify/functions/company-price-policy",
+        "method": "POST",
+        "bodyPresent": true
+      }
+    ],
+    "revisionAfterReads": 4,
+    "revisionAfterExplicitSubmit": 5,
+    "explicitSubmitStatus": "Limites salvos. Quando ativados, valem para a carga atual em montagem e para os novos documentos.",
+    "environment": "jsdom + mocked HTTP; no remote writes"
+  }
+]

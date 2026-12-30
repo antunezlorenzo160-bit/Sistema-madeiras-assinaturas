@@ -1,0 +1,418 @@
+[
+  {
+    "path": "public/.gitkeep",
+    "sha256": "400189cae694ee4fc58cfe8457d6095c3178b8a13e9485affa32ffb7644215b1"
+  },
+  {
+    "path": "public/_headers",
+    "sha256": "7eed0dcce76db7e38b65ffa66572a8ed676f36a4b51bec579185a6138a828870"
+  },
+  {
+    "path": "public/access-startup-deadline.mjs",
+    "sha256": "6873733d47abac0e34ea205c5c92f27460f6788691d17db87e0770caf743ab6b"
+  },
+  {
+    "path": "public/access-startup-policy.mjs",
+    "sha256": "38de0380442486c9509b89885f9d13c140004dfcec847c9851423fe3f445a6ea"
+  },
+  {
+    "path": "public/archive-inconsistent-load.mjs",
+    "sha256": "cd63d6ad00ff62624f7c5c9c8de71f87051f685f8b1ee71f09565b53fb946af5"
+  },
+  {
+    "path": "public/assinar-promissoria/app.mjs",
+    "sha256": "0d34a16cc72220888acafc49e425ee6cd27790865f6b739e4b21119b8f0617e6"
+  },
+  {
+    "path": "public/assinar-promissoria/index.html",
+    "sha256": "a1ef2acd5880c8da5afce01c1dcbb03006a5d8278428355cb8674131a4c2f8d7"
+  },
+  {
+    "path": "public/authenticated-access-wait.mjs",
+    "sha256": "ea37bed80b2c36bb2d9455e98eb33800ec779e5562ca1d336e732e428ffb4310"
+  },
+  {
+    "path": "public/billing-access.mjs",
+    "sha256": "47adb0aaf1f801e95cbb3e0681a2520d04e2d0c646625579e82fdb3a650abdbf"
+  },
+  {
+    "path": "public/cadastro/app.mjs",
+    "sha256": "dae99663077ebb4a1f7669aeedfb61356b964cdb5b05bfa672911aed436b99e8"
+  },
+  {
+    "path": "public/cadastro/index.html",
+    "sha256": "cd82a322735ea0fc72db1e248a60149e22c7f2c95ff6f719e27efa2b65b9ad8b"
+  },
+  {
+    "path": "public/calculator-destination.mjs",
+    "sha256": "ac487a99b6211b8dcf227876bbc462b9cd4f960e351c717e9b45958b5b296835"
+  },
+  {
+    "path": "public/cash-book.mjs",
+    "sha256": "caa69b7657821e1ea0e00beae2d87deabada43259246c35c2ef4ac9b7aeca9a5"
+  },
+  {
+    "path": "public/closed-return-display.mjs",
+    "sha256": "94cbca7e1b27e3b8e408c80394ca034cb90f20a3cbf2686c21df5779c3bcceef"
+  },
+  {
+    "path": "public/closed-volume-display.mjs",
+    "sha256": "a866a9c88fc726829afa001b3255833bb15caf95dd8182cb79c6dd394a10c933"
+  },
+  {
+    "path": "public/compact-documents.mjs",
+    "sha256": "c19f45432da4eef2c360534a793123e476e9a6b57e50387f2eadbb1694664aa3"
+  },
+  {
+    "path": "public/compact-load-tables.mjs",
+    "sha256": "a05834282e20bb47dddf32b690ec34db088d26c647258eab2995b3cf542b1163"
+  },
+  {
+    "path": "public/compact-storage.mjs",
+    "sha256": "70580bcb35ca921e778678302646fd6afbc385e86f67e4f1407e5f5c18a02f09"
+  },
+  {
+    "path": "public/company-finance.mjs",
+    "sha256": "b825d59a69b88446cfb66ccac1ca7ba411125d913608c0696395d2a3eb423e87"
+  },
+  {
+    "path": "public/contratacao/app.mjs",
+    "sha256": "f832a207473926693c84bb7ea8a253797921fbe0a5f2adef1ce768fc2b3f7b2f"
+  },
+  {
+    "path": "public/contratacao/index.html",
+    "sha256": "f85dc862f3ccfad2c55caa0c5eef017d4e77643598d73b71166311030c985902"
+  },
+  {
+    "path": "public/crm-agenda.mjs",
+    "sha256": "efd2df0b5c952cf821df12a0715c290caf59ebdfced8d3a0448332ee9c411c5c"
+  },
+  {
+    "path": "public/crm-requote.mjs",
+    "sha256": "58ef5bee4516da8eee8d40174f1ddb06f778d402de3bb6a9a1d53ee28f96da6c"
+  },
+  {
+    "path": "public/crm-store.mjs",
+    "sha256": "da77591d8bc28ca45ea9180281f5e4979264b4eeccdaefd7c30e09c0a9f165e0"
+  },
+  {
+    "path": "public/crm.mjs",
+    "sha256": "d8b89d38a976a2a498ad71640fb5b7f82799ea8ceaee276cc84d49c4af466a0e"
+  },
+  {
+    "path": "public/customer-credit.mjs",
+    "sha256": "7c34a75e57aba2446f88017d5b11c201255b346aedf2054b11dee0c1dd74dcaf"
+  },
+  {
+    "path": "public/customer-history-cache.mjs",
+    "sha256": "00537e59af31458a29eaf77c8ba51cfa28f828d65d60033917062f5d6362a3ab"
+  },
+  {
+    "path": "public/customer-history.mjs",
+    "sha256": "765eeb6f81e1ecbd703e523a69d04dae2005adce9b34c1c0c46308ff0176a4dd"
+  },
+  {
+    "path": "public/divulgacao/index.html",
+    "sha256": "18d67bb087dbf77b363d74b9b870025eec545eb29af82319a37326b78bfb6fa0"
+  },
+  {
+    "path": "public/document-pricing.mjs",
+    "sha256": "47beacf809580a49275576edd18a511b5a401b910265eaa53f31e82f4ce85574"
+  },
+  {
+    "path": "public/documento-compartilhado/app.mjs",
+    "sha256": "54d019dce0200e17f456f96a49984bf165441bc29581dc2ffb77d9e538c2fdb3"
+  },
+  {
+    "path": "public/documento-compartilhado/index.html",
+    "sha256": "ca8b0823c779272109dbd8b657973f4d248456ceb637c4a19ee3188fe458c9fd"
+  },
+  {
+    "path": "public/durable-record-storage.mjs",
+    "sha256": "1080a8f5189db59248d071b89251447fddfcad31e82ac8238ee596de93681553"
+  },
+  {
+    "path": "public/employee-permissions.mjs",
+    "sha256": "aef2f67cbfa02f81a0dbee77afff8d0df8e4657fa316cffc25611e57d3fa3ea3"
+  },
+  {
+    "path": "public/equipe/app.mjs",
+    "sha256": "b2bea70e30ff630786168e67ec92bceb04d01ffb9d139870739d19cbb680b983"
+  },
+  {
+    "path": "public/equipe/index.html",
+    "sha256": "868cbadf90be3e5a466785fa0daa800a160682a0e7c00e6fc130cd5af0c24d7b"
+  },
+  {
+    "path": "public/finance-reconciliation.mjs",
+    "sha256": "1c75d16de61100325dd686e271008bbf90d6112d3a3795d9a9b625c8a1f50596"
+  },
+  {
+    "path": "public/funcionario/access-flow.mjs",
+    "sha256": "6ebd6750fa591a7601a95b9cb989af9f12a6e92c2643887d537edb004d261d16"
+  },
+  {
+    "path": "public/funcionario/app.mjs",
+    "sha256": "e145c6cba46f37398e75631c33da87bd7008c28676519b3438f48f9c22fd4918"
+  },
+  {
+    "path": "public/funcionario/index.html",
+    "sha256": "e4cac3bb8900caadc694acf02a270254eac4e1fe9d7f6304b68cc5993f67b2cd"
+  },
+  {
+    "path": "public/index.html",
+    "sha256": "67ccebc533ff4648ab58f88b2a68d9dbf5ad835f5baa0c40e249f201d3ea0060"
+  },
+  {
+    "path": "public/initial-stock.mjs",
+    "sha256": "f5a58aaa3767854600b2e13b8b6c0381aa31cd59bcf0beff3f434597f9789787"
+  },
+  {
+    "path": "public/linear-reference.mjs",
+    "sha256": "8ed80553e3ac6bfb3ac58730cbe88e5867a6dc640afe9f7df1589aa93b70ae18"
+  },
+  {
+    "path": "public/linear-total.mjs",
+    "sha256": "abde75d71626cb7ab27309dd45f941785fdb4020a7c9b611bca4cfe11893c4fa"
+  },
+  {
+    "path": "public/load-access.mjs",
+    "sha256": "35969ec8ef8332d7bee16b8c6b024da6b2110508c0221d88beae61a62d4c933f"
+  },
+  {
+    "path": "public/load-deduction-journal.mjs",
+    "sha256": "33e9a898535595c6d479c8f9a6ac21cd89cd7992cc9a03f350df77a0183cce54"
+  },
+  {
+    "path": "public/load-record-integrity.mjs",
+    "sha256": "a610626b09452480c7f413917f933ef40a65472a762754b7079f4b071a0f89fc"
+  },
+  {
+    "path": "public/load-sales.mjs",
+    "sha256": "7e4ce9e86e7b6cd15714da85a65cc547fce367b6a884d92adf1172df7345b037"
+  },
+  {
+    "path": "public/load-transport.mjs",
+    "sha256": "bea987f152d719cfb1271f61bc0ca6a35dfb1a75d37436d8a8cfeaae7288c312"
+  },
+  {
+    "path": "public/log-labour.mjs",
+    "sha256": "09f16cb60d4b92d9eedab73f85f0c1f850c44ec711ce95adfea53a93c84bc2d1"
+  },
+  {
+    "path": "public/log-purchase.mjs",
+    "sha256": "4512cb6391539c33b3871a6c36ba30cabd2f0dd5188d6a3ba4b9558e656e267d"
+  },
+  {
+    "path": "public/material-returns.mjs",
+    "sha256": "9caeea680e5a178425625cf1fe57f9050f4134c071cf4d8a5837fec7956cf2c0"
+  },
+  {
+    "path": "public/minimum-profit.mjs",
+    "sha256": "fab8f77c614bd62298d669071908824a6b0a5f422a0ca743e33d4d1a479fbf30"
+  },
+  {
+    "path": "public/movement-days.mjs",
+    "sha256": "92d672ebc143bca4f65d604849ed4f8dfe544d81cfcb262231d0fd013ece4dbc"
+  },
+  {
+    "path": "public/offline-sync-batches.mjs",
+    "sha256": "0d34da4ec04648da9919825b0ab0d5f7cc6e657a9bb8488b5231791556872d70"
+  },
+  {
+    "path": "public/offline-sync-state.mjs",
+    "sha256": "d94fdf0f0baae487f1bb81b21ec72e313875cd77b869399ef064f3c940452852"
+  },
+  {
+    "path": "public/opening-stock-cost.mjs",
+    "sha256": "f4f020565b50dfbed37482a28969f7a6b17ad59849208f062fe18c627387cacf"
+  },
+  {
+    "path": "public/orcamento-online/app.mjs",
+    "sha256": "13befe58ba64e0e1cc63da8b2c7a6a93256afd7d85f5921ebe9175a72b30c475"
+  },
+  {
+    "path": "public/orcamento-online/index.html",
+    "sha256": "0237419a9848995e163eb340d3dffee642f9907b1577df7d62bf5680f4a7efc5"
+  },
+  {
+    "path": "public/orcamento-online/style.css",
+    "sha256": "49b67305a496f9573e284ba3d8401843c35f75c9c0797cc17cea8e22df7ae830"
+  },
+  {
+    "path": "public/order-copy.mjs",
+    "sha256": "8786358ad17782dabceefaf461b885161c1227554aaa6a074829c4cc729a39c8"
+  },
+  {
+    "path": "public/order-document.mjs",
+    "sha256": "89e020b2407ce0d792f56f2bead7ea4b965ee7f8d5ca0e2623ddee6270962bdb"
+  },
+  {
+    "path": "public/pagamento/app.mjs",
+    "sha256": "5dba7abacec3f2b35587a006d10352fac808aaeb3aed6bef62ce967c92b3094d"
+  },
+  {
+    "path": "public/pagamento/configuracao.txt",
+    "sha256": "7dde1f8122b222ff0648b78d7611984ce3c6620b3dfec1d283eaf851b45a6288"
+  },
+  {
+    "path": "public/pagamento/index.html",
+    "sha256": "3ca3d8de2187b0790171ef375db871fa7b1e74ac50c66b51bec7183ccb829db1"
+  },
+  {
+    "path": "public/payment-link-url.mjs",
+    "sha256": "d926f4e02efd44fa3929b32f6d46b57f8c1fab205132e01432abee09c4cc31a0"
+  },
+  {
+    "path": "public/planed-stock.mjs",
+    "sha256": "54b63690ba3a1b27e7e3c64b4028a7f4ac05c9f34fdc2794823b74c150edea55"
+  },
+  {
+    "path": "public/plataforma/app.mjs",
+    "sha256": "09de4ccd4c5e1c4dc80637976dc9902a85f63c74b92105d35d34994a727597a3"
+  },
+  {
+    "path": "public/plataforma/company-management.mjs",
+    "sha256": "1fb170644a989384d5b9e0527a60b31e1a4abe127e3f0a7a2978343e59607388"
+  },
+  {
+    "path": "public/plataforma/index.html",
+    "sha256": "a18771ebc639f5b8eed5999d7624df015767ef1cdb9673567d92dedc7b87551b"
+  },
+  {
+    "path": "public/plataforma/style.css",
+    "sha256": "46f8f876bfa8e3f59e227fa1e282213716f0792c3004576a73b58eae2e24657d"
+  },
+  {
+    "path": "public/previa-linear-v919.html",
+    "sha256": "67ccebc533ff4648ab58f88b2a68d9dbf5ad835f5baa0c40e249f201d3ea0060"
+  },
+  {
+    "path": "public/producao/app.mjs",
+    "sha256": "d7353c266a3c34fecb13b840ade24131b9b4f1f79faef55d53e9ff35bdbe3647"
+  },
+  {
+    "path": "public/producao/index.html",
+    "sha256": "3946440be08907a733b08347e3606f156c60149708db6848bd1c954b8989befd"
+  },
+  {
+    "path": "public/production-check.mjs",
+    "sha256": "7df5dc440cc54e4dd566d283c3aa02c9882ef9e150c722d52f6794b2127c3782"
+  },
+  {
+    "path": "public/production-measure-editor.mjs",
+    "sha256": "1d6b695353889daf8f25706d9924cb88ccaa6c71ea6a4ebf7135e0afaa539701"
+  },
+  {
+    "path": "public/production-surplus.mjs",
+    "sha256": "f9b3e008a836751139e80a7847601cfb102e902723006e234ea4e3afecfa63e5"
+  },
+  {
+    "path": "public/promissoria-document.mjs",
+    "sha256": "7c3a8edef180f3e42c5f6b382c5bf849b3d85113c92447ff18fcac6b806406b0"
+  },
+  {
+    "path": "public/promissoria-parcelas.mjs",
+    "sha256": "ae6b61e8b389a1a8a76b142bcb41b55d88d1623fdc3488be1078b051f24e6406"
+  },
+  {
+    "path": "public/public-access-wait.mjs",
+    "sha256": "c0c43e345a484560a7815d54568adcbf1b1322682021fe62c2835aeb00ff0069"
+  },
+  {
+    "path": "public/public-quote.mjs",
+    "sha256": "8e137b3bd9d1bcb0c8d48ef075253e350d164b7680a13663389bceb0fa866842"
+  },
+  {
+    "path": "public/purchase-payments.mjs",
+    "sha256": "fabee630c7a67b5a2f4740162e2bc87dc952e88b03ebb37a486e14f1b2af8980"
+  },
+  {
+    "path": "public/regras/copy.js",
+    "sha256": "9218bf80ea34c0cfcbcdddba271aa0952521931ab4c94f435da75da00b1dc8d5"
+  },
+  {
+    "path": "public/regras/index.html",
+    "sha256": "ffc5f5d26dfd7cc444152b3a452cf895c550454922c85a81cc5c2d6b2e9d0cf6"
+  },
+  {
+    "path": "public/regras-acesso-planos.txt",
+    "sha256": "ae58adb89a9f9c2ed9ca4ef01d33c5dc0f418c02bc9f2a5991f974cc1938788c"
+  },
+  {
+    "path": "public/return-measure-display.mjs",
+    "sha256": "53103d63e8d53f3f152d1fd3ea582452a4a2748e83a9d4f317c0c2ba2b548d1b"
+  },
+  {
+    "path": "public/return-presentation.mjs",
+    "sha256": "ada72e8a4b2fbf40deabc91ed16c13829fd7b0139dc97680f43ad98aa2c1c648"
+  },
+  {
+    "path": "public/sale-receipts.mjs",
+    "sha256": "5c19a48ec84f46fb34093380062e8ce0923256869b1fc74076baa66c251d02cb"
+  },
+  {
+    "path": "public/search-select.mjs",
+    "sha256": "e31bd1a696ed69238473f498c402502c4433976a2bd0f8fa4b39de03c5b973cb"
+  },
+  {
+    "path": "public/session-controls.mjs",
+    "sha256": "b3fac4e421f2a759ee1fd160815456d09cbee481719c65b8e67e52c4fad2e42f"
+  },
+  {
+    "path": "public/shared-trips.mjs",
+    "sha256": "0d9a55e709678fd0767e9f4f10c82ac0f609b700974b91fd40474ac7fa45f4dd"
+  },
+  {
+    "path": "public/sheet-item-totals.mjs",
+    "sha256": "bca5237ec5399dbb88b9417c3671b3bcd264c2cea203aa51f4e040b72a4517d2"
+  },
+  {
+    "path": "public/stock-average-cost.mjs",
+    "sha256": "e72b8ddcc4390baf64ff34005397fac0715faf19cde07d491438b25b499b501e"
+  },
+  {
+    "path": "public/stock-charts.mjs",
+    "sha256": "ed1745b8d6b1ff8cfa3da957c7a64d2beb318ff22324be4bb84f913891635817"
+  },
+  {
+    "path": "public/stock-purchase.mjs",
+    "sha256": "df7c02efdca94a5adfe825cae8869ac052028ea981bfb27790071a4846a7f184"
+  },
+  {
+    "path": "public/sw.js",
+    "sha256": "6a32ff60ab63cf578e9fd2cc81165a23b11af15ebefee0cfb55f3df3bd71d553"
+  },
+  {
+    "path": "public/termos/index.html",
+    "sha256": "4ec0187f77cde0ef9925bb3d98d7c2f32187a5ae8e942349ad32b8d1145dd401"
+  },
+  {
+    "path": "public/termos/versoes/manual-v1-2026-11-01.html",
+    "sha256": "1f389e4c59641472bde4e7214ca39b6bedfe9fc5349e4e65ed9d42c1e89aefdb"
+  },
+  {
+    "path": "public/termos/versoes/manual-v2-2026-11-03.html",
+    "sha256": "4ec0187f77cde0ef9925bb3d98d7c2f32187a5ae8e942349ad32b8d1145dd401"
+  },
+  {
+    "path": "public/termos/versoes/revisao-2026-11-01.html",
+    "sha256": "b9aed20d158d55a3601f69873a0a98b4db8d98b1bfdebfeca566028f5fef570f"
+  },
+  {
+    "path": "public/toras.mjs",
+    "sha256": "d6a72f8a4294008b00355f69913d2ba7ee3680ac3002bd6f88d8b1e3323dbf16"
+  },
+  {
+    "path": "public/unit-calculator.mjs",
+    "sha256": "5da410a6f643ca425916305dd46b49030e64a5ba8d829fb0a17dddc443e990fc"
+  },
+  {
+    "path": "public/unit-catalog-selection.mjs",
+    "sha256": "3306a142359fe1132e6840c7d040538f1cb0ac445e6ddf9784a5de7ecd961408"
+  },
+  {
+    "path": "public/unit-wood.mjs",
+    "sha256": "40e4d1f8041d60e71a30fd00d0c583f0e9b79ec0dbf3fbf104a1335f31c6bb8a"
+  }
+]
