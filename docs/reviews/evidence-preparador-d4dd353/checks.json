@@ -1,0 +1,47 @@
+{
+  "sourceCommit": "d4dd353828ec9bdbe625df3eae7854497ecf83c8",
+  "targetSiteId": "4052d628-fe08-429b-a457-a69eeb3dc24d",
+  "targetSite": "madeiras-ensaio-auth-20261227.netlify.app",
+  "targetProject": "sistema-de-madeiras-teste",
+  "previousSourceCommit": "10954d970be3de0d2827180da5d6c6bd9c4c2dd6",
+  "previousDeployId": "6b343dce45f8ca64ef5779ee",
+  "preparedTitle": "Prévia TESTE — blocos 1–9 — d4dd353",
+  "preparedHtmlSha256": "3cbec82144c352e81597792dfea48b3dd039b118d3bce0e1c09722c591e8c4ae",
+  "preparerTests": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "skipped": 0
+  },
+  "preparedPackageTests": {
+    "tests": 69,
+    "pass": 69,
+    "fail": 0,
+    "skipped": 0
+  },
+  "integrityGuard": {
+    "acceptsOriginal": true,
+    "rejectsModifiedHtml": true,
+    "restoredOriginal": true
+  },
+  "files": [
+    {
+      "path": "scripts/prepare-test-preview.mjs",
+      "sha256": "0e40e779b2b9c7b6aaf70beba3e217b20df39674bb590db49e1d2e534749099c"
+    },
+    {
+      "path": "scripts/verify-test-preview.mjs",
+      "sha256": "650041f0b5067f2d81945276f70eccd0cf7330750880c6c19ac537605b6f7cb6"
+    },
+    {
+      "path": "scripts/verify-prebuilt-hash.mjs",
+      "sha256": "686ac0b231a82867215befdd6c94dea94d642049cd50b69fe6eee96bf9dc41b6"
+    },
+    {
+      "path": "tests/test-preview-isolation.test.mjs",
+      "sha256": "acafac4a18b11163da9d57e2bc47d91a773f30b22c4b7c53e38a01e7b6c69beb"
+    }
+  ],
+  "deployed": false,
+  "authorization": "Aguardar autorização explícita de Lorenzo antes de enviar o pacote."
+}

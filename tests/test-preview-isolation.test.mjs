@@ -61,7 +61,7 @@ test('prepared server accepts only test credentials while unchanged default serv
  for(const project of ['estoque-madeiras-cc4d7','other-project',null])assert.throws(()=>invoke(isolated,project),e=>e.status===503);
 });
 
-test('test update command overlays revision 11 on the pinned six-block source and never requests a Google access token',()=>{
+test('legacy six-block command stays pinned and never requests a Google access token (not used by this new package)',()=>{
  const script=readFileSync(new URL('../scripts/update-auth-test-preview.sh',import.meta.url),'utf8');
  assert.match(script,/SM_SOURCE_COMMIT=3a0173a20da9f4024f6286532eebc26b1c1f5c9f/);
  assert.match(script,/SM_TEST_SITE=4052d628-fe08-429b-a457-a69eeb3dc24d/);
@@ -70,14 +70,15 @@ test('test update command overlays revision 11 on the pinned six-block source an
  assert.match(script,/validateTestConfig\(JSON\.parse/);
 });
 
-test('upgrade accepts only the audited previous test source or the exact six-block replacement',()=>{
+test('upgrade accepts only 10954d9 or the approved consolidated replacement',()=>{
  const target={projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT};
  assert.equal(validateExistingTestManifest(target),target);
- assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'3dd7bc2618b02d85583986018e1af10073281d07'}));
+ assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'10954d970be3de0d2827180da5d6c6bd9c4c2dd6'}));
+ for(const rejected of ['320b176c9e048c99d9e0f14bf33cf5a109b23f53','597ff1482f63c4755bdbc40c70e6fe1f15691504','3dd7bc2618b02d85583986018e1af10073281d07'])assert.throws(()=>validateExistingTestManifest({...target,reviewedSourceCommit:rejected}));
  for(const changed of [{projectId:'estoque-madeiras-cc4d7'},{siteId:'other-site'},{reviewedSourceCommit:'main'},{}]){
   if(Object.keys(changed).length)assert.throws(()=>validateExistingTestManifest({...target,...changed}));
   else assert.throws(()=>validateExistingTestManifest(changed));
  }
  const prepared=split(prepareTestHtml(html,config));
- for(const text of [prepared.app,prepared.outer])assert(text.includes('<title>Prévia TESTE — blocos 1–6 — '+REVIEWED_COMMIT.slice(0,7)+'</title>'));
+ for(const text of [prepared.app,prepared.outer])assert(text.includes('<title>Prévia TESTE — blocos 1–9 — '+REVIEWED_COMMIT.slice(0,7)+'</title>'));
 });

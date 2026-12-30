@@ -4,10 +4,10 @@ import {pathToFileURL} from 'node:url';
 import {parseExpressionAt} from 'acorn';
 export const TEST_PROJECT='sistema-de-madeiras-teste';
 export const TEST_SITE='4052d628-fe08-429b-a457-a69eeb3dc24d';
-export const REVIEWED_COMMIT='3a0173a20da9f4024f6286532eebc26b1c1f5c9f';
+export const REVIEWED_COMMIT='d4dd353828ec9bdbe625df3eae7854497ecf83c8';
 // Accept only the audited previous test source or this exact replacement.
 export function validateExistingTestManifest(manifest){
- const sources=[REVIEWED_COMMIT,'3dd7bc2618b02d85583986018e1af10073281d07'];
+ const sources=[REVIEWED_COMMIT,'10954d970be3de0d2827180da5d6c6bd9c4c2dd6'];
  if(manifest?.projectId!==TEST_PROJECT||manifest?.siteId!==TEST_SITE||!sources.includes(manifest?.reviewedSourceCommit))throw Error('Manifesto fora do alvo fixo de teste.');
  return manifest;
 }
@@ -34,7 +34,7 @@ export function prepareTestHtml(html,input){
  }
  app=replaceConfig(app,'const firebaseConfig = ');
  suffix=replaceConfig(suffix,'const config=');
- const title='Prévia TESTE — blocos 1–6 — '+REVIEWED_COMMIT.slice(0,7);
+ const title='Prévia TESTE — blocos 1–9 — '+REVIEWED_COMMIT.slice(0,7);
  const updateTitle=text=>text.replace(/<title>[^<]*<\/title>/i,'<title>'+title+'</title>');
  app=updateTitle(app);prefix=updateTitle(prefix);
  const result=prefix+JSON.stringify(app).replaceAll('</','<\\/')+suffix;

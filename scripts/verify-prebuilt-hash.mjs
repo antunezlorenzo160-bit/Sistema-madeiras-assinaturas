@@ -1,0 +1,1 @@
+import {readFileSync} from 'node:fs';import {createHash} from 'node:crypto';const hash=createHash('sha256').update(readFileSync(new URL('../public/index.html',import.meta.url))).digest('hex');if(hash!=="3cbec82144c352e81597792dfea48b3dd039b118d3bce0e1c09722c591e8c4ae")throw Error('Pacote d4dd353 alterado.');console.log('HTML d4dd353 conferido.');
