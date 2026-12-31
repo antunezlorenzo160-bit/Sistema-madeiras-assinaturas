@@ -259,5 +259,15 @@
     "sha256": "7204e01f3b514072d8d639b006e7e820cd948e13ab1d5a9940e8c59a891105b1",
     "sinks": 153,
     "innerHTML": 148
+  },
+  "stock-mobile-layout-v1052-preview": {
+    "sha256": "c480aaefe4c3dec136b507c9704ec21382e12d9709ae4c125f666429b7bbe4a0",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "stock-mobile-layout-v1052-production": {
+    "sha256": "f28b5bd9370d096ffb697f51955d852c51ed63a5a5f3ad98721ccece096a01c2",
+    "sinks": 153,
+    "innerHTML": 148
   }
 }
