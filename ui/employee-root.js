@@ -1,11 +1,13 @@
 (() => {
+ window.__smRequestJsonV1051=requestJsonWithDeadlineV1051;
  let member=null,memberUid=null,companyRoleContext=null;
  window.__smAuthenticatedFetch=createAuthenticatedAccessFetch({getUid:()=>window.__v470Runtime?.()?.auth?.currentUser?.uid});
  window.__smOfflineDispatchPermit=async(input,uid)=>{
   const runtime=window.__v470Runtime(),user=runtime.auth.currentUser;
   if(user?.uid!==uid||memberUid!==uid||member?.empresaId!==input.companyId)throw Error('A conta ou empresa mudou. Pendências preservadas.');
   const token=await user.getIdToken();
-  const response=await window.__smAuthenticatedFetch('/.netlify/functions/company-offline-dispatch',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(input),cache:'no-store',signal:AbortSignal.timeout(15000)},{family:'offline.dispatch',expectedUid:uid}),data=await response.json();
+  const trace={kind:'autorização da fila'};
+  const {response,data}=await requestJsonWithDeadlineV1051((url,options)=>window.__smAuthenticatedFetch(url,options,{family:'offline.dispatch',expectedUid:uid}),'/.netlify/functions/company-offline-dispatch',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(input),cache:'no-store'},trace,{headers:15000,body:15000});
   if(!response.ok)throw Object.assign(Error(data.error||'Não foi possível liberar o envio. Pendências preservadas.'),{status:response.status,sessionRequired:data.sessionRequired===true});
   if(runtime.auth.currentUser?.uid!==uid||memberUid!==uid||member?.empresaId!==input.companyId||data.uid!==uid||data.empresaId!==input.companyId||data.allowed!==true)throw Error('A confirmação do envio não corresponde à sessão. Pendências preservadas.');
   return data;

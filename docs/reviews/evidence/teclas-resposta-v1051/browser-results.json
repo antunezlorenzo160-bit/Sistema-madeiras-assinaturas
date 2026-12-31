@@ -1,0 +1,44 @@
+[
+  {
+    "engine": "Chromium",
+    "viewport": "1200x900",
+    "mode": "desktop",
+    "cubageQuantities": [
+      7,
+      1
+    ],
+    "purchaseQuantities": [
+      7,
+      1
+    ],
+    "clearsDiameter": true,
+    "quantityResetToOne": true,
+    "focusRestoredToDiameter": true,
+    "preservesLengthSpeciesFormulaPrice": true,
+    "keyboardContract": "Space navigates, Enter launches",
+    "invalidQuantityPreserved": true,
+    "financialPostRequests": 0,
+    "pageErrors": []
+  },
+  {
+    "engine": "Chromium",
+    "viewport": "390x844",
+    "mode": "touch emulation, no real Android keyboard",
+    "cubageQuantities": [
+      7,
+      1
+    ],
+    "purchaseQuantities": [
+      7,
+      1
+    ],
+    "clearsDiameter": true,
+    "quantityResetToOne": true,
+    "focusRestoredToDiameter": true,
+    "preservesLengthSpeciesFormulaPrice": true,
+    "keyboardContract": "Next navigates, two dots launch",
+    "invalidQuantityPreserved": true,
+    "financialPostRequests": 0,
+    "pageErrors": []
+  }
+]

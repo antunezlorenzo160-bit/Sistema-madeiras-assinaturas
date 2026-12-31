@@ -139,13 +139,14 @@ async function sincronizarOfflineOps({automatic=false}={}){
    for(const group of offlineSyncBatchesV794(snapshot,COL.orcamento)){
     if(automatic&&launchSyncFirstV902!==null)return; // New typing: yield between confirmed batches.
     if(!conexaoOnline()||lotePacotesEmCurso||!acessoPlanoAtual().write)return;
-    const operations=group.operations;let currentOperation=operations[0];
+    const operations=group.operations;let currentOperation=operations[0],dispatchStageV1051='permissões';
     try{
      offlineSessionAssertV1028(sendingIdentity);
      for(const op of operations){currentOperation=op;const allowed=['reconcile-stock-v1025','refresh-stock-v1025'].includes(op.modo)?parent.__smEmployeeCan('loads',true)&&parent.__smEmployeeCan('stock',true):parent.__smEmployeeCollectionCan(op.nome,true);if(!allowed){const error=Error('Sem permissão de envio nesta coleção.');error.code='permission-denied';throw error;}}
      if(group.reconciliation&&currentOperation.closedStockRefusalV1050)continue; // Known server refusal: preserve intent, never automatically resend it.
      if(!group.reconciliation){
       if(typeof parent.__smOfflineDispatchPermit!=='function')throw Error('Atualize a interface para liberar o envio. Pendências preservadas.');
+      dispatchStageV1051='autorização da fila';
       await parent.__smOfflineDispatchPermit({companyId:sendingIdentity.company,kind:group.budget?'budget':'batch',count:operations.length,collections:[...new Set(operations.map(op=>op.nome))]},sendingIdentity.uid);
       offlineSessionAssertV1028(sendingIdentity);
       if(!acessoPlanoAtual().write)throw Error('A conta perdeu a permissão de escrita. Pendências preservadas.');
@@ -163,7 +164,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
       }
       // The wrapper queues locally if connectivity changed; that is not an acknowledgement.
       if(!conexaoOnline())return;
-      await batch.commit();
+      dispatchStageV1051='gravação dos dados';await batch.commit();
      }
      if(!conexaoOnline())return;
     }catch(error){
@@ -178,7 +179,7 @@ async function sincronizarOfflineOps({automatic=false}={}){
      const code=String(error?.code||error?.name||'falha no envio').slice(0,80);
      erroEnvioOfflineV792={key:currentOperation.chave,revision:String(currentOperation.revisao||currentOperation.criadoEm||0),code};
      offlineSyncProgressV794.lastError=code;offlineSyncProgressV794.lastErrorMessage=offlineErrorTextV1050(error);
-     offlineSyncProgressV794.failedOperation={collection:currentOperation.nome,id:currentOperation.id,mode:currentOperation.modo,fieldNames:Object.keys(currentOperation.obj||{}),errorCode:code,message:offlineErrorTextV1050(error)};
+     offlineSyncProgressV794.failedOperation={collection:currentOperation.nome,id:currentOperation.id,mode:currentOperation.modo,fieldNames:Object.keys(currentOperation.obj||{}),errorCode:code,diagnostic:error.requestDiagnosticV1051||{kind:'fila',stage:dispatchStageV1051},message:offlineErrorTextV1050(error)};
      if(operations.some(op=>op.nome===COL.madeiras))erroCadastroSyncV457=code;
      atualizarStatusSync('erro','Envio não confirmado: '+offlineSyncProgressV794.lastErrorMessage+' • pendências preservadas');
      return; // No automatic retry or destructive queue clearing after a rejected batch.

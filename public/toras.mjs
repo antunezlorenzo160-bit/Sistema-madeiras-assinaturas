@@ -1,3 +1,4 @@
+import {mobileEntryKeyboardV1051,installDoublePointLaunchV1051} from './calculator-entry-keys.mjs';
 // Each saved line keeps its chosen method. Legacy lines remain cylindrical.
 export function formulaTorasV786(formula='cilindrica'){
  if(!['cilindrica','diametro_quadrado'].includes(formula))throw new RangeError('Selecione uma fórmula de cubagem válida.');
@@ -61,19 +62,21 @@ export function instalarAtalhosToras(form, view, options = {}) {
     toraDiametro:'toraComprimento',toraComprimento:'toraQuantidade',toraQuantidade:'toraDiametro'
   }));
   const numeric = new Set(options.numericFields || ['toraDiametro','toraComprimento','toraQuantidade']);
-  for (const id of nextFields.keys()) form.querySelector('#'+id)?.setAttribute?.('enterkeyhint','next');
+  for (const id of nextFields.keys()) form.querySelector('#'+id)?.setAttribute?.('enterkeyhint',mobileEntryKeyboardV1051(view)||!numeric.has(id)?'next':'enter');
   form.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return;
     const target = event.target;
     if (!target || !form.contains(target) || target.disabled || target.readOnly || !nextFields.has(target.id)) return;
     const enter = event.key === 'Enter';
     const space = event.code === 'Space' || event.key === ' ' || event.key === 'Spacebar';
-    if (!enter && !(space && numeric.has(target.id) && view.matchMedia('(min-width: 901px)').matches)) return;
+    const mobile=mobileEntryKeyboardV1051(view);
+    if (!enter && !(space && numeric.has(target.id) && !mobile)) return;
     event.preventDefault(); event.stopPropagation();
     if (event.repeat) return;
-    if (enter) focarMedidaTorasV1048(form.querySelector('#'+nextFields.get(target.id)));
+    if ((enter&&mobile)||space||!numeric.has(target.id)) focarMedidaTorasV1048(form.querySelector('#'+nextFields.get(target.id)));
     else { const launch=form.querySelector('button[type="submit"]'); if(launch&&!launch.disabled)form.requestSubmit(launch); }
   }, true);
+  for(const id of numeric){const field=form.querySelector('#'+id);if(field)installDoublePointLaunchV1051(field,{view,active:()=>form.isConnected&&!form.closest('[hidden]'),launch:()=>{const button=form.querySelector('button[type="submit"]');if(button&&!button.disabled)form.requestSubmit(button);}});}
   // Keep native keyboard focus on a tap; touch/drag scrolling remains untouched.
   form.addEventListener('mousedown', event => {
     const launch=form.querySelector('button[type="submit"]'),active=form.ownerDocument?.activeElement;

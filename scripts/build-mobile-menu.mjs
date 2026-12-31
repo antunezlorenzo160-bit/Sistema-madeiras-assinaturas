@@ -25,7 +25,10 @@ let app = applyCalculatorSummaryPolicy(applyDesktopCalculatorParity(applyLinearC
 app = cleanInterfaceCopy(app);
 app = applyCalculatorLoadDelete(app);
 app = applyCalculatorThicknessSummary(app);
-const keyboard = readFileSync(new URL('ui/calculator-keyboard.js', root), 'utf8');
+const oldPoints=app.indexOf('// V557: dois pontos seguidos'),endPoints=app.indexOf('const menuLateralV525=',oldPoints);
+if(oldPoints<0||endPoints<oldPoints)throw Error('Legacy double-point anchor changed.');
+app=app.slice(0,oldPoints)+app.slice(endPoints);
+const keyboard = readFileSync(new URL('public/calculator-entry-keys.mjs',root),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('ui/calculator-keyboard.js', root), 'utf8');
 const keyboardPattern = /(<script id="v118-atalho-espaco-lancar-pc">)[\s\S]*?<\/script>/;
 if (!keyboardPattern.test(app)) throw new Error('Atalho da calculadora não encontrado.');
 app = app.replace(keyboardPattern, (_, opening) => opening + keyboard + '</script>');

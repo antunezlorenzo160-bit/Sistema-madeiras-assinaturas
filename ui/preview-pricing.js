@@ -79,9 +79,8 @@ async function pricePolicyRequestV710(input,trace={}){
  const user=authV456.currentUser,company=parent.__smEmployeeMember?.()?.empresaId;if(!user)throw Error('Entre com sua conta.');
  if(!pricePolicyAllowedV1031(!!input))throw Object.assign(Error('Consulta ou alteração dos limites não permitida.'),{status:403});
  const token=await user.getIdToken();trace.stage='consulta';
- const response=await fetch('/.netlify/functions/company-price-policy',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{}),signal:AbortSignal.timeout(8000)});
- trace.httpStatus=response.status;const requestId=response.headers?.get?.('x-nf-request-id');if(typeof requestId==='string'&&/^[a-zA-Z0-9_:-]{1,150}$/.test(requestId))trace.requestId=requestId;trace.stage='resposta';
- const data=await response.json();if(!pricePolicyAllowedV1031(!!input)||authV456.currentUser!==user||parent.__smEmployeeMember?.()?.empresaId!==company||data.empresaId&&data.empresaId!==company)throw Object.assign(Error('A conta ou empresa mudou. Atualize a página.'),{status:403});
+ const {response,data}=await parent.__smRequestJsonV1051(fetch,'/.netlify/functions/company-price-policy',{method:input?'POST':'GET',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(input?{body:JSON.stringify(input)}:{})},trace,{headers:8000,body:15000});
+ if(!pricePolicyAllowedV1031(!!input)||authV456.currentUser!==user||parent.__smEmployeeMember?.()?.empresaId!==company||data.empresaId&&data.empresaId!==company)throw Object.assign(Error('A conta ou empresa mudou. Atualize a página.'),{status:403});
  if(!response.ok)throw Object.assign(Error(data.error||'Não foi possível consultar os preços.'),{status:response.status});
  if(!data.policy||typeof data.policy.enabled!=='boolean'||!data.policy.limits||typeof data.policy.limits!=='object'||!Number.isSafeInteger(data.policy.revision)||data.policy.revision<0)throw Error('Resposta dos limites inválida. Os preços salvos foram preservados.');return data.policy;
 }

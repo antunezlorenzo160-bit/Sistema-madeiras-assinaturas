@@ -24,7 +24,7 @@ function stockQueueOutcomeV1050(gid,op){
  if(failed)reason=(failed.id===op?.id?'Esta conferência não foi concluída. ':'Uma pendência anterior impediu o envio desta conferência. ')+(failed.message||progress.lastError);
  if(!conexaoOnline())reason='Sem conexão para enviar. A conferência permanece neste aparelho.';
  const receipt=!!pending.serverReceiptV1025;
- return {phase:'blocked',message:(receipt?'Baixa confirmada no servidor; atualização local ainda pendente. ':'Conferência salva neste aparelho; nenhuma baixa desta operação foi confirmada. ')+(reason||'O envio ainda não terminou. ')+ ' '+count+' pendência(s) preservada(s). Não repita a baixa.',details:failed?'Coleção: '+failed.collection+'\nOperação: '+failed.mode+'\nCódigo: '+(failed.errorCode||progress?.lastError||'não informado'):''};
+ return {phase:'blocked',message:(receipt?'Baixa confirmada no servidor; atualização local ainda pendente. ':'Conferência salva neste aparelho; nenhuma baixa desta operação foi confirmada. ')+(reason||'O envio ainda não terminou. ')+ ' '+count+' pendência(s) preservada(s). Não repita a baixa.',details:failed?'Coleção: '+failed.collection+'\nOperação: '+failed.mode+'\nCódigo: '+(failed.errorCode||progress?.lastError||'não informado')+'\nEtapa: '+(failed.diagnostic?.stage||'não informada')+(failed.diagnostic?.httpStatus?'\nHTTP: '+failed.diagnostic.httpStatus:'')+(failed.diagnostic?.requestId?'\nRequisição: '+failed.diagnostic.requestId:''):''};
 }
 async function queuePhysicalStockConferenceV1025(gid,items){
  const company=empresaV456,key=String(gid),ui=window.__smStockUIV1050;

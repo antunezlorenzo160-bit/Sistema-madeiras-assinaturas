@@ -1,0 +1,22 @@
+[
+  {
+    "mode": "desktop keyboard automation",
+    "launches": [
+      "12.5"
+    ],
+    "usesCompiledKeyboard": true,
+    "piecesBusinessWritesTested": false,
+    "physicalDeviceTested": false,
+    "pageErrors": []
+  },
+  {
+    "mode": "touch emulation",
+    "launches": [
+      "12.5"
+    ],
+    "usesCompiledKeyboard": true,
+    "piecesBusinessWritesTested": false,
+    "physicalDeviceTested": false,
+    "pageErrors": []
+  }
+]

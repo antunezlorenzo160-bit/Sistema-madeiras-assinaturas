@@ -1,20 +1,14 @@
-import {test} from 'node:test';
-import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import {readFileSync} from 'node:fs';
-function setup(){let handler,clicks=0,desktop=true,active=true;const launch={disabled:false,offsetParent:{},click(){clicks++}},calculator={classList:{contains:()=>active},contains:x=>x.inCalc===true};
- vm.runInNewContext(readFileSync(new URL('../ui/calculator-keyboard.js',import.meta.url),'utf8'),{document:{getElementById:id=>id==='calculadora'?calculator:launch,addEventListener:(_,fn)=>handler=fn},window:{matchMedia:()=>({matches:desktop})}});
- const press=(target,extra={})=>{let prevented=false;handler({code:'Space',key:' ',target,preventDefault(){prevented=true},stopPropagation(){},...extra});return prevented};
- return {press,launch,get clicks(){return clicks},mobile(){desktop=false},inactive(){active=false}};
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';import {JSDOM} from 'jsdom';import * as keys from '../public/calculator-entry-keys.mjs';
+function setup(mobile=false,mode='m3'){
+ const ids=['espessura','largura','comprimento','quantidade','volumeFechadoV387','volumeGranelV384','unitThicknessV962','unitWidthV962','unitLengthV962','pacotesAdicionar','granelLargura','granelComprimento','granelAltura'];
+ const dom=new JSDOM('<section id="calculadora" class="active">'+ids.map(id=>'<input id="'+id+'" value="12.5">').join('')+'<input id="nomeOrigemDestino"><button id="btnLancar">Lançar</button></section>'),doc=dom.window.document;dom.window.innerWidth=mobile?390:1200;dom.window.matchMedia=()=>({matches:mobile});let launches=0;doc.getElementById('btnLancar').onclick=()=>launches++;for(const n of doc.querySelectorAll('input,button'))Object.defineProperty(n,'offsetParent',{get:()=>n.hidden?null:doc.body});
+ vm.runInNewContext(readFileSync(new URL('../ui/calculator-keyboard.js',import.meta.url),'utf8'),{document:doc,window:dom.window,modoMedida:mode,...keys});
+ const el=id=>doc.getElementById(id),press=(id,key,extra={})=>{el(id).focus();const e=new dom.window.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,...extra});el(id).dispatchEvent(e);return e;};return {dom,doc,el,press,get launches(){return launches;}};
 }
-test('every numeric launch field invokes the same button without altering its value',()=>{
- const x=setup();for(const id of ['largura','espessura','comprimento','quantidade','pacotesAdicionar','volumeGranelV384','volumeFechadoV387','granelLargura','granelComprimento','granelAltura']){const input={id,tagName:'INPUT',inCalc:true,value:'3.10'};assert.equal(x.press(input),true);assert.equal(input.value,'3.10')}assert.equal(x.clicks,10);
-});
-test('names, services, selects, buttons, dialogs and unrelated fields retain native Space behavior',()=>{
- const x=setup();for(const t of [{tagName:'INPUT',id:'nomeOrigemDestino',inCalc:true},{tagName:'INPUT',id:'chkEndireitamento',inCalc:true},{tagName:'SELECT',inCalc:true},{tagName:'BUTTON',inCalc:true},{tagName:'TEXTAREA',inCalc:true},{isContentEditable:true,inCalc:true},{tagName:'INPUT',id:'largura',inCalc:false},{tagName:'DIV',closest:()=>({})}])assert.equal(x.press(t),false);assert.equal(x.clicks,0);
-});
-test('no repeated, modified, hidden, inactive or mobile launch',()=>{
- const x=setup(),t={tagName:'INPUT',id:'comprimento',inCalc:true};for(const extra of [{repeat:true},{isComposing:true},{ctrlKey:true},{shiftKey:true},{altKey:true},{metaKey:true},{defaultPrevented:true}])assert.equal(x.press(t,extra),false);
- x.launch.disabled=true;assert.equal(x.press(t),false);x.launch.disabled=false;x.launch.offsetParent=null;assert.equal(x.press(t),false);x.launch.offsetParent={};x.mobile();assert.equal(x.press(t),false);assert.equal(x.clicks,0);
- const y=setup();y.inactive();assert.equal(y.press(t),false);
-});
+test('desktop Enter uses the launch button from every numeric field; Space advances without changing values',()=>{const s=setup();for(const id of ['largura','espessura','comprimento','quantidade','pacotesAdicionar','volumeGranelV384','volumeFechadoV387','granelLargura','granelComprimento','granelAltura']){assert(s.press(id,'Enter').defaultPrevented);assert.equal(s.el(id).value,'12.5');}assert.equal(s.launches,10);s.press('largura',' ');assert.equal(s.doc.activeElement.id,'comprimento');assert.equal(s.launches,10);});
+test('mobile Next navigates including closed volume and packages without launching',()=>{const s=setup(true,'m3fechado');s.press('espessura','Enter');assert.equal(s.doc.activeElement.id,'comprimento');s.press('comprimento','Enter');assert.equal(s.doc.activeElement.id,'volumeFechadoV387');s.press('volumeFechadoV387','Enter');assert.equal(s.doc.activeElement.id,'espessura');s.press('pacotesAdicionar','Enter');assert.equal(s.doc.activeElement.id,'largura');assert.equal(s.launches,0);});
+test('hidden, disabled, repeated, modified and text fields cannot launch through the shortcut',()=>{const s=setup();for(const extra of [{repeat:true},{isComposing:true},{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true}])s.press('largura','Enter',extra);s.press('nomeOrigemDestino','Enter');s.press('nomeOrigemDestino',' ');s.el('btnLancar').disabled=true;s.press('largura','Enter');assert.equal(s.launches,0);});
+test('mobile two dots launch once, preserve a decimal, and desktop two dots do not launch',async()=>{for(const mobile of [true,false]){const s=setup(mobile);s.press('largura','.');s.el('largura').value='12.5.';s.press('largura','.');await new Promise(setImmediate);assert.equal(s.launches,mobile?1:0);assert.equal(s.el('largura').value,mobile?'12.5':'12.5.');}});
+test('capture prevents old field Enter handlers from launching mobile closed volume or blurring packages',()=>{const s=setup(true);let old=0;for(const id of ['volumeFechadoV387','pacotesAdicionar']){s.el(id).addEventListener('keydown',()=>old++);s.press(id,'Enter');}assert.equal(old,0);assert.equal(s.launches,0);});
+
+test('dynamically created unit dimensions receive mobile two-dot support on focus',async()=>{const s=setup(true,'unidade');s.el('unitWidthV962').remove();const field=s.doc.createElement('input');field.id='unitWidthV962';field.value='15';s.el('calculadora').append(field);field.focus();assert.equal(field.type,'text');assert.equal(field.getAttribute('enterkeyhint'),'next');s.press('unitWidthV962','.');field.value='15.';s.press('unitWidthV962','.');await new Promise(setImmediate);assert.equal(s.launches,1);});

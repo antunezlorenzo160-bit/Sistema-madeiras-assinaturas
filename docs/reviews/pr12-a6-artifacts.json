@@ -249,5 +249,15 @@
     "sha256": "9d3c1c2ff2835c0eb00f209486285d2c5f7a9573dd2591dc3e378640baded175",
     "sinks": 153,
     "innerHTML": 148
+  },
+  "teclas-resposta-v1051-preview": {
+    "sha256": "8be0cb9404da83c114df2d97778ed2ba48f116d16b66614c6092e9ad81bdaab3",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "teclas-resposta-v1051-production": {
+    "sha256": "7204e01f3b514072d8d639b006e7e820cd948e13ab1d5a9940e8c59a891105b1",
+    "sinks": 153,
+    "innerHTML": 148
   }
 }

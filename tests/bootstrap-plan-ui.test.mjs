@@ -1,3 +1,4 @@
+import {requestJsonWithDeadlineV1051} from '../public/response-json-deadline.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -12,7 +13,7 @@ const read=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 function pricing({cache=null,phase='active',member={papel:'admin',empresaId:'tenant'},area=true,response}={}){
  const dom=new JSDOM('<section id="cadastro"></section>'),store=new Map(cache===null?[]:[['price_policy_v710',cache]]),calls={fetch:0,preview:0};
  const access={read:phase!=='settings',write:phase==='active'},auth={currentUser:{uid:'owner',getIdToken:async()=> 'test'}};
- const c={document:dom.window.document,window:{__v456Local:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}},parent:{__smEmployeeMember:()=>member,__smEmployeeCan:()=>area,__smAccessState:()=>access},normalizePricePolicy,authV456:auth,setTimeout(){},AbortSignal,
+ const c={document:dom.window.document,window:{__v456Local:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)}},parent:{__smRequestJsonV1051:requestJsonWithDeadlineV1051,__smEmployeeMember:()=>member,__smEmployeeCan:()=>area,__smAccessState:()=>access},normalizePricePolicy,authV456:auth,setTimeout(){},AbortSignal,
  fetch:async()=>{calls.fetch++;return response?response(c):{ok:true,status:200,json:async()=>({empresaId:'tenant',policy:{enabled:true,limits:{m3:5},revision:4}})};},calcPreview:()=>calls.preview++,madeiras:[],normalizarBitolasCadastroV347:x=>x,catalogPricePair:()=>({retail:10,wholesale:8}),lotePacotesEmCurso:false,carregamentos:[]};
  vm.createContext(c);vm.runInContext(read('ui/preview-pricing.js'),c);return {c,store,calls,access,auth,dom};
 }
@@ -43,7 +44,7 @@ async function team(data){
  const source=read('public/equipe/app.mjs').replace(/^import .*;\n/gm,'').replace(/^const app=initializeApp.*;\n/m,'').replace(/^const auth=initializeAuth.*;\n/m,"const $=id=>document.getElementById(id);\n").replace('reset();await auth.authStateReady();if(auth.currentUser)run(load);','reset();return {load};');
  dom.window.fetch=async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};};
  const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
- const api=await new AsyncFunction('document','auth','EMPLOYEE_AREAS','normalizePermissions','permissionPreset','fetch','confirm','localStorage','runSessionControl','createAuthenticatedAccessFetch',source)(dom.window.document,{currentUser:{uid:'owner',getIdToken:async()=> 'test'}},EMPLOYEE_AREAS,normalizePermissions,permissionPreset,async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};},()=>true,dom.window.localStorage,()=>{},options=>createAuthenticatedAccessFetch({...options,request:(...args)=>dom.window.fetch(...args)}));
+ const api=await new AsyncFunction('document','auth','EMPLOYEE_AREAS','normalizePermissions','permissionPreset','fetch','confirm','localStorage','runSessionControl','createAuthenticatedAccessFetch','requestJsonWithDeadlineV1051',source)(dom.window.document,{currentUser:{uid:'owner',getIdToken:async()=> 'test'}},EMPLOYEE_AREAS,normalizePermissions,permissionPreset,async(url,opt)=>{if(opt.method==='POST')requests.push(JSON.parse(opt.body));return {ok:true,json:async()=>data};},()=>true,dom.window.localStorage,()=>{},options=>createAuthenticatedAccessFetch({...options,request:(...args)=>dom.window.fetch(...args)}),requestJsonWithDeadlineV1051);
  await api.load();return {dom,requests};
 }
 test('team security UI hides privilege forms and sync, sends only reduction fields on block',async()=>{

@@ -1,3 +1,4 @@
+import {requestJsonWithDeadlineV1051} from '../public/response-json-deadline.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -16,7 +17,7 @@ test('platform email alone, wrong company UID and tenant IDs supplied by caller 
 test('trusted legacy admin fallback still works, inactive memberships remain blocked',async()=>{
  const admin=await companySession(dbFor({ativo:true,empresaId:'tenant',papel:'admin'},null),{uid:'owner'});assert(admin.roleContext.isCompanyOwner);await assert.rejects(companySession(dbFor({ativo:false,empresaId:'tenant'}, {ownerUid:'owner'}),{uid:'owner'}));
 });
-function root(){const records=new Map(),calls={reload:0};const c={createAuthenticatedAccessFetch:options=>createAuthenticatedAccessFetch({...options,request:(...args)=>c.fetch(...args)}),window:{location:{reload:()=>calls.reload++}},document:{querySelector:()=>({})},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},structuredClone,setTimeout,clearTimeout,AbortController,AbortSignal};vm.createContext(c);vm.runInContext(readFileSync(new URL('../public/employee-permissions.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8'),c);return {c,records,calls};}
+function root(){const records=new Map(),calls={reload:0};const c={requestJsonWithDeadlineV1051,createAuthenticatedAccessFetch:options=>createAuthenticatedAccessFetch({...options,request:(...args)=>c.fetch(...args)}),window:{location:{reload:()=>calls.reload++}},document:{querySelector:()=>({})},localStorage:{getItem:k=>records.get(k)||null,setItem:(k,v)=>records.set(k,v)},structuredClone,setTimeout,clearTimeout,AbortController,AbortSignal};vm.createContext(c);vm.runInContext(readFileSync(new URL('../public/employee-permissions.mjs',import.meta.url),'utf8').replaceAll('export ','')+'\n'+readFileSync(new URL('../ui/employee-root.js',import.meta.url),'utf8'),c);return {c,records,calls};}
 test('member listener does not downgrade a confirmed owner or cause reload loops when raw papel is missing',()=>{
  const {c,calls}=root();c.window.__smSetCompanyRoleContext({uid:'owner',empresaId:'tenant',isCompanyOwner:true,name:'Dono',email:'owner@example.com'},'owner','tenant');c.window.__smSetEmployeeMember({ativo:true,empresaId:'tenant',papel:'admin'},'owner');c.window.__smSetEmployeeMember({ativo:true,empresaId:'tenant'},'owner');assert.equal(c.window.__smEmployeeMember().papel,'admin');assert(c.window.__smEmployeeCan('catalog',true));assert.equal(calls.reload,0);
 });
