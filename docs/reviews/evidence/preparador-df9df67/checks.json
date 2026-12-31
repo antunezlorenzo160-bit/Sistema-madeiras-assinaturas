@@ -1,0 +1,16 @@
+{
+  "source": "df9df6747c39411e6c168625e28583fc2470b207",
+  "sourceTree": "60782f25bd1842781381d91e1449feb055c22037",
+  "htmlSha256": "576f6f6609afd16be5db71784c0947f95401f3e61663c47cc03bf10db0a13b3c",
+  "packageTests": [
+    "# tests 117",
+    "# pass 117",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "originalHashAccepted": true,
+  "alteredHashRejected": true,
+  "temporaryConfigRemoved": true,
+  "nodeModulesRemoved": true,
+  "deployed": false
+}
