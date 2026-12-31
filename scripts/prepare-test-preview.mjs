@@ -4,10 +4,10 @@ import {pathToFileURL} from 'node:url';
 import {parseExpressionAt} from 'acorn';
 export const TEST_PROJECT='sistema-de-madeiras-teste';
 export const TEST_SITE='4052d628-fe08-429b-a457-a69eeb3dc24d';
-export const REVIEWED_COMMIT='d4dd353828ec9bdbe625df3eae7854497ecf83c8';
+export const REVIEWED_COMMIT='f7552723341748f9b74619c48d40c6bd1b93aeda';
 // Accept only the audited previous test source or this exact replacement.
 export function validateExistingTestManifest(manifest){
- const sources=[REVIEWED_COMMIT,'10954d970be3de0d2827180da5d6c6bd9c4c2dd6'];
+ const sources=[REVIEWED_COMMIT,'d4dd353828ec9bdbe625df3eae7854497ecf83c8'];
  if(manifest?.projectId!==TEST_PROJECT||manifest?.siteId!==TEST_SITE||!sources.includes(manifest?.reviewedSourceCommit))throw Error('Manifesto fora do alvo fixo de teste.');
  return manifest;
 }

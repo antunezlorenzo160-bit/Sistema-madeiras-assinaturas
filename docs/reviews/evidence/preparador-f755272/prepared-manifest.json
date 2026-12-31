@@ -1,0 +1,39 @@
+{
+  "environment": "test-only",
+  "projectId": "sistema-de-madeiras-teste",
+  "siteId": "4052d628-fe08-429b-a457-a69eeb3dc24d",
+  "reviewedSourceCommit": "f7552723341748f9b74619c48d40c6bd1b93aeda",
+  "blocks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "corrections": [
+    "linear-catalog-fields",
+    "budget-price-guard",
+    "purchase-summary-table",
+    "calculator-width-focus",
+    "calculator-width-reset",
+    "calculator-single-outline",
+    "purchase-launch-notice",
+    "closed-volume-stock",
+    "optional-pieces-from-closed",
+    "price-policy-consultation-notice",
+    "stock-conference-feedback",
+    "stock-closed-shortage-review",
+    "preserved-queue-error-feedback",
+    "price-policy-diagnostic",
+    "toras-entry-flow"
+  ],
+  "loginRevision": 11,
+  "serverProjectId": "sistema-de-madeiras-teste",
+  "htmlSha256": "a1d70b7566c4d6e4fa4a7e9b39e488a39a2b04f82ea6fb3b0eebff31cde475b2",
+  "sinks": 159,
+  "generatedAt": "2026-12-31T00:11:54.944Z"
+}
