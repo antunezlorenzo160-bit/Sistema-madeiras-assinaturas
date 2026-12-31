@@ -1,0 +1,16 @@
+{
+  "baseApp": "df9df6747c39411e6c168625e28583fc2470b207",
+  "baseAppHtmlSha256": "576f6f6609afd16be5db71784c0947f95401f3e61663c47cc03bf10db0a13b3c",
+  "existingFilesCompared": 1036,
+  "existingFilesChanged": [],
+  "serverFunctionsChanged": false,
+  "mainManifestBytesUnchanged": true,
+  "newPublicFiles": [
+    "public/local-pending-export.mjs",
+    "public/diagnostico-local/index.html",
+    "public/diagnostico-local/app.mjs",
+    "public/diagnostico-local/style.css"
+  ],
+  "noAppRebuild": true,
+  "deployed": false
+}
