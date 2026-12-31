@@ -24,11 +24,21 @@ function renderClosedStockV1046(source){
  panel.hidden=estoqueTipo!=='m3'||!closed.length;if(panel.hidden)return;
  const heading=document.createElement('h3');heading.textContent='m³ fechado — '+(estoquePlanilhaAtivo==='estoque2'?'Estoque 2':'Estoque 1');
  const note=document.createElement('p');note.className='note';note.textContent='Saldo por volume. Sem largura ou contagem de peças presumidas; retiradas por peças são opcionais e confirmadas na Carga.';
- const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr');
- for(const title of ['Madeira','Espessura (cm)','Comprimento (m)','Estado','Saldo (m³)']){const th=document.createElement('th');th.scope='col';th.textContent=title;tr.append(th);}head.append(tr);table.append(head);
- const body=document.createElement('tbody');
- for(const row of closed){const tr=document.createElement('tr');for(const value of [row.madeira||row.especie,Number(row.espessura).toLocaleString('pt-BR'),Number(row.comprimento).toLocaleString('pt-BR'),row.estadoMadeira==='verde'?'Verde':'Seca',num4(row.volume)]){const td=document.createElement('td');td.textContent=String(value??'');tr.append(td);}body.append(tr);}
- table.append(body);wrap.append(table);panel.replaceChildren(heading,note,wrap);
+ // CLOSED_STOCK_SPECIES_HEADING_V1053 — names above tables; stock rows stay separate.
+ const groups=new Map();
+ for(const row of closed){const name=String(row.madeira||row.especie||'Espécie não informada'),key=JSON.stringify([String(row.madeiraId||''),name]);if(!groups.has(key))groups.set(key,{name,rows:[]});groups.get(key).rows.push(row);}
+ panel.replaceChildren(heading,note);
+ for(const group of groups.values()){
+  const section=document.createElement('section');section.className='closed-stock-species-v1053';
+  const species=document.createElement('h4');species.textContent=group.name;section.append(species);
+  const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr');
+  table.setAttribute('aria-label','Saldo de m³ fechado — '+group.name);
+  for(const title of ['Espessura (cm)','Comprimento (m)','Estado','Saldo (m³)']){const th=document.createElement('th');th.scope='col';th.textContent=title;tr.append(th);}head.append(tr);table.append(head);
+  const body=document.createElement('tbody');
+  for(const row of group.rows){const tr=document.createElement('tr');for(const value of [Number(row.espessura).toLocaleString('pt-BR'),Number(row.comprimento).toLocaleString('pt-BR'),row.estadoMadeira==='verde'?'Verde':'Seca',num4(row.volume)]){const td=document.createElement('td');td.textContent=String(value??'');tr.append(td);}body.append(tr);}
+  table.append(body);wrap.append(table);section.append(wrap);panel.append(section);
+ }
+
 }
 window.__smClosedStockV1046={update:updateClosedStockV1046,origin:closedStockSourceV1046,renderStock:renderClosedStockV1046};
 document.addEventListener('change',()=>{updateClosedStockV1046();});

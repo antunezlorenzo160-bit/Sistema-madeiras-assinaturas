@@ -1,0 +1,302 @@
+[
+  {
+    "width": 320,
+    "viewport": 320,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 289,
+        "wrapRight": 289,
+        "saldoRight": 289,
+        "scrollWidth": 258,
+        "clientWidth": 258
+      },
+      {
+        "columns": 4,
+        "right": 289,
+        "wrapRight": 289,
+        "saldoRight": 289,
+        "scrollWidth": 258,
+        "clientWidth": 258
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque1",
+    "remoteWrites": 0
+  },
+  {
+    "width": 320,
+    "viewport": 320,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 289,
+        "wrapRight": 289,
+        "saldoRight": 289,
+        "scrollWidth": 258,
+        "clientWidth": 258
+      },
+      {
+        "columns": 4,
+        "right": 289,
+        "wrapRight": 289,
+        "saldoRight": 289,
+        "scrollWidth": 258,
+        "clientWidth": 258
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque2",
+    "remoteWrites": 0
+  },
+  {
+    "width": 390,
+    "viewport": 390,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 359,
+        "wrapRight": 359,
+        "saldoRight": 359,
+        "scrollWidth": 328,
+        "clientWidth": 328
+      },
+      {
+        "columns": 4,
+        "right": 359,
+        "wrapRight": 359,
+        "saldoRight": 359,
+        "scrollWidth": 328,
+        "clientWidth": 328
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque1",
+    "remoteWrites": 0
+  },
+  {
+    "width": 390,
+    "viewport": 390,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 359,
+        "wrapRight": 359,
+        "saldoRight": 359,
+        "scrollWidth": 328,
+        "clientWidth": 328
+      },
+      {
+        "columns": 4,
+        "right": 359,
+        "wrapRight": 359,
+        "saldoRight": 359,
+        "scrollWidth": 328,
+        "clientWidth": 328
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque2",
+    "remoteWrites": 0
+  },
+  {
+    "width": 600,
+    "viewport": 600,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 569,
+        "wrapRight": 569,
+        "saldoRight": 569,
+        "scrollWidth": 538,
+        "clientWidth": 538
+      },
+      {
+        "columns": 4,
+        "right": 569,
+        "wrapRight": 569,
+        "saldoRight": 569,
+        "scrollWidth": 538,
+        "clientWidth": 538
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque1",
+    "remoteWrites": 0
+  },
+  {
+    "width": 600,
+    "viewport": 600,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 569,
+        "wrapRight": 569,
+        "saldoRight": 569,
+        "scrollWidth": 538,
+        "clientWidth": 538
+      },
+      {
+        "columns": 4,
+        "right": 569,
+        "wrapRight": 569,
+        "saldoRight": 569,
+        "scrollWidth": 538,
+        "clientWidth": 538
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque2",
+    "remoteWrites": 0
+  },
+  {
+    "width": 900,
+    "viewport": 900,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 858,
+        "wrapRight": 858,
+        "saldoRight": 858,
+        "scrollWidth": 816,
+        "clientWidth": 816
+      },
+      {
+        "columns": 4,
+        "right": 858,
+        "wrapRight": 858,
+        "saldoRight": 858,
+        "scrollWidth": 816,
+        "clientWidth": 816
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque1",
+    "remoteWrites": 0
+  },
+  {
+    "width": 900,
+    "viewport": 900,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 858,
+        "wrapRight": 858,
+        "saldoRight": 858,
+        "scrollWidth": 816,
+        "clientWidth": 816
+      },
+      {
+        "columns": 4,
+        "right": 858,
+        "wrapRight": 858,
+        "saldoRight": 858,
+        "scrollWidth": 816,
+        "clientWidth": 816
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque2",
+    "remoteWrites": 0
+  },
+  {
+    "width": 1200,
+    "viewport": 1200,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 1164,
+        "wrapRight": 1164,
+        "saldoRight": 1164,
+        "scrollWidth": 1128,
+        "clientWidth": 1128
+      },
+      {
+        "columns": 4,
+        "right": 1164,
+        "wrapRight": 1164,
+        "saldoRight": 1164,
+        "scrollWidth": 1128,
+        "clientWidth": 1128
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque1",
+    "remoteWrites": 0
+  },
+  {
+    "width": 1200,
+    "viewport": 1200,
+    "headings": [
+      "Teste Codex — acabamento m³",
+      "Madeira fictícia — prova de alteração e exclusão com nome comprido"
+    ],
+    "tables": [
+      {
+        "columns": 4,
+        "right": 1164,
+        "wrapRight": 1164,
+        "saldoRight": 1164,
+        "scrollWidth": 1128,
+        "clientWidth": 1128
+      },
+      {
+        "columns": 4,
+        "right": 1164,
+        "wrapRight": 1164,
+        "saldoRight": 1164,
+        "scrollWidth": 1128,
+        "clientWidth": 1128
+      }
+    ],
+    "rows": 2,
+    "speciesInsideCell": false,
+    "stock": "estoque2",
+    "remoteWrites": 0
+  }
+]

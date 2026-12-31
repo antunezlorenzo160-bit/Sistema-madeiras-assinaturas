@@ -269,5 +269,15 @@
     "sha256": "f28b5bd9370d096ffb697f51955d852c51ed63a5a5f3ad98721ccece096a01c2",
     "sinks": 153,
     "innerHTML": 148
+  },
+  "closed-stock-species-v1053-preview": {
+    "sha256": "51fb371342660388f362a12b8428b3fa7d13f92bd338cd9d47e68de802472ada",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "closed-stock-species-v1053-production": {
+    "sha256": "19dca8761e8eb7a4fb5481df8275bf758a1d2d26b633991659986245bdc4adfd",
+    "sinks": 153,
+    "innerHTML": 148
   }
 }

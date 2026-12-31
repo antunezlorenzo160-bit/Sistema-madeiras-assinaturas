@@ -5,5 +5,12 @@
  #closedStockChoiceV1046[hidden],#closedStockEntryV1046[hidden],#closedDryingLabelV1046[hidden],#closedStockTableV1046[hidden]{display:none!important}
  #closedStockChoiceV1046,#closedStockEntryV1046{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
  #closedStockChoiceV1046 input[type="checkbox"]{width:auto;flex:0 0 auto}
- #closedStockTableV1046 table{min-width:440px;font-size:12px}
+ #closedStockTableV1046 .closed-stock-species-v1053{min-width:0;max-width:100%;margin-top:16px}
+ #closedStockTableV1046 .closed-stock-species-v1053 h4{margin:0 0 8px;white-space:normal;overflow-wrap:anywhere}
+ html body #estoquePrincipalPainel #closedStockTableV1046 table{width:100%!important;min-width:0!important;max-width:100%;table-layout:fixed;font-size:12px}
+ #closedStockTableV1046 th,#closedStockTableV1046 td{white-space:normal;overflow-wrap:anywhere;padding:7px 5px}
+ #closedStockTableV1046 :is(th,td):nth-child(1){width:26%}
+ #closedStockTableV1046 :is(th,td):nth-child(2){width:30%}
+ #closedStockTableV1046 :is(th,td):nth-child(3){width:18%}
+ #closedStockTableV1046 :is(th,td):nth-child(4){width:26%}
 }

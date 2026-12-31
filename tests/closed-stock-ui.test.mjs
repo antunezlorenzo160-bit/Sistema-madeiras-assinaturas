@@ -44,3 +44,11 @@ test('built load preloader applies the explicit source and routes it to the matc
   for(const name of ['conferirEDarBaixaCargaV388','executarBaixaConferidaCargaV390']){const fn=functions.get(name);assert(fn);assert.match(fn,/fechado/);}
  }finally{s.dom.window.close();}
 });
+
+test('species headings keep different stock identities and individual balances without mutating the source',()=>{
+ const s=setup();try{
+  const rows=[pool,{...pool,id:'measure-2',espessura:4,volume:.125},{...pool,id:'other-wood',madeiraId:'other-wood',volume:.25}];s.c.estoque1Lancamentos=rows;const before=JSON.stringify(rows);s.c.renderClosedStockV1046();const panel=s.doc.getElementById('closedStockTableV1046');
+  assert.equal(panel.querySelectorAll('h4').length,2,'different catalog identities must stay separate even with the same display name');assert.equal(panel.querySelectorAll('tbody tr').length,3,'do not sum or drop individual stock records');assert.deepEqual([...panel.querySelectorAll('tbody tr')].map(row=>[...row.cells].map(cell=>cell.textContent)),[['2,5','3','Seca','2.0000'],['4','3','Seca','0.1250'],['2,5','3','Seca','0.2500']]);assert.equal(panel.querySelector('img'),null);assert.equal(panel.querySelector('h4').textContent,pool.madeira);assert.equal(JSON.stringify(rows),before);
+  s.c.estoquePlanilhaAtivo='estoque2';s.c.estoque2Lancamentos=[{...pool,madeira:'Só no Estoque 2',volume:.5,estadoMadeira:'verde'}];s.c.renderClosedStockV1046();assert.equal(panel.querySelector('h4').textContent,'Só no Estoque 2');assert.equal(panel.querySelectorAll('tbody tr').length,1);assert.deepEqual([...panel.querySelector('tbody tr').cells].map(cell=>cell.textContent),['2,5','3','Verde','0.5000']);
+ }finally{s.dom.window.close();}
+});
