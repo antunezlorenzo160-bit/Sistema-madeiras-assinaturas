@@ -1,15 +1,28 @@
 export const durableRecordKeysV779=['madeiras_db_v1','lancamentos_db_v1','movimentos_db_v1','orcamento_db_v1','orcamentos_guardados_v1','estoque1_lancamentos_v1','estoque2_lancamentos_v1','carregamentos_lancamentos_v1','sm_offline_ops_v1','sm_resumos_calculadora_v1'];
 export async function openRecordStoreV779(factory){
  if(!factory)throw Error('O banco offline não está disponível. Preserve os dados deste navegador.');
- const db=await new Promise((resolve,reject)=>{
-  const request=factory.open('sm-offline-records-v779',1);
-  request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('scopes'))request.result.createObjectStore('scopes');};
-  request.onsuccess=()=>resolve(request.result);
-  request.onerror=()=>reject(request.error||Error('Não foi possível abrir o banco offline.'));
-  request.onblocked=()=>reject(Error('O banco offline está bloqueado por outra aba. Preserve os dados.'));
- });
- function transaction(mode,scope,value){return new Promise((resolve,reject)=>{
-  let tx;try{tx=db.transaction('scopes',mode,{durability:'strict'});}catch{tx=db.transaction('scopes',mode);}
+ // RECORD_CONNECTION_REOPEN_V1054 — only reopen before a transaction exists.
+ let database=null,opening=null;
+ function invalidate(db){if(database===db)database=null;}
+ function connect(){
+  if(database)return Promise.resolve(database);if(opening)return opening;
+  const promise=new Promise((resolve,reject)=>{
+   let settled=false,request;const fail=error=>{if(settled)return;settled=true;clearTimeout(timer);reject(error);};
+   const timer=setTimeout(()=>fail(Error('A abertura do banco offline demorou. Preserve esta página e tente salvar novamente.')),8000);
+   try{request=factory.open('sm-offline-records-v779',1);}catch(error){fail(error);return;}
+   request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains('scopes'))request.result.createObjectStore('scopes');};
+   request.onsuccess=()=>{const db=request.result;if(settled){db.close?.();return;}settled=true;clearTimeout(timer);database=db;db.onclose=()=>invalidate(db);db.onversionchange=()=>{invalidate(db);db.close?.();};resolve(db);};
+   request.onerror=()=>fail(request.error||Error('Não foi possível abrir o banco offline.'));
+   request.onblocked=()=>fail(Error('O banco offline está bloqueado por outra aba. Preserve esta página e os dados.'));
+  });
+  opening=promise;promise.finally(()=>{if(opening===promise)opening=null;}).catch(()=>{});return promise;
+ }
+ await connect();
+ async function transaction(mode,scope,value){
+  const start=db=>{try{return db.transaction('scopes',mode,{durability:'strict'});}catch(error){if(error?.name==='TypeError')return db.transaction('scopes',mode);throw error;}};
+  let db=await connect(),tx;
+  try{tx=start(db);}catch(error){if(error?.name!=='InvalidStateError')throw error;invalidate(db);db.close?.();db=await connect();tx=start(db);}
+  return new Promise((resolve,reject)=>{
   const records=tx.objectStore('scopes');let result=null,failure=null;
   if(mode==='readonly'){
    const range=typeof IDBKeyRange==='undefined'?undefined:IDBKeyRange.bound([scope,''],[scope,'\uffff']);

@@ -1,0 +1,18 @@
+{
+  "storage": {
+    "oldError": "InvalidStateError",
+    "oldMemoryPreserved": true,
+    "newQueueExact": true,
+    "oneNewConnection": true,
+    "queueLength": 24,
+    "localFixtureOnly": true,
+    "remoteRequests": 0
+  },
+  "keyboard": {
+    "desktopAutomated": true,
+    "physicalKeyboardTested": false,
+    "disabledLaunchNavigationPassed": true,
+    "enterDidNotFallThrough": true,
+    "noValuesCleared": true
+  }
+}

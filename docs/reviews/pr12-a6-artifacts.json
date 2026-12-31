@@ -279,5 +279,15 @@
     "sha256": "19dca8761e8eb7a4fb5481df8275bf758a1d2d26b633991659986245bdc4adfd",
     "sinks": 153,
     "innerHTML": 148
+  },
+  "record-reopen-keyboard-v1054-preview": {
+    "sha256": "0944fcfcda41481fa380f46329c74842af151d42f46ca7a3f5fd0ce551841e99",
+    "sinks": 159,
+    "innerHTML": 154
+  },
+  "record-reopen-keyboard-v1054-production": {
+    "sha256": "5f9c6b3879004a939835154037f1f5b1979127bcbf0d7bface8da66ed5deb81b",
+    "sinks": 153,
+    "innerHTML": 148
   }
 }

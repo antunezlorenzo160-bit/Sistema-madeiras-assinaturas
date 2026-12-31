@@ -63,7 +63,7 @@ async function queuePhysicalStockConferenceV1025(gid,items){
   ui.show(key,conexaoOnline()?'Enviando pendências na ordem salva. Aguarde a confirmação do servidor.':'Conferência salva neste aparelho; sem conexão para enviar.','sending');
   if(conexaoOnline())await sincronizarOfflineOps();
   const outcome=stockQueueOutcomeV1050(key,op);ui.show(key,outcome.message,outcome.phase,outcome.details);
- }catch(error){ui.show(key,String(error?.message||error),'error');}
+ }catch(error){const localFailure=window.__smRecordStorageFailureV779||window.__v456Local?.error;ui.show(key,localFailure?'Gravação neste aparelho não confirmada. Preserve esta página e use Tentar salvar sem lançar novamente. Não repita a baixa. '+String(error?.message||error):String(error?.message||error),'error');try{renderCarregamentosV392();atualizarFluxoCargaV388();}catch{}}
  finally{stockConferenceBusyV1025.delete(key);}
 }
 window.__smRetryStockConferenceV1050=async gid=>{
@@ -158,4 +158,4 @@ window.__smSendStockReconciliationV1025=async op=>{
  stockConferenceResultsV1025.set(command.loadId,result);
  return result;
 };
-window.__smStockPendingBadgeV1025=gid=>{const op=pendingStockGroupV1025(gid);return !op?'':op.closedStockRefusalV1050?'<span class="note" role="status">Baixa recusada • conferência preservada para revisão</span>':op.serverReceiptV1025?'<span class="note" role="status">Baixa confirmada no servidor • atualização local pendente</span>':'<span class="note" role="status">Conferido no aparelho • baixa e ajuste pendentes de sincronização</span>';};
+window.__smStockPendingBadgeV1025=gid=>{const op=pendingStockGroupV1025(gid);return !op?'':op.closedStockRefusalV1050?'<span class="note" role="status">Baixa recusada • conferência preservada para revisão</span>':op.serverReceiptV1025?'<span class="note" role="status">Baixa confirmada no servidor • atualização local pendente</span>':window.__smRecordStorageFailureV779||window.__v456Local?.error?'<span class="note" role="status">Gravação no aparelho não confirmada • preserve esta página; não repita a baixa</span>':'<span class="note" role="status">Conferido no aparelho • baixa e ajuste pendentes de sincronização</span>';};
