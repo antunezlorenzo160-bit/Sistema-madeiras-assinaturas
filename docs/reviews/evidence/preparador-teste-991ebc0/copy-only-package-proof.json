@@ -1,0 +1,14 @@
+{
+  "baseApp": "df9df6747c39411e6c168625e28583fc2470b207",
+  "baseAppHtmlUnchanged": true,
+  "mainManifestUnchanged": true,
+  "onlyChangedFiles": [
+    "public/diagnostico-local/app.mjs",
+    "public/diagnostico-local/index.html",
+    "public/diagnostico-local/style.css"
+  ],
+  "readOnlyReaderUnchanged": true,
+  "serverFunctionsUnchanged": true,
+  "deployed": false,
+  "versionMetadataWillBeUpdatedSeparately": true
+}

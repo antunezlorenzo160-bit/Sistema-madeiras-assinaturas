@@ -1,0 +1,18 @@
+{
+  "source": "991ebc0037fbe68b37831b50a67dd4f24daa67c0",
+  "sourceTree": "a20dca58aed077e54dda2ef671d28c92224ff65b",
+  "htmlSha256": "b7921190b413db854ab1f23b23b94b55b60b9ca848a239e8e266ac07fc1feca2",
+  "packageTests": [
+    "# tests 120",
+    "# pass 120",
+    "# fail 0",
+    "# skipped 0"
+  ],
+  "hashGuardAccepted": true,
+  "hashGuardRejectedAlteration": true,
+  "storageModuleByteIdenticalToAudited991": true,
+  "storageSchemaVersionUnchanged": 1,
+  "temporaryConfigRemoved": true,
+  "nodeModulesRemoved": true,
+  "deployed": false
+}

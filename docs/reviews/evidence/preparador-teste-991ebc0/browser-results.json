@@ -1,0 +1,16 @@
+{
+  "uiExportPassed": true,
+  "visibleReadonlyJsonPassed": true,
+  "manualCopyFallbackPassed": true,
+  "displayedAndDownloadedBytesEqual": true,
+  "realIndexedDB": true,
+  "memoryCorrectlyUnavailable": true,
+  "queueCount": 2,
+  "loadsCount": 2,
+  "reconciliationId": "stable-0075",
+  "writesAfterFixtureSeed": 0,
+  "onlyTwoBusinessKeysRead": true,
+  "noAppBootstrapOrServerRequests": true,
+  "credentialValueExcluded": true,
+  "productionHostRefused": true
+}

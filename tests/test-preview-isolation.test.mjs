@@ -70,11 +70,11 @@ test('legacy six-block command stays pinned and never requests a Google access t
  assert.match(script,/validateTestConfig\(JSON\.parse/);
 });
 
-test('upgrade accepts only 10954d9 or the approved consolidated replacement',()=>{
+test('upgrade accepts only df9df67 or approved 991ebc0 application',()=>{
  const target={projectId:TEST_PROJECT,siteId:TEST_SITE,reviewedSourceCommit:REVIEWED_COMMIT};
  assert.equal(validateExistingTestManifest(target),target);
- assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'10954d970be3de0d2827180da5d6c6bd9c4c2dd6'}));
- for(const rejected of ['320b176c9e048c99d9e0f14bf33cf5a109b23f53','597ff1482f63c4755bdbc40c70e6fe1f15691504','3dd7bc2618b02d85583986018e1af10073281d07'])assert.throws(()=>validateExistingTestManifest({...target,reviewedSourceCommit:rejected}));
+ assert.doesNotThrow(()=>validateExistingTestManifest({...target,reviewedSourceCommit:'df9df6747c39411e6c168625e28583fc2470b207'}));
+ for(const rejected of ['f7552723341748f9b74619c48d40c6bd1b93aeda','ef16f053796a3782fcbe031bfd03b6eebf405683','d4dd353828ec9bdbe625df3eae7854497ecf83c8','738430b5992eceb453e5e255d7874f774c0d9b2c','10954d970be3de0d2827180da5d6c6bd9c4c2dd6','320b176c9e048c99d9e0f14bf33cf5a109b23f53','597ff1482f63c4755bdbc40c70e6fe1f15691504','3dd7bc2618b02d85583986018e1af10073281d07'])assert.throws(()=>validateExistingTestManifest({...target,reviewedSourceCommit:rejected}));
  for(const changed of [{projectId:'estoque-madeiras-cc4d7'},{siteId:'other-site'},{reviewedSourceCommit:'main'},{}]){
   if(Object.keys(changed).length)assert.throws(()=>validateExistingTestManifest({...target,...changed}));
   else assert.throws(()=>validateExistingTestManifest(changed));
